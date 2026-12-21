@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { fetchManual, outlineManual, passagesFor, searchManual } from "../src/manual.ts";
+import { fetchManual, keyPages, pageNumbers, passagesFor, searchManual } from "../src/manual.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sample = fs.readFileSync(path.join(here, "..", "demo", "brightjet-2100-manual.md"), "utf8");
@@ -38,12 +38,23 @@ test("what a person types brings up matching passages, but a short yes brings up
   assert.deepEqual(passagesFor(pages, "yes, printing now"), []);
 });
 
-test("the outline points at troubleshooting and maintenance pages", async () => {
-  const { pages } = await fetchManual({ text: sample });
-  const reasons = outlineManual(pages)
-    .map((entry) => entry.why)
-    .join(" ");
-  assert.match(reasons, /error codes|maintenance|troubleshooting/);
+test("the pages for a profile hold the codes and the upkeep, not the contents page or the small print", () => {
+  const filler = "Place the appliance on a level floor and keep the packaging for transport. ".repeat(12);
+  const pages = [
+    { page: 1, text: "Contents\nSafety ........ 2\nTroubleshooting ........ 4\nError codes ........ 5\nCleaning ........ 6" },
+    { page: 2, text: `Warning. Do not immerse. ${filler}` },
+    { page: 3, text: filler },
+    { page: 4, text: "Troubleshooting. Problem: no water. Possible cause: tap closed. Solution: open the tap." },
+    { page: 5, text: "Error codes. E1 water inlet. E2 drain. E3 door. The light blinks red." },
+    { page: 6, text: "Maintenance. Clean the filter every month. Replace the filter every year." },
+  ];
+  assert.deepEqual(keyPages(pages).map((page) => page.page), [4, 5, 6]);
+  assert.equal(keyPages(pages, 80).length, 1, "the size limit holds");
+});
+
+test("several page ranges can be asked for at once", () => {
+  assert.deepEqual(pageNumbers("27-30, 144 and 9"), [27, 28, 29, 30, 144, 9]);
+  assert.equal(pageNumbers("1-500").length, 20);
 });
 
 test("private addresses are refused as manual sources", async () => {

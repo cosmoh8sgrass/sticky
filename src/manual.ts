@@ -201,30 +201,50 @@ export function passagesFor(pages: ManualPage[], said: string, limit = 3): Passa
   });
 }
 
-/** Pages worth reading first when writing a device profile. */
-export function outlineManual(pages: ManualPage[]): { page: number; why: string; preview: string }[] {
-  const interests: [string, RegExp][] = [
-    ["troubleshooting", /troubleshoot|problem|symptom|before (you )?call|faq/i],
-    ["error codes", /error (code|message|display)|fault code|blink|flash(es|ing)?|indicator light|status light|led/i],
-    ["maintenance", /maintenance|clean(ing)? the|descal|filter|replace the|care and/i],
-    ["safety", /warning|caution|danger|do not/i],
-  ];
-  const picks: { page: number; why: string; preview: string; hits: number }[] = [];
-  for (const page of pages) {
-    const reasons: string[] = [];
-    let hits = 0;
-    for (const [label, pattern] of interests) {
-      const count = (page.text.match(new RegExp(pattern.source, "gi")) ?? []).length;
-      if (count >= 2) {
-        reasons.push(label);
-        hits += count;
-      }
-    }
-    if (reasons.length > 0) picks.push({ page: page.page, why: reasons.join(", "), preview: page.text.slice(0, 160).replace(/\n/g, " "), hits });
+/** "27-30, 144" as page numbers, at most 20 of them. */
+export function pageNumbers(spec: string): number[] {
+  const numbers = new Set<number>();
+  for (const [, from, to] of spec.matchAll(/(\d+)(?:\s*[-–]\s*(\d+))?/g)) {
+    for (let page = Number(from); page <= Number(to ?? from) && numbers.size < 20; page++) numbers.add(page);
   }
-  return picks
-    .sort((x, y) => y.hits - x.hits)
-    .slice(0, 14)
-    .sort((x, y) => x.page - y.page)
-    .map(({ hits: _hits, ...rest }) => rest);
+  return [...numbers];
+}
+
+const PAGE_SIGNS: [RegExp, number][] = [
+  [/error (?:codes?|messages?|displays?|indicator)|fault codes?|troubleshoot\w*|before (?:you )?call\w*/gi, 6],
+  [/\b(?:problem|symptom|possible cause|cause|solution|remedy|what to do|corrective action)s?\b/gi, 2],
+  [/\b(?:blink|flash)(?:es|ing|ed)?\b|indicator lights?|status lights?|\bleds?\b|\bbeeps?\b|\bsolid (?:on|green|orange|red|blue)\b/gi, 2],
+  [/\b(?:[A-Z]{1,2}-?\d{1,3}|\d[A-Z]|[a-z][A-Z]\d?)\b/g, 1],
+  [/\bevery (?:\w+ ){0,3}(?:days?|weeks?|months?|years?|uses?|cycles?)\b|\b(?:weekly|monthly|yearly|annually|once a (?:week|month|year))\b/gi, 4],
+  [/\b(?:maintenance|descal\w*|clean(?:ing)?|filters?|replace\w*|refill\w*)\b/gi, 0.7],
+];
+
+function pageScore(page: ManualPage): number {
+  // A contents page names every topic and explains none.
+  const pointers = (page.text.match(/\.{4,}|\s\d{1,3}(?=\n|$)/g) ?? []).length;
+  if (pointers > 12 || /^\s*(?:table of )?contents\b/i.test(page.text)) return 0;
+  let score = 0;
+  for (const [pattern, weight] of PAGE_SIGNS) score += weight * Math.min((page.text.match(pattern) ?? []).length, 12);
+  return score;
+}
+
+/**
+ * The pages a device profile is written from: codes, lights, troubleshooting and upkeep,
+ * in page order. Their text goes out with the attach result, so one call replaces a
+ * hunt through the manual page by page.
+ */
+export function keyPages(pages: ManualPage[], maxChars = 32_000): ManualPage[] {
+  const scores = pages.map(pageScore);
+  // A troubleshooting table runs over several pages, and the later ones often lack its headings.
+  const lifted = scores.map((score, index) => (score === 0 ? 0 : score + 0.5 * Math.max(scores[index - 1] ?? 0, scores[index + 1] ?? 0)));
+  const picks: ManualPage[] = [];
+  let used = 0;
+  for (const index of lifted.map((_, i) => i).sort((x, y) => lifted[y] - lifted[x])) {
+    const page = pages[index];
+    if (lifted[index] < 6) break;
+    if (used + page.text.length > maxChars) continue;
+    picks.push(page);
+    used += page.text.length;
+  }
+  return picks.sort((x, y) => x.page - y.page);
 }

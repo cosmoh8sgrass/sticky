@@ -58,7 +58,7 @@ export function describeToolCall(name: string, params: any): string {
     case "sticky_manual_attach":
       return `fetched the manual from ${short(p.url ?? p.file_path ?? "pasted text", 70)}`;
     case "sticky_manual_read":
-      return `read manual page${p.to_page && p.to_page !== p.from_page ? `s ${p.from_page}-${p.to_page}` : ` ${p.from_page}`}`;
+      return `read manual pages ${short(p.pages, 40)}`;
     case "sticky_profile_set":
       return `saved the device profile (${Array.isArray(p.error_codes) ? p.error_codes.length : 0} codes, ${Array.isArray(p.maintenance) ? p.maintenance.length : 0} upkeep tasks)`;
     case "sticky_relay":
