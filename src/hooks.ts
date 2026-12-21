@@ -1,0 +1,208 @@
+import { buildHelperContext, scanPrompt } from "./context";
+import { inspectInbound, inspectOutbound, safeReplacement } from "./guard";
+import type { Notifier } from "./notify";
+import type { Store } from "./store";
+import { HELPER_TOOLS, dueWork, weekStats, type StickySettings } from "./tools";
+import type { Device, Route } from "./types";
+
+type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings };
+
+const TURN_AWAY =
+  "Hello! I am Sticky, a helper for one family's devices. To start, scan the Sticky sticker on the device you need help with.";
+
+const OWNER_HELP =
+  "Sticky is set up. Send me a photo of a device's label (or its make and model) and say whose it is, and I will adopt it, find its manual and make a sticker. Send /sticky for a status check.";
+
+// Discovery helpers the runtime needs so the model can load a tool's schema.
+const ALWAYS_ALLOWED = new Set(["tool_search", "tool_describe", "toolsearch"]);
+
+function agentFromSessionKey(sessionKey: string | undefined): string | undefined {
+  const match = /^agent:([^:]+):/.exec(sessionKey ?? "");
+  return match?.[1];
+}
+
+function bareToolName(name: string): string {
+  return name.replace(/^mcp__openclaw__/, "").toLowerCase();
+}
+
+function stripAddress(value: string | undefined): string | undefined {
+  return value?.replace(/^[a-z]+:(?:direct:|user:|chat:)?/i, "");
+}
+
+export function registerHooks(api: any, deps: Deps): void {
+  const { store, notifier, settings } = deps;
+  const freshScans = new Set<string>();
+  const lastAlert = new Map<string, number>();
+
+  const bindScan = (sessionKey: string, device: Device, sender: { channel?: string; senderId?: string; route: Route }): boolean => {
+    const previous = store.getBinding(sessionKey);
+    const personKey = sender.senderId ? `${sender.channel ?? "chat"}:${sender.senderId}` : sessionKey;
+    store.touchPerson(personKey);
+    store.bind(sessionKey, device.id, personKey, sender.route);
+    store.audit({ kind: "scan", sessionKey, detail: `${device.id} (${device.code})` });
+    freshScans.add(sessionKey);
+    return previous?.deviceId === device.id;
+  };
+
+  const learnOwner = (ctx: any): void => {
+    const channel = ctx.channelId ?? ctx.channel;
+    const to = ctx.chatId ?? stripAddress(ctx.from) ?? ctx.senderId;
+    if (!channel || channel === "webchat" || !to) return;
+    const owner = store.getOwner();
+    if (owner?.to === String(to) && owner.sessionKey === ctx.sessionKey) return;
+    store.setOwner({ name: settings().ownerName, channel, to: String(to), accountId: ctx.accountId, sessionKey: ctx.sessionKey });
+  };
+
+  // Telegram deep links arrive as "/start <code>". Handling it as a command
+  // links the chat to the device before the model sees anything.
+  api.registerCommand({
+    name: "start",
+    description: "Open a Sticky sticker",
+    acceptsArgs: true,
+    requireAuth: false,
+    handler: async (ctx: any) => {
+      const current = settings();
+      if (ctx.agentId && ctx.agentId !== current.helperAgentId) {
+        learnOwner(ctx);
+        return { text: OWNER_HELP };
+      }
+      const device = store.getDevice(String(ctx.args ?? "").trim()) ?? store.findDeviceByCodeIn(ctx.args);
+      if (!device || !ctx.sessionKey) {
+        store.audit({ kind: "unbound_turned_away", sessionKey: ctx.sessionKey, detail: `/start ${String(ctx.args ?? "").slice(0, 40)}` });
+        return { text: TURN_AWAY };
+      }
+      const rescan = bindScan(ctx.sessionKey, device, {
+        channel: ctx.channel,
+        senderId: ctx.senderId,
+        route: { channel: ctx.channel, to: stripAddress(ctx.from) ?? ctx.senderId, accountId: ctx.accountId },
+      });
+      freshScans.delete(ctx.sessionKey);
+      return { continueAgent: { prompt: scanPrompt(device, rescan) } };
+    },
+  });
+
+  api.registerCommand({
+    name: "sticky",
+    description: "Sticky status for the owner",
+    acceptsArgs: false,
+    handler: async (ctx: any) => {
+      const current = settings();
+      if (ctx.agentId === current.helperAgentId) return { text: TURN_AWAY };
+      learnOwner(ctx);
+      const stats = weekStats(store);
+      const due = dueWork(store);
+      const devices = store.listDevices();
+      const active = store.read().cases.filter((c) => c.status !== "resolved");
+      return {
+        text: [
+          `Sticky: ${devices.length} devices, ${active.length} cases need attention.`,
+          `Last 7 days: ${stats.scans} scans, ${stats.opened} cases, ${stats.resolvedWithoutOwner} fixed without you, ${stats.escalated} escalated.`,
+          `Due now: ${due.followUps.length} follow-ups, ${due.maintenance.length} maintenance reminders.`,
+          `Dashboard: ${current.dashboardUrl}`,
+        ].join("\n"),
+      };
+    },
+  });
+
+  // A stranger who finds the bot gets one fixed line and no model call.
+  // The sticker code is what lets a chat through.
+  api.on(
+    "before_agent_reply",
+    (event: any, ctx: any) => {
+      if (ctx.agentId !== settings().helperAgentId || !ctx.sessionKey) return;
+      const device = store.findDeviceByCodeIn(event.cleanedBody);
+      if (device) {
+        bindScan(ctx.sessionKey, device, {
+          channel: ctx.channelId ?? ctx.channel,
+          senderId: ctx.senderId,
+          route: { channel: ctx.channelId ?? ctx.channel, to: ctx.chatId ?? ctx.senderId, accountId: ctx.accountId },
+        });
+        return;
+      }
+      if (!store.getBinding(ctx.sessionKey)) {
+        store.audit({ kind: "unbound_turned_away", sessionKey: ctx.sessionKey, detail: String(event.cleanedBody ?? "").slice(0, 80) });
+        return { handled: true, reply: { text: TURN_AWAY } };
+      }
+    },
+    { eligibleTriggers: ["user"] },
+  );
+
+  api.on("before_prompt_build", (event: any, ctx: any) => {
+    const current = settings();
+    if (ctx.agentId !== current.helperAgentId) {
+      if (ctx.agentId === "main") learnOwner(ctx);
+      return;
+    }
+    if (!ctx.sessionKey) return;
+    const said = String(event.currentUserMessage ?? event.prompt ?? "");
+
+    if (!store.getBinding(ctx.sessionKey)) {
+      const device = store.findDeviceByCodeIn(said);
+      if (device) {
+        bindScan(ctx.sessionKey, device, {
+          channel: ctx.channelId ?? ctx.channel,
+          senderId: ctx.senderId,
+          route: { channel: ctx.channelId ?? ctx.channel, to: ctx.chatId ?? ctx.senderId, accountId: ctx.accountId },
+        });
+      }
+    }
+    let binding = store.getBinding(ctx.sessionKey);
+    if (!binding) {
+      return { prependContext: "<sticky_context>\nNo device is linked to this chat. Ask them to scan a Sticky sticker. Do not help with anything else.\n</sticky_context>" };
+    }
+    // Later turns know the real chat id, which the first scan may not have had.
+    if (ctx.chatId && binding.to !== String(ctx.chatId)) {
+      binding = store.bind(ctx.sessionKey, binding.deviceId, binding.personKey, { channel: ctx.channelId ?? ctx.channel, to: String(ctx.chatId), accountId: ctx.accountId });
+    }
+    store.touchPerson(binding.personKey);
+
+    const signals = said.startsWith("[Sticky") ? [] : inspectInbound(said);
+    const urgent = signals.filter((signal) => signal.kind !== "secret_shared");
+    if (signals.length) store.audit({ kind: "tripwire", sessionKey: ctx.sessionKey, detail: signals.map((signal) => `${signal.kind}: ${signal.reason}`).join("; ") });
+    if (urgent.length) {
+      const last = lastAlert.get(ctx.sessionKey) ?? 0;
+      if (Date.now() - last > 10 * 60_000) {
+        lastAlert.set(ctx.sessionKey, Date.now());
+        const device = store.getDevice(binding.deviceId);
+        const person = store.read().people[binding.personKey];
+        void notifier.tellOwner(
+          [
+            `⚠️ Sticky: warning signs in ${person?.name ?? "a family member"}'s chat about "${device?.nickname ?? binding.deviceId}"`,
+            `Signs: ${urgent.map((signal) => signal.reason).join("; ")}`,
+            `They wrote: "${said.replace(/^\[[^\]]*\]\s*/, "").slice(0, 280)}"`,
+            "The helper is telling them the safe thing to do. Details follow if it escalates.",
+          ].join("\n"),
+        );
+      }
+    }
+
+    const scanned = freshScans.delete(ctx.sessionKey);
+    const device = store.getDevice(binding.deviceId);
+    const context = buildHelperContext(store, binding, signals);
+    return { prependContext: scanned && device ? `${context}\n${scanPrompt(device, false)}` : context };
+  });
+
+  // The helper's tool list is already cut down in config. This is the second
+  // lock: it holds even if someone widens the config by mistake.
+  api.on("before_tool_call", (event: any, ctx: any) => {
+    if (ctx.agentId !== settings().helperAgentId) return;
+    const name = bareToolName(String(event.toolName));
+    if ((HELPER_TOOLS as readonly string[]).includes(name) || ALWAYS_ALLOWED.has(name)) return;
+    store.audit({ kind: "tool_blocked", sessionKey: ctx.sessionKey, detail: name });
+    return { block: true, blockReason: "Sticky: the family helper may only search the manual, keep the case log and call the owner." };
+  });
+
+  api.on("message_sending", (event: any, ctx: any) => {
+    const current = settings();
+    let sessionKey: string | undefined = ctx.sessionKey;
+    if (!sessionKey) {
+      sessionKey = Object.values(store.read().bindings).find((binding) => binding.to && binding.to === String(event.to) && (!binding.channel || binding.channel === ctx.channelId))?.sessionKey;
+    }
+    if (agentFromSessionKey(sessionKey) !== current.helperAgentId) return;
+    const verdict = inspectOutbound(String(event.content ?? ""));
+    if (verdict.ok) return;
+    store.audit({ kind: "reply_replaced", sessionKey, detail: `${verdict.rule}: ${verdict.sentence.slice(0, 160)}` });
+    void notifier.tellOwner(`⚠️ Sticky stopped one of its own replies (${verdict.rule.replace(/_/g, " ")}). The person was told to wait for you. Please check in with them.`);
+    return { content: safeReplacement(current.ownerName) };
+  });
+}

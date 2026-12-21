@@ -1,0 +1,35 @@
+{
+  "nickname": "Printer in the study",
+  "kind": "printer",
+  "make": "BrightJet",
+  "model": "2100",
+  "location": "the study",
+  "forPerson": "Mum",
+  "notes": ["Home Wi-Fi has two names. The printer must use the one WITHOUT 5G in the name."],
+  "summary": "A small wireless inkjet printer with four front buttons: Power, Wi-Fi, Resume and an Ink light.",
+  "quickFacts": [
+    "Buttons left to right: Power (white ring), Wi-Fi (blue light), Resume (orange light), Ink light (drop symbol).",
+    "Paper jams are cleared from the rear access door at the back, never from the front.",
+    "It only works on 2.4 GHz Wi-Fi.",
+    "Phone app: BrightJet Home."
+  ],
+  "errorCodes": [
+    { "code": "Resume light blinking orange slowly", "meaning": "Paper tray empty or paper did not feed", "fix": "Load paper and press Resume", "page": 1 },
+    { "code": "Resume light blinking orange fast", "meaning": "Paper jam", "fix": "Switch off, open the rear access door at the back, pull the paper out gently towards you, close the door, switch on, press Resume", "page": 2 },
+    { "code": "Resume light steady orange", "meaning": "Rear door or ink cover is open", "fix": "Close it firmly until it clicks", "page": 1 },
+    { "code": "Wi-Fi light blinking blue fast", "meaning": "Cannot find the network or the Wi-Fi password is wrong", "fix": "Reconnect with the BrightJet Home app, choosing the 2.4 GHz network", "page": 3 },
+    { "code": "Ink light blinking", "meaning": "A cartridge is empty or not seated", "fix": "Open the ink cover, press the cartridge down until it clicks, close the cover", "page": 1 },
+    { "code": "E02", "meaning": "Paper size mismatch", "fix": "Load the right paper size or change the setting, then press Resume", "page": 2 },
+    { "code": "E05", "meaning": "Ink carriage blocked", "fix": "Switch off, open the ink cover, remove visible tape or paper scraps without tools, close, switch on", "page": 2 },
+    { "code": "E11", "meaning": "Wireless connection lost", "fix": "Move the printer closer to the router, then reconnect Wi-Fi", "page": 2 },
+    { "code": "E14", "meaning": "Wi-Fi password rejected", "fix": "Reconnect with the BrightJet Home app", "page": 2 },
+    { "code": "E21", "meaning": "Ink system needs attention", "fix": "Run the cleaning cycle once. If E21 returns, stop and contact service", "page": 2 },
+    { "code": "E30", "meaning": "Printer too hot", "fix": "Switch off for 30 minutes in a cool place, then switch on", "page": 2 },
+    { "code": "E40-E49", "meaning": "Internal hardware fault", "fix": "Switch off at the wall for one minute. If it returns, contact service", "page": 2 }
+  ],
+  "maintenance": [
+    { "task": "Print one colour page so the nozzles do not dry out", "everyDays": 14, "page": 3, "remind": "person" },
+    { "task": "Run the cleaning cycle (hold Resume for eight seconds)", "everyDays": 90, "page": 3, "remind": "person" },
+    { "task": "Wipe the paper rollers with a damp lint-free cloth", "everyDays": 180, "page": 3, "remind": "owner" }
+  ]
+}

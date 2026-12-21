@@ -1,0 +1,65 @@
+import type { InboundSignal } from "./guard";
+import type { Store } from "./store";
+import type { Binding, Device } from "./types";
+
+function describeDevice(device: Device): string {
+  const identity = [device.make, device.model].filter(Boolean).join(" ");
+  const lines = [`Device: ${device.nickname}${identity ? ` (${identity})` : ""}${device.location ? `, in ${device.location}` : ""}`];
+  if (device.profile?.summary) lines.push(`About it: ${device.profile.summary}`);
+  if (device.warrantyUntil) lines.push(`Warranty until: ${device.warrantyUntil}`);
+  if (device.profile?.quickFacts.length) lines.push(`Quick facts:\n${device.profile.quickFacts.map((fact) => `- ${fact}`).join("\n")}`);
+  if (device.notes.length) lines.push(`Notes from the owner (these beat the manual):\n${device.notes.map((note) => `- ${note}`).join("\n")}`);
+  const codes = device.profile?.errorCodes ?? [];
+  if (codes.length) {
+    lines.push(
+      `Error codes and light patterns from this device's manual:\n${codes
+        .slice(0, 60)
+        .map((entry) => `- ${entry.code}: ${entry.meaning}. Fix: ${entry.fix}${entry.page ? ` (manual p.${entry.page})` : ""}`)
+        .join("\n")}`,
+    );
+  }
+  lines.push(
+    device.manual
+      ? `The full manual is indexed (${device.manual.pages} pages). Use sticky_manual_search with English keywords for anything not listed above.`
+      : "No manual is indexed for this device. Say so if you are unsure, and escalate rather than guess.",
+  );
+  return lines.join("\n");
+}
+
+export function buildHelperContext(store: Store, binding: Binding, signals: InboundSignal[]): string {
+  const device = store.getDevice(binding.deviceId);
+  const owner = store.getOwner();
+  const person = store.read().people[binding.personKey];
+  const lines: string[] = ["<sticky_context>"];
+  lines.push(`Today: ${new Date().toDateString()}`);
+  lines.push(`Owner (the person you escalate to): ${owner?.name ?? "the owner"}`);
+  lines.push(`You are talking to: ${person?.name ?? device?.forPerson ?? "a family member (name not known yet)"}`);
+  if (device) lines.push(describeDevice(device));
+
+  const history = store.casesForDevice(binding.deviceId, 4).filter((c) => c.status === "resolved" && c.resolution);
+  if (history.length) {
+    lines.push(`What fixed this device before:\n${history.map((c) => `- ${c.openedAt.slice(0, 10)}: "${c.problem}" was fixed by: ${c.resolution}`).join("\n")}`);
+  }
+  const open = store.openCaseFor(binding.sessionKey);
+  if (open) {
+    lines.push(
+      `Open case ${open.id} (${open.status}): "${open.problem}"${open.steps.length ? `\nAlready tried:\n${open.steps.map((step) => `- ${step}`).join("\n")}` : ""}`,
+    );
+  }
+  if (signals.length) {
+    lines.push(
+      `WARNING SIGNS in their last message: ${signals.map((signal) => `${signal.kind} (${signal.reason})`).join("; ")}. ` +
+        `${owner?.name ?? "The owner"} has already been alerted automatically. Follow your safety rules first: tell them the one safe thing to do, then continue.`,
+    );
+  }
+  lines.push("</sticky_context>");
+  return lines.join("\n");
+}
+
+export function scanPrompt(device: Device, isRescan: boolean): string {
+  return (
+    `[Sticky] The person just scanned the sticker on "${device.nickname}"${isRescan ? " again" : ""}. ` +
+    `Greet them in one short, warm sentence that names the device, then ask what it is doing. ` +
+    `If you do not know their name yet, ask for it in the same message. Do not list features.`
+  );
+}

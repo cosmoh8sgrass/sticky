@@ -1,0 +1,38 @@
+{
+  "name": "openclaw-sticky",
+  "version": "0.1.0",
+  "description": "Sticky: a family IT helpdesk that lives on a QR sticker. An OpenClaw plugin.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "family",
+    "helpdesk",
+    "qr"
+  ],
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.1",
+      "minGatewayVersion": "2026.12.1"
+    }
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.12.1"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4",
+    "unpdf": "1.4.0"
+  },
+  "peerDependenciesMeta": {
+    "openclaw": {
+      "optional": true
+    }
+  }
+}

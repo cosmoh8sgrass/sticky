@@ -1,0 +1,58 @@
+{
+  "id": "sticky",
+  "name": "Sticky",
+  "description": "A family IT helpdesk that lives on a QR sticker. Scan the sticker on a device and a locked-down helper agent, which already knows that device's manual, walks you through the fix and calls the owner only when needed.",
+  "categories": ["other"],
+  "contracts": {
+    "tools": [
+      "sticky_manual_search",
+      "sticky_case",
+      "sticky_escalate",
+      "sticky_remember_name",
+      "sticky_adopt",
+      "sticky_manual_attach",
+      "sticky_manual_read",
+      "sticky_profile_set",
+      "sticky_note",
+      "sticky_overview",
+      "sticky_maintenance_done",
+      "sticky_followup",
+      "sticky_remind",
+      "sticky_relay"
+    ]
+  },
+  "activation": {
+    "onStartup": true
+  },
+  "cliCommands": [
+    {
+      "name": "sticky",
+      "description": "Sticky: the family IT desk that lives on a sticker",
+      "hasSubcommands": true
+    }
+  ],
+  "skills": ["./skills"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "ownerName": {
+        "type": "string",
+        "description": "What the family calls the owner. Used on stickers and in the helper's replies."
+      },
+      "helperAgentId": {
+        "type": "string",
+        "description": "Agent id of the locked-down family helper.",
+        "default": "helper"
+      },
+      "telegramBot": {
+        "type": "string",
+        "description": "Telegram bot username. Stickers then open https://t.me/<bot>?start=<code>."
+      },
+      "whatsappNumber": {
+        "type": "string",
+        "description": "WhatsApp number in international format. Stickers then open a wa.me link with the code prefilled."
+      }
+    }
+  }
+}
