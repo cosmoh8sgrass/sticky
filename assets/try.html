@@ -35,7 +35,7 @@
   .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #1d1b16; display: grid; place-items: center; font-weight: 800; }
   .chat-head b { display: block; font-size: 15px; line-height: 1.15; }
   .chat-head span { font-size: 12px; color: var(--muted); }
-  .messages { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 12px 6px; display: flex; flex-direction: column; gap: 7px; scroll-behavior: smooth; }
+  .messages { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 12px 6px; display: flex; flex-direction: column; gap: 7px; }
   .hint { margin: auto; text-align: center; color: var(--muted); font-size: 13.5px; padding: 0 22px; }
   .msg { max-width: 84%; padding: 8px 11px 6px; border-radius: 16px; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; position: relative; animation: pop 0.18s ease-out; }
   @keyframes pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -189,6 +189,30 @@
     return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
 
+  // Whether each phone is following its newest message. Only the reader's own
+  // scrolling changes it: the browser also fires scroll events when it moves
+  // the view itself (a resize, a zoom, a photo loading), and those must not
+  // count as the reader walking away from the newest message.
+  var following = {};
+  var readerAt = {};
+  ["family-messages", "owner-messages"].forEach(function (boxId) {
+    following[boxId] = true;
+    var box = document.getElementById(boxId);
+    ["wheel", "touchmove", "pointerdown"].forEach(function (type) {
+      box.addEventListener(type, function () { readerAt[boxId] = Date.now(); }, { passive: true });
+    });
+    box.addEventListener("scroll", function () {
+      if (Date.now() - (readerAt[boxId] || 0) > 3000) return;
+      readerAt[boxId] = Date.now();
+      following[boxId] = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    });
+  });
+  window.addEventListener("keydown", function () { Object.keys(following).forEach(function (boxId) { readerAt[boxId] = Date.now(); }); });
+  function follow(boxId) {
+    var box = document.getElementById(boxId);
+    if (following[boxId]) box.scrollTop = box.scrollHeight;
+  }
+
   function renderChat(boxId, chat, hint) {
     var box = document.getElementById(boxId);
     var messages = chat ? chat.messages : [];
@@ -199,7 +223,6 @@
     var key = JSON.stringify([chatId, messages, typing]);
     if (rendered[boxId] === key) return;
     rendered[boxId] = key;
-    var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
     box.textContent = "";
     if (!messages.length && !typing) { box.appendChild(el("div", "hint", hint)); return; }
     messages.forEach(function (message) {
@@ -210,6 +233,7 @@
         var img = document.createElement("img");
         img.src = "/sticky/sim/photo/" + encodeURIComponent(message.photo) + "?t=" + encodeURIComponent(T);
         img.alt = "photo";
+        img.addEventListener("load", function () { follow(boxId); });
         bubble.appendChild(img);
       }
       fillText(bubble, message);
@@ -218,7 +242,7 @@
       box.appendChild(bubble);
     });
     if (typing) { var dots = el("div", "typing"); dots.appendChild(el("i")); dots.appendChild(el("i")); dots.appendChild(el("i")); box.appendChild(dots); }
-    if (nearBottom) box.scrollTop = box.scrollHeight;
+    follow(boxId);
   }
 
   var KIND_TITLE = { tool: "Tool call", tripwire: "Warning sign caught", scan: "Sticker scanned", turned_away: "Stranger turned away (no model call)", blocked: "Tool call blocked", replaced: "Reply replaced", escalation: "Escalated", alert: "Owner alerted", nudge: "Sticky spoke first" };
@@ -262,6 +286,7 @@
 
   function say(who, text, photo) {
     waiting[who.id] = Date.now();
+    following[who.id === OWNER.id ? "owner-messages" : "family-messages"] = true;
     return fetch("/sticky/sim/send?t=" + encodeURIComponent(T), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -279,6 +304,8 @@
       renderChat("owner-messages", byId[OWNER.id], "This is where Sticky reports to you. Say hello, or adopt a device.");
       renderFeed(state.activity || []);
       renderTray(state.devices || []);
+      // Heights can still change after a render (the tray, a resize, a zoom).
+      Object.keys(following).forEach(follow);
     }).catch(function () {});
   }
 
@@ -291,6 +318,7 @@
       seg.querySelectorAll("button").forEach(function (other) { other.className = other === button ? "on" : ""; });
       document.getElementById("family-title").textContent = entry.title;
       rendered["family-messages"] = null;
+      following["family-messages"] = true;
       refresh();
     });
     seg.appendChild(button);

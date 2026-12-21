@@ -1,3 +1,4 @@
+import { clip } from "./activity.ts";
 import { fetchManual, outlineManual, searchManual } from "./manual.ts";
 import type { Notifier } from "./notify.ts";
 import { addDays, nowIso, type Store } from "./store.ts";
@@ -202,7 +203,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         const person = store.read().people[binding.personKey];
         const owner = settings().ownerName;
         const c = store.upsertCase(binding, (found) => {
-          if (!found.problem) found.problem = String(params.summary).slice(0, 160);
+          if (!found.problem) found.problem = clip(params.summary, 160);
           found.status = "escalated";
           found.escalation = { reason: params.reason, urgency: params.urgency, summary: String(params.summary), at: nowIso(), delivered: false };
         });
@@ -222,7 +223,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         store.patchCase(c.id, (found) => {
           if (found.escalation) found.escalation.delivered = delivered;
         });
-        store.audit({ kind: "escalation", sessionKey: binding.sessionKey, detail: `${params.reason}/${params.urgency}: ${String(params.summary).slice(0, 200)}` });
+        store.audit({ kind: "escalation", sessionKey: binding.sessionKey, detail: `${params.reason}/${params.urgency}: ${clip(params.summary, 200)}` });
         return text(
           delivered
             ? `${owner} has been told just now. Tell the person that ${owner} knows and will get in touch, and what to do (or not do) until then.`

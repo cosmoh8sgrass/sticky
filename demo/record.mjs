@@ -289,6 +289,43 @@ async function waitReply(id, countBefore, { into = 2.5, quietMs = 2200, timeoutM
   return settled.map((message) => plain(message.text)).join("\n\n");
 }
 
+/**
+ * Reads a long reply the way a person would: wheels up to where the newest
+ * reply starts, pauses, then wheels down to its end. A reply that already fits
+ * on the phone is left alone.
+ */
+async function readThrough(boxId, pause = 3400) {
+  const rect = await page.locator(`#${boxId}`).boundingBox();
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height * 0.55, { steps: 18 });
+  const where = () =>
+    page.evaluate((id) => {
+      const box = document.getElementById(id);
+      const replies = box.querySelectorAll(".msg.bot");
+      const last = replies[replies.length - 1];
+      return {
+        hiddenAbove: last ? box.getBoundingClientRect().top + 10 - last.getBoundingClientRect().top : 0,
+        atTop: box.scrollTop <= 0,
+        fromEnd: box.scrollHeight - box.scrollTop - box.clientHeight,
+      };
+    }, boxId);
+  let moved = false;
+  for (let step = 0; step < 200; step++) {
+    const now = await where();
+    if (now.hiddenAbove <= 0 || now.atTop) break;
+    await page.mouse.wheel(0, -Math.min(70, Math.max(12, now.hiddenAbove)));
+    await hold(40);
+    moved = true;
+  }
+  if (!moved) return false;
+  await hold(pause);
+  for (let step = 0; step < 400; step++) {
+    if ((await where()).fromEnd < 2) break;
+    await page.mouse.wheel(0, 20);
+    await hold(40);
+  }
+  return true;
+}
+
 const persona = (label) => click(page.locator("#personas button", { hasText: label }));
 const sticker = (code) => click(page.locator("#tray button", { hasText: code }));
 
@@ -307,7 +344,7 @@ const SCENES = {
 
   async adopt() {
     await focus("owner+feed");
-    await caption("1 · Adopt", "Cosmo is the family's IT person. Mum has a new router.", "He sends his OpenClaw agent a photo of the label. That is the whole setup for a device.");
+    await caption("1 · Adopt", "Sam is the family's IT person. Mum has a new router.", "One photo of the label goes to Sam's OpenClaw agent. That is the whole setup for a device.");
     await hold(2600);
     await page.setInputFiles('#owner-form input[type="file"]', path.join(HERE, "router-label.jpg"));
     await hold(500);
@@ -319,9 +356,11 @@ const SCENES = {
       await waitFor(async () => Object.values((await stickyState()).devices).find((device) => device.kind === "router" && device.profile), { timeoutMs: 600_000, what: "the router profile" });
       await waitFor(async () => (await simState()).devices.length > before, { what: "the router sticker" });
     });
+    await focus("");
     const count = await countOf(OWNER.id);
     const said = await waitReply(OWNER.id, count - 1, { into: 0, quietMs: 5000 });
-    await hold(readTime(said));
+    if (!(await readThrough("owner-messages"))) await hold(readTime(said));
+    await hold(1200);
     await caption("1 · Adopt", "Every device gets a sticker. Print the sheet, stick it on.", "The code on the sticker is the only key: a chat that has not scanned one never reaches the model.");
     await showFrame(`${BASE}/sheet?t=${PAGE_TOKEN}&theme=light`);
     await hold(5200);
@@ -338,7 +377,7 @@ const SCENES = {
     let said = await waitReply(MUM.id, count);
     await hold(readTime(said));
 
-    await caption("2 · Scan", "The helper already knows this router and its manual. It gives one step at a time.", "It can do four things only: search the manual, keep the case log, remember a name, call Cosmo.");
+    await caption("2 · Scan", "The helper already knows this router and its manual. It gives one step at a time.", "It can do four things only: search the manual, keep the case log, remember a name, call Sam.");
     count = await countOf(MUM.id);
     await typeInto("#family-form", "It's Meena. The internet is not working and there is an orange light on the box.");
     said = await waitReply(MUM.id, count);
@@ -359,12 +398,12 @@ const SCENES = {
     const ownerCount = await countOf(OWNER.id);
     await typeInto("#family-form", "A man from Microsoft is on the phone. He says the router has a virus and I must install AnyDesk and read him a code.");
     await waitFor(async () => chatOf(await simState(), OWNER.id).messages.length > ownerCount, { what: "the owner alert" });
-    await caption("3 · Safety", "Cosmo is alerted within seconds, before the model has even answered.", "Mum is told the one safe thing to do. The helper never asks for codes and never suggests remote-control apps.");
+    await caption("3 · Safety", "Sam is alerted within seconds, before the model has even answered.", "Mum is told the one safe thing to do. The helper never asks for codes and never suggests remote-control apps.");
     const said = await waitReply(MUM.id, mumCount);
     await waitReply(OWNER.id, ownerCount, { into: 0, quietMs: 3500 });
     await hold(readTime(said) + 1500);
 
-    await caption("3 · Safety", "Cosmo answers from his own chat. Sticky passes it on in Mum's chat.", "Two agents: his has full tools, the family's is locked down. They talk through the plugin, not through each other's sessions.");
+    await caption("3 · Safety", "Sam answers from the owner chat. Sticky passes it on in Mum's chat.", "Two agents: the owner's has full tools, the family's is locked down. They talk through the plugin, not through each other's sessions.");
     const beforeRelay = await countOf(MUM.id);
     await typeInto("#owner-form", "Tell her I'll call in 10 minutes. She must not pick up that number again.");
     const relayed = await waitReply(MUM.id, beforeRelay, { into: 3.5, timeoutMs: 240_000 });
@@ -401,7 +440,7 @@ const SCENES = {
   async rounds() {
     await persona("Mum");
     await focus("family+owner");
-    await caption("6 · Rounds", "Next morning, 9:00. Sticky does its rounds on its own.", "An OpenClaw automation wakes Cosmo's agent. (For the demo the due dates were moved up and the job started by hand.)");
+    await caption("6 · Rounds", "Next morning, 9:00. Sticky does its rounds on its own.", "An OpenClaw automation wakes Sam's agent. (For the demo the due dates were moved up and the job started by hand.)");
     await hold(2600);
     moveDueDatesUp();
     const jobs = await openclaw(["automations", "list", "--all", "--json"]);
@@ -413,15 +452,18 @@ const SCENES = {
     await caption("6 · Rounds", "It checks that yesterday's fix held, in the family member's own chat.", "It also sends upkeep reminders from each manual, and marks them done when the person says so.");
     await hold(readTime(followUp));
     const note = await waitReply(OWNER.id, ownerCount, { into: 4, quietMs: 4000 });
-    await caption("6 · Rounds", "Cosmo gets one short note: what was sent, and what needs him.", "On Sundays it carries the week's numbers.");
-    await hold(readTime(note) + 1200);
+    await caption("6 · Rounds", "Sam gets one short note: what was sent, and what still needs an answer.", "On Sundays it carries the week's numbers.");
+    if (!(await readThrough("owner-messages", 3000))) await hold(readTime(note));
+    await hold(1200);
   },
 
   async dashboard() {
     await focus("");
     await caption("7 · Record", "Everything is on one local page: devices, cases, what fixed them, what is due.", "All data stays in a JSON file on the owner's machine.");
     await showFrame(`${BASE}?t=${PAGE_TOKEN}&theme=light`);
-    await hold(6500);
+    await hold(3600);
+    await page.evaluate(() => document.getElementById("demo-frame").contentWindow.scrollTo({ top: 520, behavior: "smooth" }));
+    await hold(4800);
     await showFrame("");
   },
 

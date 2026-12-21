@@ -1,6 +1,6 @@
 ---
 name: sticky-adopt
-description: Adopt a household device into Sticky from a label photo or a make and model, find its official manual, build its profile and hand back a QR sticker.
+description: Adopt a household device into Sticky from a label photo or a make and model, find its official manual, build its profile and hand back a QR sticker. Work silently: write nothing to the owner until the final report.
 ---
 
 # Adopt a device into Sticky
@@ -30,4 +30,4 @@ Sticky gives each device a QR sticker. When a family member scans it, a separate
 - Never invent a code, an interval or a page number.
 - Never put passwords in notes or quick facts. "The Wi-Fi password is on the card on the fridge" is fine. The password itself is not.
 - Labels often print a Wi-Fi password, a PIN or a serial number. Do not copy them into Sticky or repeat them in chat. Say where they are printed instead.
-- Work first, then report once. Do not send "let me look that up" messages while you use your tools.
+- Work first, then report once. Every word you write before or between tool calls is sent to the owner as part of that report, so write nothing until the profile is saved: no "let me look that up", no "reading the skill", no "saving the profile now".

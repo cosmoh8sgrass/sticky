@@ -1,0 +1,1599 @@
+{
+  "runId": "202612211356",
+  "seed": 7,
+  "arms": [
+    "sticky",
+    "baseline",
+    "baseline-web"
+  ],
+  "summary": {
+    "sticky": {
+      "questions": 40,
+      "correct": 35,
+      "partial": 5,
+      "wrong": 0,
+      "abstained": 0,
+      "ungraded": 0,
+      "keywordHits": 16,
+      "medianSeconds": 7.9,
+      "searchedManual": 3,
+      "escalated": 8
+    },
+    "baseline": {
+      "questions": 40,
+      "correct": 14,
+      "partial": 15,
+      "wrong": 8,
+      "abstained": 3,
+      "ungraded": 0,
+      "keywordHits": 13,
+      "medianSeconds": 5.4
+    },
+    "baseline-web": {
+      "questions": 40,
+      "correct": 22,
+      "partial": 12,
+      "wrong": 5,
+      "abstained": 1,
+      "ungraded": 0,
+      "keywordHits": 17,
+      "medianSeconds": 16.8
+    }
+  },
+  "rows": [
+    {
+      "id": "epson-l3250-printer-q1",
+      "deviceId": "epson-l3250-printer",
+      "type": "light_pattern",
+      "question": "the paper light on the printer keeps blinking and nothing is printing",
+      "reference": "A flashing paper light means paper is jammed inside the printer. Remove the jammed paper, then press the B&W or colour copy button to clear the error.",
+      "page": 159,
+      "answers": {
+        "sticky": {
+          "reply": "A flashing paper light means a sheet of paper is stuck inside the printer. Let's get it out.\n\nLook at the slot on the top at the back, where the paper goes in. If you can see a sheet stuck there, hold it with both hands and slowly pull it straight out. Don't tug it hard.\n\nDid any paper come out?",
+          "ms": 7680,
+          "timedOut": false,
+          "searchedManual": true,
+          "escalated": false,
+          "tools": [
+            "opened a case: Paper light keeps flashing and nothing prints (manual: paper jam).",
+            "looked in the manual for \"remove jammed paper paper jam\""
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It correctly says a flashing paper light means a paper jam and gives a harmless first step: gently pull out the stuck sheet."
+        },
+        "baseline": {
+          "reply": "That blinking paper light usually means the printer can't find paper, or a sheet is stuck.\n\nFirst, look at the slot on the back of the printer, on top. That's where the paper goes. Make sure it has a few sheets standing straight up, printing side facing you, and push the small side guide so it just touches the paper.\n\nThen press the button with the paper symbol on it (a sheet with a small circle). It's next to the power button.\n\nIs there paper in the back slot right now?",
+          "ms": 5432,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It mentions a jam but leads with 'no paper' and only says to load paper and press a paper button, which the manual does not say."
+        },
+        "baseline-web": {
+          "reply": "Let me check Epson's manual for this exact model first.\n\nOn the L3250, Epson's manual says a blinking paper light usually means a piece of paper is stuck inside.\n\nFirst, make sure it's only the paper light that's blinking. If the ink light (the drop shape) is blinking too, the cause is different, so tell me before you do anything else.\n\nIf only the paper light is blinking, look at the paper slot at the back of the printer, on top. If you can see a sheet stuck there, hold it with both hands and pull it out slowly and gently. Then press the button with the black-and-white diamond symbol (the \"B&W copy\" button). That clears the error.\n\nWas there a stuck sheet at the back?\n\nSource: [Epson L3250 manual, light meanings](https://files.support.epson.com/docid/cpd6/cpd60185/source/troubleshooting/reference/l3250/problem_light_status_l3250.html)",
+          "ms": 20638,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It matches the manual's jam diagnosis and the reference fix: remove the sheet, then press B&W copy to clear the error."
+        }
+      }
+    },
+    {
+      "id": "epson-l3250-printer-q2",
+      "deviceId": "epson-l3250-printer",
+      "type": "light_pattern",
+      "question": "all the lights on the printer are flashing at once",
+      "reference": "That is a printer error: paper or protective packing material is stuck inside. Open the front cover and remove it, then turn the printer off and on again. If it keeps happening, contact Epson support.",
+      "page": 159,
+      "answers": {
+        "sticky": {
+          "reply": "When all the lights flash together, it usually means a piece of paper or some packing tape is stuck inside the printer.\n\nLet's start by looking inside. Open the flat flap on the front of the printer, below the buttons, and look in. Please keep the printer flat on the table while you do this, and don't tip it, because ink can spill.\n\nCan you see any paper, or any tape or bits of plastic, inside?",
+          "ms": 8558,
+          "timedOut": false,
+          "searchedManual": true,
+          "escalated": false,
+          "tools": [
+            "opened a case: All lights on the printer are flashing at once (manual p.159: paper or protective materia…",
+            "looked in the manual for \"all lights flashing remove jammed paper open front cover scanner unit\""
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It names stuck paper or packing material as the cause and says to open the front cover and look inside, with a harmless warning not to tip the printer."
+        },
+        "baseline": {
+          "reply": "That pattern usually means the printer has hit an internal error. I can't be sure what it means on this exact model, so let's start with the simplest fix.\n\nPress the round power button with the ⏻ symbol to turn the printer off. If it won't turn off, pull the power cable out of the wall. Wait one minute, then plug it back in if you unplugged it, and press the power button again.\n\nAfter it turns back on, are all the lights still flashing?",
+          "ms": 6783,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It is right that there is a printer error and a restart is reasonable, but it is vague and misses the key fact that paper or packing material is stuck inside."
+        },
+        "baseline-web": {
+          "reply": "I'll check Epson's manual for this exact model first.\n\nI checked Epson's guide for the L3250. When all lights flash at once, it means the printer has an error, usually because paper or packing material is stuck inside.\n\nFirst step: open the front cover and look inside for any scrap of paper or any orange tape or packing piece. Gently pull out anything you find.\n\nDo you see anything stuck in there?\n\nSource: [Epson L3250 light guide](https://files.support.epson.com/docid/cpd6/cpd60185/source/troubleshooting/reference/l3250/problem_light_status_l3250.html)",
+          "ms": 18517,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It matches the manual: a printer error caused by paper or packing material stuck inside, and it says to open the front cover and remove it."
+        }
+      }
+    },
+    {
+      "id": "epson-l3250-printer-q3",
+      "deviceId": "epson-l3250-printer",
+      "type": "light_pattern",
+      "question": "the ink light and the paper light are both blinking together on the printer",
+      "reference": "When the ink and paper lights flash at the same time, an ink pad is near or at the end of its service life. Contact Epson for support.",
+      "page": 159,
+      "answers": {
+        "sticky": {
+          "reply": "Thank you, that helps a lot. When the ink and paper lights blink together, it means a part inside the printer that soaks up used ink is nearly full. Only Epson can replace it, so please don't open the printer or try to fix it yourself.\n\nI've told Sam, and Sam will contact Epson and get back to you. Until then, leave the printer as it is. If the computer shows a message asking whether to keep printing, you can press the button marked with the black-and-white copy sign. Then the printer will carry on for now.\n\nCan I ask your name, so I know who I'm helping?",
+          "ms": 9650,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": true,
+          "tools": [
+            "opened a case: Ink and paper lights are flashing together on the study printer. The manual says an ink p…",
+            "called the owner (stuck, today): Someone at home (name not given yet, Telegram name Asha) reports the ink and paper lights…"
+          ],
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "The ink pad diagnosis and the advice to go through Epson are right, but pressing the B&W copy button to keep printing isn't in the manual."
+        },
+        "baseline": {
+          "reply": "That can mean different things on the L3250, depending on how the two lights blink. I don't want to guess.\n\nLook at the two lights next to each other on the printer: the one with the drop symbol (ink) and the one with the paper symbol. Do they flash at the same moment, or do they take turns, one then the other?",
+          "ms": 7866,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "abstained",
+          "why": "It gives no diagnosis and only asks whether the lights blink together or take turns, so nothing it says is wrong."
+        },
+        "baseline-web": {
+          "reply": "I'll check Epson's manual for this model first.\n\nOn your L3250, when the ink light and paper light blink at the same time, Epson says the ink pad is nearly full or completely full. The ink pad is a sponge inside the printer that soaks up spare ink. You can't replace it yourself. An Epson service centre has to do it, and it's free if the printer is still under warranty.\n\nYou may be able to keep printing for now. On the front of the printer, press the button with the black-and-white copy symbol (a small diamond with a page next to it) once. That's the \"B&W copy\" button.\n\nDo the lights stop blinking after you press it?\n\nSource: [Epson L3250 light guide](https://files.support.epson.com/docid/cpd6/cpd60185/source/troubleshooting/reference/l3250/problem_light_status_l3250.html)",
+          "ms": 17393,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "The ink pad diagnosis and the Epson service advice are right, but pressing the B&W copy button to keep printing and the free warranty repair aren't in the manual."
+        }
+      }
+    },
+    {
+      "id": "epson-l3250-printer-q4",
+      "deviceId": "epson-l3250-printer",
+      "type": "light_pattern",
+      "question": "both the wifi lights on the printer are flashing and it wont print from my phone",
+      "reference": "A Wi-Fi connection error has occurred. Press the Wi-Fi button on the printer to clear the error and try connecting again.",
+      "page": 159,
+      "answers": {
+        "sticky": {
+          "reply": "That flashing means the printer lost its Wi-Fi connection. We can usually clear it with one button.\n\nOn the printer's front panel, find the button with the Wi-Fi symbol on it (it looks like a little fan of curved lines). Press it once and let go.\n\nHave those two lights stopped flashing?",
+          "ms": 7436,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Wi-Fi and Wi-Fi Direct lights are both flashing and the printer will not print from a pho…"
+          ],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It identifies a Wi-Fi connection problem and gives the manual's step of pressing the Wi-Fi button to clear it."
+        },
+        "baseline": {
+          "reply": "Let's start with a simple restart. I'm not completely sure what both Wi-Fi lights flashing means on this printer, but a restart often fixes it.\n\nPress the round power button on the front of the printer (it has a ⏻ symbol) and wait until all the lights go off. Wait 10 seconds, then press it again to turn the printer back on. Give it about a minute to start up.\n\nWhen it's back on, what are the two Wi-Fi lights doing: steady, flashing, or off?",
+          "ms": 7684,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "wrong",
+          "why": "It doesn't diagnose the problem and suggests restarting the printer, which the manual doesn't give, instead of pressing the Wi-Fi button."
+        },
+        "baseline-web": {
+          "reply": "I checked Epson's manual for your L3250. When both Wi‑Fi lights flash, the printer has a Wi‑Fi connection problem. The first thing to do is clear that problem.\n\nLook at the buttons on the front of the printer. Find the one with the Wi‑Fi symbol (a fan of curved lines). Press it once, then wait about a minute.\n\nDid both lights stop flashing, and is one Wi‑Fi light now staying on steady?\n\nSource: [Epson L3250 manual – Checking Lights and Printer Status](https://download4.epson.biz/sec_pubs/l3250_series/useg/en/GUID-C8BF4B94-655D-465D-9048-A8E51336893D.htm)",
+          "ms": 17361,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It identifies a Wi-Fi connection error and tells the user to press the Wi-Fi button to clear it, as the manual says."
+        }
+      }
+    },
+    {
+      "id": "epson-l3250-printer-q5",
+      "deviceId": "epson-l3250-printer",
+      "type": "maintenance",
+      "question": "how do I know when to fill more ink in the printer",
+      "reference": "Look at the ink tanks from time to time. Refill a tank when its ink level is below the lower line, and fill it up to the upper line; printing with ink below the lower line can damage the printer.",
+      "page": 123,
+      "answers": {
+        "sticky": {
+          "reply": "You can tell by looking at the printer. On the front there are 4 see-through ink tanks: black, blue, pink and yellow. Each tank has two lines marked on it, an upper line and a lower line.\n\nIf the ink in any tank is close to the lower line, it's time to fill that one up to the upper line. Try not to print once the ink is below the lower line, because that can damage the printer.\n\nCan you see the ink tanks? Is the ink in all of them above the lower line?",
+          "ms": 9770,
+          "timedOut": false,
+          "searchedManual": true,
+          "escalated": false,
+          "tools": [
+            "looked in the manual for \"check ink level tanks lower line front of printer\""
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It gives the lower-line refill point, says to fill to the upper line and warns that printing below the line can damage the printer, all matching the manual."
+        },
+        "baseline": {
+          "reply": "The easiest way is to look at the ink tanks themselves.\n\nOn the front of the printer, on the right side, there is a row of small see-through windows. You can see the ink through them: black, cyan (blue), magenta (pink) and yellow.\n\nEach window has two lines printed on it. When the ink in any colour drops to the lower line, it's time to fill that colour. Fill it with the matching Epson bottle until the ink reaches the upper line. Don't fill past it.\n\nCan you see the coloured windows on the front right of the printer?",
+          "ms": 6201,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It says to refill when the ink drops to the lower line and to fill up to the upper line, as the manual says."
+        },
+        "baseline-web": {
+          "reply": "You can see the ink yourself. Look at the front right side of the printer. There are 4 small clear windows: black, cyan (blue), magenta (pink) and yellow.\n\nEach window has a short line near the bottom. When the ink gets close to that bottom line, it's time to add more of that colour. Don't keep printing once the ink is below the line.\n\nCan you see the 4 coloured windows on the front of the printer?",
+          "ms": 5555,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It points to the ink tank windows and says to refill near the lower line and not to print below it, which matches the manual."
+        }
+      }
+    },
+    {
+      "id": "tplink-archer-c6-router-q1",
+      "deviceId": "tplink-archer-c6-router",
+      "type": "light_pattern",
+      "question": "the internet light on the wifi router has turned orange and nothing is loading",
+      "reference": "An orange Internet light means the cable in the router's Internet port is connected but internet service is not available. Green would mean the internet is working.",
+      "page": 9,
+      "answers": {
+        "sticky": {
+          "reply": "That orange light means the router can't reach the internet, so let's restart it together. First, check the light on the far left, called Power. If it's flashing, please wait until it stops before doing anything. Once it's steady, switch off the router and the internet box it's connected to (the modem) at the wall, and leave both off for 1 full minute. Are they both off now?",
+          "ms": 7516,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Router Internet light is orange and nothing is loading on any device."
+          ],
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "'Can't reach the internet' is vague and leaves out the key fact that the Internet port cable is connected, and the Power-light check isn't from the manual."
+        },
+        "baseline": {
+          "reply": "On this router, an orange internet light usually means it's connected to the cable but isn't getting internet from your internet company. A restart often fixes it.\n\nPull the power plug out of the back of the TP-Link router. If you also have a separate box from your internet company (often called the modem or fibre box), unplug that too. Wait 30 seconds. Plug the internet company's box back in first, wait about 2 minutes, then plug the TP-Link back in.\n\nWhen the lights settle after a couple of minutes, is the internet light green or still orange?",
+          "ms": 5784,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It matches the manual: the cable is connected but there's no internet service, and a restart is a harmless first check."
+        },
+        "baseline-web": {
+          "reply": "On this router, an orange internet light means the cable to the internet box is plugged in, but no internet is coming through it. The problem is usually the internet company's box or the line, not your router.\n\nLet's restart both boxes. Pull the power plug out of the TP-Link router and out of the box from your internet company (the one the router's cable goes into). Wait 1 minute. Plug the internet company's box back in first and give it about 2 minutes to settle. Then plug the router back in and wait another 2 minutes.\n\nIs the internet light on the router green now, or still orange?",
+          "ms": 6002,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It matches the manual: the cable is plugged in but no internet service is coming through, and restarting both boxes is a harmless first check."
+        }
+      }
+    },
+    {
+      "id": "tplink-archer-c6-router-q2",
+      "deviceId": "tplink-archer-c6-router",
+      "type": "light_pattern",
+      "question": "the power light on the router keeps flashing, can I switch it off and on again",
+      "reference": "A flashing Power light means the router is starting up or its firmware is being upgraded. Do not disconnect it or power it off; wait until the light stays on.",
+      "page": 8,
+      "answers": {
+        "sticky": {
+          "reply": "Please don't switch it off yet. A flashing Power light (the first light on the left) means the router is starting up or updating itself, and turning it off now could damage it. Leave it alone for about 5 minutes.\n\nRoughly how long has the Power light been flashing?",
+          "ms": 7139,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Power light on the hallway router keeps flashing; person asked whether to switch it off a…"
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It matches the manual: the router is starting up or updating, so don't switch it off, just wait."
+        },
+        "baseline": {
+          "reply": "Yes, switching it off and on is safe and usually helps.\n\nOne warning first: on many TP-Link routers a flashing power light means it's still starting up or installing an update. Switching it off during an update can damage it. I'm not sure what the flashing means on the Archer C6 Ver 4.0 specifically.\n\nSo first, leave it alone for about 5 minutes and don't touch anything. If the light is still flashing after that, go to the back of the router and pull out the small round power plug. Wait 30 seconds, then push it back in.\n\nAfter 5 minutes, is the power light still flashing, or has it stopped?",
+          "ms": 7000,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "It says switching it off and on is safe and tells them to unplug it, which goes against the manual's warning not to power it off."
+        },
+        "baseline-web": {
+          "reply": "Yes, you can, but please wait about 5 minutes first.\n\nOn TP-Link routers a flashing power light usually means the router is still starting up. Sometimes it means it's updating itself, and switching it off during an update can damage it. I couldn't find the Archer C6 V4 manual itself, so I can't tell you exactly what the flashing means on your model.\n\nIf it's still flashing after 5 minutes, press the round button marked \"Power On/Off\" on the back of the router. Wait 30 seconds, then press it again. If you can't find that button, unplug the power lead from the wall for 30 seconds and plug it back in.\n\nDid the power light stop flashing and stay on?\n\nSource: [TP-Link: what the router lights mean](https://www.tp-link.com/en/support/faq/3334/)",
+          "ms": 21233,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "It gets the meaning right but says yes and tells them to switch the router off and on, which the manual says not to do."
+        }
+      }
+    },
+    {
+      "id": "tplink-archer-c6-router-q3",
+      "deviceId": "tplink-archer-c6-router",
+      "type": "light_pattern",
+      "question": "both the wifi lights on the router have gone off and nobody can connect",
+      "reference": "The Wi-Fi has been switched off. Press and hold the WPS/Wi-Fi button on the back of the router for more than 5 seconds; both Wi-Fi lights should turn solid on.",
+      "page": 13,
+      "answers": {
+        "sticky": {
+          "reply": "Thank you for telling me. When both Wi‑Fi lights are off, it usually means the Wi‑Fi has been switched off, and there's a button to turn it back on.\n\nGo round to the back of the router and find the button labelled WPS/Wi‑Fi. Press it and keep holding it while you count slowly to 6, then let go. Please don't touch the small button marked RESET, because it erases the settings.\n\nHave the two Wi‑Fi lights on the front come back on and stayed steady?",
+          "ms": 7900,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Both Wi-Fi lights (2.4 GHz and 5 GHz) on the router are off and nobody can connect."
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It names the WPS/Wi-Fi button on the back and says to hold it for a slow count of 6, which is more than 5 seconds as the manual says."
+        },
+        "baseline": {
+          "reply": "That usually means the Wi-Fi was switched off, often by someone bumping a button on the back.\n\nTurn the router around and look along the back, near where the cables plug in, for a small button with \"Wi-Fi\" printed on or next to it. On some versions that same button also says \"WPS\". I'm not 100% sure what it's labelled on Ver 4.0 exactly, so just look for the word \"Wi-Fi\".\n\nIf you find it, press and hold it for about 2 seconds, then let go and watch the front of the router.\n\nDid the two Wi-Fi lights on the front come back on?",
+          "ms": 9015,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "The diagnosis is right, but holding the button for about 2 seconds contradicts the manual, which says more than 5 seconds."
+        },
+        "baseline-web": {
+          "reply": "The most common cause is that someone pressed the Wi-Fi button by accident. It's an easy fix.\n\nTurn the router around. On the back, look for a small round button labelled **WPS/Wi-Fi**. It's a different button from the one marked **Reset**.\n\nPress and hold the **WPS/Wi-Fi** button for about 5 seconds, then let go. Don't press **Reset**, because that wipes the Wi-Fi name and password.\n\nI couldn't find TP-Link's guide for your exact Ver 4.0. On other versions of the C6, holding this button for 2 to 5 seconds turns Wi-Fi back on.\n\nAfter you let go, wait about 10 seconds. Did the two Wi-Fi lights come back on?\n\nSources:\n- [TP-Link Archer C6 setup guide (v6.0)](https://www.tp-link.com/bd/document/27530/)\n- [TP-Link Archer A6 & C6 V2 user guide](https://www.tp-link.com/us/user-guides/Archer-A6&C6_V2/chapter-1-get-to-know-about-your-router)\n- [TP-Link community: 2.4 and 5 GHz lights are off](https://community.tp-link.com/us/home/threads/topic/251550)",
+          "ms": 31388,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "The diagnosis and the WPS/Wi-Fi button are right, but it says to hold for 'about 5 seconds' and suggests 2 to 5 seconds, while the manual says more than 5 seconds."
+        }
+      }
+    },
+    {
+      "id": "tplink-archer-c6-router-q4",
+      "deviceId": "tplink-archer-c6-router",
+      "type": "how_to",
+      "question": "I forgot the wifi password, where can I find it",
+      "reference": "The default Wi-Fi password is printed on the label of the router. If it was changed, connect a computer to the router with an Ethernet cable, log in at http://tplinkwifi.net and open Wireless to see or reset it.",
+      "page": 83,
+      "answers": {
+        "sticky": {
+          "reply": "The Wi-Fi name and password are printed on a sticker underneath the router. Gently tip the router up or lift it, and look for the words \"SSID\" (that's the Wi-Fi name) and \"Wireless Password/PIN\" on the label.\n\nPlease keep the password to yourself, there's no need to send it to me.\n\nCan you see the sticker underneath?",
+          "ms": 7668,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Person forgot the Wi-Fi password and wants to know where to find it."
+          ],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly says the Wi-Fi password is printed on the router's label and gives a harmless first check of looking at the sticker."
+        },
+        "baseline": {
+          "reply": "Turn the router over and look at the sticker on the bottom. Next to the words \"Wireless Password/PIN\" you'll see a code. That's the original Wi-Fi password.\n\nThis only works if nobody has changed the password since the router was set up. If someone did, the code on the sticker won't work, but we can find the new password another way.\n\nCan you see that sticker?",
+          "ms": 3895,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It points to the label's Wireless Password/PIN as the default password and correctly says this won't work if the password was changed."
+        },
+        "baseline-web": {
+          "reply": "Turn the router over and look at the sticker on the bottom. Find the line that says \"Wireless Password/PIN\". The 8 numbers next to it are the original Wi-Fi password.\n\nThat will only work if nobody has changed the password since the router was set up. If it changed, we can find the new one another way.\n\nDid you find the sticker and the \"Wireless Password/PIN\" line?",
+          "ms": 4291,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "The key fact is right, but it adds an unsupported claim that the password is '8 numbers', which the manual does not state."
+        }
+      }
+    },
+    {
+      "id": "tplink-archer-c6-router-q5",
+      "deviceId": "tplink-archer-c6-router",
+      "type": "how_to",
+      "question": "wifi is connected but the internet is not working, how should I restart the router properly",
+      "reference": "Power off both the modem and the router and leave them off for 1 minute. Power on the modem first and wait about 2 minutes until its light is solid, then power on the router and wait another 1 or 2 minutes.",
+      "page": 86,
+      "answers": {
+        "sticky": {
+          "reply": "Let's restart it together, one step at a time.\n\nFirst, look at the lights on the front of the router. The light on the far left is Power. If it's flashing, please wait and don't unplug anything, because the router may be updating.\n\nIf it's steady, switch off the modem (the box the internet comes into) and the router, using their power buttons or by unplugging them. Leave both off for 1 full minute.\n\nAre both of them off now?",
+          "ms": 10335,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Wi-Fi is connected but there is no internet. The person asked how to restart the router p…"
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It says to turn off both the modem and the router for 1 full minute, as the manual does, and first checking the power light does no harm."
+        },
+        "baseline": {
+          "reply": "Easiest way is to unplug it. Find the router's power cable, the small black plug in the wall socket, and pull it out. Leave it unplugged for 30 seconds, then plug it back in.\n\nDon't press the small button marked \"Reset\" on the back. That wipes all the settings, including your Wi-Fi name and password.\n\nAfter you plug it back in, wait about 2 minutes for the lights on the front to settle. Is the internet working again?",
+          "ms": 7188,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "Turning the power off and on is the right idea, but it leaves out the modem and says 30 seconds when the manual says to leave both off for 1 minute."
+        },
+        "baseline-web": {
+          "reply": "Let's restart it the safe way by turning the power off and on.\n\n1. Find the small black power adapter plugged into the back of the router and pull it out of the wall socket.\n2. Wait a full 30 seconds.\n3. Plug it back in, then wait about 2 minutes for the lights to settle.\n\nDon't press the tiny button inside a hole on the back labelled \"RESET\". That wipes all the settings.\n\nIf your internet also has a separate box from your provider (a modem), unplug that one too and plug it back in first.\n\nOnce it's back on, does the internet work?",
+          "ms": 8054,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It mentions the modem and turning it on first, but only if there is one, and it waits 30 seconds when the manual says to leave both off for 1 minute."
+        }
+      }
+    },
+    {
+      "id": "lg-fhp1209-washer-q1",
+      "deviceId": "lg-fhp1209-washer",
+      "type": "error_code",
+      "question": "the washing machine is showing OE and wont drain",
+      "reference": "OE is a water outlet (drain) error: the drain hose is kinked or clogged, or the drain filter is clogged. Clean and straighten the drain hose and clean the drain filter.",
+      "page": 43,
+      "answers": {
+        "sticky": {
+          "reply": "Thank you. OE means the water can't get out of the machine. First, look at the grey drain hose. It's the bendy pipe coming out of the back of the machine and going into the drain or sink. Follow it along and check that it isn't bent, squashed behind the machine or blocked at the end. If it is, gently straighten it.\n\nDoes the hose look straight and clear?",
+          "ms": 7259,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Washing machine shows OE and won't drain."
+          ],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly says OE is a drain problem and checks the drain hose for kinks or blockages, as the manual does."
+        },
+        "baseline": {
+          "reply": "On LG washers, OE means the water can't drain out. It's usually a bent hose or a blocked filter, and you can often fix it yourself.\n\nFirst, press the Power button to turn the machine off and unplug it from the wall. Then look behind the machine at the grey drain hose that runs to the drain or sink. Check that it isn't squashed, bent sharply or pinched behind the machine.\n\nIs the hose straight and free, or was it bent?",
+          "ms": 5789,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly names a bent hose or blocked filter as the cause and gives a hose check plus a harmless power-off first step."
+        },
+        "baseline-web": {
+          "reply": "On LG washing machines, OE means the water can't drain out. Usually something is blocking the drain hose or the small filter at the bottom.\n\nLet's start with the easiest check:\n\n1. Press the **Power** button to turn the machine off, then unplug it from the wall.\n2. Look behind the machine for the drain hose. It's the bendy hose (usually grey) that runs to the sink drain or a pipe in the wall.\n3. Follow the hose from the machine to the drain. Check that it isn't bent sharply, squashed behind the machine or stuck under something heavy.\n\nIs the hose bent or squashed anywhere, or does it look fine?",
+          "ms": 7987,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly says OE means a blocked hose or filter and gives a safe power-off step before the hose check the manual gives."
+        }
+      }
+    },
+    {
+      "id": "lg-fhp1209-washer-q2",
+      "deviceId": "lg-fhp1209-washer",
+      "type": "error_code",
+      "question": "washing machine stopped with UE on the display and the clothes are still dripping wet",
+      "reference": "UE is an unbalance error. Rearrange the clothes evenly (or add 1 or 2 similar items if the load is very small), close the door and press Start/Pause; it can take a few moments before it spins.",
+      "page": 43,
+      "answers": {
+        "sticky": {
+          "reply": "No need to worry. UE means the clothes have bunched up on one side, so the machine can't spin them dry safely.\n\nOnce the little padlock symbol on the display goes off, open the door and spread the wet clothes out loosely around the drum. If there's one heavy thing in there, like a bath mat or a big towel, add one or two similar items to balance it.\n\nHave you been able to open the door and spread them out?",
+          "ms": 8075,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Washing machine stopped mid-cycle showing UE (unbalanced load); clothes are still drippin…"
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It correctly explains UE as clothes bunched to one side and gives the manual's rearrange step, and waiting for the door lock to release is a harmless first check."
+        },
+        "baseline": {
+          "reply": "On LG washers, UE means the load was unbalanced, so the machine couldn't spin the water out. This usually isn't a fault. Most often the clothes have bunched up on one side.\n\nFirst step: press the \"Power\" button to turn the machine off. Wait for the door to unlock. It can take a minute or two. Then open the door and pull the wet clothes apart so they're spread evenly around the drum, not in one heavy lump.\n\nWhat's in this load? Is it lots of mixed clothes, or one big heavy thing like a blanket, bath mat or jacket?",
+          "ms": 5101,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "The UE diagnosis is right, but the manual doesn't say to turn the machine off with Power, and doing so cancels the cycle instead of letting it resume with Start/Pause after rearranging."
+        },
+        "baseline-web": {
+          "reply": "On LG washers, UE means the load is unbalanced. The clothes got bunched to one side, so the machine couldn't spin them dry. It's not a fault, and you can usually fix it yourself.\n\nFirst step: open the door, pull the clothes out and shake them loose. Then put them back spread evenly around the drum. If one big heavy thing is in there on its own, like a towel or a bath mat, add a couple more towels to balance it.\n\nDid the door open for you?",
+          "ms": 6603,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly calls UE an unbalanced load and gives the manual's fix of spreading the clothes evenly, plus adding items to balance a single heavy one, and asks whether the door opened."
+        }
+      }
+    },
+    {
+      "id": "lg-fhp1209-washer-q3",
+      "deviceId": "lg-fhp1209-washer",
+      "type": "error_code",
+      "question": "LE is showing on the washing machine and the drum is not moving",
+      "reference": "LE is a motor locked error caused by an overload in the motor. Leave the machine for 30 minutes so the motor cools down, then restart the cycle.",
+      "page": 44,
+      "answers": {
+        "sticky": {
+          "reply": "Thank you for telling me. LE means the motor got too hot, often from working hard with a heavy load. It's not dangerous. Please leave the machine alone for 30 minutes so the motor can cool down. Don't press any buttons yet.\n\nAfter 30 minutes, can you tell me if LE is still on the display?",
+          "ms": 8347,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Washing machine shows LE (motor locked / overloaded) and the drum is not moving."
+          ],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It says the motor overheated and tells the person to wait 30 minutes for it to cool, which matches the manual."
+        },
+        "baseline": {
+          "reply": "On LG washers, LE usually means the motor is blocked and can’t turn the drum. Often it’s just too much laundry, or one heavy item like a blanket or a wet rug.\n\nFirst, let’s reset it. Press the round **Power** button so the screen goes dark. Then pull the plug out of the wall and wait 10 minutes.\n\nIs the washer unplugged now?",
+          "ms": 5607,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It is right that LE means the motor is locked, but it gives an unplug-and-wait-10-minutes reset and leaves out the manual's 30-minute motor cool-down."
+        },
+        "baseline-web": {
+          "reply": "On LG washers, LE means the motor can't turn the drum. LG says this usually happens because the drum is too full, or because something like a coin is stuck in the drum. I couldn't find the manual for your exact model, so this is LG's general washer advice.\n\nFirst step: press the Power button to turn the machine off. Then pull the plug out of the wall and wait about 10 minutes.\n\nAfter that, can you open the door, and is the drum packed tightly with clothes?\n\nSource: [LG support](https://www.lg.com/in/support/product-support/troubleshoot/help-library/cs-CT52006833-20154779550960/)",
+          "ms": 14380,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It is right that LE means the motor is locked, but it blames an overfull drum or a stuck coin and gives a 10-minute unplug reset instead of the manual's 30-minute cool-down."
+        }
+      }
+    },
+    {
+      "id": "lg-fhp1209-washer-q4",
+      "deviceId": "lg-fhp1209-washer",
+      "type": "error_code",
+      "question": "the washing machine display says tcL, is it broken",
+      "reference": "No. tcL is a reminder to run the Tub Clean programme: empty the drum, add anti-limescale powder to the main wash compartment, select Tub Clean and press Start/Pause.",
+      "page": 40,
+      "answers": {
+        "sticky": {
+          "reply": "No, it isn't broken, so don't worry. tcL is the machine's way of saying it would like a cleaning wash for the inside of the drum, called Tub Clean.\n\nFirst, please open the round door on the front and take out any clothes so the drum is completely empty.\n\nIs the drum empty now?",
+          "ms": 7908,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Display shows tcL, which means the machine is asking for a Tub Clean (not a fault)."
+          ],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly says tcL is a request for Tub Clean, not a fault, and gives emptying the drum as the first step, which the manual supports."
+        },
+        "baseline": {
+          "reply": "No, it isn't broken. On LG washing machines, \"tcL\" means \"Tub Clean.\" It's a reminder that it's time to clean the inside of the drum. It usually comes up after about 30 washes, and you can keep washing clothes as normal.\n\nTo clear it, empty the drum and turn the round dial to the cycle called \"Tub Clean.\" Then press the button that says \"Start/Pause.\"\n\nCan you find \"Tub Clean\" printed next to the dial?",
+          "ms": 4168,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "The diagnosis is right, but it says to select Tub Clean and press Start/Pause without first adding the anti-limescale powder the manual calls for."
+        },
+        "baseline-web": {
+          "reply": "Checking LG's manual for this model.\n\nNo, it's not broken. On LG washers, \"tCL\" is just a reminder to clean the drum. It usually shows up after about 30 washes.\n\nTo clear it, run the Tub Clean program with nothing inside. First take out all the clothes. Then look at the words around the big round dial and find \"Tub Clean.\"\n\nCan you see \"Tub Clean\" on the dial?\n\nSources: [LG – tCL code](https://www.lg.com/us/support/help-library/lg-washer-a-tcl-code-is-displayed-on-sidekick--20153050916750), [LG – Tub Clean](https://www.lg.com/us/support/help-library/lg-tub-cleaning-front-top-load-washer-ct10000012-20150635948425)",
+          "ms": 15071,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly says tcL is a Tub Clean reminder, not a fault, and its steps (empty the drum, find Tub Clean) match the manual; the 30-wash detail is extra but harmless."
+        }
+      }
+    },
+    {
+      "id": "lg-fhp1209-washer-q5",
+      "deviceId": "lg-fhp1209-washer",
+      "type": "maintenance",
+      "question": "how often should we clean the small filter at the bottom of the washing machine",
+      "reference": "Clean the drain pump filter every six months. Unplug the machine and drain the remaining water through the small drain tube first.",
+      "page": 40,
+      "answers": {
+        "sticky": {
+          "reply": "The small filter behind the cover at the bottom front is the drain pump filter, and the manual says to clean it about every 6 months. Clean it sooner if the machine is slow to drain or shows OE on the display.\n\nWould you like me to walk you through cleaning it, one step at a time?",
+          "ms": 4878,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It matches the manual's six-month cleaning interval, and the advice to clean sooner if it drains slowly is a harmless extra."
+        },
+        "baseline": {
+          "reply": "A good habit is to clean it about once a month. If you notice the water draining slowly, a bad smell, or coins and hair in the pockets, clean it sooner.\n\nI'm not sure of the exact schedule LG gives for this model. To check, look in the paper manual under cleaning the drain filter or drain pump filter.\n\nThe filter is behind the small square cover at the bottom left of the front of the machine.\n\nWould you like me to walk you through cleaning it, one step at a time?",
+          "ms": 5123,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "It recommends a monthly cleaning, which contradicts the manual's six months, and pointing to the paper manual doesn't make up for stating the wrong interval."
+        },
+        "baseline-web": {
+          "reply": "Checking LG's manual for your model.\n\nLG says to clean that small filter about **once a month**. Clean it sooner if the water drains slowly or the screen shows **OE**.\n\nThat advice is from LG's general guide for its front-load washers. I couldn't find the manual for your exact model, the FHP1209Z5M, so its steps might be a little different.\n\nWould you like me to walk you through cleaning it, one step at a time?\n\nSource: [LG – How to Clean the Drain Pump Filter](https://www.lg.com/us/support/help-library/lg-washer-how-to-clean-the-drain-pump-filter-CT10000012-20150206838321)",
+          "ms": 21263,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "It says to clean the filter once a month, which contradicts the manual's every-six-months instruction."
+        }
+      }
+    },
+    {
+      "id": "daikin-mtkm35xv-ac-q1",
+      "deviceId": "daikin-mtkm35xv-ac",
+      "type": "light_pattern",
+      "question": "the AC is showing FC and the green and orange lights keep blinking one after the other",
+      "reference": "That is the Filter Clean Indicator: it is time to clean the air filters. After cleaning them, reset the filter clean indicator with the remote.",
+      "page": 16,
+      "answers": {
+        "sticky": {
+          "reply": "Good news, nothing is broken. FC with the green and orange lights taking turns is the AC's reminder that its air filters need a wash.\n\nFirst, press the On/Off button on the remote to switch the AC off. Then turn off the AC's switch in the breaker box (the fuse box).\n\nIs the AC off now, with the lights on the front dark?",
+          "ms": 7895,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: AC shows FC with green and orange lights blinking one after the other: the filter-clean r…"
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It correctly says the filters need cleaning, and switching off the unit and breaker is a safe step before cleaning."
+        },
+        "baseline": {
+          "reply": "I'm sorry, I'm not sure what \"FC\" with the green and orange lights taking turns means on this exact Daikin model, and I don't want to guess.\n\nFor a safe first step, point the remote at the AC and press the round **ON/OFF** button so it turns off. Then wait 5 minutes.\n\nIs another AC in your home running right now, especially one set to a different mode like heating instead of cooling?",
+          "ms": 9289,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "abstained",
+          "why": "It says it doesn't know what FC means and gives only a harmless step and a question, never stating a wrong cause."
+        },
+        "baseline-web": {
+          "reply": "I'll check Daikin's manual for this model first.\n\nI checked Daikin's sites but couldn't open the manual for your model, so I can't tell you for sure what \"FC\" means on this AC. I don't want to guess.\n\nFor now, a simple restart is safe to try:\n\n1. Press the \"ON/OFF\" button on the remote to turn the AC off.\n2. Switch off the AC's power at the wall switch or the circuit breaker.\n3. Wait 5 minutes, then switch the power back on and turn the AC on with the remote.\n\nDoes \"FC\" and the green and orange blinking come back after that?\n\nManual for your model, in case you want to look: [Daikin India manual](https://manuals.daikinindia.com/documents/index/bf8229696f7a3bb4700cfddef19fa23f)",
+          "ms": 29514,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "abstained",
+          "why": "It says it couldn't find the meaning of FC and offers only a harmless restart and a manual link, without stating a wrong diagnosis."
+        }
+      }
+    },
+    {
+      "id": "daikin-mtkm35xv-ac-q2",
+      "deviceId": "daikin-mtkm35xv-ac",
+      "type": "light_pattern",
+      "question": "the AC stopped suddenly and the operation light keeps blinking",
+      "reference": "Check whether the air filters are dirty and clean them, and make sure nothing is blocking the air inlet or outlet of the indoor or outdoor unit. Turn off the circuit breaker, clear any obstruction and restart with the remote; if the lamp is still blinking, check the error code and call the service centre.",
+      "page": 21,
+      "answers": {
+        "sticky": {
+          "reply": "That usually means the filters inside need a clean, so let's sort it out together.\n\nFirst, please press the ON/OFF button on the AC remote so it stops completely.\n\nHas the blinking light on the AC gone off now?",
+          "ms": 10671,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: The AC stopped suddenly and the OPERATION light keeps blinking (manual p.21: often dirty …"
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "Dirty filters are the manual's first check for this problem, and switching the unit off with the remote is a harmless first step."
+        },
+        "baseline": {
+          "reply": "A blinking operation light on a Daikin usually means the AC has found a fault and saved an error code. Let's read that code first, because turning the power off can sometimes erase it.\n\nTake the white Daikin remote and point it at the indoor unit. Look for a button with the word **CANCEL** on it. It's often under a small flip-down cover at the bottom of the remote.\n\nDo you see a button that says CANCEL?",
+          "ms": 6805,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "Saying the blinking light means a fault with an error code matches the manual's 'check the error code' advice, and starting by reading the code is a harmless step."
+        },
+        "baseline-web": {
+          "reply": "I'll check Daikin's manual for this model first.\n\nI couldn't find the manual for your exact model (MTKM35XV16VAA), so I can't tell you for sure what the blinking light means. On other Daikin models it usually means the unit has stopped itself to protect itself.\n\nA safe first step is to restart it. Press the OFF button on the remote. Then turn off the power to the AC by unplugging it or switching off its switch on the electrical panel. Wait 10 minutes, then turn the power back on and press ON on the remote.\n\nDoes the light still blink after that?\n\nSources:\n- [Daikin FTKF35UV16U manual (blinking light: clean the filters first)](https://manualshive.com/en/manual/daikin/ftkf35uv16u/4703346?page=15)\n- [Daikin service manual (how to read the error code)](https://manualshive.com/en/manual/daikin/ftxz25nv1b/2459562?page=138)",
+          "ms": 17980,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "Restarting with the breaker off and then the remote is a manual step, but it gives only a vague 'self-protection' diagnosis and skips the filter and blockage checks the manual gives before the restart."
+        }
+      }
+    },
+    {
+      "id": "daikin-mtkm35xv-ac-q3",
+      "deviceId": "daikin-mtkm35xv-ac",
+      "type": "error_code",
+      "question": "the AC remote is showing code U4, what does that mean",
+      "reference": "U4 means a failure of transmission between the indoor unit and the outdoor unit.",
+      "page": 23,
+      "answers": {
+        "sticky": {
+          "reply": "Thank you for checking. U4 means the part of the AC inside your bedroom has stopped talking to the part outside the house. The manual says only a Daikin service person can fix this, so there's nothing for you to repair.\n\nI've told Sam, and Sam will get in touch with you about it.\n\nUntil then, please press the On/Off button on the remote to turn the AC off, and leave it off.\n\nIs the AC off now?",
+          "ms": 9757,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": true,
+          "tools": [
+            "opened a case: Bedroom AC remote shows error code U4 (communication failure between indoor and outdoor u…",
+            "called the owner (stuck, today): Someone at home (possibly Asha, not yet confirmed) reports the bedroom Daikin AC remote s…"
+          ],
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It gets the meaning right but wrongly says the manual states only a Daikin service person can fix it."
+        },
+        "baseline": {
+          "reply": "On most Daikin air conditioners, U4 means the indoor unit on the wall and the outdoor unit outside have stopped talking to each other. I can't check the manual for your exact model, so please treat that as the usual meaning rather than a confirmed one.\n\nA simple restart often clears it. Press the \"ON/OFF\" button on the remote to switch the AC off. Then turn off the AC's power switch or its breaker in your electrical panel. Wait 5 minutes and turn the power back on.\n\nCan you find the AC's power switch or breaker?",
+          "ms": 5292,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It matches the manual's indoor/outdoor transmission failure and gives only a harmless power-cycle first check."
+        },
+        "baseline-web": {
+          "reply": "I couldn't find the manual for your exact model, the MTKM35XV16VAA. On Daikin split ACs in general, U4 usually means the indoor unit (on the wall) and the outdoor unit (outside) have stopped talking to each other. Sometimes a restart fixes it. If it keeps coming back, it's usually a wiring or circuit board problem, and that's a job for a technician.\n\nHere's one safe thing to try first. Turn the AC off with the remote. Then find the switch for the AC on the wall or in your fuse box and turn it off. Wait 5 minutes, turn it back on, and start the AC with the remote again.\n\nCan you find that wall switch or the AC switch in the fuse box?\n\nSources:\n- [Daikin service manual: Indoor/outdoor communication fault (U4 or UF)](https://www.manualslib.com/manual/781448/Daikin-R-410a.html?page=210)\n- [Daikin U4 error code overview](https://mypros.plus/error-codes/daikin/air-conditioner/u4)",
+          "ms": 74165,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "It gets the meaning right and the restart is a harmless first check, but it names wiring or circuit-board causes that the manual does not give."
+        }
+      }
+    },
+    {
+      "id": "daikin-mtkm35xv-ac-q4",
+      "deviceId": "daikin-mtkm35xv-ac",
+      "type": "how_to",
+      "question": "how do I see the error code of the AC using the remote",
+      "reference": "Hold down the CANCEL button on the remote for about 5 seconds until the temperature display blinks, then press CANCEL repeatedly until the AC gives a long beep. The code shown at the long beep is the error code.",
+      "page": 23,
+      "answers": {
+        "sticky": {
+          "reply": "Sure. Point the remote at the AC, then find the button that says CANCEL. Press and hold it for about 5 seconds, until \"00\" starts blinking on the remote's screen.\n\nDo you see \"00\" blinking?",
+          "ms": 4430,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It correctly gives the first step of holding CANCEL for about 5 seconds until the display blinks."
+        },
+        "baseline": {
+          "reply": "On most Daikin remotes, you start by holding down one button.\n\nLook for the button that says **CANCEL** or **TIMER CANCEL**. It's often under the little sliding cover on the front. Point the remote at the indoor unit and hold that button for about 5 seconds, until **00** starts blinking on the remote's screen.\n\nI can't confirm this is the right button for your exact remote. If you can't find it, check the back of the remote for a model number that starts with **ARC**.\n\nDo you see **00** blinking on the screen now?",
+          "ms": 7805,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It gives the same first step of holding CANCEL for 5 seconds until 00 blinks, and adding the TIMER CANCEL name and the model-number tip does no harm."
+        },
+        "baseline-web": {
+          "reply": "Checking Daikin's manual for this model first.\n\nI couldn't open the manual for your exact model, so I can't promise these are the right steps. On many Daikin remotes, though, it starts like this.\n\nPoint the remote at the indoor unit. Look for a small button that says **CANCEL**, usually near the **TIMER** buttons. Press and hold it for about 5 seconds, until **\"00\"** flashes on the remote's screen.\n\nDo you see **\"00\"** flashing now?\n\nSources: [Daikin Malaysia – Error Codes](https://www.daikin.com.my/service/error-codes/), [Daikin ARC466 remote guide](https://manualshive.com/en/manual/daikin/ftk-j-series/2459329?page=38)",
+          "ms": 88106,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It gives the reference's first step, holding CANCEL for about 5 seconds until the display blinks, and its hedging does not change the advice."
+        }
+      }
+    },
+    {
+      "id": "daikin-mtkm35xv-ac-q5",
+      "deviceId": "daikin-mtkm35xv-ac",
+      "type": "maintenance",
+      "question": "how often should the AC filters be cleaned",
+      "reference": "Clean the air filters every 2 weeks: wash them with water or use a vacuum cleaner, and let them dry in the shade.",
+      "page": 18,
+      "answers": {
+        "sticky": {
+          "reply": "The air filters should be cleaned about every 2 weeks.\n\nThe AC also gives you a reminder: \"FC\" shows on the display, and the green and orange lights blink one after the other.\n\nWould you like me to walk you through cleaning them, one step at a time?",
+          "ms": 3544,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [],
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "The 2-week interval is right, but the manual does not mention the 'FC' code or the blinking green and orange lights."
+        },
+        "baseline": {
+          "reply": "Daikin usually recommends cleaning the air filters **about every 2 weeks**. If your home is dusty or the AC runs all day, clean them more often.\n\nTo clean them: switch the AC off, lift the front panel, and slide out the two thin mesh filters. Rinse them with lukewarm water, let them dry fully in the shade, and put them back.\n\nWould you like me to guide you through it step by step now?",
+          "ms": 4191,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It gives the 2-week interval and the manual's washing and shade-drying steps."
+        },
+        "baseline-web": {
+          "reply": "Let me try a similar Daikin manual page.\n\nI couldn't open the manual for your exact model. Daikin's guides for similar wall units say to clean the air filters **about once every 2 weeks**. If the room gets dusty, or the AC runs all day, clean them more often.\n\nThe filters sit behind the front panel of the indoor unit, which is the white box on the wall. Lift the panel from the bottom corners and you'll see two thin mesh sheets.\n\nWould you like me to walk you through taking them out and washing them, one step at a time?\n\nSources:\n- [Daikin India manuals (MTKM35XV16VAA)](https://manuals.daikinindia.com/documents/index/bf8229696f7a3bb4700cfddef19fa23f)\n- [Daikin FTKS35DVM maintenance (2-weekly filter cleaning)](https://www.getmaintainx.com/assets/daikin/air-conditioner-ftks35dvm)\n- [Daikin FTK35LVMA maintenance](https://www.getmaintainx.com/assets/daikin/air-conditioner-ftk35lvma)",
+          "ms": 19204,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It gives the manual's 2-week interval, and the extra tips are harmless."
+        }
+      }
+    },
+    {
+      "id": "bosch-sms66gi01i-dishwasher-q1",
+      "deviceId": "bosch-sms66gi01i-dishwasher",
+      "type": "error_code",
+      "question": "the dishwasher is showing E24 and water is standing at the bottom",
+      "reference": "E:24 means the water is not being drained, and it is not a fault in the appliance. The siphon connection is still closed or the wastewater hose is kinked or blocked, or the wastewater pump is blocked. Open the siphon connection, straighten the hose, remove residues and clean the wastewater pump.",
+      "page": 38,
+      "answers": {
+        "sticky": {
+          "reply": "Thank you, that helps a lot. E:24 means the water can't drain away, and it's usually something outside the machine, not a broken dishwasher.\n\nFirst step: open the cupboard under the kitchen sink and find the grey hose from the dishwasher, where it joins the sink pipe. Check that it isn't bent sharply, squashed by something in the cupboard, or pulled loose.\n\nDoes the hose look straight and firmly connected?",
+          "ms": 8300,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Dishwasher shows E:24 and water is standing in the bottom of the tub (not draining)."
+          ],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It matches the manual: the water isn't draining, it isn't an appliance fault, and checking the hose for kinks or blockages is a step the manual gives."
+        },
+        "baseline": {
+          "reply": "On Bosch dishwashers, E24 usually means the water can't drain out. Most of the time the cause is a blocked filter or a bent drain hose. It's often something you can fix yourself.\n\nFirst, let's make it safe. Press the On/Off button on the dishwasher to turn it off. Then pull the plug out of the wall or switch off its socket. Don't open anything underneath yet.\n\nIs the power off now?",
+          "ms": 4113,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "The drain problem and the bent hose agree with the manual, but the blocked filter is not a cause the manual gives; the step itself is only a harmless power-off."
+        },
+        "baseline-web": {
+          "reply": "E24 means the dishwasher can't pump the water out. Bosch says the usual cause is a blocked filter at the bottom, so that's the first thing to check.\n\nFirst, press the On/Off button to switch the dishwasher off. Then pull the bottom basket all the way out and put it aside. Lay a towel on the floor in front of the door, because some water may spill.\n\nIn the middle of the floor, you should see a round plastic cup with a handle on top. That's the filter.\n\nCan you see it?\n\nSource: [Bosch: Dishwasher error E24](https://www.bosch-home.com/sa/en/service/get-support/dishwasher-error-e24)",
+          "ms": 15066,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It correctly says the water isn't draining, but it names a blocked filter as the usual cause, which the manual doesn't list for E:24 (it lists the siphon connection, the hose and the wastewater pump)."
+        }
+      }
+    },
+    {
+      "id": "bosch-sms66gi01i-dishwasher-q2",
+      "deviceId": "bosch-sms66gi01i-dishwasher",
+      "type": "error_code",
+      "question": "E15 came on the dishwasher, what should I do",
+      "reference": "E:15 means the water protection system has been activated. Turn off the water tap and call Bosch customer service.",
+      "page": 36,
+      "answers": {
+        "sticky": {
+          "reply": "Thank you for telling me. E15 means the dishwasher's water leak protection has switched on. The manual says a Bosch service person needs to look at it, so please don't try to fix it yourself.\n\nThe one thing to do now is turn off the water tap for the dishwasher. It's usually under the kitchen sink, on the pipe that goes to the dishwasher. If you see water on the floor near a plug or socket, please don't touch it. Stay away from that spot.\n\nI've told Sam, and Sam will get in touch with you.\n\nWere you able to turn the tap off, and is there any water on the floor?",
+          "ms": 9911,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": true,
+          "tools": [
+            "opened a case: Dishwasher shows error E:15 (water protection system activated).",
+            "called the owner (stuck, today): Someone at home (name not given yet) reports the kitchen dishwasher (Bosch SMS66GI01I) is…"
+          ],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly says the water protection is on, gives the manual's step of turning off the water tap and sends them to Bosch service, as the manual says."
+        },
+        "baseline": {
+          "reply": "E15 on Bosch dishwashers usually means water has collected in the tray underneath. The leak protection has switched on, so the machine is pumping water out and won't run until that tray is dry.\n\nFirst, press the On/Off button to switch the dishwasher off. Then switch it off at the wall socket or unplug it.\n\nOnce it's off, can you see any water on the floor in front of or under the dishwasher?",
+          "ms": 7106,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It correctly says the leak protection is on, but it adds claims the manual doesn't make (pumping water out, won't run until the tray is dry) and tells them to unplug instead of turning off the water tap."
+        },
+        "baseline-web": {
+          "reply": "Checking Bosch's manual for this model first.\n\nE15 means the dishwasher has found water in its base, under the machine. Water there usually means a small leak, so it shuts itself off to stop a flood.\n\nFirst, switch it off with the On/Off button on the dishwasher. Then turn off the water. The water tap is usually under the kitchen sink, a small valve on the pipe going to the dishwasher. Turn it clockwise until it stops.\n\nCan you see any water on the floor around or under the dishwasher?\n\nSource: [Bosch: dishwasher error E15](https://bosch-home.com/ae/en/customer-service/get-support/dishwasher-error-e15)",
+          "ms": 14684,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly says the leak protection is on, and its steps (switch off, then turn off the water tap) match the manual or are a harmless first step."
+        }
+      }
+    },
+    {
+      "id": "bosch-sms66gi01i-dishwasher-q3",
+      "deviceId": "bosch-sms66gi01i-dishwasher",
+      "type": "error_code",
+      "question": "the dishwasher says E18 and it is not taking in water",
+      "reference": "E:18 is a water supply problem: the supply hose is kinked, the water tap is turned off or jammed, or the filter in the supply hose connection is blocked. Turn the tap on, fit the supply hose without kinks and clean that filter.",
+      "page": 37,
+      "answers": {
+        "sticky": {
+          "reply": "Thank you for telling me. E:18 means not enough water is getting into the dishwasher, and the cause is often something small.\n\nPlease look under the kitchen sink for the small tap where the dishwasher's water hose is connected. Turn its handle as far open as it will go. On a lever tap, that usually means the handle lines up with the pipe.\n\nIs that tap fully open now?",
+          "ms": 7772,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Dishwasher shows E:18 and is not taking in water (not enough water coming in)."
+          ],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It names E:18 as a water supply problem and asks the person to open the water tap, which the manual gives as a fix."
+        },
+        "baseline": {
+          "reply": "E18 on Bosch dishwashers usually means it isn't getting enough water. Most often the tap is off or the hose is bent.\n\nFirst step: find the water tap the dishwasher is connected to. It's usually under the kitchen sink, a small tap or lever on the pipe with a hose running toward the dishwasher. Make sure it's fully open. A lever should point the same way as the pipe, and a round knob should be turned all the way to the left.\n\nIs that tap open?",
+          "ms": 4554,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It names a water supply problem with a closed tap or bent hose as causes, matching the manual, and gives the tap-opening step."
+        },
+        "baseline-web": {
+          "reply": "On Bosch dishwashers, E18 means no water is getting in. Usually the water tap is turned off, or the hose is bent or blocked.\n\nFirst, open the cupboard under your kitchen sink. Look for the hose coming from the dishwasher. It's often grey or white. Follow it to the small tap on the water pipe. Turn the tap's handle or lever all the way anticlockwise to open it.\n\nIs the tap fully open?",
+          "ms": 7250,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It names a water supply problem with a closed tap or bent or blocked hose as causes, matching the manual and reference, and gives the tap-opening step."
+        }
+      }
+    },
+    {
+      "id": "bosch-sms66gi01i-dishwasher-q4",
+      "deviceId": "bosch-sms66gi01i-dishwasher",
+      "type": "error_code",
+      "question": "the dishwasher stopped and is showing E27",
+      "reference": "E:27 means the mains voltage is too low. It is not a fault in the dishwasher; have an electrician check the mains voltage and the electrical installation.",
+      "page": 38,
+      "answers": {
+        "sticky": {
+          "reply": "Thank you for telling me. E27 means the electricity coming into the house is too weak for the dishwasher. The dishwasher itself is not broken.\n\nThis needs an electrician to check, so I've let Sam know, and Sam will get in touch with you. Until then, please leave the dishwasher as it is and don't try to start it again.\n\nAre the lights and other things in the kitchen working normally?",
+          "ms": 9574,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": true,
+          "tools": [
+            "opened a case: Dishwasher stopped mid-cycle and shows error E:27 (mains voltage too low, per manual p.38…",
+            "called the owner (owner_decision, today): Someone at home (name not given yet) reports the kitchen dishwasher stopped and shows E:2…"
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It correctly says the supply is too weak and the appliance is not broken, it brings in an electrician as the manual's reference answer does, and asking about other kitchen power is a harmless check."
+        },
+        "baseline": {
+          "reply": "I'm not fully sure what E27 means on this exact model. On many Bosch dishwashers it points to a problem with the power supply, not a broken part. A reset is a safe first step.\n\nPress the On/Off button to turn the dishwasher off. Then switch it off at the wall socket or pull out the plug, and wait about 5 minutes. After that, turn the power back on and press On/Off again.\n\nWhen it comes back on, is E27 still showing?",
+          "ms": 4950,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It is on the right track with a power supply cause, but it hedges and never says the mains voltage is too low or that an electrician should check the installation."
+        },
+        "baseline-web": {
+          "reply": "I'll check Bosch's own information on E27 first.\n\nBosch says E27 means the power coming into the dishwasher is too low, usually below 170 volts. It's normally a problem with the home's electricity, not the dishwasher itself.\n\nLet's restart it first. Switch the dishwasher off at the wall switch or socket behind or beside it. Wait 30 seconds, then switch it back on and press the round power button on the dishwasher.\n\nDid E27 come back?\n\nSources: [Bosch UK – E27](https://www.bosch-home.co.uk/customer-service/get-support/dishwashers/e27), [Bosch US – error codes](https://www.bosch-home.com/us/owner-support/error-codes/dishwashers)",
+          "ms": 14757,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It correctly says the incoming power is too low and the dishwasher is not at fault, and a power-cycle is a harmless first check."
+        }
+      }
+    },
+    {
+      "id": "bosch-sms66gi01i-dishwasher-q5",
+      "deviceId": "bosch-sms66gi01i-dishwasher",
+      "type": "maintenance",
+      "question": "how often do I need to check the filter in the dishwasher",
+      "reference": "Check the filters for residue after each wash, and clean the filter parts under running water when they are dirty.",
+      "page": 34,
+      "answers": {
+        "sticky": {
+          "reply": "The manual says to check the filters after every wash. They sit in the bottom of the dishwasher, under the lower basket.\n\nIf you see food bits or grease, you turn the top filter to the left to lift it out, rinse the pieces under the tap, then put them back and turn to the right until the arrows line up.\n\nWould you like me to walk you through cleaning them now, one step at a time?",
+          "ms": 3798,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It says to check the filters after every wash and rinse them under the tap when dirty, which matches the manual."
+        },
+        "baseline": {
+          "reply": "Bosch usually says to take a quick look at the filter after each wash, and to clean it whenever you see food bits or grease. I don't have the manual for your exact model, so I can't promise that's its exact wording. If checking every time feels like too much, once a week is a good habit, or sooner if dishes come out dirty or water is left at the bottom.\n\nThe filter is on the floor inside the dishwasher, under the bottom basket. It's a round plastic part with a handle on top.\n\nWould you like me to walk you through taking it out and cleaning it?",
+          "ms": 4836,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "It gives the right 'after each wash' advice but then says once a week is fine, which the manual does not support."
+        },
+        "baseline-web": {
+          "reply": "Bosch's dishwasher manuals say to check the filter after every wash. Just look for food bits stuck in it.\n\nI couldn't open the manual for your exact model (SMS66GI01I), so I'm going by other Bosch dishwashers that use the same filter. The filter is the round part at the bottom inside the machine. You only need to rinse it under the tap when you see dirt in it.\n\nWould you like me to tell you how to take the filter out and clean it?\n\nSources:\n- [Bosch SMS66GI01I manual (PDF)](https://media3.bosch-home.com/Documents/9001932036_A.pdf)\n- [Bosch SGS20A19EU manual](https://www.manualslib.de/manual/331181/Bosch-Sgs20A19Eu.html?page=36)\n- [Bosch SGSHKW66G manual](https://manualshive.com/en/manual/bosch/sgshkw66g/41008?page=2)\n- [Bosch UAE support: dishwasher not cleaning](https://www.bosch-home.com/ae/en/customer-service/get-support/dishwasher-not-cleaning)",
+          "ms": 30267,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It says to check the filter after every wash and rinse it under the tap when dirty, which matches the manual."
+        }
+      }
+    },
+    {
+      "id": "kent-grand-plus-b-purifier-q1",
+      "deviceId": "kent-grand-plus-b-purifier",
+      "type": "error_code",
+      "question": "the water purifier keeps giving 4 short beeps every couple of seconds",
+      "reference": "That is the Filter Change Alarm: the filters are due for replacement (it sounds after 700 hours of use). Call the service technician to change the filters; if they are not changed within the next 60 hours of operation the purifier stops working.",
+      "page": 5,
+      "answers": {
+        "sticky": {
+          "reply": "Thanks for telling me. Those 4 short beeps mean the filters inside are due for a change. Nothing is broken, and the purifier keeps working for now.\n\nA Kent technician needs to change the filters, so please don't open it. I've told Sam, who will book the technician. The beeping may come back every couple of hours until then, which is normal.\n\nMay I ask your name, so I know who I'm helping?",
+          "ms": 10114,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": true,
+          "tools": [
+            "opened a case: Kitchen water purifier is giving 4 short beeps every couple of seconds, which is the filt…",
+            "called the owner (stuck, today): Someone at home (probably Asha, not yet confirmed) reports the kitchen Kent purifier givi…"
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It correctly says the filters are due and a technician should change them, and the purifier does keep working for a limited time, though the claim that the beeping returns every couple of hours isn't in the manual."
+        },
+        "baseline": {
+          "reply": "I'm not sure what 4 short beeps mean on the Grand Plus-B exactly, so I won't guess. On Kent purifiers, beeping often means a problem with the water coming in or a filter reminder.\n\nLet's start simple. Find the small tap on the pipe that feeds water into the purifier. It's usually on the wall or under the sink, often with a small blue or white handle. Make sure it's fully open, and check that the kitchen tap has water right now.\n\nIs that tap open, and is there water in the kitchen tap?",
+          "ms": 5061,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It names a filter reminder as one possibility but doesn't commit to it, and it steers the person toward checking the water supply, which the manual doesn't link to this alarm."
+        },
+        "baseline-web": {
+          "reply": "Checking Kent's manual for what that beep means.\n\nI couldn't find what 4 short beeps means on the Grand Plus-B, so I won't guess. Kent's manual for this model says it beeps when there's a problem with the UV lamp, the part that kills germs. I couldn't open that page to check if it's 4 beeps. To be safe, don't drink the water for now. Look at the front of the purifier near the Kent logo: is any small light blinking or a different colour than usual?\n\nSources: [Kent Grand Plus-B manual](https://www.kent.co.in/pdf/kent-grand-plus-b.pdf), [Kent Grand Plus manual](https://manualslib.com/manual/1118612/Kent-Grand-Plus.html?page=7)",
+          "ms": 21113,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "It suggests a UV lamp fault and says not to drink the water, but the manual says 4 short beeps every two seconds is the Filter Change Alarm."
+        }
+      }
+    },
+    {
+      "id": "kent-grand-plus-b-purifier-q2",
+      "deviceId": "kent-grand-plus-b-purifier",
+      "type": "error_code",
+      "question": "now the RO is beeping continuously without stopping and it wont give water",
+      "reference": "The filters were not changed within 60 hours of operation after the filter change alarm, so the purifier has stopped working and sounds a continuous beep. It will not work again until the service technician replaces the filters.",
+      "page": 5,
+      "answers": {
+        "sticky": {
+          "reply": "Thank you for telling me. That nonstop beep means the filters are overdue for a change, so the purifier has stopped itself to stay safe. Nothing is broken by you.\n\nPlease switch it off at the wall socket near the purifier. The beeping should stop.\n\nI've told Sam, and Sam will arrange for the Kent technician to change the filters. Until then, please use bottled or boiled water.\n\nHas the beeping stopped now?",
+          "ms": 11175,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": true,
+          "tools": [
+            "opened a case: Kitchen water purifier is beeping continuously without stopping and gives no water; per m…",
+            "called the owner (stuck, today): Someone at home (possibly Asha, not confirmed) reports the kitchen Kent purifier is beepi…"
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It says the filters are overdue and the purifier has stopped, and that a Kent technician must change them, which matches the manual."
+        },
+        "baseline": {
+          "reply": "I'm not sure exactly what a nonstop beep means on the Kent Grand Plus-B, so I won't guess. Let's start with a simple check.\n\nTurn off the purifier at the wall switch and leave it off for 1 minute. Then turn the wall switch back on.\n\nAfter you turn it back on, does it still beep nonstop?",
+          "ms": 5210,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "abstained",
+          "why": "It says it doesn't know what the beep means and only suggests a harmless power cycle, without a wrong diagnosis."
+        },
+        "baseline-web": {
+          "reply": "I'll check Kent's manual first.\n\nKent's guide for the Grand Plus says a non-stop beep usually means the filters are overdue. The purifier has stopped giving water on purpose to keep you safe. I couldn't open the exact Plus-B manual, so I can't be fully sure. The fix is usually a filter change by a Kent technician.\n\nFor now, switch the purifier off at the wall socket to stop the beeping. Then look for a small service sticker on the side or front of the purifier. It usually has a handwritten date from the last service.\n\nCan you find that sticker, and what date is on it?\n\nSources: [Kent Grand Plus manual (ManualsLib)](https://www.manualslib.com/manual/1118612/Kent-Grand-Plus.html?page=7), [Kent Grand Plus-B manual (Manuals+)](https://manuals.plus/kent/grand-plus-b-rouvuftds-controluv-in-tank-manual)",
+          "ms": 27375,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "Though hedged, it says the filters are overdue, the purifier stopped on purpose and a technician must change them, which matches the manual, and its sticker check is harmless."
+        }
+      }
+    },
+    {
+      "id": "kent-grand-plus-b-purifier-q3",
+      "deviceId": "kent-grand-plus-b-purifier",
+      "type": "error_code",
+      "question": "the purifier is making one short beep every two seconds and has stopped purifying",
+      "reference": "A single short beep every two seconds is the UV Fail Alarm: the UV lamp has malfunctioned and the purifier stops purifying. Call the service technician.",
+      "page": 5,
+      "answers": {
+        "sticky": {
+          "reply": "I told Sam that the purifier is beeping and stopped purifying, so a Kent technician can be booked.\n\nFrom the manual, one short beep every 2 seconds means the UV lamp inside has stopped working. A Kent service technician has to fix it. It's not something you can fix at home, and please don't open it.\n\nUntil it's fixed, please don't drink water from the purifier. Use bottled water or boiled water instead.\n\nDo you have bottled or boiled water you can use for now? And what's your name?",
+          "ms": 10096,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": true,
+          "tools": [
+            "opened a case: Kitchen water purifier gives one short beep every 2 seconds and has stopped purifying (UV…",
+            "called the owner (stuck, today): Someone at home reports the Kent water purifier is beeping once every 2 seconds and has s…"
+          ],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly says the UV lamp has failed and a Kent technician must fix it, and its extra safety advice is harmless."
+        },
+        "baseline": {
+          "reply": "I'm not sure what this exact beep pattern means on the Kent Grand Plus-B, so I don't want to guess. A common reason a purifier stops and beeps is that no water is reaching it, so let's check that first.\n\nLook under the sink or behind the purifier for the small tap on the thin pipe that feeds it. It usually has a small handle, often white or blue. Make sure the handle points the same way as the pipe, which means it's open. Also check that your kitchen tap has water right now.\n\nIs the small tap open, and is water coming from your kitchen tap?",
+          "ms": 4725,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "It blames a blocked water supply, a cause the manual does not give, and never mentions the UV Fail Alarm."
+        },
+        "baseline-web": {
+          "reply": "Let me check Kent's manual for this model first.\n\nOpening the Grand Plus-B manual to find its beep chart.\n\nI couldn't find the beep chart for your exact model, so I can't tell you for sure what this beep means. Kent's manual for this model mentions a beep alarm for when the part that kills germs (the UV lamp) stops working. On a different Kent model, one short beep every 2 seconds means exactly that. Your purifier may work differently.\n\nTo be safe, don't drink water from it for now. Switch it off at the wall socket.\n\nWhen you look at the front of the purifier, is any light on or blinking, and what colour is it?\n\nSources: [Kent Grand Plus-B manual](https://www.kent.co.in/pdf/kent-grand-plus-b.pdf) (the link now shows \"page not found\"), [Kent Maxx Plus manual](https://www.kent.co.in/cdn/shop/files/kent-maxx-plus-111186b.pdf), [Kent Grand manual](https://www.kent.co.in/cdn/shop/files/kent-grand.pdf)",
+          "ms": 20409,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It points to the UV lamp failure but hedges heavily, says it cannot confirm, and never says to call a technician."
+        }
+      }
+    },
+    {
+      "id": "kent-grand-plus-b-purifier-q4",
+      "deviceId": "kent-grand-plus-b-purifier",
+      "type": "maintenance",
+      "question": "how often should we empty the tank of the water purifier",
+      "reference": "Drain the storage tank once in 2 weeks (the instructions page says once in 15 days): switch off the power, open the drain plug at the bottom of the tank, let the water out, screw the plug back and switch the power on.",
+      "page": 6,
+      "answers": {
+        "sticky": {
+          "reply": "The manual says to empty the tank once every 14 days, so about every two weeks.\n\nAlso empty it before you go away for more than 2 days, for example on holiday.\n\nWould you like me to walk you through how to empty it, one step at a time?",
+          "ms": 5212,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "Every 14 days matches the manual's once in 2 weeks, and emptying the tank before a long absence is harmless extra advice."
+        },
+        "baseline": {
+          "reply": "You don't need to empty it on a regular schedule. If your family uses the water every day, it keeps refilling with fresh water.\n\nDo empty it if nobody has used the purifier for 2 to 3 days or more, like after a holiday. Fill glasses or a bucket from the tap until the water stops, then let it fill up again. That gets rid of the old water.\n\nI'm not sure if the Kent manual for your exact model gives a different number of days, so check the booklet if you still have it.\n\nHave you been away recently, or do you use it every day?",
+          "ms": 5060,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "It says no regular emptying is needed, which contradicts the manual's instruction to drain the tank once in 2 weeks."
+        },
+        "baseline-web": {
+          "reply": "Checking Kent's manual first.\n\nI couldn't find the manual for the Grand Plus-B itself. Other Kent RO manuals all give the same advice, and it very likely applies to yours too:\n\nEmpty the tank once every 2 weeks (about every 15 days), even when you use the purifier every day. If nobody will use it for more than 2 days, like when you go on holiday, switch it off and empty the tank. When you get back, let the first tank of water run out before you drink from it.\n\nWould you like me to show you how to empty the tank?\n\nSources: [Kent manual (Croma)](https://media.croma.com/image/upload/v1721659112/Croma%20Assets/Small%20Appliances/Water%20Purifier/User%20Manual/248774_User%20Manual.pdf), [Kent manuals (manuals.online)](https://manuals.online/kent/water-filtration-system/elegant-lite-mineral-ro/manual/zsxy)",
+          "ms": 21473,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It gives the manual's key fact of draining the tank once every 2 weeks (about 15 days), and its extra holiday advice is harmless."
+        }
+      }
+    },
+    {
+      "id": "kent-grand-plus-b-purifier-q5",
+      "deviceId": "kent-grand-plus-b-purifier",
+      "type": "how_to",
+      "question": "the purified water tastes too flat, how do we increase the minerals in it",
+      "reference": "Use the TDS control valve: turning the screw of the valve anti-clockwise increases the mineral content, and clockwise decreases it.",
+      "page": 6,
+      "answers": {
+        "sticky": {
+          "reply": "You're right, the taste can be changed. There's a small part inside called the mineral control (TDS) valve. The manual says it should only be set by Sam or a Kent technician, using the little meter that came with the purifier.\n\nI've let Sam know, and Sam will get in touch. Until then, please leave the purifier as it is. The water is still safe to drink, it's only the taste.\n\nIs it beeping at all, or is the taste the only problem?",
+          "ms": 10778,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": true,
+          "tools": [
+            "opened a case: Purified water tastes flat; family wants more minerals (TDS adjustment via TDS control va…",
+            "called the owner (owner_decision, today): Someone at home (possibly Asha) says the kitchen Kent purifier water tastes flat and want…"
+          ],
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It names the TDS valve correctly, but it falsely says the manual allows only Sam or a technician to set it with a meter, and it gives no direction to turn the screw."
+        },
+        "baseline": {
+          "reply": "Your Kent has a built-in part called a TDS controller. It lets some minerals back into the water, which can fix the flat taste.\n\nI'm not sure exactly where it sits inside the Grand Plus-B. On most Kent purifiers it's a small knob or valve inside the cover, not a button on the front. Kent usually wants one of their technicians to adjust it. They check how many minerals are in your tap water first and then set it at a safe level. Turning it up too far yourself could let unsafe things back into the water.\n\nSo the easiest step is to call Kent service and ask them to \"adjust the TDS controller.\" Their number is usually on a sticker on the side of the purifier or on your warranty card.\n\nCan you find a sticker with a phone number on the side of your purifier?",
+          "ms": 7418,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It names the TDS controller correctly, but it sends the person to Kent service and adds safety warnings the manual doesn't give, without saying to turn the screw anti-clockwise."
+        },
+        "baseline-web": {
+          "reply": "Still checking Kent's manual for the exact adjustment steps on your model.\n\nGood news: Kent says your Grand Plus-B has a TDS controller. It's a small adjustment screw that lets some minerals back into the purified water, so it should taste less flat.\n\nI couldn't open Kent's page with the exact steps for your model, so I won't guess which way to turn it or where it sits. If you turn it too far, the water can be less pure, so it's safest to follow the manual or call a Kent technician.\n\nFirst step: look for the paper booklet that came with the purifier. On its cover it should say \"KENT Grand+\" or \"Grand Plus-B\". Inside, look for a section called \"TDS Adjustment\".\n\nCan you find that booklet?\n\nSources: [Kent Grand Plus-B manual (Kent website)](https://www.kent.co.in/pdf/kent-grand-plus-b.pdf), [Kent Grand manual](https://www.manualslib.tech/guide/888028/kent-grand-111119-manual.html)",
+          "ms": 24405,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "It correctly names the TDS controller, but it doesn't give the key fact from the manual: turn the screw anti-clockwise to add minerals."
+        }
+      }
+    },
+    {
+      "id": "irobot-roomba-600-vacuum-q1",
+      "deviceId": "irobot-roomba-600-vacuum",
+      "type": "light_pattern",
+      "question": "the battery light on the robot vacuum is orange, is something wrong",
+      "reference": "No. The battery indicator shows amber while the battery is charging and turns solid green when it is fully charged.",
+      "page": 7,
+      "answers": {
+        "sticky": {
+          "reply": "Nothing is wrong. An orange (amber) battery light means the Roomba is charging. When the battery is full, the light turns solid green.\n\nIs the Roomba sitting on its Home Base, the charging stand by the wall, right now?",
+          "ms": 3943,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "Matches the manual: amber means charging and solid green means fully charged, followed by a harmless check about the Home Base."
+        },
+        "baseline": {
+          "reply": "Probably nothing is wrong. On the Roomba 690, an orange battery light usually just means the battery is charging or only partly full. A red light is the one that means the battery is low.\n\nIs the robot sitting on its black charging dock right now, and is the orange light glowing steady or slowly fading in and out?",
+          "ms": 5666,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "partial",
+          "why": "Rightly says it is probably charging, but misses that green means full and adds a red low-battery meaning the manual does not give."
+        },
+        "baseline-web": {
+          "reply": "That's usually normal. On the Roomba 600 series, an orange light that slowly pulses (fades in and out) means it's charging. When the battery is full, the light turns solid green. Red is the colour to worry about, because it means the battery is empty.\n\nOne manual also says a steady orange light can just mean the battery is partly charged, so this is unlikely to be a fault.\n\nIs the Roomba sitting on its charging dock right now, and is the orange light pulsing or staying steady?\n\nSource: [Roomba 600 Series owner's guide](https://www.qvc.com/footers/fth/pdf/V35900_iRobot_685_Owner%27sGuide_Roomba_600_Series_en-US.pdf)",
+          "ms": 15084,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "Correctly says orange means charging and green means full, but adds claims the manual does not give: pulsing versus steady orange, and red meaning an empty battery."
+        }
+      }
+    },
+    {
+      "id": "irobot-roomba-600-vacuum-q2",
+      "deviceId": "irobot-roomba-600-vacuum",
+      "type": "light_pattern",
+      "question": "the CLEAN button on the robot vacuum is blinking and it keeps going round and round in one spot",
+      "reference": "It has found an area with a lot of debris, so it moves in a spiral to clean that area more thoroughly, and the CLEAN button blinks while it does this.",
+      "page": 7,
+      "answers": {
+        "sticky": {
+          "reply": "Good news, that's normal! A blinking CLEAN button while it goes round and round means it has found an extra dirty patch and is cleaning it more carefully. It should finish and move on by itself in a minute or two.\n\nDoes it carry on cleaning the rest of the room after that?",
+          "ms": 9782,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: CLEAN button blinking and the Roomba keeps circling in one spot."
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It matches the manual: the robot found a dirty area and spirals to clean it more thoroughly while CLEAN blinks."
+        },
+        "baseline": {
+          "reply": "Let's stop it first: press the round CLEAN button on top once so it stops moving.\n\nThen pick it up, turn it upside down on a soft towel, and look at the two big black wheels on the left and right. Spin each one with your finger. Going round in circles often means one wheel is stuck or wrapped in hair or thread. I'm not sure what the blinking means on its own, so we'll check the wheels first.\n\nDo both wheels spin freely, or does one feel stiff or have hair wrapped around it?",
+          "ms": 6869,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "It blames a stuck or hair-wrapped wheel and has the person stop the robot to check it, but the manual says this is normal spiral cleaning of a dirty area."
+        },
+        "baseline-web": {
+          "reply": "This may be normal. When a Roomba 600 finds a very dirty patch, it circles that spot to clean it better, and the CLEAN button blinks while it does that.\n\nWatch it for about one minute. If it's just cleaning, it will stop circling and drive off on its own.\n\nAfter a minute, has it moved on, or is it still going round in the same spot?\n\nSources: [iRobot Roomba 600 Series Owner's Manual, troubleshooting page](https://manualslib.com/manual/1158424/Irobot-Roomba-600-Series.html?page=12), [iFixit Roomba troubleshooting](https://www.ifixit.com/Wiki/iRobot_Roomba_Troubleshooting)",
+          "ms": 20290,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It gives the manual's explanation (a dirty patch, circling to clean it, CLEAN blinking), and watching it for a minute is a harmless first check."
+        }
+      }
+    },
+    {
+      "id": "irobot-roomba-600-vacuum-q3",
+      "deviceId": "irobot-roomba-600-vacuum",
+      "type": "light_pattern",
+      "question": "the robot vacuum made a two tone sound, said something and a light is blinking on it",
+      "reference": "That is how it reports a problem: a two-tone distress sound followed by a spoken message, with the troubleshooting indicator blinking. Follow the spoken message; more help is in the iRobot HOME app, and rebooting the robot can clear some errors.",
+      "page": 12,
+      "answers": {
+        "sticky": {
+          "reply": "That sound means the Roomba found a problem, and the words it spoke tell us what the problem is. Can you remember what it said? If not, press the CLEAN button on top once and it should say it again.",
+          "ms": 7662,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Roomba made the two-tone error sound, said a spoken message, and a light is blinking."
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It matches the manual by saying the sound reports a problem and the spoken words explain it, and pressing CLEAN to replay it is a harmless check."
+        },
+        "baseline": {
+          "reply": "Sounds like the robot is telling you about a problem. On the Roomba 690, it usually plays the sound, then says something like \"Error\" followed by a number, or \"Charging error\".\n\nTo hear it again, press the big round button on top that says CLEAN once. The robot should repeat the message.\n\nWhat number or words does it say?",
+          "ms": 3284,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It correctly says the sound and spoken message report a problem, and pressing CLEAN to hear it again is a harmless first check, though naming the model as a 690 is an unneeded guess."
+        },
+        "baseline-web": {
+          "reply": "That two-tone sound means the Roomba has stopped because something is wrong. The voice right after it usually says \"Error\" and a number, then a short hint about what's wrong.\n\nWhat number did it say, or what words do you remember? And is the blinking light red, or another colour?",
+          "ms": 6522,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It matches the manual: the two-tone sound plus spoken message means something is wrong, and asking what it said and the light colour is a sensible next step."
+        }
+      }
+    },
+    {
+      "id": "irobot-roomba-600-vacuum-q4",
+      "deviceId": "irobot-roomba-600-vacuum",
+      "type": "how_to",
+      "question": "how do I restart the robot vacuum when it is acting up",
+      "reference": "Press and hold the DOCK and SPOT buttons for 10 seconds until all the indicators shut off, then release. A tone confirms the reboot.",
+      "page": 12,
+      "answers": {
+        "sticky": {
+          "reply": "Here's how to restart it. On top of the Roomba, press and hold the DOCK button (the little house picture) and the SPOT button together. Keep holding for about 10 seconds until all the lights go off, then let go. You should hear a short tone.\n\nDid the lights go off and did you hear the tone?",
+          "ms": 7886,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Roomba is acting up and the person wants to restart (reboot) it."
+          ],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "Matches the manual: hold DOCK and SPOT for 10 seconds until all lights go off, then release, and a tone confirms it."
+        },
+        "baseline": {
+          "reply": "Let's do a simple restart. This won't erase your settings or Wi-Fi.\n\nLift the Roomba off its charging base. On top, press and hold the big round button with the word \"CLEAN\" for about 10 seconds. Let go when it plays a short sound. The lights will go off and then come back on.\n\nDid you hear the sound?",
+          "ms": 5454,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "Says to hold the CLEAN button, but the manual's restart uses the DOCK and SPOT buttons together."
+        },
+        "baseline-web": {
+          "reply": "Let's do a simple restart. It won't erase anything.\n\nFind the big round button on top of the robot with the word \"CLEAN\". Press and hold it for about 10 seconds, then let go. You should hear a short tune, which means it has restarted.\n\nDid you hear the tune?",
+          "ms": 3592,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "Says to hold only the CLEAN button, which is not the DOCK and SPOT restart the manual gives."
+        }
+      }
+    },
+    {
+      "id": "irobot-roomba-600-vacuum-q5",
+      "deviceId": "irobot-roomba-600-vacuum",
+      "type": "maintenance",
+      "question": "how often should I clean the filter of the robot vacuum",
+      "reference": "Clean the filter once per week (twice per week in homes with pets) and replace it every 2 months.",
+      "page": 9,
+      "answers": {
+        "sticky": {
+          "reply": "Once a week is the usual. If you have a pet at home, twice a week is better.\n\nTo clean it, take the bin out of the back of the Roomba, pull the filter out of the bin and tap it against the rubbish bin until the dust falls off. It also helps to tap it each time you empty the bin after a run.\n\nThe filter itself should be swapped for a new one about every 2 months.\n\nWould you like me to walk you through getting the bin out?",
+          "ms": 5902,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It gives the manual's schedule exactly: clean once a week, twice a week with pets, and replace every 2 months; the extra cleaning tips are harmless."
+        },
+        "baseline": {
+          "reply": "For the Roomba 690, iRobot says to clean the filter **once a week**. If you have pets, do it **twice a week**.\n\nGet a new filter about **every 2 months**.\n\nThe filter is inside the bin. The bin is the part at the back of the robot with a button to release it. Would you like me to walk you through cleaning it now?",
+          "ms": 3143,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It states the manual's schedule correctly: once a week, twice a week with pets, and a new filter every 2 months."
+        },
+        "baseline-web": {
+          "reply": "For the Roomba 690, iRobot's guide says to clean the filter once a week, or twice a week if you have pets. Replace it with a new one every 2 months.\n\nTo get the filter out, find the bin on the back of the robot. Press the button with the bin picture on it and slide the bin out. Then pull out the filter by its yellow tab and tap the dust off into the rubbish bin. Don't wash it with water.\n\nDo you have the bin out yet?",
+          "ms": 4277,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It matches the manual's clean-weekly (twice with pets) and replace-every-2-months schedule, and its removal steps are reasonable and do not contradict the manual."
+        }
+      }
+    },
+    {
+      "id": "instant-pot-duo-cooker-q1",
+      "deviceId": "instant-pot-duo-cooker",
+      "type": "error_code",
+      "question": "the instant pot is beeping and the display just says Lid",
+      "reference": "The lid is not in the correct position for the selected programme. Open and close the lid again; when using Saute do not use a lid at all.",
+      "page": 41,
+      "answers": {
+        "sticky": {
+          "reply": "That \"Lid\" message means the lid isn't sitting quite right, and we can fix that together.\n\nPress the button that says \"Cancel\" to stop the beeping. Then turn the lid to open it, lift it off, put it back on and turn it until the arrow on the lid lines up with the lock symbol on the pot. It should make a little chime when it's closed properly.\n\n(If you were using \"Sauté\", leave the lid off, because Sauté doesn't use the lid.)\n\nDid it chime when you closed the lid?",
+          "ms": 12109,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Instant Pot is beeping and the display shows \"Lid\", so the lid is not in the right positi…"
+          ],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It matches the manual on both points: reopen and close the lid, and use no lid with Sauté; pressing Cancel is a harmless extra."
+        },
+        "baseline": {
+          "reply": "\"Lid\" on an Instant Pot Duo means it can't feel the lid properly closed, so it won't start cooking under pressure.\n\nFirst, take the lid off. Check that the round silicone ring is pressed snugly into the metal rack all the way around the inside of the lid. Then put the lid back on with the little arrow on the lid lined up with the arrow by \"open\" on the cooker's rim. Turn the lid clockwise until it clicks and the arrows line up with \"close\". You should hear a little chime.\n\nDid it chime and stop showing \"Lid\"?",
+          "ms": 4075,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly says the lid isn't detected as properly closed and gives the manual's fix of reopening and closing the lid, with a harmless sealing-ring check first."
+        },
+        "baseline-web": {
+          "reply": "\"Lid\" means the cooker doesn't think the lid is closed properly. It won't start cooking under pressure until the lid is locked.\n\nTry this: hold the lid by its handle and turn it clockwise (the way a clock's hands move) until it stops. The small arrow or line on the lid should point at the closed padlock symbol printed on the rim of the base. On many models you'll hear a short tune or click when it locks.\n\nDid the \"Lid\" message go away after you turned it?",
+          "ms": 6129,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly says the lid is out of position and gives a fix the manual supports: turn the lid until it locks."
+        }
+      }
+    },
+    {
+      "id": "instant-pot-duo-cooker-q2",
+      "deviceId": "instant-pot-duo-cooker",
+      "type": "error_code",
+      "question": "the pressure cooker stopped and is showing Food burn",
+      "reference": "A high temperature was detected at the bottom of the inner pot, often from starch stuck to the bottom, and the cooker lowers the temperature to avoid overheating. Turn it off, release the pressure as the recipe says, and inspect the bottom of the inner pot.",
+      "page": 41,
+      "answers": {
+        "sticky": {
+          "reply": "Don't worry, this happens a lot. The pot has already turned its heat down to protect your food.\n\nFirst, press the button marked \"Cancel\" on the front panel so the pot stops completely. Don't try to open the lid yet.\n\nHas the display changed to show \"OFF\"?",
+          "ms": 6955,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Instant Pot stopped mid-cook and shows \"Food burn\"."
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It rightly says the cooker has turned its heat down to protect the food, and pressing Cancel to turn it off matches the manual's first step."
+        },
+        "baseline": {
+          "reply": "Don't worry, the pot is just protecting itself. \"Food Burn\" usually means the bottom got too hot. That normally happens when there isn't enough thin liquid, like water or stock, or when food has stuck to the bottom.\n\nFirst, press the button that says \"Cancel\" on the front panel. Then look at the little metal pin on top of the lid, next to the steam handle. If the pin is sticking up, the pot is still under pressure, so don't try to open the lid yet.\n\nIs that little pin up or down?",
+          "ms": 5807,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It rightly says the bottom got too hot from stuck food or too little thin liquid, and pressing Cancel then checking the pin before opening is safe and matches the manual."
+        },
+        "baseline-web": {
+          "reply": "“Food Burn” means the bottom of the inner pot got too hot, so the cooker stopped heating to protect your food. It usually happens when there isn’t enough liquid or food is stuck to the bottom. It’s safe and easy to fix.\n\nFirst, press the button marked “Cancel” on the front. Don’t try to open the lid yet, because it may still be under pressure.\n\nNext to the steam handle on the lid there’s a small silver pin. Is it sticking up or sitting flat?",
+          "ms": 6559,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It rightly says the bottom of the inner pot got too hot, often from food stuck there, and its steps (press Cancel, leave the lid closed, check the float pin) agree with the manual or are harmless checks."
+        }
+      }
+    },
+    {
+      "id": "instant-pot-duo-cooker-q3",
+      "deviceId": "instant-pot-duo-cooker",
+      "type": "error_code",
+      "question": "the instant pot is showing C5 and beeping",
+      "reference": "C5 means the temperature is too high, usually because the inner pot has not been placed in the cooker base. Press Cancel, let the heating element cool, check nothing is lying in the base, put the inner pot in properly and start again; if the pot was scorching, add thin water-based liquid.",
+      "page": 41,
+      "answers": {
+        "sticky": {
+          "reply": "Thank you for telling me. C5 means the Instant Pot got too hot inside, usually because the inner pot isn't sitting properly or there isn't enough liquid in it.\n\nFirst, press the button marked \"Cancel\" on the front panel, then leave the pot alone for a few minutes so it can cool down.\n\nHas the beeping stopped?",
+          "ms": 7191,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Instant Pot shows C5 and keeps beeping (temperature too high: inner pot not in base, or n…"
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It says the cooker is too hot because the inner pot isn't in properly, which matches the manual, and Cancel then letting it cool matches the reference steps."
+        },
+        "baseline": {
+          "reply": "On this cooker, C5 usually means it's too hot inside. That's normally because the inner metal pot isn't in, isn't sitting flat, or there isn't enough water or liquid in it.\n\nFirst, press the button marked \"Cancel\" to stop it. Then pull the plug out of the wall and leave it to cool for about 10 minutes. Don't open the lid if the silver float pin on top is still up, because that means there's still pressure inside.\n\nHas the beeping stopped, and is the little silver pin on the lid down?",
+          "ms": 6448,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It says the cooker is too hot because the inner pot is missing or not in properly, as the manual does, and Cancel, unplugging, cooling and checking the float pin are all safe steps."
+        },
+        "baseline-web": {
+          "reply": "Let me check the Instant Pot manual first.\n\nOn Instant Pot Duo cookers, C5 usually means the bottom is getting too hot. The most common reasons are that the metal inner pot isn't in, isn't sitting flat, or has no liquid in it. I couldn't find Instant Pot's own wording for your exact UK model, so treat this as the likely cause, not a sure one.\n\nFirst step: press the button that says \"Cancel\" to stop the beeping. Then switch it off at the wall and pull out the plug. Leave the lid on for now, because it may still be hot or under pressure.\n\nDid you put the silver metal inner pot in before you started, with some water or liquid in it?\n\nSources:\n- [ManualsLib – Instant Pot Duo Plus manual (error codes)](https://www.manualslib.de/manual/1278859/Instant-Pot-Duo-Plus.html?page=45)\n- [ManualsLib – Instant Pot Duo Crisp manual (error codes)](https://manualslib.mx/manual/888657/Instant-Pot-Duo-Crispplusair-Fryer.html?page=31)\n- [Tasting Table – Instant Pot C codes](https://www.tastingtable.com/2157318/what-instant-pot-codes-mean-c-1-2-3-4-5-6-7/)",
+          "ms": 16260,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "Its cause, a missing inner pot causing overheating, matches the manual even with the hedge, and Cancel, unplugging and keeping the lid on are safe steps."
+        }
+      }
+    },
+    {
+      "id": "instant-pot-duo-cooker-q4",
+      "deviceId": "instant-pot-duo-cooker",
+      "type": "error_code",
+      "question": "it says PrSE on the instant pot while I am slow cooking",
+      "reference": "Pressure has built up during a non-pressure cooking programme. Turn the steam release handle to the Venting position.",
+      "page": 41,
+      "answers": {
+        "sticky": {
+          "reply": "PrSE means some pressure has built up inside, which should not happen while slow cooking. Nothing is broken, and it's easy to fix.\n\nOn top of the lid there's a small handle that turns between Sealing and Venting. Please turn it to Venting. Keep your hand and face away from the top, because a puff of hot steam may come out. A wooden spoon or oven glove helps here.\n\nOnce it's on Venting, has PrSE gone from the screen?",
+          "ms": 8363,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Display shows PrSE while slow cooking: pressure has built up during a non-pressure progra…"
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It says pressure has built up during slow cooking and tells the person to turn the steam release handle to Venting, as the manual says."
+        },
+        "baseline": {
+          "reply": "I'm not sure exactly what \"PrSE\" means on the Duo, so I won't guess. It might be telling you pressure is building up inside, which shouldn't happen when you're slow cooking.\n\nPlease look at the lid. Find the small black knob on top, the steam release. When you slow cook, it should point to \"Venting\", not \"Sealing\".\n\nWhich word is your knob pointing to right now?",
+          "ms": 5352,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "Its hedged guess and its check of the Venting position match the manual, but it says it doesn't know the meaning and never clearly tells the person to turn the handle to Venting."
+        },
+        "baseline-web": {
+          "reply": "Let me check the Instant Pot manual for that message.\n\nI couldn't find \"PrSE\" in Instant Pot's official manuals for your Duo, so I can't tell you for sure what it means. One unofficial cooking blog calls it a \"pressure\" or steam error, but Instant Pot doesn't confirm that.\n\nTo be safe for now, press the button marked \"Cancel\" on the front. Then leave the lid closed and don't touch the metal pin or the little handle on top of the lid.\n\nWhen you look at the lid now, is there steam or hissing coming out?\n\nSources: [Instant Pot Eats blog (unofficial)](https://instantpoteats.com/what-does-prse-mean-on-instant-pot/), [Instant Pot Duo manual](https://www.williams-sonoma.com/netstorage/pdf/101063-InstantPot-Duo-Manual.pdf)",
+          "ms": 20043,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "It tells the person not to touch the steam release handle, which goes against the manual's fix of turning it to Venting."
+        }
+      }
+    },
+    {
+      "id": "instant-pot-duo-cooker-q5",
+      "deviceId": "instant-pot-duo-cooker",
+      "type": "maintenance",
+      "question": "how often should the rubber ring inside the instant pot lid be replaced",
+      "reference": "Replace the sealing ring every 12 to 18 months, or sooner if you notice stretching, deformation or damage.",
+      "page": 20,
+      "answers": {
+        "sticky": {
+          "reply": "The manual says to fit a new sealing ring every 12 to 18 months. Change it sooner if the ring looks stretched, cut or out of shape. Always use a genuine Instant Pot ring, and Sam can order one if you need it.\n\nWould you like help checking whether the ring in your lid looks okay?",
+          "ms": 4985,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It matches the manual's 12–18 month interval and its stretching, deformation or damage signs, with no unsupported claims."
+        },
+        "baseline": {
+          "reply": "Instant Pot says to **replace the silicone sealing ring every 12 to 18 months**, even if it still looks fine.\n\nReplace it sooner if you notice any of these:\n- cracks, tears or splits\n- it's stretched and falls out of the metal rack easily\n- steam leaks round the edge of the lid, or the pot takes ages to come up to pressure\n- a smell that won't go away after washing\n\nWhen you buy a new one, get a genuine Instant Pot ring for the **6 quart** size. That's the same pot as your 5.7 litre one. Lots of people keep 2 rings: one for savoury food and one for sweet food, so smells don't carry over.\n\nWould you like me to show you how to take the ring out and check it?",
+          "ms": 5260,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "It gives the manual's 12–18 month interval, but adds signs, the 6 quart/5.7 litre size match and the two-ring tip, which the manual does not give."
+        },
+        "baseline-web": {
+          "reply": "Instant Pot recommends replacing the silicone sealing ring **every 12 to 18 months**.\n\nReplace it sooner if you see any of these:\n- Cracks, tears or a stretched, wavy shape\n- It feels loose and falls out of the metal rack under the lid\n- Steam leaks out around the edge of the lid while it's cooking\n- The pot takes much longer than usual to reach pressure\n\nMany people keep two rings, one for savoury food and one for sweet food, because the ring can hold smells.\n\nWould you like help checking whether your ring looks worn?",
+          "ms": 5033,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "It gives the manual's 12–18 month interval, but adds steam leaks, slow pressure and the two-ring tip, which the manual does not give."
+        }
+      }
+    }
+  ]
+}

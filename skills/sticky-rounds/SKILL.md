@@ -18,7 +18,7 @@ When asked to do the Sticky rounds:
 
 ## When the owner replies to an alert
 
-Alerts look like "Sticky: Mum needs you (now)" and carry a case id. If the owner answers with something meant for that person ("tell her to leave it unplugged, I'll come Saturday"), call `sticky_relay` with the case id and the message. The helper passes it on in that person's language. Then confirm to the owner in one line.
+Alerts look like "Sticky: Mum needs you (now)" and carry a case id. If the owner answers with something meant for that person ("tell her to leave it unplugged, I'll come Saturday"), call `sticky_relay` with the case id and the message. Pass the owner's own words, turned to speak to that person ("I'll call you in 10 minutes"). Do not add who the owner is to them: no "your son says", no "your daughter says". You do not know how they are related, and Sticky already says who the message is from. The helper passes it on in that person's language. Then confirm to the owner in one line.
 
 If the owner asks what happened, use `sticky_overview` and summarise the case.
 
@@ -39,4 +39,4 @@ Keep it under ten lines. Use plain words. No tables.
 
 ## Always
 
-Use your tools first, then answer once. Do not send "trying now" messages while you work.
+Use your tools first, then answer once. Every word you write before or between tool calls is sent as part of your answer, so write nothing until your tools are done: no "trying now", no "passing that on".

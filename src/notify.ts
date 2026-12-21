@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import type { Activity } from "./activity.ts";
+import { clip, type Activity } from "./activity.ts";
 import type { Store } from "./store.ts";
 import { nowIso } from "./store.ts";
 import type { Route } from "./types.ts";
@@ -58,7 +58,7 @@ export function createNotifier(api: any, store: Store, activity?: Activity): Not
 
     async nudge(agentId: string, sessionKey: string, route: Route, text: string): Promise<boolean> {
       record({ to: sessionKey, nudge: true, text });
-      activity?.add({ kind: "nudge", agent: agentId, title: text.slice(0, 140) });
+      activity?.add({ kind: "nudge", agent: agentId, title: clip(text, 140) });
       try {
         // The target is captured first so the event cannot land in a chat that was reset in between.
         const expectedTarget = await api.runtime.system.captureSessionEventTarget(agentId, sessionKey);

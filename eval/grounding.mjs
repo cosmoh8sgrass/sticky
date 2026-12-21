@@ -1,5 +1,6 @@
 // Grounding evaluation: 40 questions a family member might ask about 8 real
-// devices. Each has an answer checked by hand against the official manual.
+// devices. Each has a reference answer and a quote from the official manual
+// that a script checked against the manual's text.
 //
 // Three assistants answer every question, same model, same manner:
 //   sticky        the helper behind a scanned sticker (device profile + indexed manual)

@@ -1,7 +1,7 @@
 // Adopts the eight real devices in manuals.json the way an owner would:
 // one chat message each, from the owner's sandbox phone. The agent has to
 // find the official manual on its own. What it found is written to
-// results/adoption.json and compared with the manual we checked by hand.
+// results/adoption.json and compared with the reference manual listed in manuals.json.
 //
 // Usage: node eval/adopt.mjs            adopt whatever is not adopted yet
 //        node eval/adopt.mjs --refresh  only re-read what Sticky now holds

@@ -33,6 +33,15 @@ export class Activity {
 }
 
 /** One line that says what a tool call was for, without dumping its arguments. */
+/** Cuts long text at a word and marks the cut, so a log line never ends mid-word. */
+export function clip(text: string, max: number): string {
+  const flat = String(text).trim();
+  if (flat.length <= max) return flat;
+  const cut = flat.slice(0, max - 1);
+  const atWord = cut.lastIndexOf(" ");
+  return `${(atWord > max * 0.6 ? cut.slice(0, atWord) : cut).replace(/[\s.,;:]+$/, "")}…`;
+}
+
 export function describeToolCall(name: string, params: any): string {
   const p = params ?? {};
   const short = (value: unknown, max = 90) => {

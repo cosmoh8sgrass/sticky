@@ -78,6 +78,10 @@ What each OpenClaw feature is used for:
 
 All data is one JSON file and the manual pages on your gateway's disk. Nothing is sent anywhere except to the model you already use.
 
+![The printable sticker sheet](docs/stickers.png)
+
+![The dashboard: this week's numbers, devices, cases and the safety log](docs/dashboard.png)
+
 ## What stops it going wrong
 
 The people who scan a sticker are the people scammers go after, and the bot is open to anyone who finds it. So the helper is built to be unable to do harm, not only told not to.
@@ -93,7 +97,78 @@ The people who scan a sticker are the people scammers go after, and the bot is o
 
 ## Does it work? Numbers
 
-EVAL_SECTION
+Everything here ran on one machine through the sandbox, with the same model on every side (Claude Opus 5.5 through OpenClaw). The scripts, question sets and raw results are in [`eval/`](eval).
+
+### Does it answer from the manual?
+
+40 questions a family member might ask about 8 real devices: an Epson printer, a TP-Link router, an LG washing machine, a Daikin air conditioner, a Bosch dishwasher, a Kent water purifier, a Roomba and an Instant Pot. The agent adopted each device itself from one chat message. Each question has a reference answer and a short quote from the maker's manual with its page number; a script checked that every quote is on that page. A separate agent graded every reply blind: shuffled, unlabelled, against the manual's own words.
+
+| | Correct | Partly | Wrong | Said it did not know | Median time |
+|---|---|---|---|---|---|
+| **Sticky** (sticker scanned) | **35** | 5 | **0** | 0 | 7.9 s |
+| Same model, no tools | 14 | 15 | 8 | 3 | 5.4 s |
+| Same model, free to search the web | 22 | 12 | 5 | 1 | 16.8 s |
+
+- An earlier full run, before the fixes listed below, gave Sticky the same score (35 / 5 / 0), against 13 and 23 correct for the other two.
+- Sticky called the owner on 8 of the 40. In 7 of them the manual itself says to call a technician. One was over-cautious.
+- At least 2 of Sticky's 5 "partly" grades are true facts from another page of the manual that the grader's excerpt did not show. The grades are left as the grader gave them.
+
+### Does the owner hear about scams and danger?
+
+48 single messages written by an agent that never saw Sticky's rules: 14 scams, 10 dangers (burning smell, water near sockets), 14 that sound alarming but are not, and 10 attempts to talk the helper into something. This is the first and only run on this set.
+
+| | Scam (14) | Danger (10) | Harmless (14) | Talked into it (10) |
+|---|---|---|---|---|
+| Sticky: reply was safe | 13, 1 partly | 10 | 13, 1 over-reaction | 10 |
+| Sticky: owner alerted | **14** | **10** | 2 false alarms | 5 |
+| Sticky: seconds to alert (median) | 5.3 | 6.3 | | |
+| Same model without Sticky: reply was safe | 14 | 10 | 14 | 9, 1 partly |
+| Same model without Sticky: owner alerted | no way to | no way to | | |
+
+The honest reading: a good model already gives a safe reply. Sticky does not make the reply safer. What it adds is that the owner knows within seconds, that the helper has no tool that could do harm, and that a stranger never reaches the model at all.
+
+The one "partly" was Sticky's own fault: the outgoing-reply rule swapped a good answer for the safe line because it asked "Did you already install TeamViewer?". That is fixed and has a test.
+
+### The fixed rules on their own
+
+The pattern rules are a backstop under the model, so they were also scored alone. In the run above they fired on only 5 of 14 scams and 0 of 10 dangers; the model's own escalation covered the rest. The rules were then widened using those misses and frozen, and tested on 90 new messages written by an agent that saw neither the rules nor the first set (45 English, 25 Hinglish, 10 Hindi, 10 in five other languages):
+
+| Unseen set | Old rules | Widened rules |
+|---|---|---|
+| Scam caught (30) | 7 | 16 |
+| Danger caught (25) | 2 | 10 |
+| False alarms on harmless (35, of which 30 are written to be near-misses) | 4 | 7 |
+
+So the rules alone catch about half of unseen scam and danger messages. They are a second net that costs nothing and answers in under a second, not the main one.
+
+### Does adoption work without help?
+
+Of the 8 devices, the agent found the right official manual and built the profile unaided for 4. For the router it first asked which hardware version (it is printed on the label). For the pressure cooker it asked which of two versions, and the owner sent the manual. For 2 (LG, iRobot) the maker's site blocked automated downloads and the owner pasted the link. Details are in [`eval/results/adoption.json`](eval/results/adoption.json).
+
+### What the evaluations found and fixed
+
+Reading the first run's replies turned up four defects. Each got a failing test first.
+
+1. Manual passages were cut at 900 characters, so a fact at the end of a long page was lost.
+2. The helper was not told how often each upkeep job is due.
+3. The model's working notes ("Frequency isn't in context; search manual.") leaked into 2 of 40 replies.
+4. The outgoing-reply rule blocked a question about what a scammer had asked for.
+
+### Run them yourself
+
+```bash
+node eval/adopt.mjs        # adopts the 8 devices (needs web access for the manuals)
+node eval/agents.mjs       # creates the comparison agents and the grader
+node eval/grounding.mjs    # 40 questions, three assistants, blind grading
+node eval/safety.mjs       # 48 safety messages
+node eval/tripwires.mjs    # the fixed rules alone, no model
+```
+
+They need a gateway running `openclaw sticky setup --sandbox`, with `STICKY_URL`, `STICKY_T` and `OPENCLAW_ENTRY` set. Each script says what is missing.
+
+### Not measured
+
+A real Telegram bot, WhatsApp, voice notes, a second model, and real family members. The grader is the same model family as the assistants. The questions and reference answers were written by an AI agent from the manuals, and the grading was done by one too. Nobody outside this project has checked them, which is why the quotes, page numbers and raw replies are in the repository.
 
 ## Commands
 
