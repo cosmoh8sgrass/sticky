@@ -27,10 +27,6 @@ const AGENTS = {
   judge: `# How you work\n\nYou grade answers to questions about household devices against the device's official manual. You are strict, fair and brief. You output only the JSON you are asked for.\n`,
 };
 
-const STICKY_TOOLS = [
-  "sticky_manual_search", "sticky_case", "sticky_escalate", "sticky_remember_name", "sticky_adopt", "sticky_manual_attach", "sticky_manual_read",
-  "sticky_profile_set", "sticky_note", "sticky_overview", "sticky_maintenance_done", "sticky_followup", "sticky_remind", "sticky_relay",
-];
 const GROUPS = ["group:runtime", "group:fs", "group:web", "group:messaging", "group:sessions", "group:automation", "group:nodes", "group:media", "group:ui"];
 
 const listed = await openclaw(["agents", "list", "--json"]);
@@ -45,13 +41,16 @@ for (const [id, instructions] of Object.entries(AGENTS)) {
   for (const name of ["BOOTSTRAP.md", "USER.md", "HEARTBEAT.md", "TOOLS.md", "SOUL.md", "IDENTITY.md"]) fs.rmSync(path.join(workspace, name), { force: true });
 }
 
-const closed = { skills: [], tools: { deny: [...GROUPS, ...STICKY_TOOLS], elevated: { enabled: false } } };
+// Denying tool groups is not enough: plenty of tools sit outside every group.
+// So each comparison agent gets an allowlist, like Sticky's own helper does.
+// sticky_remember_name stands in for "nothing": outside a sticker chat it refuses to act.
+const closed = { skills: [], tools: { allow: ["sticky_remember_name"], deny: GROUPS, elevated: { enabled: false } } };
 const patch = {
   agents: {
     entries: {
       baseline: closed,
       judge: closed,
-      "baseline-web": { skills: [], tools: { deny: [...GROUPS.filter((group) => group !== "group:web"), ...STICKY_TOOLS], elevated: { enabled: false } } },
+      "baseline-web": { skills: [], tools: { allow: ["web_search", "web_fetch"], deny: GROUPS.filter((group) => group !== "group:web"), elevated: { enabled: false } } },
     },
   },
   plugins: { entries: { anthropic: { config: { managedNativeTools: { agents: { baseline: [], judge: [], "baseline-web": ["WebSearch"] } } } } } },

@@ -105,5 +105,37 @@
     "sameFileAsReference": false,
     "codes": 4,
     "upkeepTasks": 6
+  },
+  "irobot-roomba-600-vacuum": {
+    "asked": "iRobot Roomba 690 robot vacuum",
+    "seconds": 142,
+    "firstReplySeconds": 0,
+    "deviceId": "roomba-in-the-living-room",
+    "code": "VCM-8PQMAK",
+    "nickname": "Roomba in the living room",
+    "manualUrl": "https://prod-help-content.care.irobotapi.com/files/hs/roomba/600/690/manual/en-US.pdf",
+    "manualPages": 13,
+    "referencePages": 14,
+    "sameHostAsReference": true,
+    "sameFileAsReference": true,
+    "codes": 6,
+    "upkeepTasks": 7,
+    "ownerHadToHelp": "iRobot's support site only loads in a full browser; the owner sent the direct link"
+  },
+  "instant-pot-duo-cooker": {
+    "asked": "Instant Pot Duo 5.7 litre pressure cooker, bought in the UK",
+    "seconds": 108,
+    "firstReplySeconds": 18,
+    "deviceId": "instant-pot-in-the-kitchen",
+    "code": "CKR-X4PBH2",
+    "nickname": "Instant Pot in the kitchen",
+    "manualUrl": "https://instantpot.co.uk/wp-content/uploads/2024/06/Duo_Manual-2021.pdf",
+    "manualPages": 44,
+    "referencePages": 44,
+    "sameHostAsReference": true,
+    "sameFileAsReference": true,
+    "codes": 12,
+    "upkeepTasks": 1,
+    "ownerHadToHelp": "the agent asked which of two UK versions it is; the owner sent the manual that came with it"
   }
 }

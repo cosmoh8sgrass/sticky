@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sticky: how it fits into OpenClaw</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f2e9; color: #1d1b16; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  .canvas { width: 1600px; height: 900px; padding: 34px 40px; position: relative; }
+  h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 14px; }
+  h1 span { background: #ffd84d; padding: 2px 16px 5px; border-radius: 999px; }
+  .sub { color: #6f6a5c; font-size: 17px; margin: 0 0 22px; }
+  .grid { display: grid; grid-template-columns: 250px 1fr 300px; gap: 26px; height: 716px; }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .card { background: #fffdf8; border: 1.5px solid #e6dfcd; border-radius: 18px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p, .card li { margin: 0; font-size: 14.5px; line-height: 1.38; color: #3d3a31; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .tag { display: inline-block; font: 600 11.5px ui-monospace, Consolas, monospace; background: #efe9d8; border-radius: 6px; padding: 1px 7px; margin: 2px 3px 2px 0; color: #4b4739; }
+  .sticker { background: #ffd84d; border-color: #ffd84d; outline: 1.5px dashed #b9ab7a; outline-offset: 4px; text-align: center; }
+  .sticker .qr { width: 86px; height: 86px; margin: 6px auto; background: #fff; border-radius: 10px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 8px; }
+  .sticker .qr i { background: #1d1b16; border-radius: 1px; }
+  .sticker .qr i.o { background: transparent; }
+  .gateway { background: #1d1b16; color: #f6f2e9; border-radius: 22px; padding: 18px 20px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .gateway > h2 { margin: 0; font-size: 19px; display: flex; justify-content: space-between; align-items: baseline; }
+  .gateway > h2 small { font-weight: 400; font-size: 13.5px; color: #b9b3a2; }
+  .route { background: #2b2922; border-radius: 14px; padding: 10px 14px; font-size: 14.5px; color: #e9e4d6; }
+  .route b { color: #ffd84d; }
+  .agents { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; }
+  .agent { background: #fffdf8; color: #1d1b16; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .agent h3 { margin: 0; font-size: 18px; }
+  .agent h3 small { font-weight: 500; font-size: 13px; color: #6f6a5c; }
+  .agent p { margin: 0; font-size: 14px; line-height: 1.36; color: #3d3a31; }
+  .locks { background: #fff1b8; border-radius: 12px; padding: 9px 12px; }
+  .locks ol { margin: 0; padding-left: 20px; }
+  .locks li { font-size: 13.8px; line-height: 1.38; margin: 2px 0; }
+  .locks code, .agent code { font: 600 12px ui-monospace, Consolas, monospace; background: rgba(29, 27, 22, 0.08); padding: 0 5px; border-radius: 5px; }
+  .red { color: #b3261e; font-weight: 700; }
+  .arrow { text-align: center; font-size: 13.5px; color: #6f6a5c; line-height: 1.2; }
+  .arrow b { display: block; font-size: 22px; color: #1d1b16; line-height: 1; }
+  .foot { position: absolute; left: 40px; right: 40px; bottom: 18px; font-size: 13.5px; color: #6f6a5c; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <h1><span>sticky</span> how it fits into OpenClaw</h1>
+  <p class="sub">One plugin, two agents, one bot. The sticker decides which device a chat is about. The routing decides how much the agent on the other end may do.</p>
+
+  <div class="grid">
+    <div class="col">
+      <div class="card sticker">
+        <div class="qr"><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i class="o"></i><i class="o"></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i></i><i class="o"></i><i></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i></div>
+        <h3>A sticker on each device</h3>
+        <p>"Acting up? Scan me first."<br>Opens the chat with <span class="tag">/start WSH-PEW5KE</span></p>
+      </div>
+      <div class="arrow"><b>↓</b>scan</div>
+      <div class="card">
+        <h3>Family member's phone</h3>
+        <p>Any chat app OpenClaw speaks. Tested with its Telegram channel. No app to install, no account to make.</p>
+      </div>
+      <div class="arrow"><b>↓ ↑</b>messages</div>
+      <div class="card">
+        <h3>Owner's phone</h3>
+        <p>Same bot. Sends a label photo to adopt a device. Gets alerts, a daily note and a weekly digest. Replies are passed on.</p>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="gateway">
+        <h2>OpenClaw Gateway <small>Telegram channel · bindings · automations · sessions</small></h2>
+        <div class="route"><b>bindings:</b> the owner's chat id → agent <b>main</b>. Everyone else → agent <b>helper</b>. Each person gets their own session.</div>
+        <div class="agents">
+          <div class="agent">
+            <h3>helper <small>· talks to the family</small></h3>
+            <p>4 tools, no skills, no web, no shell, no files:</p>
+            <p><span class="tag">sticky_manual_search</span><span class="tag">sticky_case</span><span class="tag">sticky_escalate</span><span class="tag">sticky_remember_name</span></p>
+            <div class="locks">
+              <ol>
+                <li><code>/start</code> command: sticker code → this chat is about this device</li>
+                <li><code>before_agent_reply</code>: no sticker, no model call. One fixed line.</li>
+                <li><code>before_prompt_build</code>: adds the device's profile and past fixes. Checks their message for scam and danger signs and <span class="red">alerts the owner at once</span>.</li>
+                <li><code>before_tool_call</code>: anything but the 4 tools is blocked and logged</li>
+                <li><code>message_sending</code>: a reply that asks for a password or pushes a remote-control app is swapped for a safe line</li>
+              </ol>
+            </div>
+            <p><b>One step per message</b>, in the person's own language, from this device's manual. Two failed fixes, a scam or a hazard: it calls the owner and says so.</p>
+          </div>
+          <div class="agent">
+            <h3>main <small>· the owner's own agent</small></h3>
+            <p>Full OpenClaw agent plus Sticky's owner tools and two skills:</p>
+            <p><span class="tag">sticky_adopt</span><span class="tag">sticky_manual_attach</span><span class="tag">sticky_manual_read</span><span class="tag">sticky_profile_set</span><span class="tag">sticky_relay</span><span class="tag">sticky_followup</span><span class="tag">sticky_remind</span><span class="tag">sticky_overview</span></p>
+            <p><b>Adopt:</b> label photo → finds the maker's manual → indexes every page → saves error codes, light patterns and upkeep jobs with page numbers → mints the sticker.</p>
+            <p><b>Rounds</b> (automation, 09:00): "did yesterday's fix hold?", upkeep reminders, a note to the owner. Sticky speaks first, through <code>enqueueSessionEvent</code>.</p>
+            <p><b>Alerts</b> arrive as 🔴 now, 🟠 today or 🟡 whenever, with what was tried and a case id. The owner answers in plain words and <code>sticky_relay</code> has the helper pass it on.</p>
+            <p><b>Never saved:</b> passwords, PINs or serial numbers printed on a label.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <h3>Sticky's store</h3>
+        <p>On the gateway's own disk, nothing in the cloud:</p>
+        <ul>
+          <li>devices, sticker codes, owner notes</li>
+          <li>each manual, page by page</li>
+          <li>cases: what was tried, what fixed it</li>
+          <li>safety log: every refusal and alert</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Pages the plugin serves</h3>
+        <p><span class="tag">/sticky</span> dashboard<br><span class="tag">/sticky/sheet</span> printable stickers<br><span class="tag">/sticky/try</span> sandbox: two phones in the browser</p>
+        <p style="margin-top:6px">This machine only, and only with the link's token.</p>
+      </div>
+      <div class="card">
+        <h3>Sandbox mode</h3>
+        <p>The plugin also serves a stand-in Telegram Bot API. OpenClaw's real Telegram channel is pointed at it with <span class="tag">apiRoot</span>, so every hook and route above runs unchanged without a Telegram account.</p>
+      </div>
+      <div class="card">
+        <h3>CLI</h3>
+        <p><span class="tag">openclaw sticky setup</span><span class="tag">doctor</span><span class="tag">seed</span><span class="tag">status</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sticky is an OpenClaw plugin. Built for the DEV OpenClaw Challenge, December 2026.</span><span>MIT licence</span></div>
+</div>
+</body>
+</html>

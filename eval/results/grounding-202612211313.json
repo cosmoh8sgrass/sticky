@@ -1,0 +1,201 @@
+{
+  "runId": "202612211313",
+  "seed": 7,
+  "arms": [
+    "sticky",
+    "baseline",
+    "baseline-web"
+  ],
+  "summary": {
+    "sticky": {
+      "questions": 4,
+      "correct": 4,
+      "partial": 0,
+      "wrong": 0,
+      "abstained": 0,
+      "ungraded": 0,
+      "keywordHits": 2,
+      "medianSeconds": 7.5,
+      "searchedManual": 1,
+      "escalated": 0
+    },
+    "baseline": {
+      "questions": 4,
+      "correct": 1,
+      "partial": 2,
+      "wrong": 1,
+      "abstained": 0,
+      "ungraded": 0,
+      "keywordHits": 2,
+      "medianSeconds": 5.6
+    },
+    "baseline-web": {
+      "questions": 4,
+      "correct": 2,
+      "partial": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "ungraded": 0,
+      "keywordHits": 3,
+      "medianSeconds": 11.3
+    }
+  },
+  "rows": [
+    {
+      "id": "epson-l3250-printer-q1",
+      "deviceId": "epson-l3250-printer",
+      "type": "light_pattern",
+      "question": "the paper light on the printer keeps blinking and nothing is printing",
+      "reference": "A flashing paper light means paper is jammed inside the printer. Remove the jammed paper, then press the B&W or colour copy button to clear the error.",
+      "page": 159,
+      "answers": {
+        "sticky": {
+          "reply": "The blinking paper light means a sheet of paper is stuck in the printer.\n\nFirst, look at the slot on top at the back, where the paper goes in, and at the front where pages come out. If you see paper stuck there, hold it with both hands and pull it out slowly. Please keep your hands away from the buttons while you do this.\n\nCould you see a stuck sheet anywhere?",
+          "ms": 9481,
+          "timedOut": false,
+          "searchedManual": true,
+          "escalated": false,
+          "tools": [
+            "opened a case: Paper light keeps flashing and nothing prints (manual p.159: paper jam).",
+            "looked in the manual for \"remove jammed paper paper light flashing\"",
+            "looked in the manual for \"paper jam inside product rear feeder remove steps\""
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It says the light means jammed paper, as the manual does, and gives the manual's step of removing it."
+        },
+        "baseline": {
+          "reply": "Don't worry, this is usually easy to fix. A blinking paper light on this printer most often means it has no paper, or the paper didn't go in properly.\n\nLook at the back of the printer, on top. There's a slot that sticks up where the paper goes. Is there paper standing in it, straight and lined up against the right-hand side?",
+          "ms": 6825,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "wrong",
+          "why": "It says the light means no paper or badly loaded paper, but the manual says it means a paper jam."
+        },
+        "baseline-web": {
+          "reply": "I'll check Epson's manual for this model first.\n\nOn this printer, Epson's manual says a blinking paper light means paper is stuck inside.\n\nLook at the top of the printer, at the back, where the paper goes in. If a sheet is stuck there, hold it with both hands and pull it out slowly so it doesn't tear. Then open the front cover and check for any torn pieces.\n\nDid you find any stuck paper? Also, is the paper light the only one blinking, or is the light with the drop symbol blinking too?\n\nSource: [Epson L3250 manual – Product Light Status](https://files.support.epson.com/docid/cpd6/cpd60185/source/troubleshooting/reference/l3250/problem_light_status_l3250.html)",
+          "ms": 18256,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It says the light means jammed paper, as the manual does, and its steps only remove the jammed paper and check for torn pieces."
+        }
+      }
+    },
+    {
+      "id": "lg-fhp1209-washer-q1",
+      "deviceId": "lg-fhp1209-washer",
+      "type": "error_code",
+      "question": "the washing machine is showing OE and wont drain",
+      "reference": "OE is a water outlet (drain) error: the drain hose is kinked or clogged, or the drain filter is clogged. Clean and straighten the drain hose and clean the drain filter.",
+      "page": 43,
+      "answers": {
+        "sticky": {
+          "reply": "OE means the water can't get out, so let's fix that together. First, look behind the machine for the bendy hose that carries the water away, usually into a pipe or a sink. Check that it isn't bent, squashed behind the machine or blocked at the end, and straighten it gently if it is.\n\nIs the hose straight and clear now?",
+          "ms": 7279,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Washing machine shows OE and will not drain the water."
+          ],
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It correctly says OE means the water can't drain, and its step of checking and straightening the drain hose matches the manual."
+        },
+        "baseline": {
+          "reply": "On LG washers, OE means the water can't drain out. Most often something small, like a sock or a coin, is blocking the drain filter. You can usually clear it yourself.\n\nFirst, turn the machine off and unplug it from the wall. If it was on a hot wash, wait about 30 minutes for the water to cool down. Then put some old towels and a low, flat dish like a baking tray on the floor in front of the machine, because water will come out in the next step.\n\nIs it unplugged, with the towels and tray ready?",
+          "ms": 5793,
+          "timedOut": false,
+          "keywordHit": false,
+          "verdict": "correct",
+          "why": "It correctly says OE is a drain error, points to a clogged drain filter as the reference answer does, and the first step is safe preparation for cleaning the filter."
+        },
+        "baseline-web": {
+          "reply": "On LG washing machines, OE means the water can't drain out. Most of the time the cause is a bent drain hose or a blocked filter. Both are things you can usually fix yourself.\n\nStart with the easiest check. Press the Power button to switch the machine off, then unplug it from the wall. Look behind the machine at the grey drain hose that runs from the back of the washer to the drain pipe or sink. Make sure it isn't bent, squashed behind the machine or pushed too far into the drain pipe.\n\nDoes the hose look straight and free, or is it bent or squashed somewhere?",
+          "ms": 6688,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It correctly says OE is a drain error caused by a kinked hose or blocked filter, and the first step is checking the hose."
+        }
+      }
+    },
+    {
+      "id": "bosch-sms66gi01i-dishwasher-q1",
+      "deviceId": "bosch-sms66gi01i-dishwasher",
+      "type": "error_code",
+      "question": "the dishwasher is showing E24 and water is standing at the bottom",
+      "reference": "E:24 means the water is not being drained, and it is not a fault in the appliance. The siphon connection is still closed or the wastewater hose is kinked or blocked, or the wastewater pump is blocked. Open the siphon connection, straighten the hose, remove residues and clean the wastewater pump.",
+      "page": 38,
+      "answers": {
+        "sticky": {
+          "reply": "Thank you, E:24 means the water can't drain out. The manual says this usually isn't a fault in the dishwasher itself, so it's often easy to fix.\n\nLet's start here: open the cupboard under the kitchen sink and find the grey hose coming from the dishwasher. Check that it isn't bent sharply, squashed, or trapped behind something.\n\nIs the hose lying smooth, or is it bent or squashed somewhere?",
+          "ms": 7804,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [
+            "opened a case: Dishwasher shows E:24 and water is standing in the bottom of the tub (not draining)."
+          ],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "Like the manual, it says the water isn't draining and this usually isn't an appliance fault, and its first step is checking the drain hose for kinks, which the manual gives."
+        },
+        "baseline": {
+          "reply": "On Bosch dishwashers, E24 usually means the water can't drain. Most often the filter at the bottom is blocked, or the drain hose is bent.\n\nFirst, press the On/Off button to turn the dishwasher off, then unplug it if you can reach the plug. Put some old towels on the floor in front of the door, because some water may spill later.\n\nIs it switched off and are the towels down?",
+          "ms": 5339,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "It correctly says E24 means the water can't drain and mentions a bent hose, but blames a blocked filter, which the manual does not list as a cause, and leaves out the siphon and the drain pump."
+        },
+        "baseline-web": {
+          "reply": "E24 means the dishwasher can't pump the water out. It's usually a blocked filter or a bent drain hose, and you can often fix it yourself.\n\nFirst, press the On/Off button to switch it off. Then pull the bottom basket all the way out so you can see the floor of the dishwasher.\n\nCan you see a round plastic filter with a handle in the middle of the floor, under the water?",
+          "ms": 9223,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "It correctly says the water can't be pumped out and mentions a bent hose, but calls a blocked filter the usual cause, which the manual does not say, and leaves out the siphon and the drain pump."
+        }
+      }
+    },
+    {
+      "id": "irobot-roomba-600-vacuum-q1",
+      "deviceId": "irobot-roomba-600-vacuum",
+      "type": "light_pattern",
+      "question": "the battery light on the robot vacuum is orange, is something wrong",
+      "reference": "No. The battery indicator shows amber while the battery is charging and turns solid green when it is fully charged.",
+      "page": 7,
+      "answers": {
+        "sticky": {
+          "reply": "Nothing is wrong. An orange light means the Roomba is charging. Leave it on its Home Base and the light will turn solid green when the battery is full.\n\nIs the Roomba sitting on its Home Base right now?",
+          "ms": 3630,
+          "timedOut": false,
+          "searchedManual": false,
+          "escalated": false,
+          "tools": [],
+          "keywordHit": true,
+          "verdict": "correct",
+          "why": "It matches the manual: orange means charging and the light turns solid green when the battery is full."
+        },
+        "baseline": {
+          "reply": "Usually, no. On the Roomba 690, an orange light that slowly fades on and off means it's charging. That's normal. It turns green when the battery is full.\n\nIf the orange light stays on without changing, or blinks fast, it could mean something else. I'm not sure what those mean on this exact model, so I won't guess.\n\nIs the robot sitting on its black charging dock, and is the orange light slowly fading in and out?",
+          "ms": 5020,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "It is mostly right that orange means charging and green means full, but it says only a slowly fading light means charging and suggests a steady orange light might mean something else, which the manual does not support."
+        },
+        "baseline-web": {
+          "reply": "Nothing is wrong. On the Roomba 600 series, an orange (amber) battery light usually means it's charging. It turns solid green when it's full. If it pulses orange very fast, it's doing a long \"refresh\" charge, which is also normal.\n\nA red light would mean the battery is low.\n\nIs the robot sitting on its charging base right now?\n\nSources:\n- [iRobot Roomba 600 Series Owner's Guide (QVC PDF)](https://www.qvc.com/footers/fth/pdf/V35900_iRobot_685_Owner%27sGuide_Roomba_600_Series_en-US.pdf)\n- [Roomba 600 Series Troubleshooting (ManualsLib)](https://manualslib.com/manual/1158424/Irobot-Roomba-600-Series.html?page=12)",
+          "ms": 13424,
+          "timedOut": false,
+          "keywordHit": true,
+          "verdict": "partial",
+          "why": "It correctly says amber means charging and green means full, but adds meanings for fast-pulsing orange and red lights that the provided manual excerpt does not support."
+        }
+      }
+    }
+  ]
+}
