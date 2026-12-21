@@ -55,7 +55,7 @@ export default definePluginEntry({
     const auditKinds = { tripwire: "tripwire", scan: "scan", unbound_turned_away: "turned_away", tool_blocked: "blocked", reply_replaced: "replaced", escalation: "escalation" } as const;
     store.onAudit = (event) => {
       const kind = auditKinds[event.kind as keyof typeof auditKinds];
-      if (kind) activity.add({ kind, title: event.detail });
+      if (kind) activity.add({ kind, session: event.sessionKey, title: event.detail });
     };
     const notifier = createNotifier(api, store, activity);
     registerTools(api, { store, notifier, settings });

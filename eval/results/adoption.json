@@ -1,0 +1,60 @@
+{
+  "epson-l3250-printer": {
+    "asked": "Epson EcoTank L3250 printer",
+    "seconds": 45,
+    "deviceId": "printer-in-the-study",
+    "code": "PRN-78N3FJ",
+    "manualUrl": "https://files.support.epson.com/docid/cpd6/cpd60185.pdf",
+    "manualPages": 220,
+    "referencePages": 222,
+    "sameHostAsReference": true,
+    "sameFileAsReference": true,
+    "codes": 18,
+    "upkeepTasks": 0,
+    "toolCalls": [
+      "adopted a device: Printer in the study",
+      "fetched the manual from https://files.support.epson.com/docid/cpd6/cpd60185/helpcontents.html",
+      "fetched the manual from https://files.support.epson.com/docid/cpd6/cpd60185.pdf",
+      "read manual pages 157-162",
+      "read manual pages 27-30",
+      "read manual pages 123-125",
+      "read manual pages 133-134",
+      "read manual page 144",
+      "read manual pages 152-153",
+      "looked in the manual for \"ink bottle part numbers 003 black cyan magenta yellow\"",
+      "saved the device profile (18 codes, 0 upkeep tasks)"
+    ]
+  },
+  "tplink-archer-c6-router": {
+    "asked": "TP-Link Archer C6 Wi-Fi router",
+    "seconds": 24,
+    "deviceId": "router-in-the-hallway",
+    "code": "RTR-HNWSNS",
+    "manualUrl": null,
+    "manualPages": 0,
+    "referencePages": 99,
+    "sameHostAsReference": false,
+    "sameFileAsReference": false,
+    "codes": 0,
+    "upkeepTasks": 0,
+    "toolCalls": [
+      "adopted a device: Router in the hallway"
+    ]
+  },
+  "lg-fhp1209-washer": {
+    "asked": "LG FHP1209Z5M front-load washing machine",
+    "seconds": 57,
+    "deviceId": "washing-machine-in-the-utility-room",
+    "code": "WSH-PEW5KE",
+    "manualUrl": null,
+    "manualPages": 0,
+    "referencePages": 52,
+    "sameHostAsReference": false,
+    "sameFileAsReference": false,
+    "codes": 0,
+    "upkeepTasks": 0,
+    "toolCalls": [
+      "adopted a device: Washing machine in the utility room"
+    ]
+  }
+}

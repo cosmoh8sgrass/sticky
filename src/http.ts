@@ -252,7 +252,12 @@ export function registerHttp(api: any, deps: { store: Store; settings: () => Sti
       if (url.pathname.startsWith("/sticky/sim/bot") || url.pathname.startsWith("/sticky/sim/file/")) {
         const { sandbox, sandboxToken } = settings();
         if (!sandbox || !sandboxToken) return send(404, "application/json", JSON.stringify({ ok: false, error_code: 404, description: "Not Found" }));
-        await sim.handleBotApi(req, res, url.pathname.slice("/sticky/sim".length), sandboxToken);
+        // Not awaited on purpose. A long poll would otherwise count as plugin
+        // work in progress for as long as it is held, and the gateway will not
+        // apply a config change while a plugin still has work in progress.
+        void sim.handleBotApi(req, res, url.pathname.slice("/sticky/sim".length), sandboxToken).catch(() => {
+          if (!res.writableEnded) res.end();
+        });
         return true;
       }
       const token = httpToken(store);

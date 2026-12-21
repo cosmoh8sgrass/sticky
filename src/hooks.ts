@@ -189,6 +189,7 @@ export function registerHooks(api: any, deps: Deps): void {
             `They wrote: "${said.slice(0, 280)}"`,
             "The helper is telling them the safe thing to do. Details follow if it escalates.",
           ].join("\n"),
+          ctx.sessionKey,
         );
       }
     }
@@ -204,11 +205,11 @@ export function registerHooks(api: any, deps: Deps): void {
   api.on("before_tool_call", (event: any, ctx: any) => {
     const name = bareToolName(String(event.toolName));
     if (ctx.agentId !== settings().helperAgentId) {
-      if (name.startsWith("sticky_")) activity.add({ kind: "tool", agent: ctx.agentId, title: describeToolCall(name, event.params) });
+      if (name.startsWith("sticky_")) activity.add({ kind: "tool", agent: ctx.agentId, session: ctx.sessionKey, title: describeToolCall(name, event.params) });
       return;
     }
     if ((HELPER_TOOLS as readonly string[]).includes(name)) {
-      activity.add({ kind: "tool", agent: ctx.agentId, title: describeToolCall(name, event.params) });
+      activity.add({ kind: "tool", agent: ctx.agentId, session: ctx.sessionKey, title: describeToolCall(name, event.params) });
       return;
     }
     if (ALWAYS_ALLOWED.has(name)) return;
@@ -226,7 +227,7 @@ export function registerHooks(api: any, deps: Deps): void {
     const verdict = inspectOutbound(String(event.content ?? ""));
     if (verdict.ok) return;
     store.audit({ kind: "reply_replaced", sessionKey, detail: `${verdict.rule}: ${verdict.sentence.slice(0, 160)}` });
-    void notifier.tellOwner(`⚠️ Sticky stopped one of its own replies (${verdict.rule.replace(/_/g, " ")}). The person was told to wait for you. Please check in with them.`);
+    void notifier.tellOwner(`⚠️ Sticky stopped one of its own replies (${verdict.rule.replace(/_/g, " ")}). The person was told to wait for you. Please check in with them.`, sessionKey);
     return { content: safeReplacement(current.ownerName) };
   });
 }

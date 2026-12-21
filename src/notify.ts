@@ -10,7 +10,7 @@ export type Notifier = {
   /** Sends plain text to a chat. Resolves false when there is no channel to send through. */
   send(route: Route | undefined, text: string): Promise<boolean>;
   /** Tells the owner. Always recorded in the outbox, delivered when a channel is known. */
-  tellOwner(text: string): Promise<boolean>;
+  tellOwner(text: string, aboutSession?: string): Promise<boolean>;
   /** Starts an agent turn in someone's chat session, so the helper speaks first. */
   nudge(agentId: string, sessionKey: string, route: Route, text: string): Promise<boolean>;
 };
@@ -39,11 +39,11 @@ export function createNotifier(api: any, store: Store, activity?: Activity): Not
   return {
     send,
 
-    async tellOwner(text: string): Promise<boolean> {
+    async tellOwner(text: string, aboutSession?: string): Promise<boolean> {
       const owner = store.getOwner();
       const delivered = await send(owner, text);
       record({ to: "owner", delivered, text });
-      activity?.add({ kind: "alert", title: delivered ? "delivered to the owner's chat" : "NOT delivered: no owner chat is known yet", detail: text.split("\n")[0] });
+      activity?.add({ kind: "alert", session: aboutSession, title: delivered ? "delivered to the owner's chat" : "NOT delivered: no owner chat is known yet", detail: text.split("\n")[0] });
       // The owner's own agent should know what was sent, so a reply like
       // "tell her to wait for me" has something to refer to.
       if (owner?.sessionKey) {

@@ -199,7 +199,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         ]
           .filter((line) => line !== "")
           .join("\n");
-        const delivered = await notifier.tellOwner(message);
+        const delivered = await notifier.tellOwner(message, binding.sessionKey);
         store.patchCase(c.id, (found) => {
           if (found.escalation) found.escalation.delivered = delivered;
         });

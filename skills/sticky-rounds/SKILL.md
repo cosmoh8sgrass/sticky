@@ -36,3 +36,7 @@ On Sundays, or when asked for the digest, use the numbers from `sticky_overview`
 - upkeep due next week.
 
 Keep it under ten lines. Use plain words. No tables.
+
+## Always
+
+Use your tools first, then answer once. Do not send "trying now" messages while you work.

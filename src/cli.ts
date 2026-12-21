@@ -28,6 +28,10 @@ function openclaw(args: string[], input?: string): { ok: boolean; out: string } 
   return { ok: result.status === 0, out };
 }
 
+function pause(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
 function writeIfChanged(file: string, content: string): boolean {
   if (fs.existsSync(file) && fs.readFileSync(file, "utf8") === content) return false;
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -60,9 +64,22 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
           const helperWorkspace = path.join(stateDir, "workspace-helper");
 
           if (!config?.agents?.entries?.helper) {
-            const added = openclaw(["agents", "add", "helper", "--workspace", helperWorkspace, "--non-interactive", "--json"]);
-            log(added.ok ? "✓ Created agent: helper" : `✗ Could not create the helper agent:\n${added.out}`);
-            if (!added.ok) process.exit(1);
+            // A gateway that has only just started can refuse the first write. The agent
+            // list is the truth, so check it and try again before giving up.
+            const helperExists = () => {
+              const listed = openclaw(["agents", "list", "--json"]);
+              return listed.ok && /"id"\s*:\s*"helper"/.test(listed.out);
+            };
+            let created = false;
+            let lastError = "";
+            for (let attempt = 1; attempt <= 3 && !created; attempt++) {
+              const added = openclaw(["agents", "add", "helper", "--workspace", helperWorkspace, "--non-interactive", "--json"]);
+              lastError = added.out;
+              created = added.ok || helperExists();
+              if (!created) pause(4000);
+            }
+            log(created ? "✓ Created agent: helper" : `✗ Could not create the helper agent:\n${lastError}`);
+            if (!created) process.exit(1);
           } else {
             log("✓ Agent helper already exists");
           }
@@ -128,11 +145,22 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
             ];
             store.setOwner({ name: String(pluginConfig.ownerName ?? "the owner"), channel: "telegram", to: ownerId });
           }
-          if (options.openTelegram || sandboxChannel) patch.channels = { telegram: { ...sandboxChannel, ...(options.openTelegram ? { dmPolicy: "open", allowFrom: ["*"] } : {}) } };
+          if (options.openTelegram || sandboxChannel) {
+            patch.channels = {
+              telegram: {
+                ...sandboxChannel,
+                ...(options.openTelegram ? { dmPolicy: "open", allowFrom: ["*"] } : {}),
+                // One finished message per turn. Status drafts and "checking..." lines confuse the people this is for.
+                streaming: { mode: "off" },
+              },
+            };
+          }
 
           const applied = openclaw(["config", "patch", "--stdin"], JSON.stringify(patch));
-          log(applied.ok ? `✓ Config: ${applied.out.trim()}` : `✗ Config patch failed:\n${applied.out}`);
-          if (!applied.ok) process.exit(1);
+          // A busy gateway saves the change and applies it once running work has finished.
+          const deferred = !applied.ok && /saved but deferred/i.test(applied.out);
+          log(applied.ok ? `✓ Config: ${applied.out.trim()}` : deferred ? "✓ Config saved. The gateway applies it when its current work finishes." : `✗ Config patch failed:\n${applied.out}`);
+          if (!applied.ok && !deferred) process.exit(1);
 
           if (options.rounds !== false) {
             const existing = openclaw(["automations", "list", "--all", "--json"]);

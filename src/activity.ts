@@ -4,21 +4,31 @@ export type ActivityEvent = {
   at: number;
   kind: "tool" | "tripwire" | "scan" | "turned_away" | "blocked" | "replaced" | "escalation" | "alert" | "nudge";
   agent?: string;
+  /** Session the event belongs to, when it has one. */
+  session?: string;
   title: string;
   detail?: string;
 };
 
+// Parked on globalThis so the feed survives a plugin reload.
+const FEED_KEY = Symbol.for("openclaw.sticky.activity");
+
 export class Activity {
-  private events: ActivityEvent[] = [];
-  private nextId = 1;
+  private readonly feed: { events: ActivityEvent[]; nextId: number };
+
+  constructor() {
+    const holder = globalThis as any;
+    holder[FEED_KEY] ??= { events: [], nextId: 1 };
+    this.feed = holder[FEED_KEY];
+  }
 
   add(event: Omit<ActivityEvent, "id" | "at">): void {
-    this.events.push({ id: this.nextId++, at: Date.now(), ...event });
-    if (this.events.length > 300) this.events.splice(0, this.events.length - 300);
+    this.feed.events.push({ id: this.feed.nextId++, at: Date.now(), ...event });
+    if (this.feed.events.length > 300) this.feed.events.splice(0, this.feed.events.length - 300);
   }
 
   recent(limit = 60): ActivityEvent[] {
-    return this.events.slice(-limit);
+    return this.feed.events.slice(-limit);
   }
 }
 

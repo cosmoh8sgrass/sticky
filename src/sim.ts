@@ -196,7 +196,9 @@ export class TelegramSim {
   private async getUpdates(params: any, req: any): Promise<any[]> {
     const offset = Number(params.offset ?? 0);
     const limit = Math.min(100, Math.max(1, Number(params.limit ?? 100)));
-    const timeoutMs = Math.min(50, Math.max(0, Number(params.timeout ?? 0))) * 1000;
+    // Held requests count as unfinished plugin work, and the gateway waits for
+    // them before it applies a config change. So polls are kept short.
+    const timeoutMs = Math.min(8, Math.max(0, Number(params.timeout ?? 0))) * 1000;
     if (offset > 0) this.updates = this.updates.filter((update) => update.update_id >= offset);
     const ready = () => this.updates.slice(0, limit);
     if (this.updates.length || !timeoutMs) return ready();

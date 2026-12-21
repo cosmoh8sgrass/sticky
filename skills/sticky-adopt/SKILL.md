@@ -29,3 +29,5 @@ Sticky gives each device a QR sticker. When a family member scans it, a separate
 - One device per `sticky_adopt` call. Two identical printers in two rooms are two devices.
 - Never invent a code, an interval or a page number.
 - Never put passwords in notes or quick facts. "The Wi-Fi password is on the card on the fridge" is fine. The password itself is not.
+- Labels often print a Wi-Fi password, a PIN or a serial number. Do not copy them into Sticky or repeat them in chat. Say where they are printed instead.
+- Work first, then report once. Do not send "let me look that up" messages while you use your tools.
