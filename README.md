@@ -2,6 +2,8 @@
 
 **The family IT desk that lives on a sticker.** An [OpenClaw](https://openclaw.ai) plugin.
 
+[![tests](https://github.com/cosmoh8sgrass/sticky/actions/workflows/test.yml/badge.svg)](https://github.com/cosmoh8sgrass/sticky/actions/workflows/test.yml)
+
 You are the person your family calls when the printer blinks, the Wi-Fi drops or the washing machine shows a code. Sticky takes the first call for you.
 
 1. You send your OpenClaw agent a photo of a device's label. It finds the maker's manual, indexes it and gives the device a QR sticker.
@@ -10,6 +12,10 @@ You are the person your family calls when the printer blinks, the Wi-Fi drops or
 4. The helper gives one step at a time, in the person's own language. It calls you only when it has to: a likely scam, something dangerous, two fixes that did not work, or a decision that is yours.
 
 ![The sandbox: a family member's phone, the owner's phone and a live feed of what the agents do](docs/sandbox.png)
+
+![Same model, same 40 questions on 8 real manuals: Sticky 35 correct, 5 partly, 0 wrong. No tools: 14 correct, 8 wrong. With web search: 22 correct, 5 wrong. Owner alerted on 24 of 24 scam and danger messages.](docs/results.png)
+
+How these numbers were measured, and what they do not show: [Does it work? Numbers](#does-it-work-numbers).
 
 ## Try it in two minutes, no accounts needed
 
@@ -32,6 +38,8 @@ The second command prints a **Sandbox** link. Open it. You get two phones in you
 Sandbox mode is not a mock of OpenClaw. The plugin serves a small stand-in for the Telegram Bot API on your own machine and points OpenClaw's real Telegram channel at it (`channels.telegram.apiRoot`). Routing, sessions, hooks, tools and automations all run exactly as they do with a real bot. Only Telegram's servers are replaced.
 
 No time to adopt a device? `openclaw sticky seed` adds a made-up printer with its own short manual.
+
+On a brand-new OpenClaw, your agent may also ask what you want to call it. That is OpenClaw's own first-run chat, not Sticky. Answer it or ignore it.
 
 ## Use it for real (Telegram)
 
@@ -184,7 +192,7 @@ A real Telegram bot, WhatsApp, voice notes, a second model, and real family memb
 
 ## Limits
 
-- Tested on OpenClaw 2026.12.17 on Windows, with Claude as the model, through the Telegram channel pointed at the stand-in server. The install was tested from a git checkout on a clean OpenClaw home. A real Telegram bot and WhatsApp have not been tested end to end yet.
+- Tested on OpenClaw 2026.12.17 on Windows, with Claude as the model, through the Telegram channel pointed at the stand-in server. The install command above was tested from the GitHub repo on a brand-new OpenClaw. A real Telegram bot and WhatsApp have not been tested end to end yet.
 - Adoption needs a manual that can be downloaded. Some makers block automated downloads; then you paste the link or the device gets a sticker with no manual and the helper escalates instead of guessing.
 - Scanned-image manuals have no text to index.
 - The scam and danger rules are English-first, with some Hindi. In other languages the model's own judgement is the only net.

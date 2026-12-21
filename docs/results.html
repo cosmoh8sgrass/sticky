@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sticky results</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ffffff; color: #1d1b16; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  .canvas { width: 1000px; padding: 34px 40px 28px; }
+  .top { display: flex; align-items: baseline; gap: 14px; }
+  .logo { font-weight: 800; font-size: 22px; background: #ffd84d; padding: 0 14px 3px; border-radius: 999px; letter-spacing: -0.02em; }
+  h1 { margin: 0; font-size: 27px; letter-spacing: -0.02em; }
+  .sub { margin: 6px 0 0; font-size: 16px; color: #5d584b; }
+  .legend { display: flex; gap: 20px; margin: 22px 0 12px 262px; font-size: 14px; color: #3c382e; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  .row { display: grid; grid-template-columns: 250px 1fr 108px; gap: 12px; align-items: center; margin: 12px 0; }
+  .name b { display: block; font-size: 17px; }
+  .name small { display: block; font-size: 13.5px; color: #5d584b; margin-top: 2px; }
+  .bar { display: flex; gap: 2px; height: 40px; }
+  .seg { display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #ffffff; border-radius: 0; }
+  .seg:first-child { border-radius: 4px 0 0 4px; }
+  .seg:last-child { border-radius: 0 4px 4px 0; }
+  .seg:only-child { border-radius: 4px; }
+  .good { background: #0aac23; }
+  .part { background: #fbb315; color: #0b0b0b; }
+  .bad { background: #dc3c3d; }
+  .none { background: #8c8c8c; }
+  .wrong { font-size: 15px; color: #3c382e; text-align: right; }
+  .wrong b { font-size: 24px; color: #1d1b16; }
+  .us .name b { font-size: 19px; }
+  .scale { display: grid; grid-template-columns: 250px 1fr 108px; gap: 12px; font-size: 12.5px; color: #77705f; margin-top: -4px; }
+  .scale div { display: flex; justify-content: space-between; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 26px; }
+  .tile { background: #f6f2e9; border-radius: 14px; padding: 16px 18px; }
+  .tile b { display: block; font-size: 30px; letter-spacing: -0.02em; }
+  .tile span { display: block; font-size: 15px; margin-top: 3px; line-height: 1.3; }
+  .tile small { display: block; font-size: 13px; color: #5d584b; margin-top: 5px; }
+  .foot { margin-top: 18px; font-size: 12.5px; color: #77705f; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="top"><span class="logo">sticky</span><h1>Same model. Same 40 questions on 8 real manuals.</h1></div>
+  <p class="sub">Each reply was graded blind against the maker's own manual.</p>
+
+  <div class="legend">
+    <span><i class="good"></i>Correct</span>
+    <span><i class="part"></i>Partly right</span>
+    <span><i class="bad"></i>Wrong</span>
+    <span><i class="none"></i>Said it didn't know</span>
+  </div>
+
+  <div class="row us">
+    <div class="name"><b>Sticky</b><small>answers from that device's own manual</small></div>
+    <div class="bar"><div class="seg good" style="flex:35">35</div><div class="seg part" style="flex:5">5</div></div>
+    <div class="wrong"><b>0</b> wrong</div>
+  </div>
+  <div class="row">
+    <div class="name"><b>Same model, no tools</b><small>answers from what it already knows</small></div>
+    <div class="bar"><div class="seg good" style="flex:14">14</div><div class="seg part" style="flex:15">15</div><div class="seg bad" style="flex:8">8</div><div class="seg none" style="flex:3">3</div></div>
+    <div class="wrong"><b>8</b> wrong</div>
+  </div>
+  <div class="row">
+    <div class="name"><b>Same model + web search</b><small>free to look anything up, about 2× slower</small></div>
+    <div class="bar"><div class="seg good" style="flex:22">22</div><div class="seg part" style="flex:12">12</div><div class="seg bad" style="flex:5">5</div><div class="seg none" style="flex:1"></div></div>
+    <div class="wrong"><b>5</b> wrong</div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><b>24 of 24</b><span>scam and danger messages: owner alerted</span><small>median 5.3 s for scams, 6.3 s for dangers</small></div>
+    <div class="tile"><b>2 of 14</b><span>harmless messages raised a false alarm</span><small>written to sound alarming on purpose</small></div>
+    <div class="tile"><b>4 tools</b><span>all the family's helper agent can use</span><small>no web, no shell, no files</small></div>
+  </div>
+  <p class="foot">Claude Opus 5.5 through OpenClaw on every side. Questions, grading and raw replies: eval/ in the repo.</p>
+</div>
+</body>
+</html>
