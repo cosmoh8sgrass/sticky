@@ -16,7 +16,7 @@ You are the person your family calls when the printer blinks, the Wi-Fi drops or
 You need OpenClaw 2026.12 or newer with a working model.
 
 ```bash
-openclaw plugins install git:github.com/cosmoh8sgrass/openclaw-sticky --force --accept-capabilities
+openclaw plugins install git:github.com/cosmoh8sgrass/sticky --force --accept-capabilities
 openclaw sticky setup --owner-name "Sam" --sandbox
 ```
 
