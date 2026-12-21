@@ -50,3 +50,23 @@ test("a resolved case is closed and the next problem opens a new one", () => {
   assert.notEqual(one.id, two.id);
   assert.equal(store.casesForDevice(device.id).length, 2);
 });
+
+test("upkeep that is due is offered once, then again only after three days or when done", async () => {
+  const { dueWork, markUpkeepDone } = await import("../src/tools.ts");
+  const store = tempStore();
+  const device = store.addDevice({ nickname: "Printer", kind: "printer" });
+  const yesterday = new Date(Date.now() - 86_400_000).toISOString();
+  store.patchDevice(device.id, (d) => {
+    d.maintenance = [{ id: "m1", task: "Print a colour page", everyDays: 14, nextDue: yesterday, remind: "person" }];
+  });
+  assert.equal(dueWork(store).maintenance.length, 1);
+  store.patchDevice(device.id, (d) => {
+    d.maintenance[0].lastRemindedAt = new Date().toISOString();
+  });
+  assert.equal(dueWork(store).maintenance.length, 0);
+  assert.equal(dueWork(store, new Date(Date.now() + 4 * 86_400_000)).maintenance.length, 1);
+  const next = markUpkeepDone(store, device.id, "m1");
+  assert.equal(next, new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10));
+  assert.equal(dueWork(store, new Date(Date.now() + 4 * 86_400_000)).maintenance.length, 0);
+  assert.equal(markUpkeepDone(store, device.id, "m9"), undefined);
+});

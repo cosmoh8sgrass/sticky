@@ -43,7 +43,7 @@ export function describeToolCall(name: string, params: any): string {
     case "sticky_manual_search":
       return `looked in the manual for "${short(p.query)}"`;
     case "sticky_case":
-      return p.resolution ? `closed the case: ${short(p.resolution)}` : p.step ? `logged a step: ${short(p.step)}` : p.problem ? `opened a case: ${short(p.problem)}` : "updated the case log";
+      return p.upkeep_done ? `recorded upkeep done (${short(p.upkeep_done, 12)})` : p.resolution ? `closed the case: ${short(p.resolution)}` : p.step ? `logged a step: ${short(p.step)}` : p.problem ? `opened a case: ${short(p.problem)}` : "updated the case log";
     case "sticky_escalate":
       return `called the owner (${short(p.reason, 20)}, ${short(p.urgency, 12)}): ${short(p.summary)}`;
     case "sticky_remember_name":

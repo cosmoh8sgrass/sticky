@@ -167,7 +167,20 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
             if (!existing.ok) {
               log("• Daily rounds not created: the gateway is not running. Start it and run `openclaw sticky setup` again.");
             } else if (existing.out.includes('"Sticky rounds"')) {
-              log("✓ Daily rounds automation already exists");
+              // An automation made before the owner's chat was known has nowhere to send its note.
+              const owner = store.getOwner();
+              let job: any;
+              try {
+                job = JSON.parse(existing.out.slice(existing.out.indexOf("{"))).jobs?.find((entry: any) => entry.name === "Sticky rounds");
+              } catch {
+                job = undefined;
+              }
+              if (job?.id && owner?.channel && owner.to && (job.delivery?.channel !== owner.channel || String(job.delivery?.to ?? "") !== owner.to)) {
+                const edited = openclaw(["automations", "edit", job.id, "--announce", "--channel", owner.channel, "--to", owner.to]);
+                log(edited.ok ? `✓ Daily rounds now report to ${owner.channel}:${owner.to}` : `• Could not point the rounds at your chat:\n${edited.out}`);
+              } else {
+                log("✓ Daily rounds automation already exists");
+              }
             } else {
               const owner = store.getOwner();
               const args = ["automations", "create", "0 9 * * *", ROUNDS_PROMPT, "--name", "Sticky rounds", "--tz", options.tz, "--session", "isolated", "--agent", "main"];

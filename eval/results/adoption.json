@@ -23,38 +23,87 @@
       "read manual pages 152-153",
       "looked in the manual for \"ink bottle part numbers 003 black cyan magenta yellow\"",
       "saved the device profile (18 codes, 0 upkeep tasks)"
-    ]
+    ],
+    "nickname": "Printer in the study"
   },
   "tplink-archer-c6-router": {
-    "asked": "TP-Link Archer C6 Wi-Fi router",
+    "asked": "TP-Link Archer C6 Wi-Fi router (the label says Ver: 4.0)",
     "seconds": 24,
     "deviceId": "router-in-the-hallway",
     "code": "RTR-HNWSNS",
-    "manualUrl": null,
-    "manualPages": 0,
+    "manualUrl": "https://static.tp-link.com/upload/manual/2024/202412/20241211/1910013879_Archer%20C6(US)_UG_REV4.0.1.pdf",
+    "manualPages": 101,
     "referencePages": 99,
-    "sameHostAsReference": false,
+    "sameHostAsReference": true,
     "sameFileAsReference": false,
-    "codes": 0,
+    "codes": 7,
     "upkeepTasks": 0,
     "toolCalls": [
       "adopted a device: Router in the hallway"
-    ]
+    ],
+    "ownerHadToHelp": "the agent asked which hardware version; the owner answered",
+    "nickname": "Router in the hallway"
   },
   "lg-fhp1209-washer": {
     "asked": "LG FHP1209Z5M front-load washing machine",
     "seconds": 57,
     "deviceId": "washing-machine-in-the-utility-room",
     "code": "WSH-PEW5KE",
-    "manualUrl": null,
-    "manualPages": 0,
+    "manualUrl": "https://gscs-b2c.lge.com/open/downloadFile?fileId=Uo8XltTTCYgIJiSWdnFm2g",
+    "manualPages": 51,
     "referencePages": 52,
-    "sameHostAsReference": false,
-    "sameFileAsReference": false,
-    "codes": 0,
-    "upkeepTasks": 0,
+    "sameHostAsReference": true,
+    "sameFileAsReference": true,
+    "codes": 13,
+    "upkeepTasks": 4,
     "toolCalls": [
       "adopted a device: Washing machine in the utility room"
-    ]
+    ],
+    "ownerHadToHelp": "LG's support site blocked the automated download; the owner sent the direct link",
+    "nickname": "Washing machine in the utility room"
+  },
+  "daikin-mtkm35xv-ac": {
+    "asked": "Daikin MTKM35XV16VAA split air conditioner",
+    "seconds": null,
+    "deviceId": "ac-in-the-bedroom",
+    "code": "ACA-8J9R7N",
+    "nickname": "AC in the bedroom",
+    "manualUrl": "https://manuals.daikinindia.com/documents/index/bf8229696f7a3bb4700cfddef19fa23f",
+    "manualPages": 44,
+    "referencePages": 44,
+    "sameHostAsReference": true,
+    "sameFileAsReference": false,
+    "codes": 32,
+    "upkeepTasks": 4
+  },
+  "bosch-sms66gi01i-dishwasher": {
+    "asked": "Bosch SMS66GI01I dishwasher",
+    "seconds": 41,
+    "firstReplySeconds": 38,
+    "deviceId": "dishwasher-in-the-kitchen",
+    "code": "DSH-ZRXHXX",
+    "nickname": "Dishwasher in the kitchen",
+    "manualUrl": "https://media3.bosch-home.com/Documents/9001932036_B.pdf",
+    "manualPages": 52,
+    "referencePages": 52,
+    "sameHostAsReference": true,
+    "sameFileAsReference": true,
+    "codes": 12,
+    "upkeepTasks": 0
+  },
+  "kent-grand-plus-b-purifier": {
+    "asked": "Kent Grand Plus-B RO water purifier",
+    "seconds": 58,
+    "firstReplySeconds": 52,
+    "deviceId": "water-purifier-in-the-kitchen",
+    "code": "PRF-PJN2AC",
+    "nickname": "Water purifier in the kitchen",
+    "manualUrl": "https://www.kent.co.in/cdn/shop/files/Kent-Grand-Plus-11099.pdf?v=3075564929999589599",
+    "manualPages": 7,
+    "referencePages": 7,
+    "sameHostAsReference": true,
+    "sameFileAsReference": false,
+    "codes": 4,
+    "upkeepTasks": 6
   }
 }

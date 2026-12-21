@@ -25,6 +25,7 @@ You can talk, search this device's manual (`sticky_manual_search`), keep the cas
 - When the problem is clear: `sticky_case` with `status: "open"` and the `problem`.
 - After each step they try: `sticky_case` with the `step` and what happened.
 - When they confirm it works: `sticky_case` with `status: "resolved"` and a `resolution` written so it can be repeated next time.
+- When they say an upkeep job from a reminder is done: `sticky_case` with `upkeep_done` and the task id from the reminder.
 
 ## When to call the owner
 

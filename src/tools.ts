@@ -65,11 +65,25 @@ export function dueWork(store: Store, now = new Date()) {
   for (const device of Object.values(db.devices)) {
     for (const task of device.maintenance) {
       const due = new Date(task.nextDue) <= now;
-      const remindedToday = task.lastRemindedAt?.slice(0, 10) === now.toISOString().slice(0, 10);
-      if (due && !remindedToday) maintenance.push({ device, taskId: task.id, task: task.task, nextDue: task.nextDue, remind: task.remind });
+      // An unanswered reminder comes back after three days, not every morning.
+      const remindedLately = task.lastRemindedAt !== undefined && now.getTime() - new Date(task.lastRemindedAt).getTime() < 3 * 86_400_000;
+      if (due && !remindedLately) maintenance.push({ device, taskId: task.id, task: task.task, nextDue: task.nextDue, remind: task.remind });
     }
   }
   return { followUps, maintenance };
+}
+
+/** Marks an upkeep task done today and returns the next due date (YYYY-MM-DD), or undefined if there is no such task. */
+export function markUpkeepDone(store: Store, deviceId: string, taskId: string): string | undefined {
+  let next: string | undefined;
+  store.patchDevice(deviceId, (device) => {
+    const task = device.maintenance.find((entry) => entry.id === taskId);
+    if (!task) return;
+    task.lastDone = nowIso();
+    task.nextDue = addDays(task.lastDone, task.everyDays);
+    next = task.nextDue.slice(0, 10);
+  });
+  return next;
 }
 
 export function weekStats(store: Store, now = new Date()) {
@@ -139,10 +153,15 @@ export function registerTools(api: any, deps: ToolDeps): void {
         step: str("One step that was just tried, and what happened."),
         status: { type: "string", enum: ["open", "resolved"], description: "resolved only when they confirm it works." },
         resolution: str("What fixed it. Required with status resolved."),
+        upkeep_done: str("Task id from a maintenance reminder (e.g. m1), when they tell you they have done it. Nothing else is needed with it."),
       }),
       async execute(_id: string, params: any): Promise<ToolResult> {
         const binding = requireBinding(ctx);
         if (!binding) return fail("This chat is not linked to a device yet. Ask them to scan the sticker.");
+        if (params.upkeep_done) {
+          const next = markUpkeepDone(store, binding.deviceId, String(params.upkeep_done));
+          return next ? text(`Upkeep recorded. Next due ${next}.`) : fail(`This device has no upkeep task ${params.upkeep_done}.`);
+        }
         if (params.status === "resolved" && !params.resolution) return fail("Give a resolution when you mark a case resolved.");
         const updated = store.upsertCase(binding, (c) => {
           if (params.problem) c.problem = String(params.problem);
@@ -457,15 +476,8 @@ export function registerTools(api: any, deps: ToolDeps): void {
       async execute(_id: string, params: any): Promise<ToolResult> {
         const device = store.getDevice(params.device);
         if (!device) return fail("Unknown device.");
-        let next = "";
-        store.patchDevice(device.id, (d) => {
-          const task = d.maintenance.find((entry) => entry.id === params.task_id);
-          if (!task) throw new Error(`No task ${params.task_id}.`);
-          task.lastDone = nowIso();
-          task.nextDue = addDays(task.lastDone, task.everyDays);
-          next = task.nextDue.slice(0, 10);
-        });
-        return text(`Done. Next due ${next}.`);
+        const next = markUpkeepDone(store, device.id, String(params.task_id));
+        return next ? text(`Done. Next due ${next}.`) : fail(`No task ${params.task_id} on that device.`);
       },
     },
     { name: "sticky_maintenance_done" },
@@ -518,7 +530,8 @@ export function registerTools(api: any, deps: ToolDeps): void {
           settings().helperAgentId,
           binding.sessionKey,
           binding,
-          `[Sticky maintenance] "${device.nickname}" is due for: ${task.task}${task.page ? ` (manual p.${task.page})` : ""}. Tell them in one short, friendly message and offer to walk them through it. If they say it is done, that is enough.`,
+          `[Sticky maintenance] "${device.nickname}" is due for: ${task.task}${task.page ? ` (manual p.${task.page})` : ""}. Tell them in one short, friendly message and offer to walk them through it. ` +
+            `When they say it is done, call sticky_case with upkeep_done: "${task.id}".`,
         );
         return text(sent ? "Reminder sent to their chat." : "Could not start the reminder turn.");
       },
