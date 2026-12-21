@@ -2,8 +2,6 @@
 
 **The family IT desk that lives on a sticker.** An [OpenClaw](https://openclaw.ai) plugin.
 
-[![tests](https://github.com/cosmoh8sgrass/sticky/actions/workflows/test.yml/badge.svg)](https://github.com/cosmoh8sgrass/sticky/actions/workflows/test.yml)
-
 You are the person your family calls when the printer blinks, the Wi-Fi drops or the washing machine shows a code. Sticky takes the first call for you.
 
 1. You send your OpenClaw agent a photo of a device's label. It finds the maker's manual, indexes it and gives the device a QR sticker.
