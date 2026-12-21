@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import net from "node:net";
-import type { ManualPage } from "./types";
+import type { ManualPage } from "./types.ts";
 
 const MAX_BYTES = 60 * 1024 * 1024;
 const CHUNK_CHARS = 1400;

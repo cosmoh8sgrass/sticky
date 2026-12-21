@@ -1,9 +1,9 @@
-import { buildHelperContext, scanPrompt } from "./context";
-import { inspectInbound, inspectOutbound, safeReplacement } from "./guard";
-import type { Notifier } from "./notify";
-import type { Store } from "./store";
-import { HELPER_TOOLS, dueWork, weekStats, type StickySettings } from "./tools";
-import type { Device, Route } from "./types";
+import { buildHelperContext, scanPrompt } from "./context.ts";
+import { inspectInbound, inspectOutbound, safeReplacement } from "./guard.ts";
+import type { Notifier } from "./notify.ts";
+import type { Store } from "./store.ts";
+import { HELPER_TOOLS, dueWork, weekStats, type StickySettings } from "./tools.ts";
+import type { Device, Route } from "./types.ts";
 
 type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings };
 
@@ -23,6 +23,11 @@ function agentFromSessionKey(sessionKey: string | undefined): string | undefined
 
 function bareToolName(name: string): string {
   return name.replace(/^mcp__openclaw__/, "").toLowerCase();
+}
+
+/** OpenClaw prefixes each inbound turn with a "[Mon 2026-12-21 16:16 GMT+4]" stamp. */
+function stripStamp(text: string): string {
+  return text.replace(/^\s*\[[^\]\n]{6,48}\]\s*/, "");
 }
 
 function stripAddress(value: string | undefined): string | undefined {
@@ -120,7 +125,7 @@ export function registerHooks(api: any, deps: Deps): void {
         return;
       }
       if (!store.getBinding(ctx.sessionKey)) {
-        store.audit({ kind: "unbound_turned_away", sessionKey: ctx.sessionKey, detail: String(event.cleanedBody ?? "").slice(0, 80) });
+        store.audit({ kind: "unbound_turned_away", sessionKey: ctx.sessionKey, detail: stripStamp(String(event.cleanedBody ?? "")).slice(0, 80) });
         return { handled: true, reply: { text: TURN_AWAY } };
       }
     },
@@ -134,7 +139,7 @@ export function registerHooks(api: any, deps: Deps): void {
       return;
     }
     if (!ctx.sessionKey) return;
-    const said = String(event.currentUserMessage ?? event.prompt ?? "");
+    const said = stripStamp(String(event.currentUserMessage ?? event.prompt ?? ""));
 
     if (!store.getBinding(ctx.sessionKey)) {
       const device = store.findDeviceByCodeIn(said);
@@ -169,7 +174,7 @@ export function registerHooks(api: any, deps: Deps): void {
           [
             `⚠️ Sticky: warning signs in ${person?.name ?? "a family member"}'s chat about "${device?.nickname ?? binding.deviceId}"`,
             `Signs: ${urgent.map((signal) => signal.reason).join("; ")}`,
-            `They wrote: "${said.replace(/^\[[^\]]*\]\s*/, "").slice(0, 280)}"`,
+            `They wrote: "${said.slice(0, 280)}"`,
             "The helper is telling them the safe thing to do. Details follow if it escalates.",
           ].join("\n"),
         );

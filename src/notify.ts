@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Store } from "./store";
-import { nowIso } from "./store";
-import type { Route } from "./types";
+import type { Store } from "./store.ts";
+import { nowIso } from "./store.ts";
+import type { Route } from "./types.ts";
 
 export type Notifier = {
   /** Sends plain text to a chat. Resolves false when there is no channel to send through. */

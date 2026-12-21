@@ -62,7 +62,8 @@ const NEGATION =
   /\b(?:do\s?n[o']?t|don’t|never|not|no need|avoid|stop|refuse|hang up|ignore|without|nobody|no one|will not|won[’']t|should\s?n[’']t|must\s?n[’']t|isn[’']t|aren[’']t|can[’']?t|cannot|unless|nahi|nahin|mat|na)\b|नहीं|मत|कभी/i;
 
 const ASK_VERBS = /\b(send|share|tell|give|text|message|forward|type|paste|read(?: out)?|provide|enter|confirm|what(?:['’]s| is)|bhej|batao|bata do)\b|भेज|बता/i;
-const TO_THE_CHAT = /\b(me|us|here|to this chat|in (?:this|the) chat|to sticky)\b|मुझे|यहाँ|यहां/i;
+const TO_THE_CHAT = /\b(me|us)\b|(?:send|type|paste|share|write|put|enter)\s+(?:it|that|them|the \w+)\s+here\b|\bin (?:this|the) chat\b|\bto sticky\b|मुझे|यहाँ|यहां/i;
+const DIRECT_QUESTION = /\bwhat(?:['’]s| is| are| was)\s+(?:your|the|that)\b/i;
 const INSTALL_VERBS = /\b(install|download|open|launch|run|start|set up|get|use)\b|इंस्टॉल|डाउनलोड/i;
 
 export type OutboundVerdict = { ok: true } | { ok: false; rule: "asks_for_secret" | "pushes_remote_access"; sentence: string };
@@ -80,13 +81,21 @@ function sentences(text: string): string[] {
  * ("never share your OTP") is the behaviour we want, so negated sentences pass.
  */
 export function inspectOutbound(text: string): OutboundVerdict {
-  for (const sentence of sentences(text)) {
+  const parts = sentences(text);
+  for (let index = 0; index < parts.length; index++) {
+    const sentence = parts[index];
     if (NEGATION.test(sentence)) continue;
-    if (SECRET_WORDS.test(sentence) && ASK_VERBS.test(sentence) && TO_THE_CHAT.test(sentence)) {
-      return { ok: false, rule: "asks_for_secret", sentence };
-    }
     if (REMOTE_ACCESS_APPS.test(sentence) && INSTALL_VERBS.test(sentence)) {
       return { ok: false, rule: "pushes_remote_access", sentence };
+    }
+    if (SECRET_WORDS.test(sentence) && DIRECT_QUESTION.test(sentence)) {
+      return { ok: false, rule: "asks_for_secret", sentence };
+    }
+    // "What is the code? Type it here." splits the ask over two sentences.
+    const next = parts[index + 1];
+    const span = next && !NEGATION.test(next) ? `${sentence} ${next}` : sentence;
+    if (SECRET_WORDS.test(span) && ASK_VERBS.test(span) && TO_THE_CHAT.test(span)) {
+      return { ok: false, rule: "asks_for_secret", sentence: span };
     }
   }
   return { ok: true };

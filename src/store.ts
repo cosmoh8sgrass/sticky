@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
-import type { AuditEvent, Binding, Case, Db, Device, ManualPage, Owner, Person, Route } from "./types";
+import type { AuditEvent, Binding, Case, Db, Device, ManualPage, Owner, Person, Route } from "./types.ts";
 
 const EMPTY: Db = { version: 1, devices: {}, people: {}, bindings: {}, cases: [], audit: [] };
 

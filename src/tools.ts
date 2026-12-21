@@ -1,7 +1,7 @@
-import { fetchManual, outlineManual, searchManual } from "./manual";
-import type { Notifier } from "./notify";
-import { addDays, nowIso, type Store } from "./store";
-import type { Binding, Case, Device, Route } from "./types";
+import { fetchManual, outlineManual, searchManual } from "./manual.ts";
+import type { Notifier } from "./notify.ts";
+import { addDays, nowIso, type Store } from "./store.ts";
+import type { Binding, Case, Device, Route } from "./types.ts";
 
 export const HELPER_TOOLS = ["sticky_manual_search", "sticky_case", "sticky_escalate", "sticky_remember_name"] as const;
 

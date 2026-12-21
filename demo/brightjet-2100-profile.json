@@ -17,7 +17,7 @@
     { "code": "Resume light blinking orange slowly", "meaning": "Paper tray empty or paper did not feed", "fix": "Load paper and press Resume", "page": 1 },
     { "code": "Resume light blinking orange fast", "meaning": "Paper jam", "fix": "Switch off, open the rear access door at the back, pull the paper out gently towards you, close the door, switch on, press Resume", "page": 2 },
     { "code": "Resume light steady orange", "meaning": "Rear door or ink cover is open", "fix": "Close it firmly until it clicks", "page": 1 },
-    { "code": "Wi-Fi light blinking blue fast", "meaning": "Cannot find the network or the Wi-Fi password is wrong", "fix": "Reconnect with the BrightJet Home app, choosing the 2.4 GHz network", "page": 3 },
+    { "code": "Wi-Fi light blinking blue fast", "meaning": "Cannot find the network or the Wi-Fi password is wrong", "fix": "Reconnect with the BrightJet Home app, choosing the 2.4 GHz network", "page": 2 },
     { "code": "Ink light blinking", "meaning": "A cartridge is empty or not seated", "fix": "Open the ink cover, press the cartridge down until it clicks, close the cover", "page": 1 },
     { "code": "E02", "meaning": "Paper size mismatch", "fix": "Load the right paper size or change the setting, then press Resume", "page": 2 },
     { "code": "E05", "meaning": "Ink carriage blocked", "fix": "Switch off, open the ink cover, remove visible tape or paper scraps without tools, close, switch on", "page": 2 },

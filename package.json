@@ -12,7 +12,7 @@
     "qr"
   ],
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test \"test/*.test.ts\""
   },
   "openclaw": {
     "extensions": [

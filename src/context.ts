@@ -1,6 +1,6 @@
-import type { InboundSignal } from "./guard";
-import type { Store } from "./store";
-import type { Binding, Device } from "./types";
+import type { InboundSignal } from "./guard.ts";
+import type { Store } from "./store.ts";
+import type { Binding, Device } from "./types.ts";
 
 function describeDevice(device: Device): string {
   const identity = [device.make, device.model].filter(Boolean).join(" ");

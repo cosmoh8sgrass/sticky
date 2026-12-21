@@ -2,9 +2,9 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchManual } from "./manual";
-import { addDays, nowIso, type Store } from "./store";
-import { HELPER_TOOLS, stickerLink, weekStats, type StickySettings } from "./tools";
+import { fetchManual } from "./manual.ts";
+import { addDays, nowIso, type Store } from "./store.ts";
+import { HELPER_TOOLS, stickerLink, weekStats, type StickySettings } from "./tools.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = path.resolve(HERE, "..");

@@ -1,10 +1,10 @@
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
-import { registerCli } from "./src/cli";
-import { registerHooks } from "./src/hooks";
-import { httpToken, registerHttp } from "./src/http";
-import { createNotifier } from "./src/notify";
-import { resolveDataDir, Store } from "./src/store";
-import { registerTools, type StickySettings } from "./src/tools";
+import { registerCli } from "./src/cli.ts";
+import { registerHooks } from "./src/hooks.ts";
+import { httpToken, registerHttp } from "./src/http.ts";
+import { createNotifier } from "./src/notify.ts";
+import { resolveDataDir, Store } from "./src/store.ts";
+import { registerTools, type StickySettings } from "./src/tools.ts";
 
 export default definePluginEntry({
   id: "sticky",
@@ -49,6 +49,6 @@ export default definePluginEntry({
     registerTools(api, { store, notifier, settings });
     registerHooks(api, { store, notifier, settings });
     registerHttp(api, { store, settings });
-    api.logger.info(`[sticky] ready. data=${store.dir} devices=${store.listDevices().length}`);
+    if (api.registrationMode === "full") api.logger.info(`[sticky] ready. data=${store.dir} devices=${store.listDevices().length}`);
   },
 });

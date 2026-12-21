@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import qrcode from "qrcode-generator";
-import type { Store } from "./store";
-import { dueWork, stickerLink, weekStats, type StickySettings } from "./tools";
-import type { Case, Device } from "./types";
+import type { Store } from "./store.ts";
+import { dueWork, stickerLink, weekStats, type StickySettings } from "./tools.ts";
+import type { Case, Device } from "./types.ts";
 
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 
