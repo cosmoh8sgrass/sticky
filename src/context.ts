@@ -1,4 +1,5 @@
 import type { InboundSignal } from "./guard.ts";
+import { passagesFor } from "./manual.ts";
 import type { Store } from "./store.ts";
 import type { Binding, Device, Person } from "./types.ts";
 
@@ -33,7 +34,7 @@ function describeDevice(device: Device): string {
   return lines.join("\n");
 }
 
-export function buildHelperContext(store: Store, binding: Binding, signals: InboundSignal[]): string {
+export function buildHelperContext(store: Store, binding: Binding, signals: InboundSignal[], said = ""): string {
   const device = store.getDevice(binding.deviceId);
   const owner = store.getOwner();
   const person = store.read().people[binding.personKey];
@@ -46,6 +47,15 @@ export function buildHelperContext(store: Store, binding: Binding, signals: Inbo
       : `You are talking to: someone whose name you do not know yet${device?.forPerson ? `. This device is mostly used by ${device.forPerson}, but anyone at home can scan it, so do not assume` : ""}`,
   );
   if (device) lines.push(describeDevice(device));
+
+  const passages = device?.manual && said ? passagesFor(store.loadManual(device.id), said) : [];
+  if (passages.length) {
+    lines.push(
+      `Manual passages that match their words. They may be about something else. Search only if these and the list above do not answer it:\n${passages
+        .map((passage) => `[manual p.${passage.page}]\n${passage.text}`)
+        .join("\n\n")}`,
+    );
+  }
 
   const history = store.casesForDevice(binding.deviceId, 4).filter((c) => c.status === "resolved" && c.resolution);
   if (history.length) {

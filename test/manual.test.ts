@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { fetchManual, outlineManual, searchManual } from "../src/manual.ts";
+import { fetchManual, outlineManual, passagesFor, searchManual } from "../src/manual.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sample = fs.readFileSync(path.join(here, "..", "demo", "brightjet-2100-manual.md"), "utf8");
@@ -30,6 +30,12 @@ test("a plain-language symptom finds the right section", async () => {
 test("a query with no matching words returns nothing rather than a guess", async () => {
   const { pages } = await fetchManual({ text: sample });
   assert.deepEqual(searchManual(pages, "zxqv helicopter"), []);
+});
+
+test("what a person types brings up matching passages, but a short yes brings up none", async () => {
+  const { pages } = await fetchManual({ text: sample });
+  assert.match(passagesFor(pages, "the paper is jammed at the rear and i cant get it out").map((hit) => hit.text).join("\n"), /rear access door/);
+  assert.deepEqual(passagesFor(pages, "yes, printing now"), []);
 });
 
 test("the outline points at troubleshooting and maintenance pages", async () => {

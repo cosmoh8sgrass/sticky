@@ -96,6 +96,7 @@ export function registerHooks(api: any, deps: Deps): void {
 
   // The case log is written once the reply is on its way, so nobody waits for it.
   const exchanges = new Map<string, { said: string; replies: string[]; timer?: ReturnType<typeof setTimeout> }>();
+  const lastReply = new Map<string, string>();
   const noteReply = (sessionKey: string | undefined, reply: string): void => {
     const exchange = sessionKey ? exchanges.get(sessionKey) : undefined;
     if (!sessionKey || !exchange) return;
@@ -110,7 +111,10 @@ export function registerHooks(api: any, deps: Deps): void {
     clearTimeout(exchange?.timer);
     const binding = store.getBinding(sessionKey);
     if (!clerk || !binding || !exchange?.replies.length) return;
-    const update = await clerk(clerkTurn(store, binding, exchange.said, exchange.replies.join("\n\n")));
+    const reply = exchange.replies.join("\n\n");
+    const before = lastReply.get(sessionKey);
+    lastReply.set(sessionKey, reply);
+    const update = await clerk(clerkTurn(store, binding, { before, said: exchange.said, reply }));
     if (!update) return;
     for (const title of applyClerk(store, binding, update)) activity.add({ kind: "tool", agent: settings().helperAgentId, session: sessionKey, title });
   };
@@ -243,7 +247,7 @@ export function registerHooks(api: any, deps: Deps): void {
 
     const scanned = freshScans.delete(ctx.sessionKey);
     const device = store.getDevice(binding.deviceId);
-    const context = buildHelperContext(store, binding, signals);
+    const context = buildHelperContext(store, binding, signals, fromPerson && !onlyAScan ? said : "");
     return { prependContext: scanned && device ? `${context}\n${scanPrompt(device, false)}` : context };
   });
 

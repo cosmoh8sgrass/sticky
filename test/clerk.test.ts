@@ -50,7 +50,7 @@ test("only upkeep they were reminded of lately can be ticked off", () => {
       { id: "m2", task: "Replace the pad", everyDays: 30, nextDue: "2026-01-01T00:00:00.000Z", remind: "person" },
     );
   });
-  assert.deepEqual(clerkTurn(store, binding, "done", "Great!").upkeep, [{ id: "m1", task: "Clean the glass" }]);
+  assert.deepEqual(clerkTurn(store, binding, { said: "done", reply: "Great!" }).upkeep, [{ id: "m1", task: "Clean the glass" }]);
   applyClerk(store, binding, { resolved: false, upkeepDone: "m1" });
   assert.ok(store.getDevice(device.id)!.maintenance[0].lastDone);
 });

@@ -144,6 +144,11 @@ test("the case log is written from the exchange after the reply, not by the help
   assert.equal(seen[0].reply, "Look at the slot at the back.\n\nIs a sheet stuck there?");
   assert.equal(store.openCaseFor(ctx.sessionKey)?.problem, "Orange light blinks and nothing prints.");
   assert.equal(store.read().people["telegram:12"].name, "Asha");
+  // "It worked" means nothing without what was asked just before.
+  handlers.get("before_prompt_build")!({ prompt: "yes that worked" }, ctx);
+  handlers.get("message_sending")!({ to: "12", content: "Wonderful!" }, ctx);
+  await settle();
+  assert.match(seen[1].before!, /Is a sheet stuck there/);
 });
 
 test("a scam message alerts the owner before the model has said anything", async () => {

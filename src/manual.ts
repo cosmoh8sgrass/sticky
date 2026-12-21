@@ -188,6 +188,19 @@ export function searchManual(pages: ManualPage[], query: string, limit = 4): Pas
   return results;
 }
 
+/**
+ * Passages that match what a person typed, for showing to the helper before it asks.
+ * Short replies ("yes, that worked") match a manual at random, so they get none.
+ */
+export function passagesFor(pages: ManualPage[], said: string, limit = 3): Passage[] {
+  const terms = [...new Set(tokenize(said).map(stem))];
+  if (terms.length < 3) return [];
+  return searchManual(pages, said, limit).filter((passage) => {
+    const tokens = new Set(tokenize(passage.text).map(stem));
+    return terms.filter((term) => tokens.has(term)).length >= 2 || terms.some((term) => looksLikeCode(term) && tokens.has(term));
+  });
+}
+
 /** Pages worth reading first when writing a device profile. */
 export function outlineManual(pages: ManualPage[]): { page: number; why: string; preview: string }[] {
   const interests: [string, RegExp][] = [
