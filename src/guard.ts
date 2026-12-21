@@ -117,13 +117,32 @@ export function inspectOutbound(text: string): OutboundVerdict {
 
 // The runtime keeps any words the model writes before a tool call and puts them at
 // the top of the reply. Now and then that is a note to itself, not to the person.
-const SELF_NOTE =
-  /\b(?:is|are)(?:n['’]t| not) in (?:the |my )?context\b|\bnot in (?:the )?(?:context|profile)\b|\bneeds? (?:a |to )?(?:manual )?search\b|\bsearch(?:ing)? (?:the )?manual\b|\bsticky_[a-z_]+\b|sticky_context|^(?:let me|i['’]ll|i will|i need to|checking|looking)\b[^.!?\n]{0,60}\b(?:manual|profile|context)\b/i;
+const SELF_NOTE = new RegExp(
+  [
+    // what it cannot find, and where it will look
+    String.raw`\b(?:is|are)(?:n['’]t| not) in (?:the |my )?context\b`,
+    String.raw`\bnot in (?:the )?(?:context|profile)\b`,
+    String.raw`\bneeds? (?:a |to )?(?:manual )?search\b`,
+    String.raw`\bsearch(?:ing)? (?:the )?manual\b`,
+    String.raw`^(?:let me|i['’]ll|i will|i need to|checking|looking)\b[^.!?\n]{0,60}\b(?:manual|profile|context)\b`,
+    // its own tools and bookkeeping
+    String.raw`\bsticky_[a-z_]+\b`,
+    String.raw`\bload(?:ing|ed)?\b[^.!?\n]{0,30}\btools?\b`,
+    String.raw`\btools? (?:loaded|ready)\b`,
+    String.raw`\bcase open\b|\bopen(?:ing)? a case\b`,
+    String.raw`\blog(?:ging)? (?:a |the )?(?:step|case)\b`,
+    String.raw`\b(?:remember|sav(?:e|ing)) (?:the )?name\b`,
+  ].join("|"),
+  "i",
+);
+// A line that speaks to the person is theirs to read, whatever words it uses.
+const TO_THE_PERSON = /\b(?:you|your|please)\b|\?\s*$/i;
 
 /** Drops leading paragraphs that are the model's working notes. The answer itself is never dropped. */
 export function stripSelfNotes(text: string): string {
   const paragraphs = text.split(/\n{2,}/);
-  while (paragraphs.length > 1 && paragraphs[0].length <= 140 && SELF_NOTE.test(paragraphs[0])) paragraphs.shift();
+  const isNote = (paragraph: string) => paragraph.length <= 140 && SELF_NOTE.test(paragraph) && !TO_THE_PERSON.test(paragraph);
+  while (paragraphs.length > 1 && isNote(paragraphs[0])) paragraphs.shift();
   return paragraphs.join("\n\n");
 }
 

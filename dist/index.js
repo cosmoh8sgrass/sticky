@@ -1622,10 +1622,29 @@ function inspectOutbound(text2) {
   }
   return { ok: true };
 }
-var SELF_NOTE = /\b(?:is|are)(?:n['’]t| not) in (?:the |my )?context\b|\bnot in (?:the )?(?:context|profile)\b|\bneeds? (?:a |to )?(?:manual )?search\b|\bsearch(?:ing)? (?:the )?manual\b|\bsticky_[a-z_]+\b|sticky_context|^(?:let me|i['’]ll|i will|i need to|checking|looking)\b[^.!?\n]{0,60}\b(?:manual|profile|context)\b/i;
+var SELF_NOTE = new RegExp(
+  [
+    // what it cannot find, and where it will look
+    String.raw`\b(?:is|are)(?:n['’]t| not) in (?:the |my )?context\b`,
+    String.raw`\bnot in (?:the )?(?:context|profile)\b`,
+    String.raw`\bneeds? (?:a |to )?(?:manual )?search\b`,
+    String.raw`\bsearch(?:ing)? (?:the )?manual\b`,
+    String.raw`^(?:let me|i['’]ll|i will|i need to|checking|looking)\b[^.!?\n]{0,60}\b(?:manual|profile|context)\b`,
+    // its own tools and bookkeeping
+    String.raw`\bsticky_[a-z_]+\b`,
+    String.raw`\bload(?:ing|ed)?\b[^.!?\n]{0,30}\btools?\b`,
+    String.raw`\btools? (?:loaded|ready)\b`,
+    String.raw`\bcase open\b|\bopen(?:ing)? a case\b`,
+    String.raw`\blog(?:ging)? (?:a |the )?(?:step|case)\b`,
+    String.raw`\b(?:remember|sav(?:e|ing)) (?:the )?name\b`
+  ].join("|"),
+  "i"
+);
+var TO_THE_PERSON = /\b(?:you|your|please)\b|\?\s*$/i;
 function stripSelfNotes(text2) {
   const paragraphs = text2.split(/\n{2,}/);
-  while (paragraphs.length > 1 && paragraphs[0].length <= 140 && SELF_NOTE.test(paragraphs[0])) paragraphs.shift();
+  const isNote = (paragraph) => paragraph.length <= 140 && SELF_NOTE.test(paragraph) && !TO_THE_PERSON.test(paragraph);
+  while (paragraphs.length > 1 && isNote(paragraphs[0])) paragraphs.shift();
   return paragraphs.join("\n\n");
 }
 function safeReplacement(ownerName) {

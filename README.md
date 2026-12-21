@@ -16,9 +16,11 @@ You are the person your family calls when the printer blinks, the Wi-Fi drops or
 You need OpenClaw 2026.12 or newer with a working model.
 
 ```bash
-openclaw plugins install git:github.com/cosmoh8sgrass/openclaw-sticky
+openclaw plugins install git:github.com/cosmoh8sgrass/openclaw-sticky --force --accept-capabilities
 openclaw sticky setup --owner-name "Sam" --sandbox
 ```
+
+OpenClaw asks two things about any plugin that is not from ClawHub: do you trust the source, and may it use hooks, tools and HTTP routes. The two flags say yes up front; leave them off to be asked. The install also prints compatibility notes for the PDF library and for the place where Sticky keeps the sandbox chats between plugin reloads. None of them stop the install.
 
 The second command prints a **Sandbox** link. Open it. You get two phones in your browser, a family member's and your own, and a live feed of every tool call, alert and refusal.
 
@@ -182,7 +184,7 @@ A real Telegram bot, WhatsApp, voice notes, a second model, and real family memb
 
 ## Limits
 
-- Tested on OpenClaw 2026.12.17 on Windows, with Claude as the model, through the Telegram channel pointed at the stand-in server. A real Telegram bot and WhatsApp have not been tested end to end yet.
+- Tested on OpenClaw 2026.12.17 on Windows, with Claude as the model, through the Telegram channel pointed at the stand-in server. The install was tested from a git checkout on a clean OpenClaw home. A real Telegram bot and WhatsApp have not been tested end to end yet.
 - Adoption needs a manual that can be downloaded. Some makers block automated downloads; then you paste the link or the device gets a sticker with no manual and the helper escalates instead of guessing.
 - Scanned-image manuals have no text to index.
 - The scam and danger rules are English-first, with some Hindi. In other languages the model's own judgement is the only net.
@@ -194,15 +196,18 @@ A real Telegram bot, WhatsApp, voice notes, a second model, and real family memb
 ```bash
 npm install
 npm test
+npm run build   # after changing anything in src/ or index.ts
 ```
 
 The tests run the real hooks, tools and store against a stand-in for the plugin API. Nothing in them asserts on a mock.
+
+OpenClaw runs TypeScript only from a linked checkout (`openclaw plugins install --link .`). An installed plugin needs JavaScript, so `dist/index.js` is kept in the repository and a test fails when it is out of date.
 
 ## Disclosure
 
 - Built during the DEV OpenClaw Challenge, Round 2 (December 2026). No pre-existing code.
 - Model provider: Anthropic (Claude), through OpenClaw. No paid service is required beyond the model you already run OpenClaw with.
-- Third-party code: [`unpdf`](https://github.com/unjs/unpdf) reads manual PDFs, [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) draws the stickers. `playwright-core` is a dev dependency used only to record the demo.
+- Third-party code: [`unpdf`](https://github.com/unjs/unpdf) reads manual PDFs, [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) draws the stickers. `playwright-core` and `esbuild` are dev dependencies, used to record the demo and to build `dist/`.
 - Written with the help of an AI coding assistant (Claude Code).
 - The evaluation uses publicly available manuals from Epson, TP-Link, LG, Daikin, Bosch, Kent, iRobot and Instant Pot. The manuals are not included in this repository; the question set quotes one short passage per question with its page number.
 

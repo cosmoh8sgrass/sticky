@@ -80,6 +80,29 @@ test("outbound: a note the model wrote to itself before using a tool is dropped"
   assert.equal(stripSelfNotes("Let me check the manual for this model first.\n\nE21 means the ink system needs attention."), "E21 means the ink system needs attention.");
 });
 
+test("outbound: a note about loading tools or logging the case is dropped", () => {
+  const answer = "Thank you, Meena. A fast orange blink usually means some paper is stuck inside.\n\nAre all the lights off now?";
+  for (const note of [
+    "Need to load tools: remember name, case open.",
+    "Loading the tools first.",
+    "Tools loaded. Now log the step.",
+    "Opening a case and saving the name.",
+  ]) {
+    assert.equal(stripSelfNotes(`${note}\n\n${answer}`), answer, note);
+  }
+});
+
+test("outbound: a first line that speaks to the person is kept even when it mentions tools or a case", () => {
+  for (const text of [
+    "No tools are needed for this, Meena.\n\nPress the round button on the front.",
+    "Please open the case on the back of the router.\n\nDo you see a small button?",
+    "You do not need to load anything.\n\nSwitch it off at the wall.",
+    "Shall I log this as fixed?\n\nTell me when the light is green.",
+  ]) {
+    assert.equal(stripSelfNotes(text), text);
+  }
+});
+
 test("outbound: what the helper says to the person is left alone", () => {
   for (const text of [
     "I looked in the manual and it does not list that code, so I am not sure. I have told Sam.",
