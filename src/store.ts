@@ -240,10 +240,11 @@ export class Store {
       .slice(-limit);
   }
 
-  upsertCase(binding: Binding, mutate: (c: Case, isNew: boolean) => void): Case {
+  /** Changes the chat's open case, or opens one. `startNew` opens another even if one is open. */
+  upsertCase(binding: Binding, mutate: (c: Case, isNew: boolean) => void, startNew = false): Case {
     return this.update((db) => {
       let found: Case | undefined;
-      for (let i = db.cases.length - 1; i >= 0; i--) {
+      for (let i = db.cases.length - 1; i >= 0 && !startNew; i--) {
         const candidate = db.cases[i];
         if (candidate.sessionKey === binding.sessionKey && candidate.deviceId === binding.deviceId && candidate.status !== "resolved") {
           found = candidate;

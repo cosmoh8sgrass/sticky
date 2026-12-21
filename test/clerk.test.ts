@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { applyClerk, clerkTurn, readClerk } from "../src/clerk.ts";
+import { Store } from "../src/store.ts";
+
+function chat() {
+  const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-clerk-")));
+  const device = store.addDevice({ nickname: "Printer", kind: "printer" });
+  store.touchPerson("telegram:9");
+  const binding = store.bind("agent:helper:telegram:direct:9", device.id, "telegram:9", { channel: "telegram", to: "9" });
+  return { store, device, binding };
+}
+
+test("a problem, a step and a fix build up one case that is closed and followed up", () => {
+  const { store, binding } = chat();
+  applyClerk(store, binding, { name: "Asha", problem: "Nothing prints.", resolved: false });
+  applyClerk(store, binding, { step: "Pulled out the paper: still blinking", resolved: false });
+  applyClerk(store, binding, { resolved: true, resolution: "Remove the jam, then press the paper button." });
+  const [only, ...rest] = store.read().cases;
+  assert.equal(rest.length, 0);
+  assert.equal(only.status, "resolved");
+  assert.deepEqual(only.steps, ["Pulled out the paper: still blinking"]);
+  assert.match(only.resolution!, /paper button/);
+  assert.ok(only.followUpAt);
+});
+
+test("a second, different problem opens its own case instead of overwriting the first", () => {
+  const { store, binding } = chat();
+  applyClerk(store, binding, { problem: "Nothing prints.", resolved: false });
+  applyClerk(store, binding, { problem: "Wants to scan to a phone.", resolved: false });
+  assert.deepEqual(store.read().cases.map((c) => c.problem), ["Nothing prints.", "Wants to scan to a phone."]);
+});
+
+test("small talk opens no case, and a known name is not replaced", () => {
+  const { store, binding } = chat();
+  store.setPersonName("telegram:9", "Asha");
+  assert.deepEqual(applyClerk(store, binding, { name: "Admin", step: "Said thanks", resolved: true }), []);
+  assert.equal(store.read().cases.length, 0);
+  assert.equal(store.read().people["telegram:9"].name, "Asha");
+});
+
+test("only upkeep they were reminded of lately can be ticked off", () => {
+  const { store, device, binding } = chat();
+  store.patchDevice(device.id, (d) => {
+    d.maintenance.push(
+      { id: "m1", task: "Clean the glass", everyDays: 30, nextDue: "2026-01-01T00:00:00.000Z", remind: "person", lastRemindedAt: new Date().toISOString() },
+      { id: "m2", task: "Replace the pad", everyDays: 30, nextDue: "2026-01-01T00:00:00.000Z", remind: "person" },
+    );
+  });
+  assert.deepEqual(clerkTurn(store, binding, "done", "Great!").upkeep, [{ id: "m1", task: "Clean the glass" }]);
+  applyClerk(store, binding, { resolved: false, upkeepDone: "m1" });
+  assert.ok(store.getDevice(device.id)!.maintenance[0].lastDone);
+});
+
+test("an answer that is not the expected object changes nothing", () => {
+  assert.equal(readClerk("Sure, logged!"), undefined);
+  assert.equal(readClerk('{"note":"hi"}'), undefined);
+  assert.deepEqual(readClerk('```json\n{"name":"null","problem":"  Leaks  water ","step":null,"resolved":"yes"}\n```'), {
+    name: undefined, problem: "Leaks water", step: undefined, resolved: false, resolution: undefined, upkeepDone: undefined,
+  });
+});

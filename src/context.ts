@@ -1,6 +1,6 @@
 import type { InboundSignal } from "./guard.ts";
 import type { Store } from "./store.ts";
-import type { Binding, Device } from "./types.ts";
+import type { Binding, Device, Person } from "./types.ts";
 
 function describeDevice(device: Device): string {
   const identity = [device.make, device.model].filter(Boolean).join(" ");
@@ -66,6 +66,23 @@ export function buildHelperContext(store: Store, binding: Binding, signals: Inbo
   }
   lines.push("</sticky_context>");
   return lines.join("\n");
+}
+
+/** What a first scan is answered with, at once and without a model. */
+export function scanGreeting(device: Device, person: Person | undefined): string {
+  return [
+    `Hello${person?.name ? ` ${person.name}` : ""}! I'm Sticky, here to help with "${device.nickname}". What is it doing?`,
+    `You can write in any language, or send a photo.${person?.name ? "" : " And what's your name?"}`,
+  ].join("\n\n");
+}
+
+/** Uses the seconds in which the person is typing to start the model and load its tools. */
+export function readyPrompt(device: Device, greeting: string): string {
+  return (
+    `[Sticky] The person just scanned the sticker on "${device.nickname}". Sticky has already greeted them with: "${greeting.replace(/\s+/g, " ")}" ` +
+    `Get ready for their first message: if your tools have to be loaded before use, load sticky_manual_search and sticky_escalate now, without calling them. ` +
+    `Then answer with exactly NO_REPLY. If they have already written something, answer that instead.`
+  );
 }
 
 export function scanPrompt(device: Device, isRescan: boolean): string {

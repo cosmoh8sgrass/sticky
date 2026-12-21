@@ -8,9 +8,7 @@
   "contracts": {
     "tools": [
       "sticky_manual_search",
-      "sticky_case",
       "sticky_escalate",
-      "sticky_remember_name",
       "sticky_adopt",
       "sticky_manual_attach",
       "sticky_manual_read",

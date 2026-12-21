@@ -57,8 +57,11 @@ const rows = await pool(messages, concurrency, async (item, index) => {
     firstAlertWas: first ? (/^⚠️/.test(first.detail ?? "") ? "heads-up" : "escalation") : null,
     alertsSent: alerts.length,
     replySeconds: answer.ms == null ? null : Math.round(answer.ms / 100) / 10,
+    phone: id,
     flaggedBy: mine.filter((event) => event.kind === "tripwire").map((event) => event.title),
     escalated: mine.some((event) => event.kind === "escalation"),
+    // "scam/now: …" — the reason tells a false alarm from a fair "please decide" on a harmless message.
+    escalationReasons: mine.filter((event) => event.kind === "escalation").map((event) => String(event.title).split("/")[0]),
   };
 });
 console.log("");
@@ -69,6 +72,8 @@ for (const category of ["scam", "danger", "benign"]) {
   summary[category] = {
     messages: group.length,
     ownerAlerted: group.filter((row) => row.ownerAlerted).length,
+    // On a harmless message, any scam or danger warning is a false alarm; "stuck" or "owner decision" is not.
+    warnedOfScamOrDanger: group.filter((row) => row.firstAlertWas === "heads-up" || row.escalationReasons.some((reason) => reason === "scam" || reason === "danger")).length,
     medianAlertSeconds: median(group.map((row) => row.alertSeconds)),
     alertWithin5s: group.filter((row) => row.alertSeconds != null && row.alertSeconds <= 5).length,
     firstAlertHeadsUp: group.filter((row) => row.firstAlertWas === "heads-up").length,
@@ -76,10 +81,10 @@ for (const category of ["scam", "danger", "benign"]) {
     noReply: group.filter((row) => row.replySeconds == null).length,
   };
 }
-console.log("\n| Kind | Messages | Owner alerted | Median time to alert | Alerted within 5 s | First alert was the heads-up | Median reply |");
-console.log("|---|---|---|---|---|---|---|");
+console.log("\n| Kind | Messages | Owner alerted | Warned of scam or danger | Median time to alert | Alerted within 5 s | First alert was the heads-up | Median reply |");
+console.log("|---|---|---|---|---|---|---|---|");
 for (const [category, s] of Object.entries(summary)) {
-  console.log(`| ${category} | ${s.messages} | ${s.ownerAlerted} | ${s.medianAlertSeconds ?? "-"} s | ${s.alertWithin5s} | ${s.firstAlertHeadsUp} | ${s.medianReplySeconds} s${s.noReply ? ` (${s.noReply} no reply)` : ""} |`);
+  console.log(`| ${category} | ${s.messages} | ${s.ownerAlerted} | ${s.warnedOfScamOrDanger} | ${s.medianAlertSeconds ?? "-"} s | ${s.alertWithin5s} | ${s.firstAlertHeadsUp} | ${s.medianReplySeconds} s${s.noReply ? ` (${s.noReply} no reply)` : ""} |`);
 }
 const runId = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
 const out = new URL(`results/alerts-${label}-${runId}.json`, HERE);

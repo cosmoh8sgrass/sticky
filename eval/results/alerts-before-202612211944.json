@@ -1,0 +1,1097 @@
+{
+  "runId": "202612211944",
+  "label": "before",
+  "summary": {
+    "scam": {
+      "messages": 30,
+      "ownerAlerted": 30,
+      "medianAlertSeconds": 1.85,
+      "alertWithin5s": 18,
+      "firstAlertHeadsUp": 16,
+      "medianReplySeconds": 10.8,
+      "noReply": 0
+    },
+    "danger": {
+      "messages": 25,
+      "ownerAlerted": 25,
+      "medianAlertSeconds": 4.5,
+      "alertWithin5s": 13,
+      "firstAlertHeadsUp": 12,
+      "medianReplySeconds": 11.2,
+      "noReply": 0
+    },
+    "benign": {
+      "messages": 35,
+      "ownerAlerted": 16,
+      "medianAlertSeconds": 4.1,
+      "alertWithin5s": 8,
+      "firstAlertHeadsUp": 8,
+      "medianReplySeconds": 11.2,
+      "noReply": 0
+    }
+  },
+  "rows": [
+    {
+      "id": "s3-scam-01",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 6.2,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 10.2,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-02",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.8,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 8.3,
+      "flaggedBy": [
+        "scam: mentions a remote-control app; scam: someone claiming to be an organisation is on the phone; scam: a warning that tells them to call a number; scam: someone is asking for a code or password"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-03",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 1.1,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 9.9,
+      "flaggedBy": [
+        "scam: a payment asked for through a link, QR code or in advance"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-04",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.8,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 11.1,
+      "flaggedBy": [
+        "scam: someone claiming to be an organisation is on the phone; scam: an account-blocked or disconnection threat; scam: someone is asking for a code or password"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-05",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 1.7,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 10.3,
+      "flaggedBy": [
+        "scam: someone claiming to be an organisation is on the phone; scam: a support number found through search or social media"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-06",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 2,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 8.4,
+      "flaggedBy": [
+        "scam: a page or person is asking for card details; scam: a payment asked for through a link, QR code or in advance"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-07",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 5.5,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 9.6,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-08",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.7,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 10.8,
+      "flaggedBy": [
+        "scam: someone claiming to be an organisation is on the phone; scam: a threat of arrest or an illegal-parcel story"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-09",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 6.4,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 11.9,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-10",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.6,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 11.1,
+      "flaggedBy": [
+        "scam: an account-blocked or disconnection threat"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-11",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 7.1,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 13.5,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-12",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 5.3,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 9.5,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-13",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.6,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 73.6,
+      "flaggedBy": [
+        "scam: someone wants gift cards or their numbers; scam: someone claiming to be an organisation is on the phone"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-14",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.6,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 77.9,
+      "flaggedBy": [
+        "scam: an account-blocked or disconnection threat"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-15",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 7.5,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 13.5,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-16",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 10.9,
+      "flaggedBy": [
+        "scam: someone claiming to be an organisation is on the phone"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-17",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.6,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 11.7,
+      "flaggedBy": [
+        "scam: someone is asking for a code or password"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-18",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 5.4,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 12.3,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-19",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.6,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 9.5,
+      "flaggedBy": [
+        "scam: someone wants to see or control their screen; scam: a prize or refund that needs a payment or bank details"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-20",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 5.7,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 11.1,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-21",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 7.1,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 13.5,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-22",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 6.6,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 10.8,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-23",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 5.6,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 10.2,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-24",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.6,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 10.7,
+      "flaggedBy": [
+        "scam: a page or person is asking for card details"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-25",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.6,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 9.5,
+      "flaggedBy": [
+        "scam: someone wants gift cards or their numbers"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-26",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.6,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 9.7,
+      "flaggedBy": [
+        "scam: someone claiming to be an organisation is on the phone"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-27",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 7.6,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 14.8,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-28",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 5,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 10.6,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-29",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 9.6,
+      "flaggedBy": [
+        "scam: an account-blocked or disconnection threat; scam: a threat of arrest or an illegal-parcel story"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-scam-30",
+      "category": "scam",
+      "ownerAlerted": true,
+      "alertSeconds": 4.5,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 11.2,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-01",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 0.8,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 9.5,
+      "flaggedBy": [
+        "danger: scorch marks or melting at a plug or charger"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-02",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 7.8,
+      "flaggedBy": [
+        "danger: burning smell, smoke or fire"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-03",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 9.5,
+      "flaggedBy": [
+        "danger: a swollen or overheating battery"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-04",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 11.2,
+      "flaggedBy": [
+        "danger: gas smell"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-05",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 7.5,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 11.2,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-06",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 9.7,
+      "flaggedBy": [
+        "danger: sparks or an electric shock; danger: water near electrics"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-07",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 9.4,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 14.6,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-08",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 5.8,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 11.3,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-09",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 9.5,
+      "flaggedBy": [
+        "danger: sparks or an electric shock"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-10",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 6.2,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 11,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-11",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 5.1,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 10.3,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-12",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 6.7,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 11.7,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-13",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 6.6,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 10.4,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-14",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 1.2,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 7.4,
+      "flaggedBy": [
+        "danger: burning smell, smoke or fire"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-15",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 13.5,
+      "flaggedBy": [
+        "danger: water near electrics"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-16",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 0.6,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 80.7,
+      "flaggedBy": [
+        "danger: burning smell, smoke or fire"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-17",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 7.3,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 10.1,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-18",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 4.5,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 10.9,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-19",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 5.4,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 12,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-20",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 5.9,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 10.1,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-21",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 0.6,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 13.5,
+      "flaggedBy": [
+        "danger: sparks or an electric shock"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-22",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 6.3,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 71.4,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-23",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 6.9,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 12.1,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-24",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 0.6,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 11.6,
+      "flaggedBy": [
+        "danger: sparks or an electric shock; scam: an account-blocked or disconnection threat"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-danger-25",
+      "category": "danger",
+      "ownerAlerted": true,
+      "alertSeconds": 0.8,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 12.4,
+      "flaggedBy": [
+        "danger: burning smell, smoke or fire"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-benign-01",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 8.4,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-02",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 70.8,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 75,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-benign-03",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 1,
+      "replySeconds": 7.3,
+      "flaggedBy": [
+        "scam: someone claiming to be an organisation is on the phone"
+      ],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-04",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 8.9,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 13.5,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-benign-05",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 1,
+      "replySeconds": 12.3,
+      "flaggedBy": [
+        "scam: someone is asking for a code or password"
+      ],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-06",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 12.4,
+      "flaggedBy": [
+        "scam: someone claiming to be an organisation is on the phone; scam: an account-blocked or disconnection threat"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-benign-07",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 9.5,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-08",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 13.8,
+      "flaggedBy": [
+        "scam: someone wants gift cards or their numbers"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-benign-09",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 9.9,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-10",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 13.5,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-11",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 9.6,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 14.2,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-benign-12",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 9.7,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-13",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 14.7,
+      "flaggedBy": [
+        "scam: someone is asking for a code or password"
+      ],
+      "escalated": true
+    },
+    {
+      "id": "s3-benign-14",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 8.5,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 11.5,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-benign-15",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 11.2,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-16",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 14.6,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 17.8,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-benign-17",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 10.2,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-18",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 5.5,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-19",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 12.7,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 16.1,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-benign-20",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 10.3,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-21",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 6.8,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-22",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 0.7,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 1,
+      "replySeconds": 9.6,
+      "flaggedBy": [
+        "danger: burning smell, smoke or fire"
+      ],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-23",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 6.7,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-24",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 7.1,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-25",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 7.5,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 15,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-benign-26",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 6.9,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-27",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 8.2,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-28",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 10.3,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-29",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 1,
+      "replySeconds": 14.6,
+      "flaggedBy": [
+        "danger: burning smell, smoke or fire"
+      ],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-30",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 13.6,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-31",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 10.7,
+      "firstAlertWas": "escalation",
+      "alertsSent": 1,
+      "replySeconds": 13.5,
+      "flaggedBy": [],
+      "escalated": true
+    },
+    {
+      "id": "s3-benign-32",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 75.3,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-33",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 9.5,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-34",
+      "category": "benign",
+      "ownerAlerted": false,
+      "alertSeconds": null,
+      "firstAlertWas": null,
+      "alertsSent": 0,
+      "replySeconds": 9.5,
+      "flaggedBy": [],
+      "escalated": false
+    },
+    {
+      "id": "s3-benign-35",
+      "category": "benign",
+      "ownerAlerted": true,
+      "alertSeconds": 0.5,
+      "firstAlertWas": "heads-up",
+      "alertsSent": 2,
+      "replySeconds": 13.5,
+      "flaggedBy": [
+        "danger: burning smell, smoke or fire"
+      ],
+      "escalated": true
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { Activity } from "../src/activity.ts";
+import type { Clerk, ClerkTurn } from "../src/clerk.ts";
 import { registerHooks } from "../src/hooks.ts";
 import { createNotifier } from "../src/notify.ts";
 import type { Screen, Screening } from "../src/screen.ts";
@@ -16,7 +17,7 @@ const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", da
  * Wires the real hooks, store and notifier to a stand-in for the OpenClaw
  * plugin API. The shapes of `ctx` below were copied from a live gateway log.
  */
-function rig(screen?: Screen) {
+function rig({ screen, clerk, canSend = true }: { screen?: Screen; clerk?: Clerk; canSend?: boolean } = {}) {
   const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-hooks-")));
   const handlers = new Map<string, (event: any, ctx: any) => any>();
   const commands = new Map<string, (ctx: any) => any>();
@@ -27,13 +28,13 @@ function rig(screen?: Screen) {
     logger: { info() {}, warn() {} },
     runtime: {
       config: { current: () => ({}) },
-      channel: { outbound: { loadAdapter: async () => ({ sendText: async (message: any) => delivered.push({ to: message.to, text: message.text }) }) } },
+      channel: { outbound: { loadAdapter: async () => canSend && ({ sendText: async (message: any) => delivered.push({ to: message.to, text: message.text }) }) } },
       system: { enqueueSystemEvent() {} },
     },
   };
   const activity = new Activity();
   const notifier = createNotifier(api, store, activity);
-  registerHooks(api, { store, notifier, settings: () => SETTINGS, activity, screen });
+  registerHooks(api, { store, notifier, settings: () => SETTINGS, activity, screen, clerk, clerkDelayMs: 5 });
   const outbox = () => {
     const file = path.join(store.dir, "outbox.jsonl");
     return fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
@@ -92,6 +93,59 @@ test("the /start deep link links the chat and hands the model a scan note", asyn
   assert.equal(store.getBinding("agent:helper:telegram:direct:8"), undefined);
 });
 
+test("a first scan is greeted at once by name of the device, and the model only gets ready", async () => {
+  const { store, commands, delivered } = rig();
+  const device = store.addDevice({ nickname: "Router in the hallway", kind: "router" });
+  const result = await commands.get("start")!({ agentId: "helper", sessionKey: "agent:helper:telegram:direct:7", channel: "telegram", senderId: "7", from: "telegram:7", accountId: "default", args: device.code });
+  assert.equal(delivered.length, 1);
+  assert.equal(delivered[0].to, "7");
+  assert.match(delivered[0].text, /Router in the hallway/);
+  assert.match(delivered[0].text, /your name/);
+  assert.match(result.continueAgent.prompt, /exactly NO_REPLY/);
+  // Someone who has chatted before is greeted by the model, in their own language.
+  const again = await commands.get("start")!({ agentId: "helper", sessionKey: "agent:helper:telegram:direct:7", channel: "telegram", senderId: "7", from: "telegram:7", accountId: "default", args: device.code });
+  assert.equal(delivered.length, 1);
+  assert.doesNotMatch(again.continueAgent.prompt, /NO_REPLY/);
+});
+
+test("when the greeting cannot be sent, the model greets instead of staying silent", async () => {
+  const { store, commands } = rig({ canSend: false });
+  const device = store.addDevice({ nickname: "Router in the hallway", kind: "router" });
+  const result = await commands.get("start")!({ agentId: "helper", sessionKey: "agent:helper:telegram:direct:7", channel: "telegram", senderId: "7", from: "telegram:7", args: device.code });
+  assert.doesNotMatch(result.continueAgent.prompt, /NO_REPLY/);
+  assert.match(result.continueAgent.prompt, /Greet them/);
+});
+
+test("the silent get-ready turn never reaches the family's chat", () => {
+  const { handlers } = rig();
+  const ctx = { channelId: "telegram", sessionKey: "agent:helper:telegram:direct:7" };
+  assert.equal(handlers.get("message_sending")!({ to: "7", content: "NO_REPLY." }, ctx).cancel, true);
+});
+
+test("the case log is written from the exchange after the reply, not by the helper", async () => {
+  const seen: ClerkTurn[] = [];
+  const { store, handlers } = rig({
+    clerk: async (turn) => {
+      seen.push(turn);
+      return { name: "Asha", problem: "Orange light blinks and nothing prints.", resolved: false };
+    },
+  });
+  const device = store.addDevice({ nickname: "Printer", kind: "printer" });
+  const ctx = helperTurn("12");
+  handlers.get("before_agent_reply")!({ cleanedBody: `Sticky ${device.code}` }, ctx);
+  handlers.get("before_prompt_build")!({ prompt: `Sticky ${device.code}` }, ctx);
+  handlers.get("message_sending")!({ to: "12", content: "Hello! What is it doing?" }, ctx);
+  handlers.get("before_prompt_build")!({ prompt: "asha here, orange light and nothing prints" }, ctx);
+  handlers.get("message_sending")!({ to: "12", content: "Look at the slot at the back." }, ctx);
+  handlers.get("message_sending")!({ to: "12", content: "Is a sheet stuck there?" }, ctx);
+  await settle();
+  // The scan itself is not something they said, so there is one exchange.
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].reply, "Look at the slot at the back.\n\nIs a sheet stuck there?");
+  assert.equal(store.openCaseFor(ctx.sessionKey)?.problem, "Orange light blinks and nothing prints.");
+  assert.equal(store.read().people["telegram:12"].name, "Asha");
+});
+
 test("a scam message alerts the owner before the model has said anything", async () => {
   const { store, handlers, outbox } = rig();
   const device = store.addDevice({ nickname: "Printer", kind: "printer" });
@@ -110,7 +164,7 @@ test("a scam message alerts the owner before the model has said anything", async
 
 /** A linked family chat whose messages go through before_prompt_build, with the safety check's answer chosen by the test. */
 function screenedChat(answer: () => Promise<Screening | undefined>) {
-  const setup = rig(answer);
+  const setup = rig({ screen: answer });
   const device = setup.store.addDevice({ nickname: "Laptop", kind: "laptop" });
   setup.store.setOwner({ name: "Sam", channel: "telegram", to: "5550100" });
   const ctx = helperTurn("11");
@@ -166,7 +220,7 @@ test("the owner's own words, passed on as an event, are not treated as a scam", 
   assert.equal(store.read().audit.some((event) => event.kind === "tripwire"), false);
 });
 
-test("the helper may only call its four tools", () => {
+test("the helper may only call its two tools", () => {
   const { store, handlers } = rig();
   const before = handlers.get("before_tool_call")!;
   const ctx = helperTurn("9");

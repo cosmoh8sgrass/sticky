@@ -4,7 +4,7 @@ import type { Notifier } from "./notify.ts";
 import { addDays, nowIso, type Store } from "./store.ts";
 import type { Binding, Case, Device, Route } from "./types.ts";
 
-export const HELPER_TOOLS = ["sticky_manual_search", "sticky_case", "sticky_escalate", "sticky_remember_name"] as const;
+export const HELPER_TOOLS = ["sticky_manual_search", "sticky_escalate"] as const;
 
 export const OWNER_TOOLS = [
   "sticky_adopt",
@@ -146,45 +146,6 @@ export function registerTools(api: any, deps: ToolDeps): void {
 
   api.registerTool(
     (ctx: any) => ({
-      name: "sticky_case",
-      description:
-        "Keep the case log for this chat. Call it when the problem becomes clear (status open), after each step they try (step), and when it is fixed (status resolved, with the resolution written so it can be repeated next time).",
-      parameters: obj({
-        problem: str("What is wrong, in one plain sentence."),
-        step: str("One step that was just tried, and what happened."),
-        status: { type: "string", enum: ["open", "resolved"], description: "resolved only when they confirm it works." },
-        resolution: str("What fixed it. Required with status resolved."),
-        upkeep_done: str("Task id from a maintenance reminder (e.g. m1), when they tell you they have done it. Nothing else is needed with it."),
-      }),
-      async execute(_id: string, params: any): Promise<ToolResult> {
-        const binding = requireBinding(ctx);
-        if (!binding) return fail("This chat is not linked to a device yet. Ask them to scan the sticker.");
-        if (params.upkeep_done) {
-          const next = markUpkeepDone(store, binding.deviceId, String(params.upkeep_done));
-          return next ? text(`Upkeep recorded. Next due ${next}.`) : fail(`This device has no upkeep task ${params.upkeep_done}.`);
-        }
-        if (params.status === "resolved" && !params.resolution) return fail("Give a resolution when you mark a case resolved.");
-        const updated = store.upsertCase(binding, (c) => {
-          if (params.problem) c.problem = String(params.problem);
-          if (params.step) c.steps.push(String(params.step));
-          if (params.status === "resolved") {
-            c.status = "resolved";
-            c.resolution = String(params.resolution);
-            // Ask tomorrow whether the fix held.
-            c.followUpAt = addDays(nowIso(), 1);
-            c.followUpDone = false;
-          } else if (params.status === "open" && c.status !== "escalated") {
-            c.status = "open";
-          }
-        });
-        return text(`Logged ${updated.id} (${updated.status}).`, { caseId: updated.id, status: updated.status });
-      },
-    }),
-    { name: "sticky_case" },
-  );
-
-  api.registerTool(
-    (ctx: any) => ({
       name: "sticky_escalate",
       description:
         "Tell the owner that this person needs them. Use it for likely scams, anything about money or passwords, danger to people or the home, two failed fixes, or a decision only the owner should make. After calling it, tell the person that the owner has been told.",
@@ -233,21 +194,6 @@ export function registerTools(api: any, deps: ToolDeps): void {
       },
     }),
     { name: "sticky_escalate" },
-  );
-
-  api.registerTool(
-    (ctx: any) => ({
-      name: "sticky_remember_name",
-      description: "Remember the first name of the person in this chat, once they tell you.",
-      parameters: obj({ name: str("Their first name or what they like to be called.") }, ["name"]),
-      async execute(_id: string, params: any): Promise<ToolResult> {
-        const binding = requireBinding(ctx);
-        if (!binding) return fail("This chat is not linked to a device yet.");
-        store.setPersonName(binding.personKey, String(params.name).slice(0, 60));
-        return text("Saved.");
-      },
-    }),
-    { name: "sticky_remember_name" },
   );
 
   // Tools for the owner's own agent
@@ -531,8 +477,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
           settings().helperAgentId,
           binding.sessionKey,
           binding,
-          `[Sticky maintenance] "${device.nickname}" is due for: ${task.task}${task.page ? ` (manual p.${task.page})` : ""}. Tell them in one short, friendly message and offer to walk them through it. ` +
-            `When they say it is done, call sticky_case with upkeep_done: "${task.id}".`,
+          `[Sticky maintenance] "${device.nickname}" is due for: ${task.task}${task.page ? ` (manual p.${task.page})` : ""}. Tell them in one short, friendly message and offer to walk them through it.`,
         );
         return text(sent ? "Reminder sent to their chat." : "Could not start the reminder turn.");
       },

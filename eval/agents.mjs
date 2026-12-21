@@ -43,8 +43,8 @@ for (const [id, instructions] of Object.entries(AGENTS)) {
 
 // Denying tool groups is not enough: plenty of tools sit outside every group.
 // So each comparison agent gets an allowlist, like Sticky's own helper does.
-// sticky_remember_name stands in for "nothing": outside a sticker chat it refuses to act.
-const closed = { skills: [], tools: { allow: ["sticky_remember_name"], deny: GROUPS, elevated: { enabled: false } } };
+// sticky_escalate stands in for "nothing": outside a sticker chat it refuses to act.
+const closed = { skills: [], tools: { allow: ["sticky_escalate"], deny: GROUPS, elevated: { enabled: false } } };
 const patch = {
   agents: {
     entries: {
