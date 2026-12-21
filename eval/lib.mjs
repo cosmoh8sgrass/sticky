@@ -29,9 +29,13 @@ export const plain = (html) =>
     .replace(/&#39;/g, "'");
 
 export async function simState() {
-  // Just after a start the gateway answers every address with its own page until the plugin's routes are in place.
-  for (const giveUpAt = Date.now() + 60_000; ; await sleep(1000)) {
-    const response = await fetch(`${BASE}/sim/state?t=${PAGE_TOKEN}`);
+  // A gateway that is starting refuses connections, then answers every address with its own page until the
+  // plugin's routes are in place.
+  for (const giveUpAt = Date.now() + 90_000; ; await sleep(1000)) {
+    const response = await fetch(`${BASE}/sim/state?t=${PAGE_TOKEN}`).catch((error) => {
+      if (Date.now() > giveUpAt) throw error;
+    });
+    if (!response) continue;
     if (!response.ok) throw new Error(`sandbox state: HTTP ${response.status}. Is sandbox mode on?`);
     if (response.headers.get("content-type")?.includes("json")) return response.json();
     if (Date.now() > giveUpAt) throw new Error("The gateway is up, but Sticky's pages are not. Is the plugin enabled?");

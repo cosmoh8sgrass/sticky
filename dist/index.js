@@ -1812,6 +1812,69 @@ function safeReplacement(ownerName) {
   return `I need to stop here. Please do not share any passwords or codes, and do not install anything new. I have told ${ownerName}, who will get in touch with you.`;
 }
 
+// src/waiting.ts
+var SAFETY_LINE = {
+  danger: () => "If something is burning, smoking, sparking or wet near a plug: switch it off at the wall if you can do that safely, and keep away from it. If there is fire or a gas smell, go outside and call the emergency number.",
+  scam: (owner) => `If someone is asking you to pay, to share a code or to install an app: stop, and hang up. Do not send or install anything until you have talked to ${owner}.`
+};
+function createWaiting(deps) {
+  const { store, notifier, ownerName, slowMs = 12e3, giveUpMs = 75e3 } = deps;
+  const waits = /* @__PURE__ */ new Map();
+  const end = (sessionKey) => {
+    for (const timer of waits.get(sessionKey)?.timers ?? []) clearTimeout(timer);
+    waits.delete(sessionKey);
+  };
+  const apology = async (wait) => {
+    const person = store.read().people[wait.binding.personKey]?.name ?? "Someone at home";
+    const device = store.getDevice(wait.binding.deviceId)?.nickname ?? wait.binding.deviceId;
+    const told = await notifier.tellOwner(
+      `\u26A0\uFE0F Sticky could not answer ${person} about "${device}": the model is not responding.
+They wrote: "${wait.said.slice(0, 280)}"
+Please check in with them.`,
+      wait.binding.sessionKey
+    );
+    const owner = ownerName();
+    const sorry = `I'm sorry, I can't answer right now. ${told ? `I have told ${owner}, who will get in touch with you.` : `Please call ${owner}.`}`;
+    return wait.urgent && !wait.toldToKeepSafe ? `${sorry}
+
+${SAFETY_LINE[wait.urgent](owner)}` : sorry;
+  };
+  return {
+    arrived(binding, said, urgent) {
+      const { sessionKey } = binding;
+      const current = waits.get(sessionKey);
+      if (current && !current.gaveUp) {
+        current.said = `${current.said} / ${said}`;
+        current.urgent ??= urgent;
+        return;
+      }
+      end(sessionKey);
+      const wait = { binding, said, urgent, toldToKeepSafe: false, gaveUp: false, timers: [] };
+      const slow = setTimeout(() => {
+        wait.toldToKeepSafe = Boolean(wait.urgent);
+        void notifier.send(binding, wait.urgent ? `\u23F3 I am still looking into it. Until then: ${SAFETY_LINE[wait.urgent](ownerName())}` : "\u23F3 One moment please, I am still looking into it.");
+      }, slowMs);
+      const giveUp = setTimeout(async () => {
+        wait.gaveUp = true;
+        await notifier.send(binding, await apology(wait));
+      }, giveUpMs);
+      wait.timers = [slow, giveUp];
+      for (const timer of wait.timers) timer.unref?.();
+      waits.set(sessionKey, wait);
+    },
+    flagged(sessionKey, urgent) {
+      const wait = waits.get(sessionKey);
+      if (wait) wait.urgent = urgent;
+    },
+    answered: end,
+    async failed(sessionKey) {
+      const wait = waits.get(sessionKey);
+      end(sessionKey);
+      return wait && !wait.gaveUp ? apology(wait) : void 0;
+    }
+  };
+}
+
 // src/hooks.ts
 var TURN_AWAY = "Hello! I am Sticky, a helper for one family's devices. To start, scan the Sticky sticker on the device you need help with.";
 var OWNER_HELP = "Sticky is set up. Send me a photo of a device's label (or its make and model) and say whose it is, and I will adopt it, find its manual and make a sticker. Send /sticky for a status check.";
@@ -1824,7 +1887,7 @@ function bareToolName(name) {
   return name.replace(/^mcp__openclaw__/, "").toLowerCase();
 }
 function stripStamp(text3) {
-  return text3.replace(/^\s*\[[^\]\n]{6,48}\]\s*/, "");
+  return text3.replace(/^\s*\[[A-Z][a-z]{2} \d{4}-\d\d-\d\d[^\]\n]*\]\s*/, "");
 }
 function channelOf(ctx) {
   const name = ctx.channel ?? ctx.messageProvider;
@@ -1834,7 +1897,8 @@ function stripAddress(value) {
   return value?.replace(/^[a-z]+:(?:direct:|user:|chat:)?/i, "");
 }
 function registerHooks(api, deps) {
-  const { store, notifier, settings, activity, screen, clerk, clerkDelayMs = 1500, stillThinkingMs = 12e3 } = deps;
+  const { store, notifier, settings, activity, screen, clerk, clerkDelayMs = 1500, slowMs, giveUpMs, rulesAfterMs = 7e3 } = deps;
+  const waiting = createWaiting({ store, notifier, ownerName: () => settings().ownerName, slowMs, giveUpMs });
   const freshScans = /* @__PURE__ */ new Set();
   const lastAlert = /* @__PURE__ */ new Map();
   const bindScan = (sessionKey, device, sender) => {
@@ -1848,8 +1912,11 @@ function registerHooks(api, deps) {
   };
   const headsUp = async (sessionKey, binding, said, signals) => {
     const askedAt = (/* @__PURE__ */ new Date()).toISOString();
-    const verdict = screen ? await screen(said) : void 0;
-    const reasons = verdict ? verdict.alert === "none" ? [] : [verdict.reason || verdict.alert] : signals.filter((signal) => signal.kind !== "secret_shared").map((signal) => signal.reason);
+    const urgent = signals.filter((signal) => signal.kind !== "secret_shared");
+    const noAnswer = new Promise((resolve) => urgent.length && setTimeout(resolve, rulesAfterMs).unref?.());
+    const verdict = screen ? await Promise.race([screen(said), noAnswer]) : void 0;
+    if (verdict && verdict.alert !== "none") waiting.flagged(sessionKey, verdict.alert);
+    const reasons = verdict ? verdict.alert === "none" ? [] : [verdict.reason || verdict.alert] : urgent.map((signal) => signal.reason);
     if (verdict && verdict.alert !== "none") store.audit({ kind: "tripwire", sessionKey, detail: `${verdict.alert}: ${verdict.reason} (safety check)` });
     else if (!verdict && signals.length) store.audit({ kind: "tripwire", sessionKey, detail: signals.map((signal) => `${signal.kind}: ${signal.reason}`).join("; ") });
     if (!reasons.length) return;
@@ -1864,7 +1931,7 @@ function registerHooks(api, deps) {
         `\u26A0\uFE0F Sticky: warning signs in ${person?.name ?? "a family member"}'s chat about "${device?.nickname ?? binding.deviceId}"`,
         `Signs: ${reasons.join("; ")}`,
         `They wrote: "${said.slice(0, 280)}"`,
-        "The helper is telling them the safe thing to do. Details follow if it escalates."
+        "The helper is answering them now. Details follow if it escalates."
       ].join("\n"),
       sessionKey
     );
@@ -1875,7 +1942,6 @@ function registerHooks(api, deps) {
     const exchange = sessionKey ? exchanges.get(sessionKey) : void 0;
     if (!sessionKey || !exchange) return;
     exchange.replies.push(reply);
-    clearTimeout(exchange.waiting);
     clearTimeout(exchange.timer);
     exchange.timer = setTimeout(() => void fileExchange(sessionKey), clerkDelayMs);
   };
@@ -1883,7 +1949,6 @@ function registerHooks(api, deps) {
     const exchange = exchanges.get(sessionKey);
     exchanges.delete(sessionKey);
     clearTimeout(exchange?.timer);
-    clearTimeout(exchange?.waiting);
     const binding = store.getBinding(sessionKey);
     if (!clerk || !binding || !exchange?.replies.length) return;
     const reply = exchange.replies.join("\n\n");
@@ -1902,12 +1967,22 @@ What worked: ${closed.resolution}
 Case ${closed.id} is closed.`, sessionKey);
     }
   };
-  const startExchange = (binding, said) => {
-    const exchange = { said, replies: [] };
-    exchange.waiting = setTimeout(() => void notifier.send(binding, "\u23F3 One moment please, I am still looking into it."), stillThinkingMs);
-    exchange.waiting.unref?.();
-    exchanges.set(binding.sessionKey, exchange);
+  const noticed = /* @__PURE__ */ new Map();
+  const notice = (binding, said) => {
+    const signals = inspectInbound(said);
+    waiting.arrived(binding, said, signals.find((signal) => signal.kind !== "secret_shared")?.kind);
+    if (said.trim()) void headsUp(binding.sessionKey, binding, said, signals);
   };
+  const isScan = (said) => said.startsWith("/") || /^\W*(?:sticky\W+)?[a-z]{3}-[a-z0-9]{6}\W*$/i.test(said);
+  api.on("message_received", (event, ctx) => {
+    const sessionKey = ctx.sessionKey ?? event.sessionKey;
+    if (agentFromSessionKey(sessionKey) !== settings().helperAgentId) return;
+    const binding = store.getBinding(sessionKey);
+    const said = String(event.content ?? "").trim();
+    if (!binding || isScan(said)) return;
+    noticed.set(sessionKey, [...(noticed.get(sessionKey) ?? []).slice(-4), said]);
+    notice(binding, said);
+  });
   const learnOwner = (ctx) => {
     const channel = channelOf(ctx);
     const to = ctx.chatId ?? stripAddress(ctx.from) ?? ctx.senderId;
@@ -1939,6 +2014,7 @@ Case ${closed.id} is closed.`, sessionKey);
         const greeting = scanGreeting(device, store.read().people[store.getBinding(ctx.sessionKey).personKey]);
         if (await notifier.send(route, greeting)) return { continueAgent: { prompt: readyPrompt(device, greeting) } };
       }
+      waiting.arrived(store.getBinding(ctx.sessionKey), "(scanned the sticker)");
       return { continueAgent: { prompt: scanPrompt(device, rescan) } };
     }
   });
@@ -2012,15 +2088,16 @@ Case ${closed.id} is closed.`, sessionKey);
     store.touchPerson(binding.personKey);
     const fromPerson = (ctx.trigger ?? "user") === "user" && !said.startsWith("[Sticky");
     const signals = fromPerson ? inspectInbound(said) : [];
-    const onlyAScan = said.startsWith("/") || /^\W*(?:sticky\W+)?[a-z]{3}-[a-z0-9]{6}\W*$/i.test(said);
-    if (fromPerson && said.trim() && !onlyAScan) {
-      void headsUp(ctx.sessionKey, binding, said, signals);
+    if (fromPerson && said.trim() && !isScan(said)) {
+      const early = noticed.get(ctx.sessionKey) ?? [];
+      if (early.includes(said.trim())) noticed.set(ctx.sessionKey, early.toSpliced(early.indexOf(said.trim()), 1));
+      else notice(binding, said);
       void fileExchange(ctx.sessionKey);
-      startExchange(binding, said);
+      exchanges.set(ctx.sessionKey, { said, replies: [] });
     }
     const scanned = freshScans.delete(ctx.sessionKey);
     const device = store.getDevice(binding.deviceId);
-    const context = buildHelperContext(store, binding, signals, fromPerson && !onlyAScan ? said : "");
+    const context = buildHelperContext(store, binding, signals, fromPerson && !isScan(said) ? said : "");
     return { prependContext: scanned && device ? `${context}
 ${scanPrompt(device, false)}` : context };
   });
@@ -2038,6 +2115,16 @@ ${scanPrompt(device, false)}` : context };
     store.audit({ kind: "tool_blocked", sessionKey: ctx.sessionKey, detail: name });
     return { block: true, blockReason: "Sticky: the family helper may only search the manual and call the owner." };
   });
+  api.on("reply_payload_sending", async (event, ctx) => {
+    const sessionKey = event.sessionKey ?? ctx.sessionKey;
+    if (agentFromSessionKey(sessionKey) !== settings().helperAgentId) return;
+    const payload = event.payload ?? {};
+    if (payload.isCompactionNotice || payload.isFallbackNotice || payload.isStatusNotice) return { cancel: true, reason: "sticky_internal_notice" };
+    if (!payload.isError && !payload.failure) return;
+    store.audit({ kind: "reply_replaced", sessionKey, detail: `the turn failed: ${String(payload.text ?? "").slice(0, 160)}` });
+    const text3 = await waiting.failed(sessionKey);
+    return text3 ? { payload: { ...payload, text: text3 } } : { cancel: true, reason: "sticky_nobody_waiting" };
+  });
   api.on("message_sending", (event, ctx) => {
     const current = settings();
     let sessionKey = ctx.sessionKey;
@@ -2047,6 +2134,7 @@ ${scanPrompt(device, false)}` : context };
     if (agentFromSessionKey(sessionKey) !== current.helperAgentId) return;
     const original = String(event.content ?? "");
     if (/^\W*NO_REPLY\W*$/i.test(original)) return { cancel: true, cancelReason: "sticky_silent" };
+    if (sessionKey) waiting.answered(sessionKey);
     const content = stripSelfNotes(original);
     const verdict = inspectOutbound(content);
     noteReply(sessionKey, verdict.ok ? content : safeReplacement(current.ownerName));

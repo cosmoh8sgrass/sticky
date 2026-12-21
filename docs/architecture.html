@@ -72,15 +72,17 @@
         <div class="agents">
           <div class="agent">
             <h3>helper <small>· talks to the family</small></h3>
-            <p>4 tools, no skills, no web, no shell, no files:</p>
-            <p><span class="tag">sticky_manual_search</span><span class="tag">sticky_case</span><span class="tag">sticky_escalate</span><span class="tag">sticky_remember_name</span></p>
+            <p>Two tools. No skills, no web, no shell, no files:</p>
+            <p><span class="tag">sticky_manual_search</span><span class="tag">sticky_escalate</span></p>
             <div class="locks">
               <ol>
-                <li><code>/start</code> command: sticker code → this chat is about this device</li>
+                <li><code>/start</code> command: sticker code → this chat is about this device. Greets at once and starts the model while they type.</li>
                 <li><code>before_agent_reply</code>: no sticker, no model call. One fixed line.</li>
-                <li><code>before_prompt_build</code>: adds the device's profile and past fixes. Checks their message for scam and danger signs and <span class="red">alerts the owner at once</span>.</li>
-                <li><code>before_tool_call</code>: anything but the 4 tools is blocked and logged</li>
+                <li><code>before_prompt_build</code>: adds the device's profile, the manual pages that match their words, and past fixes</li>
+                <li><code>runtime.llm</code>: a second, small model with no tools and no chat history reads each message next to the helper. Scam or danger: <span class="red">the owner hears in seconds</span>.</li>
+                <li><code>before_tool_call</code>: anything but the two tools is blocked and logged</li>
                 <li><code>message_sending</code>: a reply that asks for a password or pushes a remote-control app is swapped for a safe line</li>
+                <li>After the reply, the small model writes the case log: who, what was wrong, what they tried, what fixed it. Nobody waits for it.</li>
               </ol>
             </div>
             <p><b>One step per message</b>, in the person's own language, from this device's manual. Two failed fixes, a scam or a hazard: it calls the owner and says so.</p>
@@ -88,10 +90,10 @@
           <div class="agent">
             <h3>main <small>· the owner's own agent</small></h3>
             <p>Full OpenClaw agent plus Sticky's owner tools and two skills:</p>
-            <p><span class="tag">sticky_adopt</span><span class="tag">sticky_manual_attach</span><span class="tag">sticky_manual_read</span><span class="tag">sticky_profile_set</span><span class="tag">sticky_relay</span><span class="tag">sticky_followup</span><span class="tag">sticky_remind</span><span class="tag">sticky_overview</span></p>
+            <p><span class="tag">sticky_adopt</span><span class="tag">sticky_manual_attach</span><span class="tag">sticky_manual_read</span><span class="tag">sticky_profile_set</span><span class="tag">sticky_relay</span><span class="tag">sticky_followup</span><span class="tag">sticky_remind</span><span class="tag">sticky_overview</span><span class="tag">sticky_case_close</span></p>
             <p><b>Adopt:</b> label photo → finds the maker's manual → indexes every page → saves error codes, light patterns and upkeep jobs with page numbers → mints the sticker.</p>
             <p><b>Rounds</b> (automation, 09:00): "did yesterday's fix hold?", upkeep reminders, a note to the owner. Sticky speaks first, through <code>enqueueSessionEvent</code>.</p>
-            <p><b>Alerts</b> arrive as 🔴 now, 🟠 today or 🟡 whenever, with what was tried and a case id. The owner answers in plain words and <code>sticky_relay</code> has the helper pass it on.</p>
+            <p><b>Alerts</b> arrive as 🔴 now, 🟠 today or 🟡 whenever, with what was tried and a case id. The owner answers in plain words and <code>sticky_relay</code> has the helper pass it on. When the problem is solved, the owner gets a ✅ with what worked. A scam or danger stays open until the owner closes it.</p>
             <p><b>Never saved:</b> passwords, PINs or serial numbers printed on a label.</p>
           </div>
         </div>

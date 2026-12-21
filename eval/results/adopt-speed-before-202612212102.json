@@ -1,0 +1,105 @@
+{
+  "runId": "202612212102",
+  "label": "before",
+  "rows": [
+    {
+      "request": "Adopt the laser printer in the office. It's a Brother HL-L2350DW.",
+      "seconds": 79,
+      "manual": "https://download.brother.com/welcome/doc100810/cv_hll2310d_uke_oug_c.pdf",
+      "pages": 249,
+      "codes": 32,
+      "upkeep": 0,
+      "pageReads": 4,
+      "tools": [
+        "adopted a device: Laser printer in the office",
+        "fetched the manual from https://download.brother.com/welcome/doc100810/cv_hll2310d_uke_oug_c.…",
+        "read manual pages 10-13",
+        "read manual pages 161-166",
+        "read manual pages 203-206",
+        "read manual pages 83-85",
+        "saved the device profile (32 codes, 0 upkeep tasks)",
+        "saved the device profile (32 codes, 0 upkeep tasks)"
+      ],
+      "reply": "I'll load the Sticky adopt workflow first.\n\nManual found and indexed. I'm saving the error codes to the printer's profile now.\n\nI've added the office printer to Sticky as \"Laser printer in the office\" (Brother HL-L2350DW). Its sticker code is PRN-G8QNKG.\n\n• Manual: I used Brother's official English user's guide, which covers this model and a few related ones. I couldn't find a Brother PDF for this model alone, so I used the shared one.\n• Error messages: I saved 32 with their fixes and page numbers. That covers the screen messages (paper jams, toner, drum, covers, paper size, memory, cooling down) and the Wi-Fi report codes TS-01 to TS-08.\n• Quick facts: I saved 8, including how to cancel a print job, what the WiFi light means, that it only connects to 2.4 GHz Wi-Fi, that 2-sided printing only works on A4, and a warning that the inside back gets very hot.\n• Upkeep reminders: none. The manual only says to clean it \"regularly\" and replace the toner and drum when the screen tells you. It gives no set schedule.\n• Not recorded: toner and drum part numbers. I didn't read the pages that list them, so the helper can't tell anyone which toner to buy yet. I can add them if you want.\n• No \"Mostly used by\": you didn't say who mostly uses it, so I left that blank. Tell me and I'll add it.\n\nPrintable sticker sheet (it's a local link, so it only opens on the computer running OpenClaw): http://127.0.0.1:18796/sticky/sheet?t=0a6029a62fab1bf5b7ea1349\n\nSources:\n\n• Brother Online User's Guide (PDF)"
+    },
+    {
+      "request": "Adopt the airfryer in the kitchen. It's a Philips HD9252.",
+      "seconds": 81,
+      "manual": "https://dam.versuni.com/m/5eb34b826147d7f5/original/User-manual-HD9252-NAM.pdf",
+      "pages": 46,
+      "codes": 1,
+      "upkeep": 0,
+      "pageReads": 3,
+      "tools": [
+        "adopted a device: Airfryer in the kitchen",
+        "fetched the manual from https://www.documents.philips.com/assets/20210429/74f1683f02334c4ab05…",
+        "fetched the manual from https://www.documents.philips.com/assets/20220303/e0593192e4ba473b865…",
+        "fetched the manual from https://www.documents.philips.com/assets/20210930/3f6b91ea2e344416ba8…",
+        "fetched the manual from https://dam.versuni.com/m/5eb34b826147d7f5/original/User-manual-HD925…",
+        "read manual pages 9-14",
+        "read manual pages 15-17",
+        "read manual pages 7-8",
+        "saved the device profile (1 codes, 0 upkeep tasks)"
+      ],
+      "reply": "Airfryer's registered. Now looking for the official Philips manual (the first link was dead).\n\nThe Philips PDFs I've found so far are spec leaflets, not the real manual. Checking Philips' support page for the full user manual.\n\nFound the full official HD9252 manual (46 pages) and indexed it. Reading the troubleshooting and cleaning pages next.\n\nI've added the Philips HD9252 airfryer in the kitchen to Sticky. Its sticker code is ARF-CJC89N.\n\n• Manual: I found the full official Philips manual, an English edition for North America. Philips' own documents site only had spec sheets, and its support pages were down or just redirected. The UAE version may be worded a bit differently. The North America manual lists a US/Canada-only phone number, which I left out.\n• Error codes: 1. E1 is the only code in the manual. It means the fryer is faulty or was stored somewhere too cold. The manual's fix is to let it warm up for at least 15 minutes, then contact Philips support if E1 stays on the screen.\n• Quick facts: 8, covering basic use, presets, safety, cleaning, smoke and what to do if it won't switch on.\n• Upkeep reminders: none. The manual only says to clean it \"after every use\" and gives no set interval, so I added cleaning to the quick facts instead of setting a reminder.\n• Not added: who mostly uses it, purchase date and warranty. Send me any of these and I'll add them.\n\nPrintable sticker sheet: http://127.0.0.1:18796/sticky/sheet?t=0a6029a62fab1bf5b7ea1349\n\nSources:\n\n• HD9252 user manual (Philips/Versuni)\n• HD9252/90 leaflet\n• HD9252/91 leaflet"
+    },
+    {
+      "request": "Adopt the cordless vacuum in the hall. It's a Dyson V8.",
+      "seconds": 39,
+      "manual": "https://www.dyson.com/content/dam/dyson/maintenance/user-guides/en_ae/285M_OUG_en-AE.pdf",
+      "pages": 17,
+      "codes": 0,
+      "upkeep": 0,
+      "pageReads": 3,
+      "tools": [
+        "adopted a device: Vacuum in the hall",
+        "fetched the manual from https://www.dyson.com/content/dam/dyson/maintenance/user-guides/en_ae…",
+        "read manual pages 1-2",
+        "read manual pages 5-10",
+        "read manual pages 11-17"
+      ],
+      "reply": "Still on it: the vacuum is registered, and I'm checking the manual I found against the V8.\n\nI've registered the hall vacuum, but I stopped before saving its profile because I'm not sure which V8 you have.\n\nThe only official Dyson manual I found for your region is for the V8 Cyclone (Dyson en-AE manual), model SV12. The original V8 works differently: it has a trigger you hold down, while the Cyclone has two buttons on top (a red power button and a mode button) and its lights mean different things. If I save the wrong one, the helper would give your family the wrong instructions.\n\nWhich one is it?\n• Trigger under the handle → original V8. I'll find that manual and replace the Cyclone one.\n• Two buttons on top, maybe \"Cyclone\" printed on it → V8 Cyclone. I'll save the profile from what I've already read: 10 light patterns (charging, battery fault, motor fault, wrong tool, cyclone not fitted) and the filter-washing and blockage steps.\n\nSticker: VCM-R4A3K3 (printable sheet)\nYou can print it now. Until you tell me which model it is, someone who scans it could still get answers from the Cyclone manual."
+    },
+    {
+      "request": "Adopt the router in the attic. It's a Netgear Nighthawk R7000.",
+      "seconds": 53,
+      "manual": "https://www.downloads.netgear.com/files/GDC/R7000/R7000_UM.pdf",
+      "pages": 186,
+      "codes": 12,
+      "upkeep": 0,
+      "pageReads": 3,
+      "tools": [
+        "checked the overview",
+        "adopted a device: Router in the attic",
+        "fetched the manual from https://www.downloads.netgear.com/files/GDC/R7000/R7000_UM_EN.pdf",
+        "fetched the manual from https://www.downloads.netgear.com/files/GDC/R7000/R7000_UM.pdf",
+        "read manual pages 10-14",
+        "read manual pages 171-176",
+        "read manual page 111",
+        "saved the device profile (12 codes, 0 upkeep tasks)"
+      ],
+      "reply": "I'll check the adoption workflow first.\n\nRouter's registered; I'm indexing the official Netgear manual now.\n\nI've adopted the router as Router in the attic (Netgear Nighthawk R7000). Its sticker code is RTR-2RNQAF.\n\n• Manual: Netgear's official English user manual is indexed (186 pages).\n• Lights recorded: 12 light patterns, each with its meaning, the manual's fix and a page number. They cover the Power, Internet, Wi-Fi, Ethernet and WPS lights, plus the \"all lights stuck on\" fault.\n• Quick facts: where the buttons and ports are, the correct order for restarting the modem and router, the Wi-Fi on/off button, and the switch that turns the lights off.\n• No upkeep reminders: the manual doesn't give any maintenance schedule, so none were set up.\n• Factory reset is left to you: the profile tells family members to come to you instead of pressing Reset, because it erases every setting. The manual also contradicts itself on how long to hold Reset: page 14 says 10 seconds, page 111 says 5.\n• Not recorded: I didn't save the admin password or the router's login defaults.\n\nI don't have a location note for it yet. If it's worth recording which Wi-Fi network it runs or where the modem is, tell me and I'll add it.\n\nPrintable sticker sheet: http://127.0.0.1:18796/sticky/sheet?t=0a6029a62fab1bf5b7ea1349\n\nSources:\n\n• NETGEAR R7000 user manual (official PDF)"
+    },
+    {
+      "request": "Adopt the dishwasher in the flat. It's a Beko DVN04X20W.",
+      "seconds": 60,
+      "manual": "https://storage.beko.co.uk/bekoupload/manuals/DVN04X20.pdf",
+      "pages": 48,
+      "codes": 8,
+      "upkeep": 3,
+      "pageReads": 3,
+      "tools": [
+        "checked the overview",
+        "adopted a device: Dishwasher in the flat",
+        "fetched the manual from https://storage.beko.co.uk/bekoupload/manuals/DVN04X20.pdf",
+        "read manual pages 1-2",
+        "read manual pages 32-37",
+        "read manual pages 38-43",
+        "looked in the manual for \"error fault indicators flash continuously water inlet overflow\"",
+        "looked in the manual for \"control panel salt rinse aid detergent tablet water hardness setting\"",
+        "saved the device profile (8 codes, 3 upkeep tasks)"
+      ],
+      "reply": "I'll load the adoption skill and tools first.\n\nManual found on Beko's own site and indexed; now reading its troubleshooting and upkeep pages.\n\nI've added the dishwasher in the flat (Beko DVN04X20W) to Sticky. Its sticker code is DSH-JPBMKE.\n\n• Manual: I used Beko's own 48-page user manual. It covers several models, and the DVN04X20W is listed on its cover.\n• Error codes: This model doesn't show numbered error codes. Its manual uses lights and a troubleshooting list instead. I recorded 8 of those: low salt light, low rinse aid light, the lights you see when cancelling a program or changing the rinse aid setting, won't start, water left inside, foam, and dishes not clean or not dry.\n• Upkeep: I added 3 reminders: clean the filters weekly, check the spray arms weekly, and run it empty on the hottest program once a month. The hose filter only says \"check regularly\" with no interval, so I left it out.\n• Not saved: who mostly uses it and the purchase or warranty dates. Send them and I'll add them.\n\nIt's listed separately from the Bosch dishwasher in the kitchen, so they won't get mixed up.\n\nPrintable sticker sheet: http://127.0.0.1:18796/sticky/sheet?t=0a6029a62fab1bf5b7ea1349\n\nSources:\n\n• Beko DVN04X20 user manual (Beko UK)\n• Beko DVN04X20W product page\n• Beko UK manuals"
+    }
+  ]
+}

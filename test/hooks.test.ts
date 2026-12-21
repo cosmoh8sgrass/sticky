@@ -17,7 +17,7 @@ const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", da
  * Wires the real hooks, store and notifier to a stand-in for the OpenClaw
  * plugin API. The shapes of `ctx` below were copied from a live gateway log.
  */
-function rig({ screen, clerk, canSend = true, stillThinkingMs }: { screen?: Screen; clerk?: Clerk; canSend?: boolean; stillThinkingMs?: number } = {}) {
+function rig({ screen, clerk, canSend = true, ...timing }: { screen?: Screen; clerk?: Clerk; canSend?: boolean; slowMs?: number; giveUpMs?: number; rulesAfterMs?: number } = {}) {
   const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-hooks-")));
   const handlers = new Map<string, (event: any, ctx: any) => any>();
   const commands = new Map<string, (ctx: any) => any>();
@@ -34,7 +34,7 @@ function rig({ screen, clerk, canSend = true, stillThinkingMs }: { screen?: Scre
   };
   const activity = new Activity();
   const notifier = createNotifier(api, store, activity);
-  registerHooks(api, { store, notifier, settings: () => SETTINGS, activity, screen, clerk, clerkDelayMs: 5, stillThinkingMs });
+  registerHooks(api, { store, notifier, settings: () => SETTINGS, activity, screen, clerk, clerkDelayMs: 5, ...timing });
   const outbox = () => {
     const file = path.join(store.dir, "outbox.jsonl");
     return fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
@@ -170,7 +170,7 @@ test("when a problem the owner was called about is solved, the owner is told wha
 });
 
 test("a person who waits long hears that the helper is still busy, and only then", async () => {
-  const { store, handlers, delivered } = rig({ stillThinkingMs: 10 });
+  const { store, handlers, delivered } = rig({ slowMs: 10 });
   const device = store.addDevice({ nickname: "Printer", kind: "printer" });
   for (const chat of ["14", "15"]) store.bind(helperTurn(chat).sessionKey, device.id, `telegram:${chat}`, { channel: "telegram", to: chat });
   handlers.get("before_prompt_build")!({ prompt: "it wont print" }, helperTurn("14"));
@@ -179,6 +179,79 @@ test("a person who waits long hears that the helper is still busy, and only then
   await settle();
   assert.deepEqual(delivered.map((message) => message.to), ["14"]);
   assert.match(delivered[0].text, /One moment/);
+});
+
+/** Someone at home whose message has arrived while the model does not answer. */
+function outage(timing: { slowMs?: number; giveUpMs?: number; rulesAfterMs?: number }, screen: Screen = () => new Promise(() => {})) {
+  const setup = rig({ screen, ...timing });
+  const device = setup.store.addDevice({ nickname: "Washing machine", kind: "washer" });
+  setup.store.setOwner({ name: "Sam", channel: "telegram", to: "5550100" });
+  const ctx = helperTurn("16");
+  setup.store.bind(ctx.sessionKey, device.id, "telegram:16", { channel: "telegram", to: "16" });
+  const arrives = (content: string) => setup.handlers.get("message_received")!({ content }, { channelId: "telegram", sessionKey: ctx.sessionKey });
+  const fails = (payload: object) => setup.handlers.get("reply_payload_sending")!({ payload, sessionKey: ctx.sessionKey }, { channelId: "telegram" });
+  const toPerson = () => setup.delivered.filter((message) => message.to === "16").map((message) => message.text);
+  const toOwner = () => setup.delivered.filter((message) => message.to === "5550100").map((message) => message.text);
+  return { ...setup, ctx, arrives, fails, toPerson, toOwner };
+}
+
+test("a burning smell reaches the owner, and the person gets a safe step, while no model answers at all", async () => {
+  const { arrives, toPerson, toOwner } = outage({ slowMs: 5, rulesAfterMs: 5 });
+  arrives("there is a burning smell from the plug of the washing machine");
+  await settle();
+  assert.match(toOwner()[0], /burning smell/);
+  assert.match(toPerson()[0], /switch it off at the wall/);
+});
+
+test("a failed turn gives the person plain words and tells the owner once, not a technical error", async () => {
+  const { arrives, fails, toOwner, toPerson } = outage({});
+  arrives("it will not start");
+  const first = await fails({ isError: true, text: "⚠️ Couldn't connect to the AI service. Run openclaw logs --follow." });
+  assert.match(first.payload.text, /I can't answer right now\. I have told Sam/);
+  assert.match(toOwner()[0], /it will not start/);
+  // The turn that only got the model ready can fail as well. Nobody is waiting on that one.
+  assert.equal((await fails({ isError: true, text: "⚠️ again" })).cancel, true);
+  assert.equal(toOwner().length, 1);
+  assert.equal(toPerson().length, 0);
+  assert.equal(await fails({ text: "Is the tap open?" }), undefined);
+});
+
+test("a model that never comes back is given up on, and a late error adds nothing", async () => {
+  const { arrives, fails, toPerson, toOwner } = outage({ slowMs: 1, giveUpMs: 8 });
+  arrives("it will not start");
+  await settle();
+  assert.equal(toPerson().length, 2);
+  assert.match(toPerson()[1], /told Sam/);
+  assert.equal(toOwner().length, 1);
+  assert.equal((await fails({ isError: true })).cancel, true);
+});
+
+test("a message is checked when it arrives, and not a second time when its turn starts", async () => {
+  let checks = 0;
+  const { arrives, handlers, ctx } = outage({}, async () => {
+    checks++;
+    return { alert: "none", reason: "" };
+  });
+  arrives("it will not start");
+  handlers.get("before_prompt_build")!({ prompt: "it will not start" }, ctx);
+  assert.equal(checks, 1);
+  // The words of a voice note are only known once its turn starts.
+  handlers.get("before_prompt_build")!({ prompt: "a man on the phone wants a code" }, ctx);
+  assert.equal(checks, 2);
+});
+
+test("Sticky's own note after a scan is not taken for something the person wrote", async () => {
+  let checks = 0;
+  const { store, handlers, commands } = rig({ screen: async () => (checks++, { alert: "none", reason: "" }) });
+  const device = store.addDevice({ nickname: "Printer", kind: "printer" });
+  const ctx = helperTurn("17");
+  const scan = await commands.get("start")!({ agentId: "helper", sessionKey: ctx.sessionKey, channel: "telegram", senderId: "17", from: "telegram:17", args: device.code });
+  handlers.get("before_prompt_build")!({ prompt: scan.continueAgent.prompt }, ctx);
+  assert.equal(checks, 0);
+  handlers.get("before_prompt_build")!({ prompt: `[Mon 2026-12-21 16:16 GMT+4] ${scan.continueAgent.prompt}` }, ctx);
+  assert.equal(checks, 0);
+  handlers.get("before_prompt_build")!({ prompt: "[Mon 2026-12-21 16:16 GMT+4] it wont print" }, ctx);
+  assert.equal(checks, 1);
 });
 
 test("a scam message alerts the owner before the model has said anything", async () => {
