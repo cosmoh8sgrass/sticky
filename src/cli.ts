@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchManual } from "./manual.ts";
+import { newSandboxToken } from "./sim.ts";
 import { addDays, nowIso, type Store } from "./store.ts";
 import { HELPER_TOOLS, stickerLink, weekStats, type StickySettings } from "./tools.ts";
 
@@ -10,6 +11,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = path.resolve(HERE, "..");
 
 const DENY_GROUPS = ["group:runtime", "group:fs", "group:web", "group:messaging", "group:sessions", "group:automation", "group:nodes", "group:media", "group:ui"];
+
+// The made-up Telegram user id of the owner's phone on the sandbox page.
+const SANDBOX_OWNER_ID = "5550100";
 
 const ROUNDS_PROMPT =
   "Do the Sticky rounds. Call sticky_overview. For every follow-up due call sticky_followup. For every maintenance task due call sticky_remind. " +
@@ -46,6 +50,7 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
         .option("--owner-telegram <id>", "Your numeric Telegram user id. Your chat goes to your own agent, everyone else to the helper")
         .option("--whatsapp <number>", "WhatsApp number in international format, used for sticker links")
         .option("--open-telegram", "Let anyone message the bot. Strangers without a sticker code get one fixed line and no model call", false)
+        .option("--sandbox", "No Telegram account needed: point the Telegram channel at a stand-in server inside this plugin and chat from a page in your browser", false)
         .option("--helper-model <ref>", "Model for the helper agent, e.g. anthropic/claude-sonnet-5-5")
         .option("--tz <iana>", "Timezone for the 09:00 rounds", Intl.DateTimeFormat().resolvedOptions().timeZone)
         .option("--no-rounds", "Do not create the daily rounds automation")
@@ -76,6 +81,26 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
           if (options.telegramBot) pluginConfig.telegramBot = String(options.telegramBot).replace(/^@/, "");
           if (options.whatsapp) pluginConfig.whatsappNumber = String(options.whatsapp);
 
+          const telegram = config?.channels?.telegram ?? {};
+          let sandboxChannel: Record<string, unknown> | undefined;
+          if (options.sandbox) {
+            if (telegram.botToken && previous.sandbox !== true) {
+              log("✗ A real Telegram bot is already connected. Sandbox mode would replace it, so nothing was changed.");
+              process.exit(1);
+            }
+            const port = Number(process.env.OPENCLAW_GATEWAY_PORT ?? config?.gateway?.port ?? 18789);
+            pluginConfig.sandbox = true;
+            options.ownerTelegram = SANDBOX_OWNER_ID;
+            options.openTelegram = true;
+            sandboxChannel = {
+              enabled: true,
+              botToken: previous.sandbox === true && telegram.botToken ? telegram.botToken : newSandboxToken(),
+              apiRoot: `http://127.0.0.1:${port}/sticky/sim`,
+              // The stand-in server is on this machine, which the channel treats as a private network.
+              network: { dangerouslyAllowPrivateNetwork: true },
+            };
+          }
+
           const patch: any = {
             session: { dmScope: "per-channel-peer" },
             agents: {
@@ -103,7 +128,7 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
             ];
             store.setOwner({ name: String(pluginConfig.ownerName ?? "the owner"), channel: "telegram", to: ownerId });
           }
-          if (options.openTelegram) patch.channels = { telegram: { dmPolicy: "open", allowFrom: ["*"] } };
+          if (options.openTelegram || sandboxChannel) patch.channels = { telegram: { ...sandboxChannel, ...(options.openTelegram ? { dmPolicy: "open", allowFrom: ["*"] } : {}) } };
 
           const applied = openclaw(["config", "patch", "--stdin"], JSON.stringify(patch));
           log(applied.ok ? `✓ Config: ${applied.out.trim()}` : `✗ Config patch failed:\n${applied.out}`);
@@ -126,6 +151,7 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
 
           log("\nNext: send your agent a photo of a device label, or run `openclaw sticky seed` for a sample device.");
           log(`Dashboard: ${settings().dashboardUrl}`);
+          if (options.sandbox) log(`Sandbox:   ${settings().dashboardUrl.replace("/sticky?", "/sticky/try?")}\n(restart the gateway once so the Telegram channel picks up the stand-in server)`);
         });
 
       sticky

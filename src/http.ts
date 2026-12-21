@@ -1,10 +1,18 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import qrcode from "qrcode-generator";
+import type { Activity } from "./activity.ts";
+import { readBody, type TelegramSim } from "./sim.ts";
 import type { Store } from "./store.ts";
 import { dueWork, stickerLink, weekStats, type StickySettings } from "./tools.ts";
 import type { Case, Device } from "./types.ts";
 
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "assets");
+// Sandbox phones may only use ids from this made-up range.
+const SANDBOX_IDS = { min: 5_550_000, max: 5_559_999 };
 
 export function httpToken(store: Store): string {
   const existing = (store.read() as any).httpToken as string | undefined;
@@ -104,7 +112,9 @@ function ago(iso: string): string {
   return `${Math.round(minutes / 1440)} d ago`;
 }
 
-export function dashboardHtml(store: Store, settings: StickySettings, token: string): string {
+export function dashboardHtml(store: Store, settings: StickySettings, token: string, theme?: string): string {
+  const forced = theme === "light" || theme === "dark" ? theme : undefined;
+  const themeQuery = forced ? `&theme=${forced}` : "";
   const db = store.read();
   const stats = weekStats(store);
   const due = dueWork(store);
@@ -149,11 +159,12 @@ export function dashboardHtml(store: Store, settings: StickySettings, token: str
   const auditRows = audit.map((event) => `<li><b>${auditLabel[event.kind] ?? event.kind}</b> <span class="meta">${ago(event.at)}</span><br>${esc(event.detail)}</li>`).join("\n");
 
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"${forced ? ` data-theme="${forced}"` : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticky</title>
 <style>
   :root { --bg: #f6f2e9; --card: #fffdf8; --ink: #1d1b16; --muted: #6f6a5c; --line: #e6dfcd; --accent: #ffd84d; --red: #d93f3f; --green: #2f8f5b; --amber: #c27c0e; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #171612; --card: #201f1a; --ink: #f3efe4; --muted: #a39d8c; --line: #34322a; } }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #171612; --card: #201f1a; --ink: #f3efe4; --muted: #a39d8c; --line: #34322a; } }
+  :root[data-theme="dark"] { --bg: #171612; --card: #201f1a; --ink: #f3efe4; --muted: #a39d8c; --line: #34322a; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: ${FONT}; background: var(--bg); color: var(--ink); line-height: 1.45; }
   main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
@@ -161,7 +172,8 @@ export function dashboardHtml(store: Store, settings: StickySettings, token: str
   .logo { display: flex; align-items: center; gap: 12px; }
   .logo span { font-weight: 800; font-size: 22px; background: var(--accent); color: #1d1b16; padding: 2px 14px 4px; border-radius: 999px; letter-spacing: -0.02em; }
   .logo small { color: var(--muted); font-size: 14px; }
-  a.button { text-decoration: none; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  a.button { text-decoration: none; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; display: inline-block; }
+  a.button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
   h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 30px 0 10px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
   .tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
@@ -190,7 +202,7 @@ export function dashboardHtml(store: Store, settings: StickySettings, token: str
 <body><main>
 <header class="top">
   <div class="logo"><span>sticky</span><small>the family IT desk that lives on a sticker</small></div>
-  <a class="button" href="/sticky/sheet?t=${token}">Print stickers</a>
+  <nav>${settings.sandbox ? `<a class="button ghost" href="/sticky/try?t=${token}${themeQuery}">Open the sandbox</a> ` : ""}<a class="button" href="/sticky/sheet?t=${token}">Print stickers</a></nav>
 </header>
 
 <h2>Last 7 days</h2>
@@ -217,13 +229,13 @@ ${audit.length ? `<ul class="audit">${auditRows}</ul>` : `<p class="empty">Nothi
 </body></html>`;
 }
 
-export function registerHttp(api: any, deps: { store: Store; settings: () => StickySettings }): void {
-  const { store, settings } = deps;
+export function registerHttp(api: any, deps: { store: Store; settings: () => StickySettings; sim: TelegramSim; activity: Activity }): void {
+  const { store, settings, sim, activity } = deps;
   api.registerHttpRoute({
     path: "/sticky",
     auth: "plugin",
     match: "prefix",
-    handler: (req: any, res: any) => {
+    handler: async (req: any, res: any) => {
       const url = new URL(req.url ?? "/sticky", "http://localhost");
       const send = (status: number, type: string, body: string) => {
         res.statusCode = status;
@@ -235,11 +247,54 @@ export function registerHttp(api: any, deps: { store: Store; settings: () => Sti
       };
       // These pages show family data. Local machine only, and only with the token.
       if (!LOOPBACK.has(String(req.socket?.remoteAddress))) return send(403, "text/plain; charset=utf-8", "Sticky pages are only served to this machine.");
+      // The stand-in Bot API is called by OpenClaw's Telegram channel, which
+      // proves itself with the sandbox bot token in the path, like the real API.
+      if (url.pathname.startsWith("/sticky/sim/bot") || url.pathname.startsWith("/sticky/sim/file/")) {
+        const { sandbox, sandboxToken } = settings();
+        if (!sandbox || !sandboxToken) return send(404, "application/json", JSON.stringify({ ok: false, error_code: 404, description: "Not Found" }));
+        await sim.handleBotApi(req, res, url.pathname.slice("/sticky/sim".length), sandboxToken);
+        return true;
+      }
       const token = httpToken(store);
       if (url.searchParams.get("t") !== token) return send(403, "text/plain; charset=utf-8", "Open this page from the link Sticky gives you (it carries a token).");
 
       const route = url.pathname.replace(/\/+$/, "");
-      if (route === "/sticky") return send(200, "text/html; charset=utf-8", dashboardHtml(store, settings(), token));
+      const current = settings();
+      if (route === "/sticky/try" || route.startsWith("/sticky/sim/")) {
+        if (!current.sandbox) return send(404, "text/plain; charset=utf-8", "Sandbox mode is off. Turn it on with: openclaw sticky setup --sandbox");
+        if (route === "/sticky/try") return send(200, "text/html; charset=utf-8", fs.readFileSync(path.join(ASSETS, "try.html"), "utf8"));
+        if (route === "/sticky/sim/state") {
+          const devices = store.listDevices().map((device) => ({ code: device.code, nickname: device.nickname, kind: device.kind, forPerson: device.forPerson }));
+          return send(200, "application/json; charset=utf-8", JSON.stringify({ ownerName: current.ownerName, devices, activity: activity.recent(80), ...sim.snapshot() }));
+        }
+        if (route === "/sticky/sim/send" && req.method === "POST") {
+          let body: any;
+          try {
+            body = JSON.parse((await readBody(req)).toString("utf8"));
+          } catch {
+            return send(400, "application/json; charset=utf-8", JSON.stringify({ ok: false, error: "invalid JSON" }));
+          }
+          const id = Number(body?.id);
+          if (!Number.isInteger(id) || id < SANDBOX_IDS.min || id > SANDBOX_IDS.max) return send(400, "application/json; charset=utf-8", JSON.stringify({ ok: false, error: "id outside the sandbox range" }));
+          const mime = String(body?.photo?.mime ?? "");
+          const photo = body?.photo?.base64 && /^image\/(png|jpeg|webp)$/.test(mime) ? { bytes: Buffer.from(String(body.photo.base64), "base64"), mime } : undefined;
+          const message = sim.personSays({ id, name: String(body?.name ?? "Someone").slice(0, 40), text: String(body?.text ?? ""), photo });
+          return send(200, "application/json; charset=utf-8", JSON.stringify({ ok: true, id: message.id }));
+        }
+        const photoMatch = /^\/sticky\/sim\/photo\/([A-Za-z0-9]+)$/.exec(route);
+        if (photoMatch) {
+          const file = sim.fileById(photoMatch[1]);
+          if (!file) return send(404, "text/plain; charset=utf-8", "Not found.");
+          res.statusCode = 200;
+          res.setHeader("Content-Type", file.mime);
+          res.setHeader("Cache-Control", "private, max-age=3600");
+          res.setHeader("X-Content-Type-Options", "nosniff");
+          res.end(file.bytes);
+          return true;
+        }
+        return send(404, "text/plain; charset=utf-8", "Not found.");
+      }
+      if (route === "/sticky") return send(200, "text/html; charset=utf-8", dashboardHtml(store, current, token, url.searchParams.get("theme") ?? undefined));
       if (route === "/sticky/sheet") return send(200, "text/html; charset=utf-8", sheetHtml(store.listDevices(), settings()));
       if (route === "/sticky/api/state") {
         const { httpToken: _hidden, ...db } = store.read() as any;

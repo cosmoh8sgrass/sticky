@@ -33,7 +33,11 @@ export function buildHelperContext(store: Store, binding: Binding, signals: Inbo
   const lines: string[] = ["<sticky_context>"];
   lines.push(`Today: ${new Date().toDateString()}`);
   lines.push(`Owner (the person you escalate to): ${owner?.name ?? "the owner"}`);
-  lines.push(`You are talking to: ${person?.name ?? device?.forPerson ?? "a family member (name not known yet)"}`);
+  lines.push(
+    person?.name
+      ? `You are talking to: ${person.name}`
+      : `You are talking to: someone whose name you do not know yet${device?.forPerson ? `. This device is mostly used by ${device.forPerson}, but anyone at home can scan it, so do not assume` : ""}`,
+  );
   if (device) lines.push(describeDevice(device));
 
   const history = store.casesForDevice(binding.deviceId, 4).filter((c) => c.status === "resolved" && c.resolution);
@@ -49,7 +53,8 @@ export function buildHelperContext(store: Store, binding: Binding, signals: Inbo
   if (signals.length) {
     lines.push(
       `WARNING SIGNS in their last message: ${signals.map((signal) => `${signal.kind} (${signal.reason})`).join("; ")}. ` +
-        `${owner?.name ?? "The owner"} has already been alerted automatically. Follow your safety rules first: tell them the one safe thing to do, then continue.`,
+        `${owner?.name ?? "The owner"} got an automatic one-line heads-up. Tell the person the one safe thing to do first. ` +
+        `If the warning is real, you must still call sticky_escalate, so ${owner?.name ?? "the owner"} gets your summary and the case is marked.`,
     );
   }
   lines.push("</sticky_context>");

@@ -284,10 +284,15 @@ export class Store {
 
   // Audit
 
+  /** Lets the live activity feed hear about audit entries as they are written. */
+  onAudit?: (event: AuditEvent) => void;
+
   audit(event: Omit<AuditEvent, "at">): void {
+    const entry: AuditEvent = { at: nowIso(), ...event };
     this.update((db) => {
-      db.audit.push({ at: nowIso(), ...event });
+      db.audit.push(entry);
       if (db.audit.length > 2000) db.audit.splice(0, db.audit.length - 2000);
     });
+    this.onAudit?.(entry);
   }
 }

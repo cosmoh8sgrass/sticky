@@ -1,8 +1,10 @@
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
+import { Activity } from "./src/activity.ts";
 import { registerCli } from "./src/cli.ts";
 import { registerHooks } from "./src/hooks.ts";
 import { httpToken, registerHttp } from "./src/http.ts";
 import { createNotifier } from "./src/notify.ts";
+import { TelegramSim } from "./src/sim.ts";
 import { resolveDataDir, Store } from "./src/store.ts";
 import { registerTools, type StickySettings } from "./src/tools.ts";
 
@@ -31,6 +33,7 @@ export default definePluginEntry({
       const port = Number(process.env.OPENCLAW_GATEWAY_PORT ?? config.gateway?.port ?? 18789);
       const base = `http://127.0.0.1:${port}/sticky`;
       const token = httpToken(store);
+      const sandbox = mine.sandbox === true;
       return {
         helperAgentId: mine.helperAgentId ?? "helper",
         ownerName: mine.ownerName ?? "the owner",
@@ -38,6 +41,9 @@ export default definePluginEntry({
         whatsappNumber: mine.whatsappNumber,
         dashboardUrl: `${base}?t=${token}`,
         sheetUrl: `${base}/sheet?t=${token}`,
+        sandbox,
+        sandboxToken: sandbox ? config.channels?.telegram?.botToken : undefined,
+        tryUrl: sandbox ? `${base}/try?t=${token}` : undefined,
       };
     };
 
@@ -45,10 +51,16 @@ export default definePluginEntry({
     // The CLI only needs the command tree; nothing else works without a gateway.
     if (api.registrationMode === "cli-metadata") return;
 
-    const notifier = createNotifier(api, store);
+    const activity = new Activity();
+    const auditKinds = { tripwire: "tripwire", scan: "scan", unbound_turned_away: "turned_away", tool_blocked: "blocked", reply_replaced: "replaced", escalation: "escalation" } as const;
+    store.onAudit = (event) => {
+      const kind = auditKinds[event.kind as keyof typeof auditKinds];
+      if (kind) activity.add({ kind, title: event.detail });
+    };
+    const notifier = createNotifier(api, store, activity);
     registerTools(api, { store, notifier, settings });
-    registerHooks(api, { store, notifier, settings });
-    registerHttp(api, { store, settings });
+    registerHooks(api, { store, notifier, settings, activity });
+    registerHttp(api, { store, settings, sim: new TelegramSim(), activity });
     if (api.registrationMode === "full") api.logger.info(`[sticky] ready. data=${store.dir} devices=${store.listDevices().length}`);
   },
 });

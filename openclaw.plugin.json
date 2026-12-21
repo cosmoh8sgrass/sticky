@@ -2,7 +2,9 @@
   "id": "sticky",
   "name": "Sticky",
   "description": "A family IT helpdesk that lives on a QR sticker. Scan the sticker on a device and a locked-down helper agent, which already knows that device's manual, walks you through the fix and calls the owner only when needed.",
-  "categories": ["other"],
+  "categories": [
+    "other"
+  ],
   "contracts": {
     "tools": [
       "sticky_manual_search",
@@ -31,7 +33,9 @@
       "hasSubcommands": true
     }
   ],
-  "skills": ["./skills"],
+  "skills": [
+    "./skills"
+  ],
   "configSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -52,6 +56,11 @@
       "whatsappNumber": {
         "type": "string",
         "description": "WhatsApp number in international format. Stickers then open a wa.me link with the code prefilled."
+      },
+      "sandbox": {
+        "type": "boolean",
+        "description": "Sandbox mode: the Telegram channel talks to a stand-in Bot API server inside this plugin, and you chat from /sticky/try in your browser. Set by `openclaw sticky setup --sandbox`.",
+        "default": false
       }
     }
   }

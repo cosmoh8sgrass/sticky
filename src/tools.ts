@@ -25,6 +25,10 @@ export type StickySettings = {
   whatsappNumber?: string;
   dashboardUrl: string;
   sheetUrl: string;
+  /** Sandbox mode: the Telegram channel talks to the stand-in server in this plugin. */
+  sandbox: boolean;
+  sandboxToken?: string;
+  tryUrl?: string;
 };
 
 export type ToolDeps = { store: Store; notifier: Notifier; settings: () => StickySettings };
@@ -536,7 +540,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
           settings().helperAgentId,
           c.sessionKey,
           binding,
-          `[Message from ${settings().ownerName}, to pass on in their language, warmly and without adding instructions of your own] ${String(params.message)}`,
+          `[Sticky] ${settings().ownerName} asked you to pass this on. Say it in the person's language, warmly, without adding instructions of your own: ${String(params.message)}`,
         );
         return text(sent ? "Passed on." : "Could not reach their chat.");
       },

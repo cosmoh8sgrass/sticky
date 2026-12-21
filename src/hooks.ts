@@ -1,3 +1,4 @@
+import { describeToolCall, type Activity } from "./activity.ts";
 import { buildHelperContext, scanPrompt } from "./context.ts";
 import { inspectInbound, inspectOutbound, safeReplacement } from "./guard.ts";
 import type { Notifier } from "./notify.ts";
@@ -5,7 +6,7 @@ import type { Store } from "./store.ts";
 import { HELPER_TOOLS, dueWork, weekStats, type StickySettings } from "./tools.ts";
 import type { Device, Route } from "./types.ts";
 
-type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings };
+type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity };
 
 const TURN_AWAY =
   "Hello! I am Sticky, a helper for one family's devices. To start, scan the Sticky sticker on the device you need help with.";
@@ -30,12 +31,21 @@ function stripStamp(text: string): string {
   return text.replace(/^\s*\[[^\]\n]{6,48}\]\s*/, "");
 }
 
+/**
+ * The channel's name ("telegram") for a turn. In agent hooks `channelId` holds
+ * the chat's id, not the channel, so it is never used here.
+ */
+function channelOf(ctx: any): string | undefined {
+  const name = ctx.channel ?? ctx.messageProvider;
+  return typeof name === "string" && /^[a-z][a-z0-9_-]*$/i.test(name) ? name : undefined;
+}
+
 function stripAddress(value: string | undefined): string | undefined {
   return value?.replace(/^[a-z]+:(?:direct:|user:|chat:)?/i, "");
 }
 
 export function registerHooks(api: any, deps: Deps): void {
-  const { store, notifier, settings } = deps;
+  const { store, notifier, settings, activity } = deps;
   const freshScans = new Set<string>();
   const lastAlert = new Map<string, number>();
 
@@ -50,7 +60,7 @@ export function registerHooks(api: any, deps: Deps): void {
   };
 
   const learnOwner = (ctx: any): void => {
-    const channel = ctx.channelId ?? ctx.channel;
+    const channel = channelOf(ctx);
     const to = ctx.chatId ?? stripAddress(ctx.from) ?? ctx.senderId;
     if (!channel || channel === "webchat" || !to) return;
     const owner = store.getOwner();
@@ -118,9 +128,9 @@ export function registerHooks(api: any, deps: Deps): void {
       const device = store.findDeviceByCodeIn(event.cleanedBody);
       if (device) {
         bindScan(ctx.sessionKey, device, {
-          channel: ctx.channelId ?? ctx.channel,
+          channel: channelOf(ctx),
           senderId: ctx.senderId,
-          route: { channel: ctx.channelId ?? ctx.channel, to: ctx.chatId ?? ctx.senderId, accountId: ctx.accountId },
+          route: { channel: channelOf(ctx), to: ctx.chatId ?? ctx.senderId, accountId: ctx.accountId },
         });
         return;
       }
@@ -145,9 +155,9 @@ export function registerHooks(api: any, deps: Deps): void {
       const device = store.findDeviceByCodeIn(said);
       if (device) {
         bindScan(ctx.sessionKey, device, {
-          channel: ctx.channelId ?? ctx.channel,
+          channel: channelOf(ctx),
           senderId: ctx.senderId,
-          route: { channel: ctx.channelId ?? ctx.channel, to: ctx.chatId ?? ctx.senderId, accountId: ctx.accountId },
+          route: { channel: channelOf(ctx), to: ctx.chatId ?? ctx.senderId, accountId: ctx.accountId },
         });
       }
     }
@@ -157,11 +167,13 @@ export function registerHooks(api: any, deps: Deps): void {
     }
     // Later turns know the real chat id, which the first scan may not have had.
     if (ctx.chatId && binding.to !== String(ctx.chatId)) {
-      binding = store.bind(ctx.sessionKey, binding.deviceId, binding.personKey, { channel: ctx.channelId ?? ctx.channel, to: String(ctx.chatId), accountId: ctx.accountId });
+      binding = store.bind(ctx.sessionKey, binding.deviceId, binding.personKey, { channel: channelOf(ctx), to: String(ctx.chatId), accountId: ctx.accountId });
     }
     store.touchPerson(binding.personKey);
 
-    const signals = said.startsWith("[Sticky") ? [] : inspectInbound(said);
+    // Only what the person typed is checked. Notes from Sticky and from the owner arrive as events.
+    const fromPerson = (ctx.trigger ?? "user") === "user" && !said.startsWith("[Sticky");
+    const signals = fromPerson ? inspectInbound(said) : [];
     const urgent = signals.filter((signal) => signal.kind !== "secret_shared");
     if (signals.length) store.audit({ kind: "tripwire", sessionKey: ctx.sessionKey, detail: signals.map((signal) => `${signal.kind}: ${signal.reason}`).join("; ") });
     if (urgent.length) {
@@ -190,9 +202,16 @@ export function registerHooks(api: any, deps: Deps): void {
   // The helper's tool list is already cut down in config. This is the second
   // lock: it holds even if someone widens the config by mistake.
   api.on("before_tool_call", (event: any, ctx: any) => {
-    if (ctx.agentId !== settings().helperAgentId) return;
     const name = bareToolName(String(event.toolName));
-    if ((HELPER_TOOLS as readonly string[]).includes(name) || ALWAYS_ALLOWED.has(name)) return;
+    if (ctx.agentId !== settings().helperAgentId) {
+      if (name.startsWith("sticky_")) activity.add({ kind: "tool", agent: ctx.agentId, title: describeToolCall(name, event.params) });
+      return;
+    }
+    if ((HELPER_TOOLS as readonly string[]).includes(name)) {
+      activity.add({ kind: "tool", agent: ctx.agentId, title: describeToolCall(name, event.params) });
+      return;
+    }
+    if (ALWAYS_ALLOWED.has(name)) return;
     store.audit({ kind: "tool_blocked", sessionKey: ctx.sessionKey, detail: name });
     return { block: true, blockReason: "Sticky: the family helper may only search the manual, keep the case log and call the owner." };
   });

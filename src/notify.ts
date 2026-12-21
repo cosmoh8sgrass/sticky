@@ -1,5 +1,7 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import type { Activity } from "./activity.ts";
 import type { Store } from "./store.ts";
 import { nowIso } from "./store.ts";
 import type { Route } from "./types.ts";
@@ -13,7 +15,7 @@ export type Notifier = {
   nudge(agentId: string, sessionKey: string, route: Route, text: string): Promise<boolean>;
 };
 
-export function createNotifier(api: any, store: Store): Notifier {
+export function createNotifier(api: any, store: Store, activity?: Activity): Notifier {
   const outbox = path.join(store.dir, "outbox.jsonl");
 
   const record = (entry: Record<string, unknown>) => {
@@ -41,6 +43,7 @@ export function createNotifier(api: any, store: Store): Notifier {
       const owner = store.getOwner();
       const delivered = await send(owner, text);
       record({ to: "owner", delivered, text });
+      activity?.add({ kind: "alert", title: delivered ? "delivered to the owner's chat" : "NOT delivered: no owner chat is known yet", detail: text.split("\n")[0] });
       // The owner's own agent should know what was sent, so a reply like
       // "tell her to wait for me" has something to refer to.
       if (owner?.sessionKey) {
@@ -55,13 +58,21 @@ export function createNotifier(api: any, store: Store): Notifier {
 
     async nudge(agentId: string, sessionKey: string, route: Route, text: string): Promise<boolean> {
       record({ to: sessionKey, nudge: true, text });
+      activity?.add({ kind: "nudge", agent: agentId, title: text.slice(0, 140) });
       try {
-        await api.runtime.system.enqueueSessionEvent(text, {
+        // The target is captured first so the event cannot land in a chat that was reset in between.
+        const expectedTarget = await api.runtime.system.captureSessionEventTarget(agentId, sessionKey);
+        const digest = crypto.createHash("sha256").update(`${sessionKey}\n${text}`).digest("hex").slice(0, 20);
+        const receipt = api.runtime.system.enqueueSessionEvent(text, {
           agentId,
           sessionKey,
+          expectedTarget,
           deliveryContext: route.channel && route.to ? { channel: route.channel, to: route.to, accountId: route.accountId } : undefined,
-          idempotencyKey: `sticky:${sessionKey}:${text.slice(0, 60)}:${new Date().toISOString().slice(0, 10)}`,
+          // The same note to the same chat is only delivered once a day.
+          idempotencyKey: `sticky:${digest}:${new Date().toISOString().slice(0, 10)}`,
         });
+        const admission = await receipt.accepted;
+        if (!admission.ok) throw new Error(admission.error ?? "not admitted");
         return true;
       } catch (error) {
         api.logger.warn(`[sticky] could not nudge ${sessionKey}: ${String(error)}`);
