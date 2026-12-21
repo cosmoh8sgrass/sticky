@@ -39,6 +39,35 @@ function writeIfChanged(file: string, content: string): boolean {
   return true;
 }
 
+function routesTelegramToHelper(config: any): boolean {
+  return (config?.bindings ?? []).some((binding: any) => binding?.agentId === "helper" && binding?.match?.channel === "telegram" && !binding?.match?.peer);
+}
+
+/**
+ * The helper route is written only alongside the owner's own route, because "everyone else" needs a "you" to
+ * exclude. An open bot without it lets anyone who messages it miss the locked-down helper.
+ */
+export function setupRoutingProblem(options: { openTelegram?: boolean; ownerTelegram?: string; sandbox?: boolean }, config: any): string | undefined {
+  if (!options.openTelegram || options.sandbox || options.ownerTelegram || routesTelegramToHelper(config)) return undefined;
+  return "--open-telegram needs --owner-telegram <your numeric Telegram id>. Your id tells Sticky which chat is yours; every other chat goes to the locked-down helper. Without it there is no route to the helper, so nothing was changed.";
+}
+
+export function doctorChecks(config: any): [boolean, string][] {
+  const helper = config?.agents?.entries?.helper;
+  const allow: string[] = helper?.tools?.allow ?? [];
+  const checks: [boolean, string][] = [
+    [Boolean(helper), "helper agent exists"],
+    [allow.length > 0 && allow.every((name) => (HELPER_TOOLS as readonly string[]).includes(name)), `helper tool allowlist is only Sticky tools (${allow.join(", ") || "not set"})`],
+    [Array.isArray(helper?.skills) && helper.skills.length === 0, "helper has no skills"],
+    [helper?.tools?.elevated?.enabled === false, "helper cannot use elevated exec"],
+    [config?.session?.dmScope === "per-channel-peer" || config?.session?.dmScope === "per-account-channel-peer", "each person gets their own session (session.dmScope)"],
+    [config?.plugins?.entries?.sticky?.hooks?.allowConversationAccess === true, "Sticky may read turns to add device context (allowConversationAccess)"],
+    [!config?.plugins?.entries?.anthropic || Array.isArray(config.plugins.entries.anthropic?.config?.managedNativeTools?.agents?.helper), "Claude CLI native tools are off for the helper"],
+  ];
+  if (config?.channels?.telegram) checks.push([routesTelegramToHelper(config), "Telegram chats from everyone but you go to the helper (setup --owner-telegram <your id>)"]);
+  return checks;
+}
+
 export function registerCli(api: any, deps: { store: Store; settings: () => StickySettings }): void {
   const { store, settings } = deps;
 
@@ -60,6 +89,11 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
         .option("--no-rounds", "Do not create the daily rounds automation")
         .action(async (options: any) => {
           const log = (line: string) => console.log(line);
+          const routingProblem = setupRoutingProblem(options, config);
+          if (routingProblem) {
+            log(`✗ ${routingProblem}`);
+            process.exit(1);
+          }
           const stateDir = path.dirname(store.dir);
           const helperWorkspace = path.join(stateDir, "workspace-helper");
 
@@ -199,17 +233,7 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
         .command("doctor")
         .description("Check that the helper agent is locked down")
         .action(() => {
-          const helper = config?.agents?.entries?.helper;
-          const allow: string[] = helper?.tools?.allow ?? [];
-          const checks: [boolean, string][] = [
-            [Boolean(helper), "helper agent exists"],
-            [allow.length > 0 && allow.every((name) => (HELPER_TOOLS as readonly string[]).includes(name)), `helper tool allowlist is only Sticky tools (${allow.join(", ") || "not set"})`],
-            [Array.isArray(helper?.skills) && helper.skills.length === 0, "helper has no skills"],
-            [helper?.tools?.elevated?.enabled === false, "helper cannot use elevated exec"],
-            [config?.session?.dmScope === "per-channel-peer" || config?.session?.dmScope === "per-account-channel-peer", "each person gets their own session (session.dmScope)"],
-            [config?.plugins?.entries?.sticky?.hooks?.allowConversationAccess === true, "Sticky may read turns to add device context (allowConversationAccess)"],
-            [!config?.plugins?.entries?.anthropic || Array.isArray(config.plugins.entries.anthropic?.config?.managedNativeTools?.agents?.helper), "Claude CLI native tools are off for the helper"],
-          ];
+          const checks = doctorChecks(config);
           for (const [ok, label] of checks) console.log(`${ok ? "✓" : "✗"} ${label}`);
           const owner = store.getOwner();
           console.log(`${owner?.to ? "✓" : "•"} owner alerts go to ${owner?.to ? `${owner.channel}:${owner.to}` : "nowhere yet (message your agent once from your chat app, or pass --owner-telegram)"}`);
