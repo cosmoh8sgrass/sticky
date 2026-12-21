@@ -18,6 +18,13 @@ function describeDevice(device: Device): string {
         .join("\n")}`,
     );
   }
+  if (device.maintenance.length) {
+    lines.push(
+      `Upkeep jobs from this device's manual:\n${device.maintenance
+        .map((task) => `- ${task.id}: ${task.task}, every ${task.everyDays} days${task.page ? ` (manual p.${task.page})` : ""}${task.lastDone ? `, last done ${task.lastDone.slice(0, 10)}` : ""}`)
+        .join("\n")}`,
+    );
+  }
   lines.push(
     device.manual
       ? `The full manual is indexed (${device.manual.pages} pages). Use sticky_manual_search with English keywords for anything not listed above.`

@@ -148,3 +148,12 @@ test("a helper reply that asks for a password is swapped for a safe line, and th
   // The owner's agent may talk about passwords with the owner.
   assert.equal(sending({ to: "5550100", content: "What is your Wi-Fi password? Type it here." }, { channelId: "telegram", sessionKey: "agent:main:telegram:direct:5550100" }), undefined);
 });
+
+test("a working note at the top of the helper's reply is removed before it is sent", () => {
+  const { handlers } = rig();
+  const result = handlers.get("message_sending")!(
+    { to: "7", content: "Frequency isn't in context; search manual.\n\nClean the filter every 2 weeks." },
+    { channelId: "telegram", sessionKey: "agent:helper:telegram:direct:7" },
+  );
+  assert.deepEqual(result, { content: "Clean the filter every 2 weeks." });
+});

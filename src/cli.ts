@@ -192,7 +192,7 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
 
           log("\nNext: send your agent a photo of a device label, or run `openclaw sticky seed` for a sample device.");
           log(`Dashboard: ${settings().dashboardUrl}`);
-          if (options.sandbox) log(`Sandbox:   ${settings().dashboardUrl.replace("/sticky?", "/sticky/try?")}\n(restart the gateway once so the Telegram channel picks up the stand-in server)`);
+          if (options.sandbox) log(`Sandbox:   ${settings().dashboardUrl.replace("/sticky?", "/sticky/try?")}`);
         });
 
       sticky

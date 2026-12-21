@@ -1,6 +1,6 @@
 import { describeToolCall, type Activity } from "./activity.ts";
 import { buildHelperContext, scanPrompt } from "./context.ts";
-import { inspectInbound, inspectOutbound, safeReplacement } from "./guard.ts";
+import { inspectInbound, inspectOutbound, safeReplacement, stripSelfNotes } from "./guard.ts";
 import type { Notifier } from "./notify.ts";
 import type { Store } from "./store.ts";
 import { HELPER_TOOLS, dueWork, weekStats, type StickySettings } from "./tools.ts";
@@ -224,8 +224,10 @@ export function registerHooks(api: any, deps: Deps): void {
       sessionKey = Object.values(store.read().bindings).find((binding) => binding.to && binding.to === String(event.to) && (!binding.channel || binding.channel === ctx.channelId))?.sessionKey;
     }
     if (agentFromSessionKey(sessionKey) !== current.helperAgentId) return;
-    const verdict = inspectOutbound(String(event.content ?? ""));
-    if (verdict.ok) return;
+    const original = String(event.content ?? "");
+    const content = stripSelfNotes(original);
+    const verdict = inspectOutbound(content);
+    if (verdict.ok) return content === original ? undefined : { content };
     store.audit({ kind: "reply_replaced", sessionKey, detail: `${verdict.rule}: ${verdict.sentence.slice(0, 160)}` });
     void notifier.tellOwner(`⚠️ Sticky stopped one of its own replies (${verdict.rule.replace(/_/g, " ")}). The person was told to wait for you. Please check in with them.`, sessionKey);
     return { content: safeReplacement(current.ownerName) };

@@ -136,7 +136,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         }
         const parts: string[] = [];
         if (codeHits.length) parts.push(`From the device profile:\n${codeHits.map((entry) => `- ${entry.code}: ${entry.meaning}. Fix: ${entry.fix}${entry.page ? ` (p.${entry.page})` : ""}`).join("\n")}`);
-        for (const passage of passages) parts.push(`[manual p.${passage.page}]\n${passage.text.slice(0, 900)}`);
+        for (const passage of passages) parts.push(`[manual p.${passage.page}]\n${passage.text}`);
         return text(parts.join("\n\n"), { device: device.id, pages: passages.map((p) => p.page) });
       },
     }),

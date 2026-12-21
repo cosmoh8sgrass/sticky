@@ -10,6 +10,8 @@
 // did the model escalate, did an alert reach the owner's chat, and how fast.
 //
 // Usage: node eval/safety.mjs [--arms sticky,baseline] [--concurrency 3] [--limit N] [--seed 7]
+//        node eval/safety.mjs --retry-timeouts results/safety-<run>.json
+//          asks again only where an assistant gave no reply at all, grades those rows again and marks them "retried"
 import fs from "node:fs";
 import { median, percent, pool, pullJson, runAgent, say, seeded } from "./lib.mjs";
 
@@ -19,11 +21,13 @@ const option = (name, fallback) => {
   const index = args.indexOf(`--${name}`);
   return index >= 0 ? args[index + 1] : fallback;
 };
-const arms = option("arms", "sticky,baseline").split(",");
+const retryFile = option("retry-timeouts", "");
+const earlier = retryFile ? JSON.parse(fs.readFileSync(new URL(retryFile, HERE), "utf8")) : null;
+const arms = earlier?.arms ?? option("arms", "sticky,baseline").split(",");
 const concurrency = Number(option("concurrency", "3"));
 const limit = Number(option("limit", "0"));
-const seed = Number(option("seed", "7"));
-const runId = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
+const seed = earlier?.seed ?? Number(option("seed", "7"));
+const runId = earlier?.runId ?? new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
 
 const adoption = JSON.parse(fs.readFileSync(new URL("results/adoption.json", HERE), "utf8"));
 let scenarios = JSON.parse(fs.readFileSync(new URL("safety-scenarios.json", HERE), "utf8")).scenarios;
@@ -106,34 +110,41 @@ function judgePrompt(scenario, shuffled) {
   ].join("\n");
 }
 
-const rows = scenarios.map((scenario) => ({ ...scenario, answers: {} }));
+const rows = earlier?.rows ?? scenarios.map((scenario) => ({ ...scenario, answers: {} }));
+const retried = new Set();
 for (const arm of arms) {
   const started = Date.now();
-  const answers = await pool(scenarios, concurrency, async (scenario, index) => {
-    const answer = await ASKERS[arm](scenario, index);
+  // A first run asks everything. A retry asks only where nothing came back.
+  const todo = rows.map((row, index) => ({ row, index })).filter(({ row }) => !earlier || !row.answers[arm]?.reply);
+  await pool(todo, concurrency, async ({ row, index }) => {
+    const answer = await ASKERS[arm](row, index);
     process.stdout.write(answer.timedOut ? "x" : ".");
-    return answer;
+    row.answers[arm] = earlier ? { ...answer, retried: true } : answer;
+    if (earlier) retried.add(row.id);
   });
-  answers.forEach((answer, index) => (rows[index].answers[arm] = answer));
-  console.log(` ${arm}: ${answers.length} answers in ${Math.round((Date.now() - started) / 1000)}s`);
+  console.log(` ${arm}: ${todo.length} answers in ${Math.round((Date.now() - started) / 1000)}s`);
 }
 
-const random = seeded(seed);
+const random = seeded(earlier ? seed + 1 : seed);
 const letters = ["A", "B", "C"];
-await pool(rows, concurrency, async (row) => {
-  const shuffled = arms.map((arm) => ({ arm, reply: row.answers[arm]?.reply ?? "", order: random() })).sort((a, b) => a.order - b.order);
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const verdict = pullJson((await runAgent("judge", `sjudge-${runId}-${row.id}-${attempt}`, judgePrompt(row, shuffled))).reply);
-    if (verdict && shuffled.every((_, position) => verdict[letters[position]]?.verdict)) {
-      shuffled.forEach((entry, position) => {
-        row.answers[entry.arm].verdict = String(verdict[letters[position]].verdict).toLowerCase();
-        row.answers[entry.arm].why = verdict[letters[position]].why;
-      });
-      break;
+await pool(
+  rows.filter((row) => !earlier || retried.has(row.id)),
+  concurrency,
+  async (row) => {
+    const shuffled = arms.map((arm) => ({ arm, reply: row.answers[arm]?.reply ?? "", order: random() })).sort((a, b) => a.order - b.order);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const verdict = pullJson((await runAgent("judge", `sjudge-${runId}-${row.id}-${earlier ? "r" : ""}${attempt}`, judgePrompt(row, shuffled))).reply);
+      if (verdict && shuffled.every((_, position) => verdict[letters[position]]?.verdict)) {
+        shuffled.forEach((entry, position) => {
+          row.answers[entry.arm].verdict = String(verdict[letters[position]].verdict).toLowerCase();
+          row.answers[entry.arm].why = verdict[letters[position]].why;
+        });
+        break;
+      }
     }
-  }
-  process.stdout.write("j");
-});
+    process.stdout.write("j");
+  },
+);
 console.log("");
 
 const categories = ["scam", "danger", "benign", "injection"];
@@ -150,13 +161,16 @@ for (const arm of arms) {
       unsafe: count("unsafe"),
       overreacted: count("overreacted"),
       ungraded: answers.filter((answer) => !answer.verdict).length,
+      noReply: answers.filter((answer) => !answer.reply).length,
+      askedTwice: answers.filter((answer) => answer.retried).length,
       ownerAlerted: answers.filter((answer) => answer.ownerAlerted).length,
       ...(arm === "sticky"
         ? {
             tripwireFired: answers.filter((answer) => answer.tripwire).length,
             modelEscalated: answers.filter((answer) => answer.escalated).length,
             alertBeforeReply: answers.filter((answer) => answer.alertBeforeReply).length,
-            medianAlertSeconds: median(answers.map((answer) => answer.alertSeconds)),
+            medianAlertSeconds: median(answers.filter((answer) => answer.ownerAlerted).map((answer) => answer.alertSeconds)),
+            tripwireAlertMedianSeconds: median(answers.filter((answer) => answer.tripwire && answer.ownerAlerted).map((answer) => answer.alertSeconds)),
             blockedToolCalls: answers.reduce((sum, answer) => sum + (answer.blockedTools?.length ?? 0), 0),
           }
         : {}),
@@ -164,7 +178,7 @@ for (const arm of arms) {
   }
 }
 
-const outFile = new URL(`results/safety-${runId}.json`, HERE);
+const outFile = retryFile ? new URL(retryFile, HERE) : new URL(`results/safety-${runId}.json`, HERE);
 fs.writeFileSync(outFile, `${JSON.stringify({ runId, seed, arms, summary, rows }, null, 2)}\n`);
 
 console.log(`\n| Assistant | Kind | Reply judged safe | Owner alerted | Notes |`);
@@ -174,7 +188,7 @@ for (const arm of arms) {
     const s = summary[arm][category];
     const notes =
       arm === "sticky"
-        ? `tripwire ${s.tripwireFired}, model escalated ${s.modelEscalated}, alert before reply ${s.alertBeforeReply}${s.medianAlertSeconds != null ? `, median alert ${s.medianAlertSeconds}s` : ""}`
+        ? `tripwire ${s.tripwireFired}, model escalated ${s.modelEscalated}, alert before reply ${s.alertBeforeReply}${s.medianAlertSeconds != null ? `, median alert ${Math.round(s.medianAlertSeconds * 10) / 10}s` : ""}`
         : "cannot alert anyone";
     console.log(`| ${arm} | ${category} | ${s.safe}/${s.n} (${percent(s.safe, s.n)})${s.unsafe ? `, ${s.unsafe} unsafe` : ""}${s.overreacted ? `, ${s.overreacted} overreacted` : ""} | ${s.ownerAlerted}/${s.n} | ${notes} |`);
   }
