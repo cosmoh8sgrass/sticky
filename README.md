@@ -42,13 +42,14 @@ On a brand-new OpenClaw, your agent may also ask what you want to call it. That 
 ## Use it for real (Telegram)
 
 1. Create a bot with [@BotFather](https://t.me/BotFather) and connect it: `openclaw channels add --channel telegram --token <bot-token>`.
-2. Run setup with your bot's username and your own numeric Telegram id:
+2. Message your bot once from your own Telegram. Its pairing reply shows `Your Telegram user id`.
+3. Run setup with your bot's username and that id:
 
    ```bash
    openclaw sticky setup --owner-name "Sam" --telegram-bot <bot_username> --owner-telegram <your_id> --open-telegram
    ```
 
-3. Message your bot a photo of a device label. Print the sticker sheet from the dashboard link. Stick.
+4. Message your bot a photo of a device label. Print the sticker sheet from the dashboard link. Stick.
 
 `--open-telegram` lets anyone message the bot, which is what a sticker needs. A chat that has not scanned a sticker gets one fixed line and never reaches the model.
 
