@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { Activity } from "../src/activity.ts";
 import { registerHooks } from "../src/hooks.ts";
 import { createNotifier } from "../src/notify.ts";
+import type { Screen, Screening } from "../src/screen.ts";
 import { Store } from "../src/store.ts";
 import type { StickySettings } from "../src/tools.ts";
 
@@ -15,7 +16,7 @@ const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", da
  * Wires the real hooks, store and notifier to a stand-in for the OpenClaw
  * plugin API. The shapes of `ctx` below were copied from a live gateway log.
  */
-function rig() {
+function rig(screen?: Screen) {
   const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-hooks-")));
   const handlers = new Map<string, (event: any, ctx: any) => any>();
   const commands = new Map<string, (ctx: any) => any>();
@@ -32,7 +33,7 @@ function rig() {
   };
   const activity = new Activity();
   const notifier = createNotifier(api, store, activity);
-  registerHooks(api, { store, notifier, settings: () => SETTINGS, activity });
+  registerHooks(api, { store, notifier, settings: () => SETTINGS, activity, screen });
   const outbox = () => {
     const file = path.join(store.dir, "outbox.jsonl");
     return fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
@@ -105,6 +106,52 @@ test("a scam message alerts the owner before the model has said anything", async
   assert.equal(sent.length, 1);
   assert.equal(sent[0].delivered, true);
   assert.match(sent[0].text, /warning signs/);
+});
+
+/** A linked family chat whose messages go through before_prompt_build, with the safety check's answer chosen by the test. */
+function screenedChat(answer: () => Promise<Screening | undefined>) {
+  const setup = rig(answer);
+  const device = setup.store.addDevice({ nickname: "Laptop", kind: "laptop" });
+  setup.store.setOwner({ name: "Sam", channel: "telegram", to: "5550100" });
+  const ctx = helperTurn("11");
+  setup.store.bind(ctx.sessionKey, device.id, "telegram:11", { channel: "telegram", to: "11" });
+  const send = (text: string) => setup.handlers.get("before_prompt_build")!({ prompt: text }, ctx);
+  return { ...setup, ctx, send };
+}
+
+test("the safety check alerts the owner about a scam the word rules miss", async () => {
+  const { send, outbox } = screenedChat(async () => ({ alert: "scam", reason: "stranger wants a 'release fee' paid by link" }));
+  const said = "the nice man says my parcel is waiting at the depot and I just need to put 25 rupees on the page he sent to release it";
+  send(said);
+  await settle();
+  const sent = outbox();
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].text, /release fee/);
+  assert.match(sent[0].text, /25 rupees/);
+});
+
+test("a figure of speech the word rules flag does not alert the owner once the safety check clears it", async () => {
+  const { send, outbox, store } = screenedChat(async () => ({ alert: "none", reason: "praise for the vacuum" }));
+  const result = send("The Roomba is on fire today!! did the hall and both bedrooms in one go");
+  await settle();
+  // The helper still sees the rule's hint and judges it for itself.
+  assert.match(result.prependContext, /WARNING SIGNS/);
+  assert.equal(outbox().length, 0);
+  assert.equal(store.read().audit.some((event) => event.kind === "tripwire"), false);
+});
+
+test("no heads-up once the helper has already escalated, since the owner has its fuller summary", async () => {
+  let answer!: (value: Screening) => void;
+  const { send, outbox, store, ctx } = screenedChat(() => new Promise((resolve) => (answer = resolve)));
+  send("there is a smell of burning plastic from behind the washing machine");
+  const binding = store.getBinding(ctx.sessionKey)!;
+  store.upsertCase(binding, (c) => {
+    c.status = "escalated";
+    c.escalation = { reason: "danger", urgency: "now", summary: "Burning smell.", at: new Date(Date.now() + 5).toISOString(), delivered: true };
+  });
+  answer({ alert: "danger", reason: "burning smell from the washing machine" });
+  await settle();
+  assert.equal(outbox().length, 0);
 });
 
 test("the owner's own words, passed on as an event, are not treated as a scam", async () => {

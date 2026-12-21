@@ -60,8 +60,8 @@ export function buildHelperContext(store: Store, binding: Binding, signals: Inbo
   if (signals.length) {
     lines.push(
       `WARNING SIGNS in their last message: ${signals.map((signal) => `${signal.kind} (${signal.reason})`).join("; ")}. ` +
-        `${owner?.name ?? "The owner"} got an automatic one-line heads-up. Tell the person the one safe thing to do first. ` +
-        `If the warning is real, you must still call sticky_escalate, so ${owner?.name ?? "the owner"} gets your summary and the case is marked.`,
+        `These come from simple word rules and can be wrong. If the warning is real, tell the person the one safe thing to do first, ` +
+        `then call sticky_escalate, so ${owner?.name ?? "the owner"} gets your summary and the case is marked.`,
     );
   }
   lines.push("</sticky_context>");

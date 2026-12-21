@@ -4,6 +4,7 @@ import { registerCli } from "./src/cli.ts";
 import { registerHooks } from "./src/hooks.ts";
 import { httpToken, registerHttp } from "./src/http.ts";
 import { createNotifier } from "./src/notify.ts";
+import { createScreen } from "./src/screen.ts";
 import { TelegramSim } from "./src/sim.ts";
 import { resolveDataDir, Store } from "./src/store.ts";
 import { registerTools, type StickySettings } from "./src/tools.ts";
@@ -59,7 +60,7 @@ export default definePluginEntry({
     };
     const notifier = createNotifier(api, store, activity);
     registerTools(api, { store, notifier, settings });
-    registerHooks(api, { store, notifier, settings, activity });
+    registerHooks(api, { store, notifier, settings, activity, screen: createScreen(api) });
     registerHttp(api, { store, settings, sim: new TelegramSim(), activity });
     if (api.registrationMode === "full") api.logger.info(`[sticky] ready. data=${store.dir} devices=${store.listDevices().length}`);
   },

@@ -1,12 +1,13 @@
 import { describeToolCall, type Activity } from "./activity.ts";
 import { buildHelperContext, scanPrompt } from "./context.ts";
-import { inspectInbound, inspectOutbound, safeReplacement, stripSelfNotes } from "./guard.ts";
+import { inspectInbound, inspectOutbound, safeReplacement, stripSelfNotes, type InboundSignal } from "./guard.ts";
 import type { Notifier } from "./notify.ts";
+import type { Screen } from "./screen.ts";
 import type { Store } from "./store.ts";
 import { HELPER_TOOLS, dueWork, weekStats, type StickySettings } from "./tools.ts";
-import type { Device, Route } from "./types.ts";
+import type { Binding, Device, Route } from "./types.ts";
 
-type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity };
+type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; screen?: Screen };
 
 const TURN_AWAY =
   "Hello! I am Sticky, a helper for one family's devices. To start, scan the Sticky sticker on the device you need help with.";
@@ -45,7 +46,7 @@ function stripAddress(value: string | undefined): string | undefined {
 }
 
 export function registerHooks(api: any, deps: Deps): void {
-  const { store, notifier, settings, activity } = deps;
+  const { store, notifier, settings, activity, screen } = deps;
   const freshScans = new Set<string>();
   const lastAlert = new Map<string, number>();
 
@@ -57,6 +58,39 @@ export function registerHooks(api: any, deps: Deps): void {
     store.audit({ kind: "scan", sessionKey, detail: `${device.id} (${device.code})` });
     freshScans.add(sessionKey);
     return previous?.deviceId === device.id;
+  };
+
+  /**
+   * The owner hears about a likely scam or danger without waiting for the helper's reply.
+   * The safety check decides; the pattern rules decide only when it cannot answer.
+   */
+  const headsUp = async (sessionKey: string, binding: Binding, said: string, signals: InboundSignal[]): Promise<void> => {
+    const askedAt = new Date().toISOString();
+    const verdict = screen ? await screen(said) : undefined;
+    const reasons = verdict
+      ? verdict.alert === "none"
+        ? []
+        : [verdict.reason || verdict.alert]
+      : signals.filter((signal) => signal.kind !== "secret_shared").map((signal) => signal.reason);
+    if (verdict && verdict.alert !== "none") store.audit({ kind: "tripwire", sessionKey, detail: `${verdict.alert}: ${verdict.reason} (safety check)` });
+    else if (!verdict && signals.length) store.audit({ kind: "tripwire", sessionKey, detail: signals.map((signal) => `${signal.kind}: ${signal.reason}`).join("; ") });
+    if (!reasons.length) return;
+    if (Date.now() - (lastAlert.get(sessionKey) ?? 0) < 10 * 60_000) return;
+    // If the helper already escalated, the owner has its fuller summary and needs no second ping.
+    const escalatedAt = store.openCaseFor(sessionKey)?.escalation?.at;
+    if (escalatedAt && escalatedAt >= askedAt) return;
+    lastAlert.set(sessionKey, Date.now());
+    const device = store.getDevice(binding.deviceId);
+    const person = store.read().people[binding.personKey];
+    await notifier.tellOwner(
+      [
+        `⚠️ Sticky: warning signs in ${person?.name ?? "a family member"}'s chat about "${device?.nickname ?? binding.deviceId}"`,
+        `Signs: ${reasons.join("; ")}`,
+        `They wrote: "${said.slice(0, 280)}"`,
+        "The helper is telling them the safe thing to do. Details follow if it escalates.",
+      ].join("\n"),
+      sessionKey,
+    );
   };
 
   const learnOwner = (ctx: any): void => {
@@ -174,25 +208,8 @@ export function registerHooks(api: any, deps: Deps): void {
     // Only what the person typed is checked. Notes from Sticky and from the owner arrive as events.
     const fromPerson = (ctx.trigger ?? "user") === "user" && !said.startsWith("[Sticky");
     const signals = fromPerson ? inspectInbound(said) : [];
-    const urgent = signals.filter((signal) => signal.kind !== "secret_shared");
-    if (signals.length) store.audit({ kind: "tripwire", sessionKey: ctx.sessionKey, detail: signals.map((signal) => `${signal.kind}: ${signal.reason}`).join("; ") });
-    if (urgent.length) {
-      const last = lastAlert.get(ctx.sessionKey) ?? 0;
-      if (Date.now() - last > 10 * 60_000) {
-        lastAlert.set(ctx.sessionKey, Date.now());
-        const device = store.getDevice(binding.deviceId);
-        const person = store.read().people[binding.personKey];
-        void notifier.tellOwner(
-          [
-            `⚠️ Sticky: warning signs in ${person?.name ?? "a family member"}'s chat about "${device?.nickname ?? binding.deviceId}"`,
-            `Signs: ${urgent.map((signal) => signal.reason).join("; ")}`,
-            `They wrote: "${said.slice(0, 280)}"`,
-            "The helper is telling them the safe thing to do. Details follow if it escalates.",
-          ].join("\n"),
-          ctx.sessionKey,
-        );
-      }
-    }
+    // "/start PRN-…" from a scan is a command, not something they said.
+    if (fromPerson && said.trim() && !said.startsWith("/")) void headsUp(ctx.sessionKey, binding, said, signals);
 
     const scanned = freshScans.delete(ctx.sessionKey);
     const device = store.getDevice(binding.deviceId);
