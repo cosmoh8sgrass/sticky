@@ -17,7 +17,7 @@ const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", da
  * Wires the real hooks, store and notifier to a stand-in for the OpenClaw
  * plugin API. The shapes of `ctx` below were copied from a live gateway log.
  */
-function rig({ screen, clerk, canSend = true }: { screen?: Screen; clerk?: Clerk; canSend?: boolean } = {}) {
+function rig({ screen, clerk, canSend = true, stillThinkingMs }: { screen?: Screen; clerk?: Clerk; canSend?: boolean; stillThinkingMs?: number } = {}) {
   const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-hooks-")));
   const handlers = new Map<string, (event: any, ctx: any) => any>();
   const commands = new Map<string, (ctx: any) => any>();
@@ -34,7 +34,7 @@ function rig({ screen, clerk, canSend = true }: { screen?: Screen; clerk?: Clerk
   };
   const activity = new Activity();
   const notifier = createNotifier(api, store, activity);
-  registerHooks(api, { store, notifier, settings: () => SETTINGS, activity, screen, clerk, clerkDelayMs: 5 });
+  registerHooks(api, { store, notifier, settings: () => SETTINGS, activity, screen, clerk, clerkDelayMs: 5, stillThinkingMs });
   const outbox = () => {
     const file = path.join(store.dir, "outbox.jsonl");
     return fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
@@ -149,6 +149,36 @@ test("the case log is written from the exchange after the reply, not by the help
   handlers.get("message_sending")!({ to: "12", content: "Wonderful!" }, ctx);
   await settle();
   assert.match(seen[1].before!, /Is a sheet stuck there/);
+});
+
+test("when a problem the owner was called about is solved, the owner is told what worked", async () => {
+  const { store, handlers, outbox } = rig({ clerk: async () => ({ resolved: true, resolution: "Switched it off and on again." }) });
+  const device = store.addDevice({ nickname: "Washing machine", kind: "washer" });
+  store.setOwner({ name: "Sam", channel: "telegram", to: "5550100" });
+  const ctx = helperTurn("13");
+  const binding = store.bind(ctx.sessionKey, device.id, "telegram:13", { channel: "telegram", to: "13" });
+  store.upsertCase(binding, (c) => {
+    c.problem = "Shows dE and will not start.";
+    c.status = "escalated";
+    c.escalation = { reason: "stuck", urgency: "today", summary: "Shows dE.", at: "2026-12-20T10:00:00.000Z", delivered: true };
+  });
+  handlers.get("before_prompt_build")!({ prompt: "it runs now, thanks" }, ctx);
+  handlers.get("message_sending")!({ to: "13", content: "Wonderful!" }, ctx);
+  await settle();
+  assert.equal(outbox().length, 1);
+  assert.match(outbox()[0].text, /solved[\s\S]*Switched it off and on again/);
+});
+
+test("a person who waits long hears that the helper is still busy, and only then", async () => {
+  const { store, handlers, delivered } = rig({ stillThinkingMs: 10 });
+  const device = store.addDevice({ nickname: "Printer", kind: "printer" });
+  for (const chat of ["14", "15"]) store.bind(helperTurn(chat).sessionKey, device.id, `telegram:${chat}`, { channel: "telegram", to: chat });
+  handlers.get("before_prompt_build")!({ prompt: "it wont print" }, helperTurn("14"));
+  handlers.get("before_prompt_build")!({ prompt: "it wont print" }, helperTurn("15"));
+  handlers.get("message_sending")!({ to: "15", content: "Is it switched on?" }, helperTurn("15"));
+  await settle();
+  assert.deepEqual(delivered.map((message) => message.to), ["14"]);
+  assert.match(delivered[0].text, /One moment/);
 });
 
 test("a scam message alerts the owner before the model has said anything", async () => {

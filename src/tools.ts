@@ -17,6 +17,7 @@ export const OWNER_TOOLS = [
   "sticky_followup",
   "sticky_remind",
   "sticky_relay",
+  "sticky_case_close",
 ] as const;
 
 export type StickySettings = {
@@ -178,7 +179,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
           "",
           String(params.summary),
           c.steps.length ? `\nAlready tried:\n${c.steps.map((step) => `• ${step}`).join("\n")}` : "",
-          `\nCase ${c.id}. Reply here and I will pass your message on.`,
+          `\nCase ${c.id}. Reply here and I will pass your message on, or tell me when it is dealt with.`,
         ]
           .filter((line) => line !== "")
           .join("\n");
@@ -506,5 +507,21 @@ export function registerTools(api: any, deps: ToolDeps): void {
       },
     },
     { name: "sticky_relay" },
+  );
+
+  api.registerTool(
+    {
+      name: "sticky_case_close",
+      description: "Close a case the owner says is dealt with. Scam and danger cases are only ever closed this way.",
+      parameters: obj({ case_id: str("Case id from the alert, e.g. case-3."), outcome: str("How it ended, in one plain sentence, from what the owner said.") }, ["case_id", "outcome"]),
+      async execute(_id: string, params: any): Promise<ToolResult> {
+        const closed = store.patchCase(String(params.case_id), (c) => {
+          c.status = "resolved";
+          c.resolution = String(params.outcome);
+        });
+        return closed ? text(`Closed ${closed.id}.`) : fail("Unknown case.");
+      },
+    },
+    { name: "sticky_case_close" },
   );
 }

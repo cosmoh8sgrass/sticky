@@ -46,6 +46,8 @@ function describeToolCall(name, params) {
       return `saved the device profile (${Array.isArray(p.error_codes) ? p.error_codes.length : 0} codes, ${Array.isArray(p.maintenance) ? p.maintenance.length : 0} upkeep tasks)`;
     case "sticky_relay":
       return `passed the owner's words on: ${short(p.message)}`;
+    case "sticky_case_close":
+      return `closed ${short(p.case_id, 12)}: ${short(p.outcome)}`;
     case "sticky_followup":
       return "sent a follow-up";
     case "sticky_remind":
@@ -59,6 +61,31 @@ function describeToolCall(name, params) {
     default:
       return name;
   }
+}
+
+// src/small-model.ts
+async function askSmallModel(api, job) {
+  const llm = api.runtime?.llm;
+  if (typeof llm?.complete !== "function") return void 0;
+  for (const timeoutMs of job.triesMs) {
+    try {
+      const result = await llm.complete({
+        messages: [{ role: "user", content: job.input }],
+        systemPrompt: job.systemPrompt,
+        outputSchema: job.outputSchema,
+        useUtilityModel: true,
+        purpose: `sticky.${job.name}`,
+        maxTokens: 400,
+        execution: { mode: "isolated-agent-runtime", timeoutMs }
+      });
+      const answer = result?.stopReason === "error" ? void 0 : job.read(String(result?.text ?? ""));
+      if (answer) return answer;
+      api.logger?.warn?.(`[sticky] ${job.name}: unreadable answer (${result?.stopReason ?? "no stop reason"})`);
+    } catch (error) {
+      api.logger?.warn?.(`[sticky] ${job.name}: ${String(error?.code ?? error)}`);
+    }
+  }
+  return void 0;
 }
 
 // src/store.ts
@@ -629,7 +656,7 @@ ${passage.text}`);
 Already tried:
 ${c.steps.map((step) => `\u2022 ${step}`).join("\n")}` : "",
           `
-Case ${c.id}. Reply here and I will pass your message on.`
+Case ${c.id}. Reply here and I will pass your message on, or tell me when it is dealt with.`
         ].filter((line) => line !== "").join("\n");
         const delivered = await notifier.tellOwner(message, binding.sessionKey);
         store.patchCase(c.id, (found) => {
@@ -940,6 +967,21 @@ Dashboard: ${current.dashboardUrl}  Sticker sheet: ${current.sheetUrl}`);
     },
     { name: "sticky_relay" }
   );
+  api.registerTool(
+    {
+      name: "sticky_case_close",
+      description: "Close a case the owner says is dealt with. Scam and danger cases are only ever closed this way.",
+      parameters: obj({ case_id: str("Case id from the alert, e.g. case-3."), outcome: str("How it ended, in one plain sentence, from what the owner said.") }, ["case_id", "outcome"]),
+      async execute(_id, params) {
+        const closed = store.patchCase(String(params.case_id), (c) => {
+          c.status = "resolved";
+          c.resolution = String(params.outcome);
+        });
+        return closed ? text(`Closed ${closed.id}.`) : fail("Unknown case.");
+      }
+    },
+    { name: "sticky_case_close" }
+  );
 }
 
 // src/clerk.ts
@@ -1031,9 +1073,11 @@ function applyClerk(store, binding, update) {
   }
   const open = openCase(store, binding);
   const anotherProblem = Boolean(update.problem && open?.problem);
-  const resolves = update.resolved && Boolean(update.resolution) && Boolean(open || update.problem);
+  const ownersToClose = !anotherProblem && (open?.escalation?.reason === "scam" || open?.escalation?.reason === "danger");
+  const resolves = update.resolved && Boolean(update.resolution) && Boolean(open || update.problem) && !ownersToClose;
+  let closed;
   if (update.problem || open && update.step || resolves) {
-    store.upsertCase(binding, (c, isNew) => {
+    const filed = store.upsertCase(binding, (c, isNew) => {
       if (update.problem) c.problem = update.problem;
       if (update.step) c.steps.push(update.step);
       if (resolves) {
@@ -1045,31 +1089,15 @@ function applyClerk(store, binding, update) {
       if (isNew && update.problem) done.push(`opened a case: ${clip(update.problem, 90)}`);
     }, anotherProblem);
     if (update.step) done.push(`logged a step: ${clip(update.step, 90)}`);
-    if (resolves) done.push(`closed the case: ${clip(update.resolution, 90)}`);
-  }
-  return done;
-}
-function createClerk(api, timeoutMs = 3e4) {
-  const complete = api.runtime?.llm?.complete;
-  if (typeof complete !== "function") return void 0;
-  return async (turn) => {
-    try {
-      const result = await complete.call(api.runtime.llm, {
-        messages: [{ role: "user", content: clerkInput(turn) }],
-        systemPrompt: CLERK_PROMPT,
-        useUtilityModel: true,
-        purpose: "sticky.case-log",
-        maxTokens: 400,
-        execution: { mode: "isolated-agent-runtime", timeoutMs }
-      });
-      const update = result?.stopReason === "error" ? void 0 : readClerk(String(result?.text ?? ""));
-      if (!update) api.logger?.warn?.(`[sticky] case log gave no update (${result?.stopReason ?? "no stop reason"}): ${String(result?.text ?? "").slice(0, 200)}`);
-      return update;
-    } catch (error) {
-      api.logger?.warn?.(`[sticky] case log failed: ${String(error?.code ?? error)}`);
-      return void 0;
+    if (resolves) {
+      done.push(`closed the case: ${clip(update.resolution, 90)}`);
+      closed = filed;
     }
-  };
+  }
+  return { lines: done, closed };
+}
+function createClerk(api) {
+  return (turn) => askSmallModel(api, { name: "case-log", systemPrompt: CLERK_PROMPT, input: clerkInput(turn), read: readClerk, triesMs: [15e3, 2e4] });
 }
 
 // src/cli.ts
@@ -1806,7 +1834,7 @@ function stripAddress(value) {
   return value?.replace(/^[a-z]+:(?:direct:|user:|chat:)?/i, "");
 }
 function registerHooks(api, deps) {
-  const { store, notifier, settings, activity, screen, clerk, clerkDelayMs = 1500 } = deps;
+  const { store, notifier, settings, activity, screen, clerk, clerkDelayMs = 1500, stillThinkingMs = 12e3 } = deps;
   const freshScans = /* @__PURE__ */ new Set();
   const lastAlert = /* @__PURE__ */ new Map();
   const bindScan = (sessionKey, device, sender) => {
@@ -1847,6 +1875,7 @@ function registerHooks(api, deps) {
     const exchange = sessionKey ? exchanges.get(sessionKey) : void 0;
     if (!sessionKey || !exchange) return;
     exchange.replies.push(reply);
+    clearTimeout(exchange.waiting);
     clearTimeout(exchange.timer);
     exchange.timer = setTimeout(() => void fileExchange(sessionKey), clerkDelayMs);
   };
@@ -1854,6 +1883,7 @@ function registerHooks(api, deps) {
     const exchange = exchanges.get(sessionKey);
     exchanges.delete(sessionKey);
     clearTimeout(exchange?.timer);
+    clearTimeout(exchange?.waiting);
     const binding = store.getBinding(sessionKey);
     if (!clerk || !binding || !exchange?.replies.length) return;
     const reply = exchange.replies.join("\n\n");
@@ -1861,7 +1891,22 @@ function registerHooks(api, deps) {
     lastReply.set(sessionKey, reply);
     const update = await clerk(clerkTurn(store, binding, { before, said: exchange.said, reply }));
     if (!update) return;
-    for (const title of applyClerk(store, binding, update)) activity.add({ kind: "tool", agent: settings().helperAgentId, session: sessionKey, title });
+    const { lines, closed } = applyClerk(store, binding, update);
+    for (const title of lines) activity.add({ kind: "tool", agent: settings().helperAgentId, session: sessionKey, title });
+    if (closed?.escalation) {
+      const who = store.read().people[binding.personKey]?.name ?? "The person";
+      const device = store.getDevice(closed.deviceId)?.nickname ?? closed.deviceId;
+      await notifier.tellOwner(`\u2705 Sticky: solved. ${who} says "${device}" is fine now.
+It was: ${closed.problem}
+What worked: ${closed.resolution}
+Case ${closed.id} is closed.`, sessionKey);
+    }
+  };
+  const startExchange = (binding, said) => {
+    const exchange = { said, replies: [] };
+    exchange.waiting = setTimeout(() => void notifier.send(binding, "\u23F3 One moment please, I am still looking into it."), stillThinkingMs);
+    exchange.waiting.unref?.();
+    exchanges.set(binding.sessionKey, exchange);
   };
   const learnOwner = (ctx) => {
     const channel = channelOf(ctx);
@@ -1971,7 +2016,7 @@ function registerHooks(api, deps) {
     if (fromPerson && said.trim() && !onlyAScan) {
       void headsUp(ctx.sessionKey, binding, said, signals);
       void fileExchange(ctx.sessionKey);
-      exchanges.set(ctx.sessionKey, { said, replies: [] });
+      startExchange(binding, said);
     }
     const scanned = freshScans.delete(ctx.sessionKey);
     const device = store.getDevice(binding.deviceId);
@@ -2400,28 +2445,8 @@ function readScreening(text3) {
   if (!["scam", "danger", "none"].includes(value?.alert)) return void 0;
   return { alert: value.alert, reason: String(value.reason ?? "").replace(/\s+/g, " ").trim().slice(0, 140) };
 }
-function createScreen(api, timeoutMs = 2e4) {
-  const complete = api.runtime?.llm?.complete;
-  if (typeof complete !== "function") return void 0;
-  return async (message) => {
-    try {
-      const result = await complete.call(api.runtime.llm, {
-        messages: [{ role: "user", content: screeningInput(message) }],
-        systemPrompt: SCREEN_PROMPT,
-        outputSchema: SCREEN_SCHEMA,
-        useUtilityModel: true,
-        purpose: "sticky.screen",
-        maxTokens: 200,
-        execution: { mode: "isolated-agent-runtime", timeoutMs }
-      });
-      const verdict = result?.stopReason === "error" ? void 0 : readScreening(String(result?.text ?? ""));
-      if (!verdict) api.logger?.warn?.(`[sticky] safety check gave no verdict (${result?.stopReason ?? "no stop reason"}): ${String(result?.text ?? "").slice(0, 200)}`);
-      return verdict;
-    } catch (error) {
-      api.logger?.warn?.(`[sticky] safety check failed: ${String(error?.code ?? error)}`);
-      return void 0;
-    }
-  };
+function createScreen(api) {
+  return (message) => askSmallModel(api, { name: "safety-check", systemPrompt: SCREEN_PROMPT, input: screeningInput(message), outputSchema: SCREEN_SCHEMA, read: readScreening, triesMs: [8e3, 12e3] });
 }
 
 // index.ts

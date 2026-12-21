@@ -5,10 +5,11 @@
  * three seconds longer.
  */
 import { clip } from "./activity.ts";
+import { askSmallModel } from "./small-model.ts";
 import type { Store } from "./store.ts";
 import { addDays, nowIso } from "./store.ts";
 import { markUpkeepDone } from "./tools.ts";
-import type { Binding } from "./types.ts";
+import type { Binding, Case } from "./types.ts";
 
 export type ClerkUpdate = { name?: string; problem?: string; step?: string; resolved: boolean; resolution?: string; upkeepDone?: string };
 export type ClerkTurn = {
@@ -95,8 +96,8 @@ export function clerkTurn(store: Store, binding: Binding, exchange: Pick<ClerkTu
   };
 }
 
-/** Writes the update. Returns one line per change, for the activity feed. */
-export function applyClerk(store: Store, binding: Binding, update: ClerkUpdate): string[] {
+/** Writes the update. Returns one line per change for the activity feed, and the case if this closed it. */
+export function applyClerk(store: Store, binding: Binding, update: ClerkUpdate): { lines: string[]; closed?: Case } {
   const done: string[] = [];
   if (update.name && !store.read().people[binding.personKey]?.name) {
     store.setPersonName(binding.personKey, update.name);
@@ -108,9 +109,12 @@ export function applyClerk(store: Store, binding: Binding, update: ClerkUpdate):
   }
   const open = openCase(store, binding);
   const anotherProblem = Boolean(update.problem && open?.problem);
-  const resolves = update.resolved && Boolean(update.resolution) && Boolean(open || update.problem);
+  // "I hung up, thanks" does not end a scam. Those stay open until the owner closes them.
+  const ownersToClose = !anotherProblem && (open?.escalation?.reason === "scam" || open?.escalation?.reason === "danger");
+  const resolves = update.resolved && Boolean(update.resolution) && Boolean(open || update.problem) && !ownersToClose;
+  let closed: Case | undefined;
   if (update.problem || (open && update.step) || resolves) {
-    store.upsertCase(binding, (c, isNew) => {
+    const filed = store.upsertCase(binding, (c, isNew) => {
       if (update.problem) c.problem = update.problem;
       if (update.step) c.steps.push(update.step);
       if (resolves) {
@@ -123,30 +127,14 @@ export function applyClerk(store: Store, binding: Binding, update: ClerkUpdate):
       if (isNew && update.problem) done.push(`opened a case: ${clip(update.problem, 90)}`);
     }, anotherProblem);
     if (update.step) done.push(`logged a step: ${clip(update.step, 90)}`);
-    if (resolves) done.push(`closed the case: ${clip(update.resolution!, 90)}`);
+    if (resolves) {
+      done.push(`closed the case: ${clip(update.resolution!, 90)}`);
+      closed = filed;
+    }
   }
-  return done;
+  return { lines: done, closed };
 }
 
-export function createClerk(api: any, timeoutMs = 30_000): Clerk | undefined {
-  const complete = api.runtime?.llm?.complete;
-  if (typeof complete !== "function") return undefined;
-  return async (turn: ClerkTurn) => {
-    try {
-      const result = await complete.call(api.runtime.llm, {
-        messages: [{ role: "user", content: clerkInput(turn) }],
-        systemPrompt: CLERK_PROMPT,
-        useUtilityModel: true,
-        purpose: "sticky.case-log",
-        maxTokens: 400,
-        execution: { mode: "isolated-agent-runtime", timeoutMs },
-      });
-      const update = result?.stopReason === "error" ? undefined : readClerk(String(result?.text ?? ""));
-      if (!update) api.logger?.warn?.(`[sticky] case log gave no update (${result?.stopReason ?? "no stop reason"}): ${String(result?.text ?? "").slice(0, 200)}`);
-      return update;
-    } catch (error) {
-      api.logger?.warn?.(`[sticky] case log failed: ${String((error as any)?.code ?? error)}`);
-      return undefined;
-    }
-  };
+export function createClerk(api: any): Clerk {
+  return (turn) => askSmallModel(api, { name: "case-log", systemPrompt: CLERK_PROMPT, input: clerkInput(turn), read: readClerk, triesMs: [15_000, 20_000] });
 }

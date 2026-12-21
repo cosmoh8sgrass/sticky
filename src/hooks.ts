@@ -8,7 +8,7 @@ import type { Store } from "./store.ts";
 import { HELPER_TOOLS, dueWork, weekStats, type StickySettings } from "./tools.ts";
 import type { Binding, Device, Route } from "./types.ts";
 
-type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; screen?: Screen; clerk?: Clerk; clerkDelayMs?: number };
+type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; screen?: Screen; clerk?: Clerk; clerkDelayMs?: number; stillThinkingMs?: number };
 
 const TURN_AWAY =
   "Hello! I am Sticky, a helper for one family's devices. To start, scan the Sticky sticker on the device you need help with.";
@@ -47,7 +47,7 @@ function stripAddress(value: string | undefined): string | undefined {
 }
 
 export function registerHooks(api: any, deps: Deps): void {
-  const { store, notifier, settings, activity, screen, clerk, clerkDelayMs = 1500 } = deps;
+  const { store, notifier, settings, activity, screen, clerk, clerkDelayMs = 1500, stillThinkingMs = 12_000 } = deps;
   const freshScans = new Set<string>();
   const lastAlert = new Map<string, number>();
 
@@ -95,12 +95,14 @@ export function registerHooks(api: any, deps: Deps): void {
   };
 
   // The case log is written once the reply is on its way, so nobody waits for it.
-  const exchanges = new Map<string, { said: string; replies: string[]; timer?: ReturnType<typeof setTimeout> }>();
+  type Exchange = { said: string; replies: string[]; timer?: ReturnType<typeof setTimeout>; waiting?: ReturnType<typeof setTimeout> };
+  const exchanges = new Map<string, Exchange>();
   const lastReply = new Map<string, string>();
   const noteReply = (sessionKey: string | undefined, reply: string): void => {
     const exchange = sessionKey ? exchanges.get(sessionKey) : undefined;
     if (!sessionKey || !exchange) return;
     exchange.replies.push(reply);
+    clearTimeout(exchange.waiting);
     // A reply can arrive in several messages, so filing waits for the last one.
     clearTimeout(exchange.timer);
     exchange.timer = setTimeout(() => void fileExchange(sessionKey), clerkDelayMs);
@@ -109,6 +111,7 @@ export function registerHooks(api: any, deps: Deps): void {
     const exchange = exchanges.get(sessionKey);
     exchanges.delete(sessionKey);
     clearTimeout(exchange?.timer);
+    clearTimeout(exchange?.waiting);
     const binding = store.getBinding(sessionKey);
     if (!clerk || !binding || !exchange?.replies.length) return;
     const reply = exchange.replies.join("\n\n");
@@ -116,7 +119,22 @@ export function registerHooks(api: any, deps: Deps): void {
     lastReply.set(sessionKey, reply);
     const update = await clerk(clerkTurn(store, binding, { before, said: exchange.said, reply }));
     if (!update) return;
-    for (const title of applyClerk(store, binding, update)) activity.add({ kind: "tool", agent: settings().helperAgentId, session: sessionKey, title });
+    const { lines, closed } = applyClerk(store, binding, update);
+    for (const title of lines) activity.add({ kind: "tool", agent: settings().helperAgentId, session: sessionKey, title });
+    // The owner was called about this one, so the owner hears that it is over.
+    if (closed?.escalation) {
+      const who = store.read().people[binding.personKey]?.name ?? "The person";
+      const device = store.getDevice(closed.deviceId)?.nickname ?? closed.deviceId;
+      await notifier.tellOwner(`✅ Sticky: solved. ${who} says "${device}" is fine now.\nIt was: ${closed.problem}\nWhat worked: ${closed.resolution}\nCase ${closed.id} is closed.`, sessionKey);
+    }
+  };
+
+  const startExchange = (binding: Binding, said: string): void => {
+    const exchange: Exchange = { said, replies: [] };
+    // A long silence makes people give up or type it all again.
+    exchange.waiting = setTimeout(() => void notifier.send(binding, "⏳ One moment please, I am still looking into it."), stillThinkingMs);
+    exchange.waiting.unref?.();
+    exchanges.set(binding.sessionKey, exchange);
   };
 
   const learnOwner = (ctx: any): void => {
@@ -242,7 +260,7 @@ export function registerHooks(api: any, deps: Deps): void {
       void headsUp(ctx.sessionKey, binding, said, signals);
       // A quick second message must not swallow the first exchange.
       void fileExchange(ctx.sessionKey);
-      exchanges.set(ctx.sessionKey, { said, replies: [] });
+      startExchange(binding, said);
     }
 
     const scanned = freshScans.delete(ctx.sessionKey);

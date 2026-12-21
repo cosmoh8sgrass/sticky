@@ -18,7 +18,8 @@
       "sticky_maintenance_done",
       "sticky_followup",
       "sticky_remind",
-      "sticky_relay"
+      "sticky_relay",
+      "sticky_case_close"
     ]
   },
   "activation": {

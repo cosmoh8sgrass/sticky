@@ -7,6 +7,8 @@
  * (eval/screen.mjs). The rules still decide when it cannot answer.
  */
 
+import { askSmallModel } from "./small-model.ts";
+
 export type Screening = { alert: "scam" | "danger" | "none"; reason: string };
 export type Screen = (message: string) => Promise<Screening | undefined>;
 
@@ -62,28 +64,7 @@ export function readScreening(text: string): Screening | undefined {
   return { alert: value.alert, reason: String(value.reason ?? "").replace(/\s+/g, " ").trim().slice(0, 140) };
 }
 
-// No agent id is passed: naming the helper would need an extra trust setting, and the
-// check needs nothing from the helper, only a model with no tools.
-export function createScreen(api: any, timeoutMs = 20_000): Screen | undefined {
-  const complete = api.runtime?.llm?.complete;
-  if (typeof complete !== "function") return undefined;
-  return async (message: string) => {
-    try {
-      const result = await complete.call(api.runtime.llm, {
-        messages: [{ role: "user", content: screeningInput(message) }],
-        systemPrompt: SCREEN_PROMPT,
-        outputSchema: SCREEN_SCHEMA,
-        useUtilityModel: true,
-        purpose: "sticky.screen",
-        maxTokens: 200,
-        execution: { mode: "isolated-agent-runtime", timeoutMs },
-      });
-      const verdict = result?.stopReason === "error" ? undefined : readScreening(String(result?.text ?? ""));
-      if (!verdict) api.logger?.warn?.(`[sticky] safety check gave no verdict (${result?.stopReason ?? "no stop reason"}): ${String(result?.text ?? "").slice(0, 200)}`);
-      return verdict;
-    } catch (error) {
-      api.logger?.warn?.(`[sticky] safety check failed: ${String((error as any)?.code ?? error)}`);
-      return undefined;
-    }
-  };
+export function createScreen(api: any): Screen {
+  return (message) =>
+    askSmallModel(api, { name: "safety-check", systemPrompt: SCREEN_PROMPT, input: screeningInput(message), outputSchema: SCREEN_SCHEMA, read: readScreening, triesMs: [8_000, 12_000] });
 }

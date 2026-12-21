@@ -63,6 +63,8 @@ export function describeToolCall(name: string, params: any): string {
       return `saved the device profile (${Array.isArray(p.error_codes) ? p.error_codes.length : 0} codes, ${Array.isArray(p.maintenance) ? p.maintenance.length : 0} upkeep tasks)`;
     case "sticky_relay":
       return `passed the owner's words on: ${short(p.message)}`;
+    case "sticky_case_close":
+      return `closed ${short(p.case_id, 12)}: ${short(p.outcome)}`;
     case "sticky_followup":
       return "sent a follow-up";
     case "sticky_remind":

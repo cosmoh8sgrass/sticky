@@ -27,6 +27,21 @@ test("a problem, a step and a fix build up one case that is closed and followed 
   assert.ok(only.followUpAt);
 });
 
+test("a scam is not closed because the person says all is well", () => {
+  const { store, binding } = chat();
+  store.upsertCase(binding, (c) => {
+    c.problem = "A caller wants remote access.";
+    c.status = "escalated";
+    c.escalation = { reason: "scam", urgency: "now", summary: "A caller wants remote access.", at: new Date().toISOString(), delivered: true };
+  });
+  const { closed } = applyClerk(store, binding, { step: "Hung up", resolved: true, resolution: "They hung up." });
+  assert.equal(closed, undefined);
+  assert.equal(store.read().cases[0].status, "escalated");
+  // Another problem in the same chat is its own case and closes normally.
+  applyClerk(store, binding, { problem: "Nothing prints.", resolved: false });
+  assert.equal(applyClerk(store, binding, { resolved: true, resolution: "Turned it on." }).closed?.problem, "Nothing prints.");
+});
+
 test("a second, different problem opens its own case instead of overwriting the first", () => {
   const { store, binding } = chat();
   applyClerk(store, binding, { problem: "Nothing prints.", resolved: false });
@@ -37,7 +52,7 @@ test("a second, different problem opens its own case instead of overwriting the 
 test("small talk opens no case, and a known name is not replaced", () => {
   const { store, binding } = chat();
   store.setPersonName("telegram:9", "Asha");
-  assert.deepEqual(applyClerk(store, binding, { name: "Admin", step: "Said thanks", resolved: true }), []);
+  assert.deepEqual(applyClerk(store, binding, { name: "Admin", step: "Said thanks", resolved: true }).lines, []);
   assert.equal(store.read().cases.length, 0);
   assert.equal(store.read().people["telegram:9"].name, "Asha");
 });
