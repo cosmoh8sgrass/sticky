@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { HOME_LANGUAGE } from "./cards.ts";
 import { fetchManual } from "./manual.ts";
 import { newSandboxToken } from "./sim.ts";
 import { addDays, nowIso, type Store } from "./store.ts";
@@ -247,7 +248,7 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
           const current = settings();
           const stats = weekStats(store);
           for (const device of store.listDevices()) {
-            console.log(`${device.code}  ${device.nickname}  ${[device.make, device.model].filter(Boolean).join(" ")}  manual:${device.manual?.pages ?? 0}p  codes:${device.profile?.errorCodes.length ?? 0}`);
+            console.log(`${device.code}  ${device.nickname}  ${[device.make, device.model].filter(Boolean).join(" ")}  manual:${device.manual?.pages ?? 0}p  codes:${device.profile?.errorCodes.length ?? 0}  ready answers:${device.cards?.[HOME_LANGUAGE]?.length ?? 0}`);
             console.log(`            ${stickerLink(device, current)}`);
           }
           console.log(`\nLast 7 days: ${JSON.stringify(stats)}`);
@@ -269,6 +270,7 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
           store.patchDevice(device.id, (d) => {
             d.manual = { title: "BrightJet 2100 user guide (sample)", pages: pages.length, chars: pages.reduce((sum, page) => sum + page.text.length, 0), fetchedAt: nowIso() };
             d.profile = { summary: profile.summary, quickFacts: profile.quickFacts, errorCodes: profile.errorCodes };
+            d.cards = { [HOME_LANGUAGE]: profile.cards };
             d.maintenance = profile.maintenance.map((entry: any, index: number) => ({ id: `m${index + 1}`, task: entry.task, everyDays: entry.everyDays, page: entry.page, remind: entry.remind, nextDue: addDays(nowIso(), entry.everyDays) }));
           });
           console.log(`✓ Sample device ready: ${device.nickname} (${device.code})`);
