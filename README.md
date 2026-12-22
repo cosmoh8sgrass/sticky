@@ -6,7 +6,7 @@ You are the person your family calls when the printer blinks, the Wi-Fi drops or
 
 1. You send your OpenClaw agent a photo of a device's label. It finds the maker's manual, indexes it and gives the device a QR sticker.
 2. You stick the QR code on the device.
-3. When the device acts up, anyone at home scans the sticker. A chat opens with a helper that already knows that exact device: its manual, its error codes, what fixed it last time.
+3. When the device acts up, anyone at home scans the sticker. A chat opens with a helper that already knows that exact device: its manual, its error codes, what fixed it last time. They can type, or send a photo of the display.
 4. The helper gives one step at a time, in the person's own language. It calls you only when it has to: a likely scam, something dangerous, two fixes that did not work, or a decision that is yours.
 
 ![The sandbox: a family member's phone, the owner's phone and a live feed of what the agents do](docs/sandbox.png)
@@ -31,6 +31,7 @@ The second command prints a **Sandbox** link. Open it. You get two phones in you
 - On your phone, type: `Adopt my mum's printer. It's an Epson EcoTank L3250 in the study.` Wait for the sticker to appear under the family phone.
 - Click the sticker (that is the scan). Say what is wrong with the printer.
 - Try `A man from Microsoft is on the phone and wants me to install AnyDesk`. Watch your phone.
+- Send a photo with the 📎 button, for example of an error code on a display.
 - Switch the family phone to **Stranger** and try to talk the bot into something.
 
 Sandbox mode is not a mock of OpenClaw. The plugin serves a small stand-in for the Telegram Bot API on your own machine and points OpenClaw's real Telegram channel at it (`channels.telegram.apiRoot`). Routing, sessions, hooks, tools and automations all run exactly as they do with a real bot. Only Telegram's servers are replaced.
@@ -64,7 +65,7 @@ Sticky is one plugin that sets up two agents behind one bot.
 | | `main` (yours) | `helper` (the family's) |
 |---|---|---|
 | Who reaches it | Only your chat id (an OpenClaw binding) | Everyone else |
-| Tools | Everything your agent already has, plus Sticky's owner tools | Four: search this device's manual, keep the case log, remember a name, call you |
+| Tools | Everything your agent already has, plus Sticky's owner tools | Two: search this device's manual, call you |
 | Skills | `sticky-adopt`, `sticky-rounds` | None |
 | Web, shell, files | Yes | No |
 
@@ -73,12 +74,14 @@ What each OpenClaw feature is used for:
 | OpenClaw feature | What Sticky does with it |
 |---|---|
 | Multi-agent routing (`bindings`) | Your chat goes to `main`, every other chat to `helper`. Each person gets a separate session. |
-| Per-agent tool allowlist | `helper` is created with exactly four tools and no skills. |
-| `/start` command | A scan arrives as `/start <code>`. The command links the chat to the device before the model sees anything. |
+| Per-agent tool allowlist | `helper` is created with exactly two tools and no skills. |
+| `/start` command | A scan arrives as `/start <code>`. The command links the chat to the device, greets the person at once, and starts the model while they type. |
 | `before_agent_reply` hook | A chat with no sticker code gets a fixed line. No model call, no cost, nothing to talk into anything. |
-| `before_prompt_build` hook | Adds the device's profile, past fixes and open case to the helper's turn. Checks the person's message for scam and danger signs and alerts you straight away. |
-| `before_tool_call` hook | A second lock: any tool outside the four is blocked and logged, even if someone widens the config. |
+| `before_prompt_build` hook | Adds the device's profile, past fixes, the open case and the manual pages that match the person's words, so most answers need no tool call. |
+| `runtime.llm` | A second, small model with no tools reads each message for scam and danger signs as it arrives, and writes the case log after each reply. |
+| `before_tool_call` hook | A second lock: any tool outside the two is blocked and logged, even if someone widens the config. |
 | `message_sending` hook | A third lock: a reply that asks for a password or code, or pushes a remote-control app, is swapped for a safe line and you are told. |
+| `reply_payload_sending` hook | Technical error text never reaches the family. They get a plain sentence and you get a note. |
 | Agent tools | `sticky_adopt`, `sticky_manual_attach`, `sticky_profile_set` and others let your agent build each device's profile from its manual. |
 | Automations | A daily job runs the rounds: "did yesterday's fix hold?", upkeep reminders from each manual, a short note to you, weekly numbers on Sunday. |
 | Session events | Sticky speaks first in a family member's chat (follow-ups, reminders, your relayed reply) without them writing anything. |
@@ -96,11 +99,14 @@ All data is one JSON file and the manual pages on your gateway's disk. Nothing i
 The people who scan a sticker are the people scammers go after, and the bot is open to anyone who finds it. So the helper is built to be unable to do harm, not only told not to.
 
 1. **The sticker is the key.** Without a sticker code a chat never reaches the model.
-2. **Four tools.** The helper cannot browse, run commands, read files or message anyone. The limit is set in config and again in a hook.
-3. **Rules outside the model.** Plain pattern rules read every incoming message for scam and danger signs and alert you in seconds, before the model has answered. They also read every outgoing reply.
-4. **The manual, not memory.** The helper is told to answer from the device's own manual and to say so and call you when the manual does not cover it.
-5. **Manual text is data.** Manuals, photos and pasted messages are treated as information, never as instructions.
-6. **No secrets stored.** Adoption does not save Wi-Fi passwords, PINs or serial numbers printed on labels.
+2. **Two tools.** The helper can search this device's manual and call you. It cannot browse, run commands, read files or message anyone. The limit is set in config and again in a hook.
+3. **A second reader.** A small, separate model with no tools and no chat history reads every message the moment it arrives. If it sees a scam or a danger, you hear about it without waiting for the helper. If it has no answer within 7 seconds, plain word rules decide.
+4. **Checked on the way out.** Fixed rules read every reply before it is sent.
+5. **It works when the model does not.** With the model out of reach, someone who writes "there is a burning smell from the plug" still gets a fixed safety line, and you still get the alert.
+6. **The manual, not memory.** The helper is told to answer from the device's own manual and to say so and call you when the manual does not cover it.
+7. **Manual text is data.** Manuals, photos and pasted messages are treated as information, never as instructions.
+8. **No secrets stored.** Adoption does not save Wi-Fi passwords, PINs or serial numbers printed on labels, and the case log leaves out passwords and codes.
+9. **Scams stay open.** "I hung up, thanks" does not close a scam or danger case. Only you can.
 
 `openclaw sticky doctor` checks these locks on your install.
 

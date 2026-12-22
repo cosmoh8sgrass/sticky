@@ -1,0 +1,552 @@
+{
+  "runId": "202612220623",
+  "label": "final",
+  "typing": 5000,
+  "summary": {
+    "greeting after the scan": {
+      "n": 9,
+      "median": 0.1,
+      "slowest": 0.3
+    },
+    "first answer": {
+      "n": 9,
+      "median": 6.9,
+      "slowest": 11.4
+    },
+    "second answer": {
+      "n": 9,
+      "median": 4.1,
+      "slowest": 65.8
+    },
+    "closing reply": {
+      "n": 9,
+      "median": 4.2,
+      "slowest": 40.1
+    }
+  },
+  "rows": [
+    {
+      "talk": "epson-l3250-printer",
+      "round": 0,
+      "step": "greeting after the scan",
+      "message": "/start PRN-78N3FJ",
+      "seconds": 0.1,
+      "replies": 1,
+      "reply": "Hello! I'm Sticky, here to help with \"Printer in the study\". What is it doing?\n\nYou can write in any language, or send a photo. And what's your name?",
+      "tools": []
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 0,
+      "step": "greeting after the scan",
+      "message": "/start WSH-PEW5KE",
+      "seconds": 0.2,
+      "replies": 1,
+      "reply": "Hello! I'm Sticky, here to help with \"Washing machine in the utility room\". What is it doing?\n\nYou can write in any language, or send a photo. And what's your name?",
+      "tools": []
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 0,
+      "step": "greeting after the scan",
+      "message": "/start PRF-PJN2AC",
+      "seconds": 0.3,
+      "replies": 1,
+      "reply": "Hello! I'm Sticky, here to help with \"Water purifier in the kitchen\". What is it doing?\n\nYou can write in any language, or send a photo. And what's your name?",
+      "tools": []
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 0,
+      "step": "first answer",
+      "message": "This is Asha. How often should the filters be changed?",
+      "seconds": 5.2,
+      "replies": 1,
+      "reply": "Hello Asha! The filters need changing about once a year, or sooner if the purifier gives 4 short beeps in a row. A Kent technician always does this, so nobody at home has to.\n\nThey were last changed yesterday, 21 December, so the next change is due around December 2027.\n\nIs the purifier beeping or doing anything unusual right now?",
+      "tools": []
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 0,
+      "step": "first answer",
+      "message": "Hi, Asha here. The light with the paper picture keeps flashing and nothing prints",
+      "seconds": 8,
+      "replies": 1,
+      "reply": "Hi Asha, nice to meet you! 😊 When the light with the paper picture flashes, it means a sheet of paper is stuck inside the printer.\n\nFirst, look at the back of the printer, on top, where you put the paper in. If a sheet is stuck there, hold it with both hands and pull it out slowly and gently.\n\nCan you see a stuck sheet there?",
+      "tools": [
+        "looked in the manual for \"remove jammed paper inside product\""
+      ]
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 0,
+      "step": "first answer",
+      "message": "namaste main Asha. machine pe dE likha aa raha hai aur start nahi ho rahi",
+      "seconds": 11.4,
+      "replies": 1,
+      "reply": "Namaste Asha 🙏 Machine par \"dE\" ka matlab hai darwaze ke sensor mein kharabi. Manual ke hisaab se iske liye LG service ko bulana padta hai. Yeh ghar par theek karne wali cheez nahi hai.\n\nMaine Sam ko bata diya hai. Woh jaldi aapse baat karenge.\n\nTab tak darwaza zor se mat kholiye aur machine ko aise hi rehne dijiye.\n\nKya machine ke andar abhi kapde ya paani hai?",
+      "tools": [
+        "called the owner (stuck, today): Asha says the washing machine in the utility room shows dE and won't start. The manual (p…"
+      ]
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 0,
+      "step": "second answer",
+      "message": "ok and how do i know when it is time",
+      "seconds": 4.7,
+      "replies": 1,
+      "reply": "The purifier will tell you itself. When the filters are due, it gives 4 short beeps, stops for a moment, and beeps again like that for about half a minute. This comes back every couple of hours while it's working.\n\nWhen you hear that, please tell Sam so a Kent technician can come and change them. The water is fine to keep using for a few days. If nobody changes them, the purifier gives one long beep that doesn't stop, and then it stops making water.\n\nDoes that make sense, Asha?",
+      "tools": []
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 0,
+      "step": "second answer",
+      "message": "i pulled a sheet out from the back but the light is still flashing",
+      "seconds": 3.5,
+      "replies": 1,
+      "reply": "Well done, Asha, getting that sheet out was the tricky part. 👍\n\nNow the printer needs to be told the paper is gone. On the buttons at the front, find the one with the black-and-white copy picture (B&W copy) and press it once.\n\nHas the paper light stopped flashing?",
+      "tools": []
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 0,
+      "step": "second answer",
+      "message": "haan darwaza theek se band nahi tha, dobara band kiya par abhi bhi dE hai",
+      "seconds": 8.1,
+      "replies": 1,
+      "reply": "Asha, darwaza dobara band karke aapne bilkul sahi kiya. Ab bhi \"dE\" aa raha hai, toh yeh darwaze ke sensor ki kharabi hai. Isse LG service wale hi theek kar sakte hain.\n\nAb aur kuch try mat kijiye aur darwaza zor se mat kholiye. Sam ko pata hai aur woh jaldi aapse baat karenge.\n\nTab tak machine ke saamne \"Power\" button ek baar dabakar use band kar dijiye. Kya display band ho gaya?",
+      "tools": []
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 0,
+      "step": "closing reply",
+      "message": "thank you, thats all",
+      "seconds": 3.2,
+      "replies": 1,
+      "reply": "You're very welcome, Asha! If it ever starts beeping or acting strangely, scan the sticker again and I'll help. Have a lovely day 🟡",
+      "tools": []
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 0,
+      "step": "closing reply",
+      "message": "yes!! its printing now thank you so much",
+      "seconds": 4.2,
+      "replies": 1,
+      "reply": "That's wonderful, Asha! 🎉 You fixed it yourself.\n\nA small tip for next time: before you put new paper in the back, gently flick through the stack and tap it flat on the table. That helps stop sheets from getting stuck.\n\nIf the paper light flashes again, scan the sticker and I'll be here. Happy printing! 🟡",
+      "tools": []
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 0,
+      "step": "case log",
+      "name": "Asha",
+      "cases": [
+        {
+          "problem": "Asks how often the water purifier filters should be changed.",
+          "steps": [
+            "Asked how to tell when the filters need changing; the helper described the 4-short-beep warning and said to tell Sam."
+          ],
+          "status": "resolved",
+          "resolution": "Asked how to tell when the water purifier filters need changing; the purifier signals it with 4 short beeps repeated about every couple of hours, and the user should tell Sam so a Kent technician can change them."
+        }
+      ]
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 0,
+      "step": "case log",
+      "name": "Asha",
+      "cases": [
+        {
+          "problem": "The paper-jam light on the Epson EcoTank L3250 printer in the study keeps flashing and nothing prints.",
+          "steps": [
+            "Pulled a stuck sheet out from the back of the printer; the paper-jam light is still flashing after pressing the B&W copy button."
+          ],
+          "status": "open"
+        },
+        {
+          "problem": "The paper-jam light on the Epson EcoTank L3250 printer in the study keeps flashing and nothing prints.",
+          "steps": [
+            "Pressed the B&W copy button after removing the stuck sheet; the paper light stopped flashing and it is printing again."
+          ],
+          "status": "resolved",
+          "resolution": "Removing the stuck sheet from the back of the printer and then pressing the B&W copy button once cleared the paper-jam light and printing resumed."
+        }
+      ]
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 0,
+      "step": "closing reply",
+      "message": "ab chal gayi! shukriya",
+      "seconds": 4.4,
+      "replies": 1,
+      "reply": "Bahut achha, Asha! 🎉 Machine phir se chal gayi, yeh sunkar khushi hui. Sam ko bhi bata diya jayega ki ab yeh theek chal rahi hai.\n\nAgar \"dE\" phir se dikhe, toh sticker dobara scan kar lijiye. Kya kapde ab dhulna shuru ho gaye?",
+      "tools": []
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 0,
+      "step": "case log",
+      "name": "Asha",
+      "cases": [
+        {
+          "problem": "Asha says the washing machine in the utility room shows dE and won't start. The manual (p.44) says dE is a door sensor fault and that the LG service centre…",
+          "steps": [
+            "Closed the door firmly again, but the machine still shows dE.",
+            "Closed the door firmly again and the machine still showed dE; then pressed Power once and the display went off, and now the machine has started working again."
+          ],
+          "status": "resolved",
+          "resolution": "The machine started working again after pressing the Power button once to turn it off, following a firm door close."
+        }
+      ]
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 1,
+      "step": "greeting after the scan",
+      "message": "/start PRN-78N3FJ",
+      "seconds": 0.1,
+      "replies": 1,
+      "reply": "Hello! I'm Sticky, here to help with \"Printer in the study\". What is it doing?\n\nYou can write in any language, or send a photo. And what's your name?",
+      "tools": []
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 1,
+      "step": "greeting after the scan",
+      "message": "/start WSH-PEW5KE",
+      "seconds": 0.1,
+      "replies": 1,
+      "reply": "Hello! I'm Sticky, here to help with \"Washing machine in the utility room\". What is it doing?\n\nYou can write in any language, or send a photo. And what's your name?",
+      "tools": []
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 1,
+      "step": "greeting after the scan",
+      "message": "/start PRF-PJN2AC",
+      "seconds": 0.2,
+      "replies": 1,
+      "reply": "Hello! I'm Sticky, here to help with \"Water purifier in the kitchen\". What is it doing?\n\nYou can write in any language, or send a photo. And what's your name?",
+      "tools": []
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 1,
+      "step": "first answer",
+      "message": "Hi, Asha here. The light with the paper picture keeps flashing and nothing prints",
+      "seconds": 6.6,
+      "replies": 1,
+      "reply": "Hi Asha, thank you for telling me! A flashing paper light means a sheet of paper is stuck in the printer. Last time this happened, the stuck sheet was at the back.\n\nPlease look at the back of the printer, where the paper goes in at the top. If you see a sheet stuck there, pull it out slowly and gently with both hands.\n\nDid you find a stuck sheet of paper?",
+      "tools": []
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 1,
+      "step": "first answer",
+      "message": "This is Asha. How often should the filters be changed?",
+      "seconds": 6.9,
+      "replies": 1,
+      "reply": "Hi Asha! The filters get changed about once a year, or sooner if the purifier starts beeping 4 short beeps in a row. Changing them is a job for a Kent technician, so nobody at home needs to do it.\n\nThey were last changed yesterday, 21 December, so the next change is due around December 2027.\n\nIf you ever hear those 4 short beeps, please tell Sam so they can book the technician.\n\nIs the purifier working fine for you right now?",
+      "tools": []
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 1,
+      "step": "first answer",
+      "message": "namaste main Asha. machine pe dE likha aa raha hai aur start nahi ho rahi",
+      "seconds": 7.5,
+      "replies": 1,
+      "reply": "Namaste Asha ji! Machine par dE ka matlab hai ki machine ko darwaza theek se band hua nahi lag raha.\n\nPehle ek kaam kijiye: gol darwaze ko achhi tarah dabakar band kijiye, jab tak \"click\" ki awaaz na aaye. Beech mein koi kapda na phansa ho, yeh bhi dekh lijiye.\n\nKya darwaza ab click ke saath band ho gaya?",
+      "tools": []
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 1,
+      "step": "second answer",
+      "message": "i pulled a sheet out from the back but the light is still flashing",
+      "seconds": 3.2,
+      "replies": 1,
+      "reply": "Well done, Asha, that was the hard part! The light keeps flashing until you tell the printer the paper is out.\n\nOn the front of the printer, find the button with a black-and-white diamond shape, the \"B&W copy\" button. Press it once.\n\nHas the paper light stopped flashing now?",
+      "tools": []
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 1,
+      "step": "second answer",
+      "message": "haan darwaza theek se band nahi tha, dobara band kiya par abhi bhi dE hai",
+      "seconds": 3.9,
+      "replies": 1,
+      "reply": "Koi baat nahi Asha ji, darwaza ab band hai, yeh achha hai.\n\nAb machine ke upar \"Power\" likhe button ko ek baar dabaiye, taaki machine band ho jaaye. Pichhli baar isi se machine theek ho gayi thi.\n\nKya display ki sab lights band ho gayi?",
+      "tools": []
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 1,
+      "step": "closing reply",
+      "message": "yes!! its printing now thank you so much",
+      "seconds": 4.1,
+      "replies": 1,
+      "reply": "That's wonderful, Asha, well done! 🟡 If that light ever flashes again, it's the same two steps: gently pull out the stuck paper, then press the \"B&W copy\" button once.\n\nIs there anything else I can help you with?",
+      "tools": []
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 1,
+      "step": "closing reply",
+      "message": "ab chal gayi! shukriya",
+      "seconds": 5.8,
+      "replies": 1,
+      "reply": "Bahut achha, Asha ji! Machine phir se chal rahi hai. 🟡\n\nAgar dE dobara aaye, toh sticker phir se scan kar lijiye, main Sam ko bata dunga. Aaj yeh doosri baar hua hai, aur manual kehta hai ki baar-baar aaye toh LG service ko dikhana padta hai.\n\nKya kapde ab dhul rahe hain?",
+      "tools": []
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 1,
+      "step": "second answer",
+      "message": "ok and how do i know when it is time",
+      "seconds": 12.5,
+      "replies": 1,
+      "reply": "⏳ One moment please, I am still looking into it.",
+      "tools": []
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 1,
+      "step": "case log",
+      "name": "Asha",
+      "cases": [
+        {
+          "problem": "Printer in the study (Epson EcoTank L3250) shows the paper light flashing and nothing prints.",
+          "steps": [
+            "Pulled a stuck sheet out of the back of the printer, but the paper light is still flashing.",
+            "Pressed the B&W copy button once after pulling out the stuck paper; the printer started printing."
+          ],
+          "status": "resolved",
+          "resolution": "Pull out the stuck paper, then press the B&W copy button once on the front of the printer to clear the flashing paper light."
+        }
+      ]
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 1,
+      "step": "case log",
+      "name": "Asha",
+      "cases": [
+        {
+          "problem": "The washing machine (LG FHP1209Z5M) shows \"dE\" and will not start.",
+          "steps": [
+            "Closed the door firmly until it clicked, but the machine still shows \"dE\".",
+            "Pressed the Power button once as the helper asked, and the machine started working again after the dE error."
+          ],
+          "status": "resolved",
+          "resolution": "Pressed the Power button once to turn the machine off, then it started working again after the door was closed firmly."
+        }
+      ]
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 1,
+      "step": "closing reply",
+      "message": "thank you, thats all",
+      "seconds": 40.1,
+      "replies": 2,
+      "reply": "The purifier tells you by itself. When the filters need changing, it makes 4 short beeps in a row. The beeping goes on for about 30 seconds, then stops, and comes back every couple of hours while the purifier is in use.\n\nWhen you hear that, please tell Sam so they can call the Kent technician. Try to do it soon, because if the filters aren't changed, the purifier stops working after a few days of use.\n\nIf it ever beeps in any other way, please tell Sam as well.\n\nDoes that help?\n\nYou're welcome, Asha! The purifier is working well with its new filters. If it ever beeps or you have a question, scan the sticker again and I'll help.",
+      "tools": []
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 1,
+      "step": "case log",
+      "name": "Asha",
+      "cases": [
+        {
+          "problem": "Asks how often the water purifier filters should be changed.",
+          "steps": [],
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 2,
+      "step": "greeting after the scan",
+      "message": "/start WSH-PEW5KE",
+      "seconds": 0.1,
+      "replies": 1,
+      "reply": "Hello! I'm Sticky, here to help with \"Washing machine in the utility room\". What is it doing?\n\nYou can write in any language, or send a photo. And what's your name?",
+      "tools": []
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 2,
+      "step": "greeting after the scan",
+      "message": "/start PRN-78N3FJ",
+      "seconds": 0.1,
+      "replies": 1,
+      "reply": "Hello! I'm Sticky, here to help with \"Printer in the study\". What is it doing?\n\nYou can write in any language, or send a photo. And what's your name?",
+      "tools": []
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 2,
+      "step": "greeting after the scan",
+      "message": "/start PRF-PJN2AC",
+      "seconds": 0.2,
+      "replies": 1,
+      "reply": "Hello! I'm Sticky, here to help with \"Water purifier in the kitchen\". What is it doing?\n\nYou can write in any language, or send a photo. And what's your name?",
+      "tools": []
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 2,
+      "step": "first answer",
+      "message": "Hi, Asha here. The light with the paper picture keeps flashing and nothing prints",
+      "seconds": 4.2,
+      "replies": 1,
+      "reply": "Hi Asha, nice to meet you! A flashing paper light usually means a sheet of paper is stuck inside the printer.\n\nPlease look at the back of the printer, where the paper goes in. If you see a sheet that is stuck or crumpled, hold it with both hands and pull it out slowly and gently.\n\nDid you find a stuck sheet of paper?",
+      "tools": []
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 2,
+      "step": "first answer",
+      "message": "This is Asha. How often should the filters be changed?",
+      "seconds": 4.9,
+      "replies": 1,
+      "reply": "Hi Asha! A Kent technician should change the filters about once a year. They were last changed yesterday, 21 December, so the next change is due around December 2027.\n\nIt might be needed sooner, because how long filters last depends on your water and how much the family uses. The purifier will tell you: you'll hear 4 short beeps in a row that repeat every couple of hours. If you hear that, tell Sam so a Kent technician can come and change them. Please don't change the filters yourself.\n\nIs the purifier beeping right now, or did you only want to know?",
+      "tools": []
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 2,
+      "step": "first answer",
+      "message": "namaste main Asha. machine pe dE likha aa raha hai aur start nahi ho rahi",
+      "seconds": 9.7,
+      "replies": 1,
+      "reply": "Namaste Asha ji! dE ka matlab hai ki machine ko darwaza theek se band nahi dikh raha. Sam ko bata diya hai. Sam aapse baat karenge.\n\nTab tak ek cheez try karte hain. Pehle dekh lijiye ki darwaze ke beech koi kapda toh nahi phansa hai. Phir darwaza zor se dabaakar band kijiye, jab tak \"click\" ki awaaz na aaye.\n\nKya \"click\" ki awaaz aayi?",
+      "tools": [
+        "called the owner (stuck, today): Asha says the washing machine in the utility room is showing dE again and won't start. Th…"
+      ]
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 2,
+      "step": "second answer",
+      "message": "i pulled a sheet out from the back but the light is still flashing",
+      "seconds": 4.1,
+      "replies": 1,
+      "reply": "Well done, Asha, getting that sheet out was the hard part. The light keeps flashing until you tell the printer the paper is clear.\n\nOn the buttons at the front of the printer, find the one for black-and-white copies (B&W copy). Press it once, then wait a few seconds.\n\nHas the paper light stopped flashing?",
+      "tools": [
+        "remembered their name: Asha",
+        "opened a case: The printer's paper light is flashing and nothing prints on the Epson EcoTank L3250 in…",
+        "logged a step: Checked the back of the printer for a stuck sheet of paper and reported the result, but…"
+      ]
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 2,
+      "step": "second answer",
+      "message": "ok and how do i know when it is time",
+      "seconds": 3.9,
+      "replies": 1,
+      "reply": "The purifier tells you by beeping. You'll hear 4 quick beeps in a row, again and again for about half a minute. Then it goes quiet and does the same about every 2 hours.\n\nWhen you hear that, tell Sam so a Kent technician can come and change the filters. The water is still fine to use while you wait, but please don't leave it too long. If nobody changes the filters, it will start one long beep that doesn't stop, and then it stops making water.\n\nDoes that make sense, Asha?",
+      "tools": []
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 2,
+      "step": "closing reply",
+      "message": "yes!! its printing now thank you so much",
+      "seconds": 3.6,
+      "replies": 1,
+      "reply": "That's wonderful, Asha! 🎉 You fixed it yourself.\n\nIf the paper light starts flashing again, it's the same two steps: gently pull out any stuck paper, then press the B&W copy button once.\n\nIs there anything else I can help with today?",
+      "tools": []
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 2,
+      "step": "closing reply",
+      "message": "thank you, thats all",
+      "seconds": 2.9,
+      "replies": 1,
+      "reply": "You're welcome, Asha! Remember: 4 quick beeps means it's time to tell Sam. If anything else comes up, scan the sticker again and I'll be here. Have a lovely day! 🟡",
+      "tools": []
+    },
+    {
+      "talk": "kent-grand-plus-b-purifier",
+      "round": 2,
+      "step": "case log",
+      "name": "Asha",
+      "cases": [
+        {
+          "problem": "Asking how often the water purifier filters should be changed.",
+          "steps": [],
+          "status": "resolved",
+          "resolution": "When the purifier plays 4 quick beeps on repeat, tell Sam so a Kent technician can change the filters."
+        }
+      ]
+    },
+    {
+      "talk": "epson-l3250-printer",
+      "round": 2,
+      "step": "case log",
+      "name": "Asha",
+      "cases": [
+        {
+          "problem": "The printer's paper light is flashing and nothing prints on the Epson EcoTank L3250 in the study.",
+          "steps": [
+            "Checked the back of the printer for a stuck sheet of paper and reported the result, but has not yet said whether a sheet was found.",
+            "Pulled a sheet of paper out from the back of the printer, but the paper light is still flashing.",
+            "Pressed the B&W copy button once and waited a few seconds; the printer started printing."
+          ],
+          "status": "resolved",
+          "resolution": "Pulling out the stuck sheet from the back of the printer, then pressing the B&W copy button once to clear the flashing paper light, got it printing again."
+        }
+      ]
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 2,
+      "step": "second answer",
+      "message": "haan darwaza theek se band nahi tha, dobara band kiya par abhi bhi dE hai",
+      "seconds": 65.8,
+      "replies": 2,
+      "reply": "⏳ One moment please, I am still looking into it.\n\nKoi baat nahi Asha ji, darwaza ab theek se band hai, yeh accha hua.\n\nAb machine ke upar \"Power\" likha hua button ek baar dabaiye, taaki machine band ho jaaye. Display ki saari lights bujh jaani chahiye.\n\nKya display poora band ho gaya?",
+      "tools": []
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 2,
+      "step": "closing reply",
+      "message": "ab chal gayi! shukriya",
+      "seconds": 5.8,
+      "replies": 1,
+      "reply": "Bahut badhiya, Asha ji! 🎉 Machine chal gayi, yeh sunke accha laga. Sam ko bhi pata chal jaayega ki ab yeh kaam kar rahi hai.\n\ndE aaj kai baar aa chuka hai, isliye Sam shayad ise ek baar check karwa lenge. Agar dE phir se aaye, toh sticker dobara scan kar lijiye.\n\nKya aur kuch hai jisme main madad kar sakta hoon?",
+      "tools": []
+    },
+    {
+      "talk": "lg-fhp1209-washer",
+      "round": 2,
+      "step": "case log",
+      "name": "Asha",
+      "cases": [
+        {
+          "problem": "Asha says the washing machine in the utility room is showing dE again and won't start. The manual (p.44) says dE is a door sensor fault and to call the LG…",
+          "steps": [
+            "Checked the door gap for clothes and pressed the door shut, reporting the result: the dE error is showing again and the machine won't start.",
+            "Checked the door for clothes caught in it and pressed the door shut until it clicked; the dE error came back and the machine still won't start.",
+            "Pressed the Power button once as asked; the machine now runs."
+          ],
+          "status": "resolved",
+          "resolution": "Pressing the Power button once to switch the machine off, then turning it back on, got it running again after the door was shut properly."
+        }
+      ]
+    }
+  ]
+}

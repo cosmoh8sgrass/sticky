@@ -100,7 +100,10 @@
     <div class="phone"><div class="screen">
       <div class="chat-head"><div class="avatar">S</div><div><b>Sticky</b><span>family helper · talks, reads the manual, calls <span class="owner-name">the owner</span></span></div></div>
       <div class="messages" id="family-messages"></div>
-      <form class="composer" id="family-form"><input type="text" placeholder="Message" autocomplete="off"><button title="Send">➤</button></form>
+      <form class="composer" id="family-form">
+        <label class="clip" title="Attach a photo, for example of the display">📎<input type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <input type="text" placeholder="Message" autocomplete="off"><button title="Send">➤</button>
+      </form>
     </div></div>
     <div class="tray-label">Stickers in the house. Click one to scan it with this phone:</div>
     <div class="tray" id="tray"></div>
@@ -324,36 +327,32 @@
     seg.appendChild(button);
   });
 
-  document.getElementById("family-form").addEventListener("submit", function (event) {
-    event.preventDefault();
-    var input = event.target.querySelector('input[type="text"]');
-    var text = input.value.trim();
-    if (!text) return;
-    input.value = "";
-    say(persona, text);
-  });
-
-  var ownerForm = document.getElementById("owner-form");
-  var fileInput = ownerForm.querySelector('input[type="file"]');
-  var clip = ownerForm.querySelector("label.clip");
-  fileInput.addEventListener("change", function () { clip.classList.toggle("has", fileInput.files.length > 0); });
-  ownerForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-    var input = ownerForm.querySelector('input[type="text"]');
-    var text = input.value.trim();
-    var file = fileInput.files[0];
-    if (!text && !file) return;
-    input.value = "";
-    if (!file) { say(OWNER, text); return; }
-    var reader = new FileReader();
-    reader.onload = function () {
-      var result = String(reader.result);
-      say(OWNER, text, { mime: file.type, base64: result.slice(result.indexOf(",") + 1) });
-      fileInput.value = "";
-      clip.classList.remove("has");
-    };
-    reader.readAsDataURL(file);
-  });
+  // `who` is a function, because the family phone changes hands.
+  function composer(form, who) {
+    var input = form.querySelector('input[type="text"]');
+    var fileInput = form.querySelector('input[type="file"]');
+    var clip = form.querySelector("label.clip");
+    fileInput.addEventListener("change", function () { clip.classList.toggle("has", fileInput.files.length > 0); });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var text = input.value.trim();
+      var file = fileInput.files[0];
+      if (!text && !file) return;
+      input.value = "";
+      if (!file) { say(who(), text); return; }
+      var sender = who();
+      var reader = new FileReader();
+      reader.onload = function () {
+        var result = String(reader.result);
+        say(sender, text, { mime: file.type, base64: result.slice(result.indexOf(",") + 1) });
+        fileInput.value = "";
+        clip.classList.remove("has");
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  composer(document.getElementById("family-form"), function () { return persona; });
+  composer(document.getElementById("owner-form"), function () { return OWNER; });
 
   refresh();
   setInterval(refresh, 700);

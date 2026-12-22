@@ -7,7 +7,7 @@
  * (eval/screen.mjs). The rules still decide when it cannot answer.
  */
 
-import { askSmallModel } from "./small-model.ts";
+import { askModel } from "./ask-model.ts";
 
 export type Screening = { alert: "scam" | "danger" | "none"; reason: string };
 export type Screen = (message: string) => Promise<Screening | undefined>;
@@ -66,5 +66,5 @@ export function readScreening(text: string): Screening | undefined {
 
 export function createScreen(api: any): Screen {
   return (message) =>
-    askSmallModel(api, { name: "safety-check", systemPrompt: SCREEN_PROMPT, input: screeningInput(message), outputSchema: SCREEN_SCHEMA, read: readScreening, triesMs: [8_000, 12_000] });
+    askModel(api, { name: "safety-check", size: "small", systemPrompt: SCREEN_PROMPT, input: screeningInput(message), outputSchema: SCREEN_SCHEMA, read: readScreening, triesMs: [8_000, 12_000] });
 }

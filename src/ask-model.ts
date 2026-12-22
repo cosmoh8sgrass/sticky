@@ -1,12 +1,21 @@
 /**
- * One question to OpenClaw's small "utility" model: no tools, no chat history, a JSON answer.
+ * One question to a model outside any chat: no tools, no history.
  *
- * About one call in a hundred was seen to hang for a minute, while a normal one takes three
- * seconds. So each try gets its own short limit, and a second try follows a hung first one.
+ * On the test machine about one model call in twenty got no answer for a minute, while a normal
+ * one takes three seconds. So each try gets its own short limit, and another follows a hung one.
  */
-export type SmallModelJob<T> = { name: string; systemPrompt: string; input: string; outputSchema?: object; read: (text: string) => T | undefined; triesMs: number[] };
+export type ModelJob<T> = {
+  name: string;
+  /** "small" is OpenClaw's utility model, "main" the model the agents use. */
+  size: "small" | "main";
+  systemPrompt: string;
+  input: string;
+  outputSchema?: object;
+  read: (text: string) => T | undefined;
+  triesMs: number[];
+};
 
-export async function askSmallModel<T>(api: any, job: SmallModelJob<T>): Promise<T | undefined> {
+export async function askModel<T>(api: any, job: ModelJob<T>): Promise<T | undefined> {
   const llm = api.runtime?.llm;
   if (typeof llm?.complete !== "function") return undefined;
   for (const timeoutMs of job.triesMs) {
@@ -17,7 +26,7 @@ export async function askSmallModel<T>(api: any, job: SmallModelJob<T>): Promise
         messages: [{ role: "user", content: job.input }],
         systemPrompt: job.systemPrompt,
         outputSchema: job.outputSchema,
-        useUtilityModel: true,
+        useUtilityModel: job.size === "small",
         purpose: `sticky.${job.name}`,
         maxTokens: 400,
         execution: { mode: "isolated-agent-runtime", timeoutMs },

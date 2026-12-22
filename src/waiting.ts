@@ -1,9 +1,12 @@
 /**
  * What people see and hear when the model is slow or cannot be reached.
  *
+ * Whoever waits long hears that Sticky is still busy, and a stand-in is asked for the answer (see
+ * stand-in.ts). If that fails too, they get a plain apology and the owner is told.
+ *
  * With the network cut, someone who wrote "there is a burning smell from the plug" got three
  * minutes of silence and then a technical error, and the owner heard nothing for over three
- * minutes. Nothing in this file needs a model.
+ * minutes. Everything they hear from this file is fixed text, so it works without any model.
  */
 import type { Background } from "./background.ts";
 import type { InboundSignal } from "./guard.ts";
@@ -19,29 +22,52 @@ const SAFETY_LINE: Record<Urgent, (owner: string) => string> = {
   scam: (owner) => `If someone is asking you to pay, to share a code or to install an app: stop, and hang up. Do not send or install anything until you have talked to ${owner}.`,
 };
 
-type Wait = { binding: Binding; said: string; urgent?: Urgent; toldToKeepSafe: boolean; gaveUp: boolean; timers: ReturnType<typeof setTimeout>[] };
+const SEPARATOR = " / ";
+
+type Wait = { binding: Binding; said: string; urgent?: Urgent; canStandIn: boolean; toldToKeepSafe: boolean; gaveUp: boolean; standIn?: Promise<boolean>; timers: ReturnType<typeof setTimeout>[] };
 
 export type Waiting = {
-  /** Someone wrote and now expects an answer. */
-  arrived(binding: Binding, said: string, urgent?: Urgent): void;
+  /** Someone wrote and now expects an answer. `canStandIn` is false when the words alone are not the whole message. */
+  arrived(binding: Binding, said: string, options?: { urgent?: Urgent; canStandIn?: boolean }): void;
   /** The safety check found something in the message they are waiting on. */
   flagged(sessionKey: string, urgent: Urgent): void;
-  /** An answer is on its way to them. */
-  answered(sessionKey: string): void;
-  /** The turn failed. Returns what to send instead of the error, or undefined when nobody needs to hear anything. */
-  failed(sessionKey: string): Promise<string | undefined>;
+  /** The helper has an answer. False when a stand-in was faster, and this one must not be sent as well. */
+  answered(sessionKey: string): boolean;
+  /** The helper's turn failed. Whoever is waiting still gets an answer or an apology, never the error. */
+  failed(sessionKey: string): void;
+  /** The helper's next turn starts. Returns what a stand-in told the person in the last one. */
+  nextTurn(sessionKey: string): string | undefined;
 };
 
-export function createWaiting(deps: { store: Store; notifier: Notifier; background: Background; ownerName: () => string; slowMs?: number; giveUpMs?: number }): Waiting {
+type Deps = {
+  store: Store;
+  notifier: Notifier;
+  background: Background;
+  ownerName: () => string;
+  /** Asks for an answer outside the helper's turn. */
+  standIn?: (binding: Binding, said: string) => Promise<string | undefined>;
+  /** A stand-in's answer went out. */
+  stoodIn?: (sessionKey: string, reply: string) => void;
+  slowMs?: number;
+  giveUpMs?: number;
+};
+
+export function createWaiting(deps: Deps): Waiting {
   const { store, notifier, background, ownerName, slowMs = 12_000, giveUpMs = 75_000 } = deps;
   const waits = new Map<string, Wait>();
+  const instead = new Map<string, string>();
 
+  const stopClock = (wait: Wait | undefined): void => wait?.timers.forEach((timer) => clearTimeout(timer));
   const end = (sessionKey: string): void => {
-    for (const timer of waits.get(sessionKey)?.timers ?? []) clearTimeout(timer);
+    stopClock(waits.get(sessionKey));
     waits.delete(sessionKey);
   };
+  const stillWaiting = (wait: Wait): boolean => waits.get(wait.binding.sessionKey) === wait && !wait.gaveUp;
 
-  const apology = async (wait: Wait): Promise<string> => {
+  const giveUp = async (wait: Wait): Promise<void> => {
+    if (!stillWaiting(wait)) return;
+    wait.gaveUp = true;
+    stopClock(wait);
     const person = store.read().people[wait.binding.personKey]?.name ?? "Someone at home";
     const device = store.getDevice(wait.binding.deviceId)?.nickname ?? wait.binding.deviceId;
     const told = await notifier.tellOwner(
@@ -50,45 +76,76 @@ export function createWaiting(deps: { store: Store; notifier: Notifier; backgrou
     );
     const owner = ownerName();
     const sorry = `I'm sorry, I can't answer right now. ${told ? `I have told ${owner}, who will get in touch with you.` : `Please call ${owner}.`}`;
-    return wait.urgent && !wait.toldToKeepSafe ? `${sorry}\n\n${SAFETY_LINE[wait.urgent](owner)}` : sorry;
+    await notifier.send(wait.binding, wait.urgent && !wait.toldToKeepSafe ? `${sorry}\n\n${SAFETY_LINE[wait.urgent](owner)}` : sorry);
+  };
+
+  /** Whoever answers first, the stand-in or the helper, is the one the person hears. False when the stand-in has no answer either. */
+  const overtake = (wait: Wait): Promise<boolean> =>
+    (wait.standIn ??= (async () => {
+      const { sessionKey } = wait.binding;
+      const asked = wait.said;
+      const reply = wait.canStandIn ? await deps.standIn?.(wait.binding, asked) : undefined;
+      if (!reply) return false;
+      if (!stillWaiting(wait)) return true;
+      end(sessionKey);
+      instead.set(sessionKey, reply);
+      await notifier.send(wait.binding, reply);
+      deps.stoodIn?.(sessionKey, reply);
+      // What they wrote in the meantime is still unanswered.
+      if (wait.said !== asked) arrived(wait.binding, wait.said.slice(asked.length + SEPARATOR.length));
+      return true;
+    })());
+
+  const arrived: Waiting["arrived"] = (binding, said, { urgent, canStandIn = false } = {}) => {
+    const { sessionKey } = binding;
+    const current = waits.get(sessionKey);
+    if (current && !current.gaveUp) {
+      // They are still waiting on an earlier message, so the clock keeps running from that one.
+      current.said = `${current.said}${SEPARATOR}${said}`;
+      current.urgent ??= urgent;
+      current.canStandIn &&= canStandIn;
+      return;
+    }
+    end(sessionKey);
+    const wait: Wait = { binding, said, urgent, canStandIn, toldToKeepSafe: false, gaveUp: false, timers: [] };
+    const slow = async (): Promise<void> => {
+      wait.toldToKeepSafe = Boolean(wait.urgent);
+      // Asked for before the note goes out, so sending the note costs no time.
+      const answer = overtake(wait);
+      await notifier.send(binding, wait.urgent ? `⏳ I am still looking into it. Until then: ${SAFETY_LINE[wait.urgent](ownerName())}` : "⏳ One moment please, I am still looking into it.");
+      await answer;
+    };
+    wait.timers = [background.later(slowMs, slow), background.later(giveUpMs, () => giveUp(wait))];
+    for (const timer of wait.timers) timer.unref?.();
+    waits.set(sessionKey, wait);
   };
 
   return {
-    arrived(binding, said, urgent) {
-      const { sessionKey } = binding;
-      const current = waits.get(sessionKey);
-      if (current && !current.gaveUp) {
-        // They are still waiting on an earlier message, so the clock keeps running from that one.
-        current.said = `${current.said} / ${said}`;
-        current.urgent ??= urgent;
-        return;
-      }
-      end(sessionKey);
-      const wait: Wait = { binding, said, urgent, toldToKeepSafe: false, gaveUp: false, timers: [] };
-      const slow = background.later(slowMs, () => {
-        wait.toldToKeepSafe = Boolean(wait.urgent);
-        return notifier.send(binding, wait.urgent ? `⏳ I am still looking into it. Until then: ${SAFETY_LINE[wait.urgent](ownerName())}` : "⏳ One moment please, I am still looking into it.");
-      });
-      const giveUp = background.later(giveUpMs, async () => {
-        wait.gaveUp = true;
-        await notifier.send(binding, await apology(wait));
-      });
-      wait.timers = [slow, giveUp];
-      for (const timer of wait.timers) timer.unref?.();
-      waits.set(sessionKey, wait);
-    },
+    arrived,
 
     flagged(sessionKey, urgent) {
       const wait = waits.get(sessionKey);
       if (wait) wait.urgent = urgent;
     },
 
-    answered: end,
-
-    async failed(sessionKey) {
-      const wait = waits.get(sessionKey);
+    answered(sessionKey) {
+      if (instead.has(sessionKey)) return false;
       end(sessionKey);
-      return wait && !wait.gaveUp ? apology(wait) : undefined;
+      return true;
+    },
+
+    failed(sessionKey) {
+      const wait = waits.get(sessionKey);
+      if (!wait || instead.has(sessionKey)) return;
+      background.run(async () => {
+        if (!(await overtake(wait))) await giveUp(wait);
+      });
+    },
+
+    nextTurn(sessionKey) {
+      const said = instead.get(sessionKey);
+      instead.delete(sessionKey);
+      return said;
     },
   };
 }

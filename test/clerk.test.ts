@@ -38,15 +38,32 @@ test("a scam is not closed because the person says all is well", () => {
   assert.equal(closed, undefined);
   assert.equal(store.read().cases[0].status, "escalated");
   // Another problem in the same chat is its own case and closes normally.
-  applyClerk(store, binding, { problem: "Nothing prints.", resolved: false });
+  applyClerk(store, binding, { otherProblem: "Nothing prints.", resolved: false });
   assert.equal(applyClerk(store, binding, { resolved: true, resolution: "Turned it on." }).closed?.problem, "Nothing prints.");
 });
 
 test("a second, different problem opens its own case instead of overwriting the first", () => {
   const { store, binding } = chat();
   applyClerk(store, binding, { problem: "Nothing prints.", resolved: false });
-  applyClerk(store, binding, { problem: "Wants to scan to a phone.", resolved: false });
+  applyClerk(store, binding, { otherProblem: "Wants to scan to a phone.", resolved: false });
   assert.deepEqual(store.read().cases.map((c) => c.problem), ["Nothing prints.", "Wants to scan to a phone."]);
+});
+
+test("saying that it works now closes the open case, even when the note describes the problem again", () => {
+  const { store, binding } = chat();
+  applyClerk(store, binding, { problem: "The paper light keeps flashing and nothing prints.", resolved: false });
+  applyClerk(store, binding, { problem: "Paper light flashing after a jam.", resolved: true, resolution: "Press the copy button once." });
+  assert.deepEqual(store.read().cases.map((c) => [c.problem, c.status]), [["The paper light keeps flashing and nothing prints.", "resolved"]]);
+});
+
+test("the same problem in other words does not open a second case", () => {
+  const { store, binding } = chat();
+  applyClerk(store, binding, { problem: "The paper light on the printer keeps flashing and nothing prints.", resolved: false });
+  applyClerk(store, binding, { problem: "Printer paper light is flashing after a stuck sheet was removed.", step: "Pulled out a sheet; the light still flashes", resolved: false });
+  const [only, ...rest] = store.read().cases;
+  assert.equal(rest.length, 0);
+  assert.equal(only.steps.length, 1);
+  assert.match(only.problem, /nothing prints/);
 });
 
 test("small talk opens no case, and a known name is not replaced", () => {
@@ -74,6 +91,6 @@ test("an answer that is not the expected object changes nothing", () => {
   assert.equal(readClerk("Sure, logged!"), undefined);
   assert.equal(readClerk('{"note":"hi"}'), undefined);
   assert.deepEqual(readClerk('```json\n{"name":"null","problem":"  Leaks  water ","step":null,"resolved":"yes"}\n```'), {
-    name: undefined, problem: "Leaks water", step: undefined, resolved: false, resolution: undefined, upkeepDone: undefined,
+    name: undefined, problem: "Leaks water", otherProblem: undefined, step: undefined, resolved: false, resolution: undefined, upkeepDone: undefined,
   });
 });

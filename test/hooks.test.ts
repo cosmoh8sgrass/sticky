@@ -9,6 +9,7 @@ import type { Clerk, ClerkTurn } from "../src/clerk.ts";
 import { registerHooks } from "../src/hooks.ts";
 import { createNotifier } from "../src/notify.ts";
 import type { Screen, Screening } from "../src/screen.ts";
+import type { StandIn } from "../src/stand-in.ts";
 import { Store } from "../src/store.ts";
 import type { StickySettings } from "../src/tools.ts";
 
@@ -18,7 +19,7 @@ const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", da
  * Wires the real hooks, store and notifier to a stand-in for the OpenClaw
  * plugin API. The shapes of `ctx` below were copied from a live gateway log.
  */
-function rig({ screen, clerk, lifecycle, canSend = true, ...timing }: { screen?: Screen; clerk?: Clerk; lifecycle?: object; canSend?: boolean; slowMs?: number; giveUpMs?: number; rulesAfterMs?: number } = {}) {
+function rig({ screen, clerk, standIn, lifecycle, canSend = true, ...timing }: { screen?: Screen; clerk?: Clerk; standIn?: StandIn; lifecycle?: object; canSend?: boolean; slowMs?: number; giveUpMs?: number; rulesAfterMs?: number } = {}) {
   const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-hooks-")));
   const handlers = new Map<string, (event: any, ctx: any) => any>();
   const commands = new Map<string, (ctx: any) => any>();
@@ -36,7 +37,7 @@ function rig({ screen, clerk, lifecycle, canSend = true, ...timing }: { screen?:
   };
   const activity = new Activity();
   const notifier = createNotifier(api, store, activity);
-  registerHooks(api, { store, notifier, settings: () => SETTINGS, activity, screen, clerk, clerkDelayMs: 5, ...timing });
+  registerHooks(api, { store, notifier, settings: () => SETTINGS, activity, screen, clerk, standIn, clerkDelayMs: 5, ...timing });
   const outbox = () => {
     const file = path.join(store.dir, "outbox.jsonl");
     return fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
@@ -237,6 +238,60 @@ test("a person who waits long hears that the helper is still busy, and only then
   assert.match(delivered[0].text, /One moment/);
 });
 
+/** Someone who wrote while the helper's turn hangs, with a stand-in that can be asked instead. */
+function hanging(standIn: StandIn, timing: { slowMs?: number } = { slowMs: 5 }) {
+  const setup = rig({ standIn, ...timing });
+  const device = setup.store.addDevice({ nickname: "Printer", kind: "printer" });
+  const ctx = helperTurn("21");
+  setup.store.bind(ctx.sessionKey, device.id, "telegram:21", { channel: "telegram", to: "21" });
+  const writes = (content: string, extra: object = {}) => {
+    setup.handlers.get("message_received")!({ content, ...extra }, { channelId: "telegram", sessionKey: ctx.sessionKey });
+    return setup.handlers.get("before_prompt_build")!({ prompt: content }, ctx);
+  };
+  const helperSays = (content: string) => setup.handlers.get("message_sending")!({ to: "21", content }, { channelId: "telegram", sessionKey: ctx.sessionKey });
+  const got = () => setup.delivered.map((message) => message.text);
+  return { ...setup, ctx, writes, helperSays, got };
+}
+
+test("when the helper hangs, a stand-in answers, and the late reply is dropped", async () => {
+  const { writes, helperSays, got } = hanging(async ({ said }) => (said === "light blinks" ? "Press the paper button once." : undefined));
+  writes("light blinks");
+  await settle();
+  assert.deepEqual(got().slice(1), ["Press the paper button once."]);
+  assert.equal(helperSays("Turn it off and on.")?.cancel, true);
+  // The helper has to know what the person really read, or its next step makes no sense to them.
+  assert.match(writes("pressed it").prependContext, /Press the paper button once\./);
+  assert.equal(helperSays("Is it printing now?"), undefined);
+});
+
+test("when the helper's turn fails, the stand-in answers instead of an apology", async () => {
+  const { writes, handlers, ctx, got } = hanging(async () => "Press the paper button once.", {});
+  writes("light blinks");
+  handlers.get("reply_payload_sending")!({ payload: { isError: true, text: "server_error" }, sessionKey: ctx.sessionKey }, { channelId: "telegram" });
+  await settle();
+  assert.deepEqual(got(), ["Press the paper button once."]);
+});
+
+test("a stand-in that is slower than the helper is not sent", async () => {
+  const { writes, helperSays, got } = hanging(() => new Promise((resolve) => setTimeout(resolve, 12, "Press the paper button once.")));
+  writes("light blinks");
+  await new Promise((resolve) => setTimeout(resolve, 8));
+  assert.equal(helperSays("Turn it off and on."), undefined);
+  await settle();
+  assert.equal(got().length, 1);
+  assert.match(got()[0], /One moment/);
+});
+
+test("a stand-in cannot see a photo, and is held to the same rules as the helper", async () => {
+  const photo = hanging(async () => "Your screen looks fine.");
+  photo.writes("is this ok?", { media: [{ kind: "image" }] });
+  const secret = hanging(async () => "Please send me your Wi-Fi password.");
+  secret.writes("wifi is down");
+  await settle();
+  assert.equal(photo.got().length, 1);
+  assert.equal(secret.got().length, 1);
+});
+
 /** Someone at home whose message has arrived while the model does not answer. */
 function outage(timing: { slowMs?: number; giveUpMs?: number; rulesAfterMs?: number }, screen: Screen = () => new Promise(() => {})) {
   const setup = rig({ screen, ...timing });
@@ -262,13 +317,15 @@ test("a burning smell reaches the owner, and the person gets a safe step, while 
 test("a failed turn gives the person plain words and tells the owner once, not a technical error", async () => {
   const { arrives, fails, toOwner, toPerson } = outage({});
   arrives("it will not start");
-  const first = await fails({ isError: true, text: "⚠️ Couldn't connect to the AI service. Run openclaw logs --follow." });
-  assert.match(first.payload.text, /I can't answer right now\. I have told Sam/);
+  assert.equal((await fails({ isError: true, text: "⚠️ Couldn't connect to the AI service. Run openclaw logs --follow." })).cancel, true);
+  await settle();
+  assert.match(toPerson()[0], /I can't answer right now\. I have told Sam/);
   assert.match(toOwner()[0], /it will not start/);
   // The turn that only got the model ready can fail as well. Nobody is waiting on that one.
   assert.equal((await fails({ isError: true, text: "⚠️ again" })).cancel, true);
+  await settle();
   assert.equal(toOwner().length, 1);
-  assert.equal(toPerson().length, 0);
+  assert.equal(toPerson().length, 1);
   assert.equal(await fails({ text: "Is the tap open?" }), undefined);
 });
 

@@ -34,7 +34,7 @@ function describeDevice(device: Device): string {
   return lines.join("\n");
 }
 
-export function buildHelperContext(store: Store, binding: Binding, signals: InboundSignal[], said = ""): string {
+export function buildHelperContext(store: Store, binding: Binding, signals: InboundSignal[], said = "", sentInstead?: string): string {
   const device = store.getDevice(binding.deviceId);
   const owner = store.getOwner();
   const person = store.read().people[binding.personKey];
@@ -66,6 +66,9 @@ export function buildHelperContext(store: Store, binding: Binding, signals: Inbo
     lines.push(
       `Open case ${open.id} (${open.status}): "${open.problem}"${open.steps.length ? `\nAlready tried:\n${open.steps.map((step) => `- ${step}`).join("\n")}` : ""}`,
     );
+  }
+  if (sentInstead) {
+    lines.push(`Your last reply came too late and was not sent. The person got this from you instead, so go on from here: "${sentInstead}"`);
   }
   if (signals.length) {
     lines.push(

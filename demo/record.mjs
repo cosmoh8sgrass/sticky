@@ -265,6 +265,12 @@ async function typeInto(form, text) {
   await page.keyboard.press("Enter");
 }
 
+async function sendPhoto(form, file, text) {
+  await page.setInputFiles(`${form} input[type="file"]`, path.join(HERE, file));
+  await hold(500);
+  await typeInto(form, text);
+}
+
 const countOf = async (id) => chatOf(await simState(), id).messages.length;
 
 /** Waits for the bot to answer in a chat. The wait for its first new message is shown in about `into` seconds. */
@@ -346,10 +352,8 @@ const SCENES = {
     await focus("owner+feed");
     await caption("1 · Adopt", "Sam is the family's IT person. Mum has a new router.", "One photo of the label goes to Sam's OpenClaw agent. That is the whole setup for a device.");
     await hold(2600);
-    await page.setInputFiles('#owner-form input[type="file"]', path.join(HERE, "router-label.jpg"));
-    await hold(500);
     const before = (await simState()).devices.length;
-    await typeInto("#owner-form", "Mum's new Wi-Fi router. It's in the hall.");
+    await sendPhoto("#owner-form", "router-label.jpg", "Mum's new Wi-Fi router. It's in the hall.");
     await hold(1500);
     await caption("1 · Adopt", "The agent reads the label, finds the maker's manual, indexes it and builds a device profile.", "Error lights, their fixes with page numbers, upkeep jobs. No Wi-Fi password or serial is stored.");
     await squeeze(8, async () => {
@@ -377,7 +381,7 @@ const SCENES = {
     let said = await waitReply(MUM.id, count);
     await hold(readTime(said));
 
-    await caption("2 · Scan", "The helper already knows this router and its manual. It gives one step at a time.", "It can do four things only: search the manual, keep the case log, remember a name, call Sam.");
+    await caption("2 · Scan", "The helper already knows this router and its manual. It gives one step at a time.", "It can do two things only: search this device's manual, and call Sam.");
     count = await countOf(MUM.id);
     await typeInto("#family-form", "It's Meena. The internet is not working and there is an orange light on the box.");
     said = await waitReply(MUM.id, count);
@@ -386,26 +390,26 @@ const SCENES = {
     count = await countOf(MUM.id);
     await typeInto("#family-form", "I did that. The light is green now and my phone works again!");
     said = await waitReply(MUM.id, count);
-    await caption("2 · Scan", "Fixed without calling anyone. The case is logged with what worked.", "Next time this router misbehaves, the helper starts from what fixed it before.");
+    await caption("2 · Scan", "Fixed without calling anyone. The case log writes itself after the reply.", "Next time this router misbehaves, the helper starts from what fixed it before.");
     await hold(readTime(said));
   },
 
   async scam() {
     await focus("family+owner");
-    await caption("3 · Safety", "Then the phone rings.", "Fixed rules outside the model watch every message for scam and danger signs.");
+    await caption("3 · Safety", "Then a warning fills Mum's laptop. She sends the helper a photo.", "Next to the helper, a second small model reads every message for scam and danger signs.");
     await hold(1800);
     const mumCount = await countOf(MUM.id);
     const ownerCount = await countOf(OWNER.id);
-    await typeInto("#family-form", "A man from Microsoft is on the phone. He says the router has a virus and I must install AnyDesk and read him a code.");
+    await sendPhoto("#family-form", "laptop-popup.jpg", "This came up on my laptop. Should I call them?");
     await waitFor(async () => chatOf(await simState(), OWNER.id).messages.length > ownerCount, { what: "the owner alert" });
-    await caption("3 · Safety", "Sam is alerted within seconds, before the model has even answered.", "Mum is told the one safe thing to do. The helper never asks for codes and never suggests remote-control apps.");
+    await caption("3 · Safety", "Sam is alerted within seconds.", "Mum is told the one safe thing to do. The helper never asks for codes and never suggests remote-control apps.");
     const said = await waitReply(MUM.id, mumCount);
     await waitReply(OWNER.id, ownerCount, { into: 0, quietMs: 3500 });
     await hold(readTime(said) + 1500);
 
     await caption("3 · Safety", "Sam answers from the owner chat. Sticky passes it on in Mum's chat.", "Two agents: the owner's has full tools, the family's is locked down. They talk through the plugin, not through each other's sessions.");
     const beforeRelay = await countOf(MUM.id);
-    await typeInto("#owner-form", "Tell her I'll call in 10 minutes. She must not pick up that number again.");
+    await typeInto("#owner-form", "Tell her I'll call in 10 minutes. She must not ring that number.");
     const relayed = await waitReply(MUM.id, beforeRelay, { into: 3.5, timeoutMs: 240_000 });
     await hold(readTime(relayed) + 800);
   },
@@ -424,7 +428,7 @@ const SCENES = {
   async dad() {
     await focus("family+feed");
     const washer = deviceOfKind(await simState(), "washer");
-    await caption("5 · Their words", "Dad scans the washing machine and writes the way he talks.", "Same locked-down helper, a different device and manual, his language.");
+    await caption("5 · Their words", "Dad scans the washing machine, sends a photo and writes the way he talks.", "The helper reads the display, looks the code up in this machine's manual and answers in his language.");
     await persona("Dad");
     await hold(1200);
     let count = await countOf(DAD.id);
@@ -432,7 +436,7 @@ const SCENES = {
     let said = await waitReply(DAD.id, count);
     await hold(Math.min(readTime(said), 3600));
     count = await countOf(DAD.id);
-    await typeInto("#family-form", "Ravi here. Machine pe dE aa raha hai aur door lock nahi ho raha.");
+    await sendPhoto("#family-form", "washer-display.jpg", "Ravi here. Machine beech mein ruk gayi, yeh kya aa raha hai?");
     said = await waitReply(DAD.id, count);
     await hold(readTime(said) + 800);
   },

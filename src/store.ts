@@ -241,7 +241,7 @@ export class Store {
   }
 
   /** Changes the chat's open case, or opens one. `startNew` opens another even if one is open. */
-  upsertCase(binding: Binding, mutate: (c: Case, isNew: boolean) => void, startNew = false): Case {
+  upsertCase(binding: Binding, mutate: (c: Case) => void, startNew = false): Case {
     return this.update((db) => {
       let found: Case | undefined;
       for (let i = db.cases.length - 1; i >= 0 && !startNew; i--) {
@@ -251,7 +251,6 @@ export class Store {
           break;
         }
       }
-      const isNew = !found;
       if (!found) {
         found = {
           id: `case-${db.cases.length + 1}`,
@@ -266,7 +265,7 @@ export class Store {
         };
         db.cases.push(found);
       }
-      mutate(found, isNew);
+      mutate(found);
       found.updatedAt = nowIso();
       return found;
     });

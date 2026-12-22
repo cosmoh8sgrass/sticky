@@ -5,12 +5,13 @@ import { buildHelperContext, readyPrompt, scanGreeting, scanPrompt } from "./con
 import { inspectInbound, inspectOutbound, safeReplacement, stripSelfNotes, type InboundSignal } from "./guard.ts";
 import type { Notifier } from "./notify.ts";
 import type { Screen } from "./screen.ts";
+import type { Exchange, StandIn } from "./stand-in.ts";
 import type { Store } from "./store.ts";
 import { HELPER_TOOLS, dueWork, weekStats, type StickySettings } from "./tools.ts";
 import type { Binding, Device, Route } from "./types.ts";
 import { createWaiting, type Urgent } from "./waiting.ts";
 
-type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; screen?: Screen; clerk?: Clerk; clerkDelayMs?: number; slowMs?: number; giveUpMs?: number; rulesAfterMs?: number };
+type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; screen?: Screen; clerk?: Clerk; standIn?: StandIn; clerkDelayMs?: number; slowMs?: number; giveUpMs?: number; rulesAfterMs?: number };
 
 const TURN_AWAY =
   "Hello! I am Sticky, a helper for one family's devices. To start, scan the Sticky sticker on the device you need help with.";
@@ -49,9 +50,9 @@ function stripAddress(value: string | undefined): string | undefined {
 }
 
 export function registerHooks(api: any, deps: Deps): void {
-  const { store, notifier, settings, activity, screen, clerk, clerkDelayMs = 1500, slowMs, giveUpMs, rulesAfterMs = 7000 } = deps;
+  const { store, notifier, settings, activity, screen, clerk, standIn, clerkDelayMs = 1500, slowMs, giveUpMs, rulesAfterMs = 7000 } = deps;
   const background = createBackground(api);
-  const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, slowMs, giveUpMs });
+  const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, standIn: standIn && ((binding, said) => answerInstead(binding, said)), stoodIn: (sessionKey, reply) => stoodIn(sessionKey, reply), slowMs, giveUpMs });
   const freshScans = new Set<string>();
   const lastAlert = new Map<string, number>();
 
@@ -103,7 +104,7 @@ export function registerHooks(api: any, deps: Deps): void {
 
   // The case log is written once the reply is on its way, so nobody waits for it.
   const exchanges = new Map<string, { said: string; replies: string[]; timer?: ReturnType<typeof setTimeout> }>();
-  const lastReply = new Map<string, string>();
+  const talks = new Map<string, Exchange[]>();
   const filing = new Map<string, Promise<void>>();
   const noteReply = (sessionKey: string | undefined, reply: string): void => {
     const exchange = sessionKey ? exchanges.get(sessionKey) : undefined;
@@ -120,8 +121,9 @@ export function registerHooks(api: any, deps: Deps): void {
     const binding = store.getBinding(sessionKey);
     if (!clerk || !binding || !exchange?.replies.length) return;
     const reply = exchange.replies.join("\n\n");
-    const before = lastReply.get(sessionKey);
-    lastReply.set(sessionKey, reply);
+    const talk = talks.get(sessionKey) ?? [];
+    const before = talk.at(-1)?.reply;
+    talks.set(sessionKey, [...talk.slice(-5), { said: exchange.said, reply }]);
     // One chat's notes are filed in order: a slow note about the first message must not land after "it works now".
     const filed = (filing.get(sessionKey) ?? Promise.resolve()).then(() => file(binding, { before, said: exchange.said, reply }));
     filing.set(sessionKey, filed.catch(() => {}));
@@ -141,14 +143,26 @@ export function registerHooks(api: any, deps: Deps): void {
     }
   };
 
+  const answerInstead = async (binding: Binding, said: string): Promise<string | undefined> => {
+    const { sessionKey } = binding;
+    const context = buildHelperContext(store, binding, inspectInbound(said), said);
+    const reply = stripSelfNotes((await standIn!({ owner: settings().ownerName, context, talk: talks.get(sessionKey) ?? [], said })) ?? "");
+    return reply && inspectOutbound(reply).ok ? reply : undefined;
+  };
+  const stoodIn = (sessionKey: string, reply: string): void => {
+    activity.add({ kind: "nudge", agent: settings().helperAgentId, session: sessionKey, title: "the model was slow, so a second try answered" });
+    noteReply(sessionKey, reply);
+  };
+
   /**
    * Runs once per message, as soon as it lands. A turn can sit in a queue behind another one,
    * and someone who smells burning should not wait for that.
    */
   const noticed = new Map<string, string[]>();
-  const notice = (binding: Binding, said: string): void => {
+  const notice = (binding: Binding, said: string, hasMedia = false): void => {
     const signals = inspectInbound(said);
-    waiting.arrived(binding, said, signals.find((signal) => signal.kind !== "secret_shared")?.kind as Urgent | undefined);
+    // A stand-in reads words only. Answering as if there were no photo would be worse than waiting.
+    waiting.arrived(binding, said, { urgent: signals.find((signal) => signal.kind !== "secret_shared")?.kind as Urgent | undefined, canStandIn: Boolean(said.trim()) && !hasMedia });
     if (said.trim()) background.run(() => headsUp(binding.sessionKey, binding, said, signals));
   };
   // A scan ("/start PRN-…", or only the code) is not something they said.
@@ -161,7 +175,7 @@ export function registerHooks(api: any, deps: Deps): void {
     const said = String(event.content ?? "").trim();
     if (!binding || isScan(said)) return;
     noticed.set(sessionKey!, [...(noticed.get(sessionKey!) ?? []).slice(-4), said]);
-    notice(binding, said);
+    notice(binding, said, Boolean(event.media?.length || event.mediaStagingPending || event.originalMedia?.length));
   });
 
   const learnOwner = (ctx: any): void => {
@@ -294,9 +308,10 @@ export function registerHooks(api: any, deps: Deps): void {
       exchanges.set(ctx.sessionKey, { said, replies: [] });
     }
 
+    const sentInstead = waiting.nextTurn(ctx.sessionKey);
     const scanned = freshScans.delete(ctx.sessionKey);
     const device = store.getDevice(binding.deviceId);
-    const context = buildHelperContext(store, binding, signals, fromPerson && !isScan(said) ? said : "");
+    const context = buildHelperContext(store, binding, signals, fromPerson && !isScan(said) ? said : "", sentInstead);
     return { prependContext: scanned && device ? `${context}\n${scanPrompt(device, false)}` : context };
   });
 
@@ -318,15 +333,15 @@ export function registerHooks(api: any, deps: Deps): void {
   });
 
   // OpenClaw's own error text and status lines are written for the person who runs it.
-  api.on("reply_payload_sending", async (event: any, ctx: any) => {
+  api.on("reply_payload_sending", (event: any, ctx: any) => {
     const sessionKey: string | undefined = event.sessionKey ?? ctx.sessionKey;
     if (agentFromSessionKey(sessionKey) !== settings().helperAgentId) return;
     const payload = event.payload ?? {};
     if (payload.isCompactionNotice || payload.isFallbackNotice || payload.isStatusNotice) return { cancel: true, reason: "sticky_internal_notice" };
     if (!payload.isError && !payload.failure) return;
     store.audit({ kind: "reply_replaced", sessionKey, detail: `the turn failed: ${String(payload.text ?? "").slice(0, 160)}` });
-    const text = await waiting.failed(sessionKey!);
-    return text ? { payload: { ...payload, text } } : { cancel: true, reason: "sticky_nobody_waiting" };
+    waiting.failed(sessionKey!);
+    return { cancel: true, reason: "sticky_error_not_for_family" };
   });
 
   api.on("message_sending", (event: any, ctx: any) => {
@@ -338,7 +353,7 @@ export function registerHooks(api: any, deps: Deps): void {
     if (agentFromSessionKey(sessionKey) !== current.helperAgentId) return;
     const original = String(event.content ?? "");
     if (/^\W*NO_REPLY\W*$/i.test(original)) return { cancel: true, cancelReason: "sticky_silent" };
-    if (sessionKey) waiting.answered(sessionKey);
+    if (sessionKey && !waiting.answered(sessionKey)) return { cancel: true, cancelReason: "sticky_stand_in_was_faster" };
     const content = stripSelfNotes(original);
     const verdict = inspectOutbound(content);
     noteReply(sessionKey, verdict.ok ? content : safeReplacement(current.ownerName));
