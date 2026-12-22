@@ -162,7 +162,7 @@ export function registerHooks(api: any, deps: Deps): void {
   const notice = (binding: Binding, said: string, hasMedia = false): void => {
     const signals = inspectInbound(said);
     // A stand-in reads words only. Answering as if there were no photo would be worse than waiting.
-    waiting.arrived(binding, said, { urgent: signals.find((signal) => signal.kind !== "secret_shared")?.kind as Urgent | undefined, canStandIn: Boolean(said.trim()) && !hasMedia });
+    waiting.arrived(binding, said || "(a photo or a voice note)", { urgent: signals.find((signal) => signal.kind !== "secret_shared")?.kind as Urgent | undefined, canStandIn: Boolean(said.trim()) && !hasMedia });
     if (said.trim()) background.run(() => headsUp(binding.sessionKey, binding, said, signals));
   };
   // A scan ("/start PRN-…", or only the code) is not something they said.
@@ -215,7 +215,7 @@ export function registerHooks(api: any, deps: Deps): void {
         const greeting = scanGreeting(device, store.read().people[store.getBinding(ctx.sessionKey)!.personKey]);
         if (await notifier.send(route, greeting)) return { continueAgent: { prompt: readyPrompt(device, greeting) } };
       }
-      waiting.arrived(store.getBinding(ctx.sessionKey)!, "(scanned the sticker)");
+      waiting.arrived(store.getBinding(ctx.sessionKey)!, "");
       return { continueAgent: { prompt: scanPrompt(device, rescan) } };
     },
   });

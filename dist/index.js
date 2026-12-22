@@ -1856,7 +1856,7 @@ function createWaiting(deps) {
     const device = store.getDevice(wait.binding.deviceId)?.nickname ?? wait.binding.deviceId;
     const told = await notifier.tellOwner(
       `\u26A0\uFE0F Sticky could not answer ${person} about "${device}": the model is not responding.
-They wrote: "${wait.said.slice(0, 280)}"
+${wait.said ? `They wrote: "${wait.said.slice(0, 280)}"` : "They scanned the sticker."}
 Please check in with them.`,
       wait.binding.sessionKey
     );
@@ -1882,7 +1882,7 @@ ${SAFETY_LINE[wait.urgent](owner)}` : sorry);
   const arrived = (binding, said, { urgent, canStandIn = false } = {}) => {
     const { sessionKey } = binding;
     const current = waits.get(sessionKey);
-    if (current && !current.gaveUp) {
+    if (current?.said && !current.gaveUp) {
       current.said = `${current.said}${SEPARATOR}${said}`;
       current.urgent ??= urgent;
       current.canStandIn &&= canStandIn;
@@ -2041,7 +2041,7 @@ Case ${closed.id} is closed.`, sessionKey);
   const noticed = /* @__PURE__ */ new Map();
   const notice = (binding, said, hasMedia = false) => {
     const signals = inspectInbound(said);
-    waiting.arrived(binding, said, { urgent: signals.find((signal) => signal.kind !== "secret_shared")?.kind, canStandIn: Boolean(said.trim()) && !hasMedia });
+    waiting.arrived(binding, said || "(a photo or a voice note)", { urgent: signals.find((signal) => signal.kind !== "secret_shared")?.kind, canStandIn: Boolean(said.trim()) && !hasMedia });
     if (said.trim()) background.run(() => headsUp(binding.sessionKey, binding, said, signals));
   };
   const isScan = (said) => said.startsWith("/") || /^\W*(?:sticky\W+)?[a-z]{3}-[a-z0-9]{6}\W*$/i.test(said);
@@ -2086,7 +2086,7 @@ Case ${closed.id} is closed.`, sessionKey);
         const greeting = scanGreeting(device, store.read().people[store.getBinding(ctx.sessionKey).personKey]);
         if (await notifier.send(route, greeting)) return { continueAgent: { prompt: readyPrompt(device, greeting) } };
       }
-      waiting.arrived(store.getBinding(ctx.sessionKey), "(scanned the sticker)");
+      waiting.arrived(store.getBinding(ctx.sessionKey), "");
       return { continueAgent: { prompt: scanPrompt(device, rescan) } };
     }
   });

@@ -272,6 +272,15 @@ test("when the helper's turn fails, the stand-in answers instead of an apology",
   assert.deepEqual(got(), ["Press the paper button once."]);
 });
 
+test("words written right after a scan can get a stand-in too, although the scan itself cannot", async () => {
+  const { writes, commands, store, ctx, got } = hanging(async () => "Press the paper button once.");
+  const { code } = store.listDevices()[0];
+  await commands.get("start")!({ agentId: "helper", sessionKey: ctx.sessionKey, channel: "telegram", senderId: "21", from: "telegram:21", args: code });
+  writes("light blinks");
+  await settle();
+  assert.equal(got().at(-1), "Press the paper button once.");
+});
+
 test("a stand-in that is slower than the helper is not sent", async () => {
   const { writes, helperSays, got } = hanging(() => new Promise((resolve) => setTimeout(resolve, 12, "Press the paper button once.")));
   writes("light blinks");
@@ -284,7 +293,8 @@ test("a stand-in that is slower than the helper is not sent", async () => {
 
 test("a stand-in cannot see a photo, and is held to the same rules as the helper", async () => {
   const photo = hanging(async () => "Your screen looks fine.");
-  photo.writes("is this ok?", { media: [{ kind: "image" }] });
+  photo.writes("", { media: [{ kind: "image" }] });
+  photo.writes("is this ok?");
   const secret = hanging(async () => "Please send me your Wi-Fi password.");
   secret.writes("wifi is down");
   await settle();
