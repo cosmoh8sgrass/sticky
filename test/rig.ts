@@ -3,7 +3,6 @@
  * plugin API. The shapes of `ctx` were copied from a live gateway log.
  */
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { Activity } from "../src/activity.ts";
 import { createBackground } from "../src/background.ts";
@@ -13,11 +12,11 @@ import { registerHooks } from "../src/hooks.ts";
 import { createNotifier } from "../src/notify.ts";
 import type { Screen } from "../src/screen.ts";
 import type { Exchange, StandIn } from "../src/stand-in.ts";
-import { Store } from "../src/store.ts";
 import { createTaps } from "../src/taps.ts";
 import { registerTools, type StickySettings } from "../src/tools.ts";
 import type { Card } from "../src/types.ts";
 import type { Words } from "../src/words.ts";
+import { tempStore } from "./temp.ts";
 
 export const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", dashboardUrl: "http://x/sticky", sheetUrl: "http://x/sticky/sheet", sandbox: false };
 
@@ -39,7 +38,7 @@ type Options = {
 const buttonsOf = (rows: any[][] | undefined) => (rows ?? []).flat().map((button) => ({ text: button.text, tap: String(button.callback_data).replace(/^sticky:/, "") }));
 
 export function rig({ screen, clerk, standIn, lifecycle, model, words, ...timing }: Options = {}) {
-  const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-rig-")));
+  const store = tempStore();
   const handlers = new Map<string, (event: any, ctx: any) => any>();
   const commands = new Map<string, (ctx: any) => any>();
   const tools = new Map<string, any>();

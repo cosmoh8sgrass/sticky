@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { test } from "node:test";
 import { applyClerk, clerkTurn, readClerk } from "../src/clerk.ts";
-import { Store } from "../src/store.ts";
+import { tempStore } from "./temp.ts";
 
 function chat() {
-  const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-clerk-")));
+  const store = tempStore();
   const device = store.addDevice({ nickname: "Printer", kind: "printer" });
   store.touchPerson("telegram:9");
   const binding = store.bind("agent:helper:telegram:direct:9", device.id, "telegram:9", { channel: "telegram", to: "9" });

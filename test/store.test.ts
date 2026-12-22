@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { test } from "node:test";
 import { CODE_PATTERN, Store } from "../src/store.ts";
-
-function tempStore(): Store {
-  return new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-test-")));
-}
+import { tempStore } from "./temp.ts";
 
 test("a new device gets a unique sticker code that the pattern recognises", () => {
   const store = tempStore();
