@@ -16,8 +16,8 @@ When asked to do the Sticky rounds:
 1. Call `sticky_overview`.
 2. For each follow-up due, call `sticky_followup` with the case id. Sticky asks that person, in their own chat, whether yesterday's fix held, with buttons to answer.
 3. For each maintenance task due, call `sticky_remind`. Tasks for the person go to their chat, and tasks for the owner go to the owner's, each with buttons to answer.
-4. Write the owner a short note: what you sent, what is waiting for them, and nothing else. Use names, not case ids, and no heading. A case they already answered is not waiting for them: leave it out, or give it one short line.
-5. If nothing was sent and nothing waits: on the daily schedule answer with exactly `NO_REPLY`, so that the owner's phone stays quiet. If the owner asked for the rounds, or it is Sunday, say so in one line.
+4. Write the owner a short note: what you sent, what is waiting for them, a warranty that ends soon, and nothing else. Use names, not case ids, and no heading. A case they already answered is not waiting for them: leave it out, or give it one short line.
+5. If nothing was sent, nothing waits and no warranty ends soon: on the daily schedule answer with exactly `NO_REPLY`, so that the owner's phone stays quiet. If the owner asked for the rounds, or it is Sunday, say so in one line.
 
 ## When the owner replies to an alert
 

@@ -5,7 +5,7 @@ import { plainKey, HOME_LANGUAGE } from "./cards.ts";
 import { callOwner } from "./escalate.ts";
 import { maskSecrets } from "./guard.ts";
 import { ASK_FOR_FILE, fetchManual, keyPages, pageNumbers, searchManual } from "./manual.ts";
-import type { Activity } from "./activity.ts";
+import { clip, type Activity } from "./activity.ts";
 import { stickerPng } from "./sticker-image.ts";
 import type { Background } from "./background.ts";
 import type { Notifier } from "./notify.ts";
@@ -143,7 +143,10 @@ export function dueWork(store: Store, now = new Date()) {
       if (due && !remindedLately) maintenance.push({ device, taskId: task.id, task: task.task, nextDue: task.nextDue, remind: task.remind });
     }
   }
-  return { followUps, maintenance };
+  // Told once, while there is still time to have it repaired for nothing.
+  const inAMonth = addDays(now.toISOString(), 30).slice(0, 10);
+  const warranty = store.listDevices().filter((device) => device.warrantyUntil && device.warrantyUntil >= now.toISOString().slice(0, 10) && device.warrantyUntil <= inAMonth && device.warrantyTold !== device.warrantyUntil);
+  return { followUps, maintenance, warranty };
 }
 
 /** Marks an upkeep task done today and returns the next due date (YYYY-MM-DD), or undefined if there is no such task. */
@@ -505,6 +508,16 @@ export function registerTools(api: any, deps: ToolDeps): void {
           `\nMaintenance due (${due.maintenance.length}): call sticky_remind for each`,
           ...due.maintenance.map((entry) => `- ${entry.device.id}/${entry.taskId}: ${entry.task} (due ${entry.nextDue.slice(0, 10)}, remind ${entry.remind})`),
         );
+        if (due.warranty.length) {
+          lines.push(
+            `\nWarranty ends soon (${due.warranty.length}): tell the owner now, once, with what has gone wrong so far, because a repair may still be free`,
+            ...due.warranty.map((device) => {
+              const troubles = db.cases.filter((c) => c.deviceId === device.id);
+              return `- ${device.nickname}: until ${device.warrantyUntil}. ${troubles.length ? `${plural(troubles.length, "problem")} so far, the last ones: ${troubles.slice(-4).map((c) => `"${clip(c.problem, 80)}"${c.status === "resolved" ? " (fixed)" : ""}`).join("; ")}` : "No problems so far"}`;
+            }),
+          );
+          for (const device of due.warranty) store.patchDevice(device.id, (found) => void (found.warrantyTold = found.warrantyUntil));
+        }
         const inAWeek = addDays(nowIso(), 7);
         const soon = devices.flatMap((device) => device.maintenance.filter((task) => task.nextDue > nowIso() && task.nextDue <= inAWeek).map((task) => `- ${device.nickname}: ${task.task} (${task.nextDue.slice(0, 10)})`));
         lines.push(`\nUpkeep in the next 7 days (${soon.length}):`, ...soon);

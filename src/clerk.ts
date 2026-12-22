@@ -126,7 +126,7 @@ export function clerkTurn(store: Store, binding: Binding, exchange: Pick<ClerkTu
 }
 
 /** Writes the update. Returns one line per change for the activity feed, and the case if this closed it. */
-export function applyClerk(store: Store, binding: Binding, heard: ClerkUpdate): { lines: string[]; closed?: Case } {
+export function applyClerk(store: Store, binding: Binding, heard: ClerkUpdate): { lines: string[]; opened?: Case; closed?: Case } {
   const done: string[] = [];
   const open = openCase(store, binding);
   // "I did that, it works!" after "don't press Reset" once went into the log, and to the owner, as "pressing Reset fixed it".
@@ -160,7 +160,7 @@ export function applyClerk(store: Store, binding: Binding, heard: ClerkUpdate): 
   // "I hung up, thanks" does not end a scam. Those stay open until the owner closes them.
   const ownersToClose = open?.escalation?.reason === "scam" || open?.escalation?.reason === "danger";
   const resolves = update.resolved && Boolean(update.resolution) && Boolean(open || opens) && !ownersToClose;
-  let closed: Case | undefined;
+  let [opened, closed]: (Case | undefined)[] = [];
   if (opens || (open && update.step) || resolves) {
     const filed = store.upsertCase(binding, (c) => {
       if (opens) c.problem = opens;
@@ -173,7 +173,10 @@ export function applyClerk(store: Store, binding: Binding, heard: ClerkUpdate): 
         c.followUpDone = false;
       }
     });
-    if (opens) done.push(`opened a case: ${clip(opens, 90)}`);
+    if (opens) {
+      opened = filed;
+      done.push(`opened a case: ${clip(opens, 90)}`);
+    }
     if (update.step) done.push(`logged a step: ${clip(update.step, 90)}`);
     if (resolves) {
       done.push(`closed the case: ${clip(update.resolution!, 90)}`);
@@ -184,7 +187,7 @@ export function applyClerk(store: Store, binding: Binding, heard: ClerkUpdate): 
     store.upsertCase(binding, (c) => (c.problem = update.otherProblem!), true);
     done.push(`opened a case: ${clip(update.otherProblem, 90)}`);
   }
-  return { lines: done, closed };
+  return { lines: done, opened, closed };
 }
 
 export function createClerk(api: any): Clerk {

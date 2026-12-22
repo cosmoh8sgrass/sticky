@@ -298,3 +298,28 @@ test("whoever wrote while the computer was off hears why it took so long, and th
   await wait(600);
   assert.equal(toOwner().filter((message) => message.text.startsWith("💤")).length, 1, "a message that comes at once is not late");
 });
+
+test("the same thing on three days in two months: the owner hears once that the fix does not last", async () => {
+  const { see, device, store, toOwner } = await scanned();
+  store.patchDevice(device.id, (d) => void (d.warrantyUntil = addDays(nowIso(), 90).slice(0, 10)));
+  const again = async (daysAgo: number) => {
+    await see("c1");
+    store.update((db) => {
+      const c = db.cases.at(-1)!;
+      Object.assign(c, { openedAt: addDays(nowIso(), -daysAgo), status: "resolved", resolution: "Clean the drain filter." });
+    });
+  };
+  const news = () => toOwner().filter((message) => message.text.startsWith("🔁"));
+  await again(20);
+  await again(20);
+  await again(9);
+  assert.equal(news().length, 0, "twice on one evening is one time");
+  await see("c1");
+  await settle();
+  assert.equal(news().length, 1);
+  assert.match(news()[0].text, /came up on 3 days since[^]*Clean the drain filter[^]*under warranty until/);
+  await again(0);
+  await see("c1");
+  await settle();
+  assert.equal(news().length, 1, "once");
+});

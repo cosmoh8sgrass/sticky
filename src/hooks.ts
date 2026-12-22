@@ -8,6 +8,7 @@ import { callOwner, showMedia, tellSolved, warnOwner } from "./escalate.ts";
 import { inspectInbound, inspectOutbound, quote, stripSelfNotes, type InboundSignal } from "./guard.ts";
 import { TAP_NAMESPACE, type Notifier } from "./notify.ts";
 import { createLate } from "./late.ts";
+import { sayIfItRepeats } from "./repeats.ts";
 import type { Screen } from "./screen.ts";
 import type { Exchange, StandIn } from "./stand-in.ts";
 import { CODE_PATTERN, nowIso, type Store } from "./store.ts";
@@ -205,7 +206,8 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     const { sessionKey } = binding;
     const update = await clerk?.(clerkTurn(store, binding, exchange));
     if (!update) return taps.askAboutScam(binding);
-    const { lines, closed } = applyClerk(store, binding, update);
+    const { lines, opened, closed } = applyClerk(store, binding, update);
+    if (opened) background.run(() => sayIfItRepeats({ store, notifier }, opened));
     for (const title of lines) activity.add({ kind: "tool", agent: settings().helperAgentId, session: sessionKey, title });
     const language = store.read().people[binding.personKey]?.language;
     if (language) background.run(() => taps.learnFor(language, binding.deviceId));

@@ -15,6 +15,7 @@ import { TAP_NAMESPACE, type Button, type Buttons, type Notifier } from "./notif
 import { pagePicture, type Problem } from "./page-picture.ts";
 import type { Exchange } from "./stand-in.ts";
 import { addDays, nowIso, type Store } from "./store.ts";
+import { sayIfItRepeats } from "./repeats.ts";
 import { describeDue, dueWork, markUpkeepDone, ownerAnswered, waitingCases, weekStats, type StickySettings } from "./tools.ts";
 import type { Asking, Binding, Card, Case, Device, Kept, Route } from "./types.ts";
 import type { Voice } from "./voice.ts";
@@ -310,6 +311,7 @@ export function createTaps(deps: Deps) {
     );
     activity.add({ kind: "ready", session: binding.sessionKey, title: card.page ? `manual page ${card.page}` : "" });
     log(binding, `opened a case: ${clip(c.problem, 90)}`);
+    if (!same) background.run(() => sayIfItRepeats({ store, notifier }, c));
     const step = nextStep(c, english.steps, helped);
     if (step >= 0) {
       const lead = step === helped ? `${words.lastFix} ` : "";

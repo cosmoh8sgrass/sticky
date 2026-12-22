@@ -47,6 +47,10 @@ export type Device = {
   forPerson?: string;
   purchasedOn?: string;
   warrantyUntil?: string;
+  /** The end of the warranty that the owner has heard about. */
+  warrantyTold?: string;
+  /** Problems that keep coming back, by ready answer, and when the owner heard of it. */
+  repeats?: Record<string, string>;
   notes: string[];
   manual?: { url?: string; title?: string; pages: number; chars: number; fetchedAt: string; /** False when it had no pages of its own and was cut into pieces. */ paged?: boolean };
   profile?: { summary: string; quickFacts: string[]; errorCodes: ErrorCode[] };

@@ -2005,6 +2005,37 @@ async function pagePicture(file, page, card) {
   return { png: await encodePng(rgba, { width, height }), marked: found.length > 0 };
 }
 
+// src/repeats.ts
+var DAYS = 60;
+var TIMES = 3;
+function sameThing(device, c) {
+  const cards = device.cards?.english ?? [];
+  const words = ` ${plainKey(c.problem)} `;
+  const card = cards.find((one) => one.id === c.card) ?? cards.find((one) => one.code && words.includes(` ${plainKey(one.code)} `));
+  return card && { key: card.id, see: card.see };
+}
+async function sayIfItRepeats({ store, notifier }, c) {
+  const device = store.getDevice(c.deviceId);
+  const thing = device && sameThing(device, c);
+  if (!device || !thing || (device.repeats?.[thing.key] ?? "") > addDays(nowIso(), -DAYS)) return;
+  const since = addDays(nowIso(), -DAYS);
+  const times = store.read().cases.filter((one) => one.deviceId === device.id && one.openedAt >= since && sameThing(device, one)?.key === thing.key);
+  const days = [...new Set(times.map((one) => one.openedAt.slice(0, 10)))].sort();
+  if (days.length < TIMES) return;
+  store.patchDevice(device.id, (found) => void (found.repeats = { ...found.repeats, [thing.key]: nowIso() }));
+  const helped = times.findLast((one) => one.resolution)?.resolution;
+  const covered = device.warrantyUntil && device.warrantyUntil >= nowIso().slice(0, 10);
+  const day2 = new Date(days[0]).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  await notifier.tellOwner(
+    [
+      `\u{1F501} Sticky: "${thing.see}" is back on "${device.nickname}". It came up on ${days.length} days since ${day2}.`,
+      helped ? `What helped the last time: ${helped}` : "",
+      `A fix that does not last can mean that something is worn out.${covered ? ` It is under warranty until ${device.warrantyUntil}, so a repair may be free.` : ""}`
+    ].filter(Boolean).join("\n"),
+    c.sessionKey
+  );
+}
+
 // src/tools.ts
 import fs9 from "node:fs";
 import path6 from "node:path";
@@ -2201,7 +2232,9 @@ function dueWork(store, now = /* @__PURE__ */ new Date()) {
       if (due && !remindedLately) maintenance.push({ device, taskId: task.id, task: task.task, nextDue: task.nextDue, remind: task.remind });
     }
   }
-  return { followUps, maintenance };
+  const inAMonth = addDays(now.toISOString(), 30).slice(0, 10);
+  const warranty = store.listDevices().filter((device) => device.warrantyUntil && device.warrantyUntil >= now.toISOString().slice(0, 10) && device.warrantyUntil <= inAMonth && device.warrantyTold !== device.warrantyUntil);
+  return { followUps, maintenance, warranty };
 }
 function markUpkeepDone(store, deviceId, taskId) {
   let next;
@@ -2544,6 +2577,17 @@ Follow-ups due (${due.followUps.length}): call sticky_followup for each`, ...due
 Maintenance due (${due.maintenance.length}): call sticky_remind for each`,
           ...due.maintenance.map((entry) => `- ${entry.device.id}/${entry.taskId}: ${entry.task} (due ${entry.nextDue.slice(0, 10)}, remind ${entry.remind})`)
         );
+        if (due.warranty.length) {
+          lines.push(
+            `
+Warranty ends soon (${due.warranty.length}): tell the owner now, once, with what has gone wrong so far, because a repair may still be free`,
+            ...due.warranty.map((device) => {
+              const troubles = db.cases.filter((c) => c.deviceId === device.id);
+              return `- ${device.nickname}: until ${device.warrantyUntil}. ${troubles.length ? `${plural(troubles.length, "problem")} so far, the last ones: ${troubles.slice(-4).map((c) => `"${clip(c.problem, 80)}"${c.status === "resolved" ? " (fixed)" : ""}`).join("; ")}` : "No problems so far"}`;
+            })
+          );
+          for (const device of due.warranty) store.patchDevice(device.id, (found) => void (found.warrantyTold = found.warrantyUntil));
+        }
         const inAWeek = addDays(nowIso(), 7);
         const soon = devices.flatMap((device) => device.maintenance.filter((task) => task.nextDue > nowIso() && task.nextDue <= inAWeek).map((task) => `- ${device.nickname}: ${task.task} (${task.nextDue.slice(0, 10)})`));
         lines.push(`
@@ -3105,6 +3149,7 @@ ${now.escalation.summary}
     );
     activity.add({ kind: "ready", session: binding.sessionKey, title: card.page ? `manual page ${card.page}` : "" });
     log(binding, `opened a case: ${clip(c.problem, 90)}`);
+    if (!same) background.run(() => sayIfItRepeats({ store, notifier }, c));
     const step = nextStep(c, english.steps, helped);
     if (step >= 0) {
       const lead = step === helped ? `${words.lastFix} ` : "";
@@ -3682,7 +3727,7 @@ function applyClerk(store, binding, heard) {
   const opens = open ? void 0 : update.problem ?? update.otherProblem;
   const ownersToClose = open?.escalation?.reason === "scam" || open?.escalation?.reason === "danger";
   const resolves = update.resolved && Boolean(update.resolution) && Boolean(open || opens) && !ownersToClose;
-  let closed;
+  let [opened, closed] = [];
   if (opens || open && update.step || resolves) {
     const filed = store.upsertCase(binding, (c) => {
       if (opens) c.problem = opens;
@@ -3694,7 +3739,10 @@ function applyClerk(store, binding, heard) {
         c.followUpDone = false;
       }
     });
-    if (opens) done.push(`opened a case: ${clip(opens, 90)}`);
+    if (opens) {
+      opened = filed;
+      done.push(`opened a case: ${clip(opens, 90)}`);
+    }
     if (update.step) done.push(`logged a step: ${clip(update.step, 90)}`);
     if (resolves) {
       done.push(`closed the case: ${clip(update.resolution, 90)}`);
@@ -3705,7 +3753,7 @@ function applyClerk(store, binding, heard) {
     store.upsertCase(binding, (c) => c.problem = update.otherProblem, true);
     done.push(`opened a case: ${clip(update.otherProblem, 90)}`);
   }
-  return { lines: done, closed };
+  return { lines: done, opened, closed };
 }
 function createClerk(api) {
   return (turn) => askModel(api, { name: "case-log", size: "small", systemPrompt: CLERK_PROMPT, input: clerkInput(turn), read: readClerk, triesMs: [15e3, 2e4] });
@@ -4837,7 +4885,8 @@ function registerHooks(api, deps) {
     const { sessionKey } = binding;
     const update = await clerk?.(clerkTurn(store, binding, exchange));
     if (!update) return taps.askAboutScam(binding);
-    const { lines, closed } = applyClerk(store, binding, update);
+    const { lines, opened, closed } = applyClerk(store, binding, update);
+    if (opened) background.run(() => sayIfItRepeats({ store, notifier }, opened));
     for (const title of lines) activity.add({ kind: "tool", agent: settings().helperAgentId, session: sessionKey, title });
     const language = store.read().people[binding.personKey]?.language;
     if (language) background.run(() => taps.learnFor(language, binding.deviceId));
@@ -5562,7 +5611,7 @@ function dashboardHtml(store, settings) {
     const device = db.devices[c.deviceId];
     const reason = REASON[c.escalation?.reason ?? ""];
     const picture = icon(reason || !device ? "warning" : drawingName(device));
-    const act = ownerAnswered(c) ? `<span class="dim">You answered ${ago2(c.ownerReply.at)}. Tell your agent when it is dealt with.</span><q>${esc(c.ownerReply.text)}</q>` : `<span class="dim">Answer from your own chat. Sticky passes it on.</span><q>Tell ${esc(who(c))} I'll call in 10 minutes.</q>`;
+    const act = ownerAnswered(c) ? `<span class="dim">You answered ${ago2(c.ownerReply.at)}. Tell your agent when it is dealt with.</span><q>${esc(c.ownerReply.text)}</q>` : `<span class="dim">Answer from your own chat. Sticky passes it on.</span><q>Tell ${esc(store.speakerForOwner(c.personKey) ?? "them")} I'll call in 10 minutes.</q>`;
     const status2 = ownerAnswered(c) ? `<span class="status"><i class="g ring"></i>${esc(reason ?? "Passed to you")}, still open</span>` : `<span class="status crit"><i class="g crit"></i>${esc(reason ?? "Needs you")}</span>`;
     return `<article class="need${ownerAnswered(c) ? " answered" : ""}"><div class="pic">${picture}</div>
 <div class="what">${status2}<h3>${esc(who(c))}, ${ago2(c.escalation?.at ?? c.updatedAt)}</h3><p>${esc(c.escalation?.summary ?? c.problem)}</p>${c.escalation?.delivered === false ? `<p class="lost">The alert did not reach your chat. ${esc(who(c))} was told to call you.</p>` : ""}${photosOf(c)}</div>

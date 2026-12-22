@@ -360,7 +360,7 @@ export function dashboardHtml(store: Store, settings: StickySettings): string {
       const picture = icon(reason || !device ? "warning" : drawingName(device));
       const act = ownerAnswered(c)
         ? `<span class="dim">You answered ${ago(c.ownerReply!.at)}. Tell your agent when it is dealt with.</span><q>${esc(c.ownerReply!.text)}</q>`
-        : `<span class="dim">Answer from your own chat. Sticky passes it on.</span><q>Tell ${esc(who(c))} I'll call in 10 minutes.</q>`;
+        : `<span class="dim">Answer from your own chat. Sticky passes it on.</span><q>Tell ${esc(store.speakerForOwner(c.personKey) ?? "them")} I'll call in 10 minutes.</q>`;
       const status = ownerAnswered(c) ? `<span class="status"><i class="g ring"></i>${esc(reason ?? "Passed to you")}, still open</span>` : `<span class="status crit"><i class="g crit"></i>${esc(reason ?? "Needs you")}</span>`;
       return `<article class="need${ownerAnswered(c) ? " answered" : ""}"><div class="pic">${picture}</div>
 <div class="what">${status}<h3>${esc(who(c))}, ${ago(c.escalation?.at ?? c.updatedAt)}</h3><p>${esc(c.escalation?.summary ?? c.problem)}</p>${c.escalation?.delivered === false ? `<p class="lost">The alert did not reach your chat. ${esc(who(c))} was told to call you.</p>` : ""}${photosOf(c)}</div>

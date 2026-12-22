@@ -161,3 +161,13 @@ test("photos of a paper manual are a manual: searched by what was read off them,
   assert.match(await call("sticky_manual_attach", { device: device.id, page_photos: [{ path: fake, text: "x" }] }), /not a photo[^]*still in use/);
   assert.match(await call("sticky_manual_attach", { device: device.id, page_photos: [{ path: path.resolve("package.json"), text: "x" }] }), /JPEG/);
 });
+
+test("a warranty that ends this month is named once, with what has gone wrong", async () => {
+  const { call, store, device, see } = await owned();
+  store.patchDevice(device.id, (d) => void (d.warrantyUntil = addDays(nowIso(), 45).slice(0, 10)));
+  assert.doesNotMatch(await call("sticky_overview", {}), /Warranty ends soon/);
+  await see("c1");
+  store.patchDevice(device.id, (d) => void (d.warrantyUntil = addDays(nowIso(), 20).slice(0, 10)));
+  assert.match(await call("sticky_overview", {}), new RegExp(`Warranty ends soon[^\\n]*\\n- ${device.nickname}: until [^\\n]*1 problem so far`));
+  assert.doesNotMatch(await call("sticky_overview", {}), /Warranty ends soon/);
+});
