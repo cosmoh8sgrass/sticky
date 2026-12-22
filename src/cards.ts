@@ -3,7 +3,7 @@
  * device is added. A tap on one is answered from here, without a model.
  */
 import fs from "node:fs";
-import { clip } from "./activity.ts";
+import { clip, type Activity } from "./activity.ts";
 import { askModel } from "./ask-model.ts";
 import { inspectOutbound } from "./guard.ts";
 import type { Store } from "./store.ts";
@@ -148,8 +148,8 @@ export const languageKey = (language: string | undefined): string => flat(langua
 
 const shippedWords = (): Record<string, Words> => JSON.parse(fs.readFileSync(new URL("../assets/words.json", import.meta.url), "utf8"));
 
-export function createPacks(api: any, deps: { store: Store; shipped?: Record<string, Words> }): Packs {
-  const { store, shipped = shippedWords() } = deps;
+export function createPacks(api: any, deps: { store: Store; activity?: Activity; shipped?: Record<string, Words> }): Packs {
+  const { store, activity, shipped = shippedWords() } = deps;
   const running = new Map<string, Promise<void>>();
   /** Two people who write Spanish at the same moment need one translation, not two. */
   const once = (key: string, work: () => Promise<void>): Promise<void> => {
@@ -188,6 +188,7 @@ export function createPacks(api: any, deps: { store: Store; shipped?: Record<str
           if (line) (task.says ??= {})[key] = line;
         }
       });
+      activity?.add({ kind: "tool", title: `put the ready answers for ${store.getDevice(deviceId)!.nickname} into ${key.replace("latin", "Latin").replace(/^./, (letter) => letter.toUpperCase())}` });
     });
 
   const learn: Packs["learn"] = async (language, deviceId) => {
@@ -236,6 +237,7 @@ export function createPacks(api: any, deps: { store: Store; shipped?: Record<str
         store.patchDevice(deviceId, (found) => {
           if (JSON.stringify(found.profile) === profile) found.cards = { [HOME_LANGUAGE]: cards };
         });
+        activity?.add({ kind: "tool", title: `wrote ${cards.length} ready answers for ${device.nickname}, each checked against the manual` });
         const people = Object.values(store.read().people).flatMap((person) => (person.language ? [person.language] : []));
         await Promise.all([...new Set([device.language, ...people].map(languageKey))].map((key) => learn(key, deviceId)));
       }),

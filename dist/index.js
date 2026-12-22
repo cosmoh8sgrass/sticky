@@ -394,7 +394,7 @@ function cardFor(said, cards) {
 var languageKey = (language) => flat(language).toLowerCase() || HOME_LANGUAGE;
 var shippedWords = () => JSON.parse(fs.readFileSync(new URL("../assets/words.json", import.meta.url), "utf8"));
 function createPacks(api, deps) {
-  const { store, shipped = shippedWords() } = deps;
+  const { store, activity, shipped = shippedWords() } = deps;
   const running = /* @__PURE__ */ new Map();
   const once = (key, work) => {
     const going = running.get(key) ?? work().finally(() => running.delete(key));
@@ -427,6 +427,7 @@ ${JSON.stringify(value)}`, read, maxTokens: 6e3, triesMs: [9e4, 12e4] });
         if (line) (task.says ??= {})[key] = line;
       }
     });
+    activity?.add({ kind: "tool", title: `put the ready answers for ${store.getDevice(deviceId).nickname} into ${key.replace("latin", "Latin").replace(/^./, (letter) => letter.toUpperCase())}` });
   });
   const learn = async (language, deviceId) => {
     const key = languageKey(language);
@@ -471,6 +472,7 @@ ${source}`,
       store.patchDevice(deviceId, (found) => {
         if (JSON.stringify(found.profile) === profile) found.cards = { [HOME_LANGUAGE]: cards };
       });
+      activity?.add({ kind: "tool", title: `wrote ${cards.length} ready answers for ${device.nickname}, each checked against the manual` });
       const people = Object.values(store.read().people).flatMap((person) => person.language ? [person.language] : []);
       await Promise.all([...new Set([device.language, ...people].map(languageKey))].map((key) => learn(key, deviceId)));
     })
@@ -3534,7 +3536,7 @@ var index_default = definePluginEntry({
     };
     const notifier = createNotifier(api, store, activity);
     const background = createBackground(api);
-    const packs = createPacks(api, { store });
+    const packs = createPacks(api, { store, activity });
     const talks = /* @__PURE__ */ new Map();
     const remember = (sessionKey, exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []).slice(-5), exchange]);
     const taps = createTaps({ store, notifier, settings, activity, packs, background, remember });

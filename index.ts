@@ -65,7 +65,7 @@ export default definePluginEntry({
     };
     const notifier = createNotifier(api, store, activity);
     const background = createBackground(api);
-    const packs = createPacks(api, { store });
+    const packs = createPacks(api, { store, activity });
     const talks = new Map<string, Exchange[]>();
     const remember = (sessionKey: string, exchange: Exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []).slice(-5), exchange]);
     const taps = createTaps({ store, notifier, settings, activity, packs, background, remember });

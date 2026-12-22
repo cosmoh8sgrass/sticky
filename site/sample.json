@@ -874,6 +874,360 @@
       ],
       "page": 29
      }
+    ],
+    "hindi": [
+     {
+      "id": "c1",
+      "see": "पेपर लाइट जली है, टिमटिमाती नहीं",
+      "means": "प्रिंटर में पेपर नहीं है, या एक साथ कई पेपर अंदर चले गए हैं।",
+      "steps": [
+       "प्रिंटर में पेपर लगाइए, फिर लाइट बंद करने के लिए B&W कॉपी बटन या कलर कॉपी बटन दबाइए।"
+      ],
+      "page": 159
+     },
+     {
+      "id": "c2",
+      "see": "पेपर लाइट टिमटिमा रही है",
+      "means": "प्रिंटर में पेपर फँस गया है।",
+      "steps": [
+       "फँसा हुआ पेपर प्रिंटर से निकाल दीजिए।",
+       "लाइट बंद करने के लिए B&W कॉपी बटन या कलर कॉपी बटन दबाइए।"
+      ],
+      "page": 159
+     },
+     {
+      "id": "c3",
+      "see": "छपाई फीकी या बीच-बीच में खाली",
+      "means": "प्रिंट हेड में इंक के बहुत छोटे छेद शायद बंद हो गए हैं।",
+      "steps": [
+       "कुछ सादे पेपर लगाइए। पावर बटन से प्रिंटर बंद कीजिए। स्टॉप बटन दबाकर रखिए और पावर बटन दबाइए, फिर प्रिंटर चालू होते ही दोनों बटन छोड़ दीजिए। एक टेस्ट पैटर्न छपेगा।",
+       "अगर पैटर्न फीका है या बीच में खाली जगह है, तो प्रिंट हेड साफ़ करने के लिए स्टॉप बटन 5 सेकंड दबाकर रखिए। सफ़ाई के दौरान पावर लाइट टिमटिमाती है। जब तक वह लगातार जलने न लगे, प्रिंटर बंद मत कीजिए और सामने का कवर मत खोलिए।",
+       "अगर 3 बार सफ़ाई से भी फ़ायदा न हो, तो प्रिंटर बंद कर दीजिए और कम से कम 12 घंटे बंद रहने दीजिए। फिर टेस्ट पैटर्न दोबारा छापिए और प्रिंट हेड फिर से साफ़ कीजिए।"
+      ],
+      "page": 139
+     },
+     {
+      "id": "c4",
+      "see": "सारी लाइटें टिमटिमा रही हैं",
+      "means": "प्रिंटर के अंदर पेपर या पैकिंग का सामान फँसा है।",
+      "steps": [
+       "सामने का कवर खोलिए और फँसा हुआ पेपर या पैकिंग का सामान निकाल दीजिए।",
+       "पावर बटन से प्रिंटर बंद कीजिए, फिर दोबारा चालू कीजिए।"
+      ],
+      "page": 159
+     },
+     {
+      "id": "c5",
+      "see": "दोनों Wi-Fi लाइटें टिमटिमाती हैं",
+      "means": "प्रिंटर Wi-Fi से कनेक्ट नहीं हो पाया।",
+      "steps": [
+       "लाइटें बंद करने के लिए प्रिंटर का Wi-Fi बटन दबाइए, फिर दोबारा कोशिश कीजिए।"
+      ],
+      "page": 159
+     },
+     {
+      "id": "c6",
+      "see": "इंक और पेपर की लाइटें जली हैं",
+      "means": "पिछली बार प्रिंटर को उसके पावर बटन से बंद नहीं किया गया था।",
+      "steps": [
+       "लाइटें बंद करने के लिए B&W कॉपी बटन या कलर कॉपी बटन दबाइए।",
+       "कुछ सादे पेपर लगाइए। पावर बटन से प्रिंटर बंद कीजिए। स्टॉप बटन दबाकर रखिए और पावर बटन दबाइए, फिर प्रिंटर चालू होते ही दोनों बटन छोड़ दीजिए। एक टेस्ट पैटर्न छपेगा।",
+       "कंप्यूटर पर जो प्रिंट अभी बाकी पड़े हैं, उन्हें कैंसल कर दीजिए। अब से प्रिंटर हमेशा उसके पावर बटन से ही बंद कीजिए।"
+      ],
+      "page": 159
+     },
+     {
+      "id": "c7",
+      "see": "इंक-पेपर साथ-साथ टिमटिमाती हैं",
+      "means": "प्रिंटर के अंदर का एक इंक पैड लगभग या पूरी तरह घिस चुका है।",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c8",
+      "see": "इंक-पेपर बारी-बारी टिमटिमाती हैं",
+      "means": "बिना बॉर्डर वाली छपाई में काम आने वाला इंक पैड लगभग या पूरी तरह घिस चुका है।",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c9",
+      "see": "रिपोर्ट में E-2, E-3 या E-7",
+      "code": "E-2 / E-3 / E-7",
+      "means": "शायद प्रिंटर को आपका Wi-Fi नेटवर्क नहीं मिल रहा, या Wi-Fi का पासवर्ड गलत है।",
+      "steps": [
+       "देख लीजिए कि राउटर चालू है। राउटर बंद कीजिए, करीब 10 सेकंड रुकिए और फिर चालू कीजिए।",
+       "प्रिंटर को राउटर के पास रखिए और दोनों के बीच की चीज़ें हटा दीजिए। उसे कॉर्डलेस फ़ोन और माइक्रोवेव से दूर रखिए।",
+       "देख लीजिए कि रिपोर्ट में लिखा Wi-Fi का नाम राउटर के लेबल पर लिखे नाम से मिलता है, और पासवर्ड वही डाला गया है जो उस लेबल पर है।"
+      ],
+      "page": 28
+     },
+     {
+      "id": "c10",
+      "see": "रिपोर्ट: Wi-Fi में सुधार चाहिए",
+      "means": "प्रिंटर तक Wi-Fi का सिग्नल कमज़ोर पहुँच रहा है।",
+      "steps": [
+       "प्रिंटर को राउटर के पास रखिए और दोनों के बीच की चीज़ें हटा दीजिए।",
+       "राउटर बंद कीजिए, करीब 10 सेकंड रुकिए और फिर चालू कीजिए।"
+      ],
+      "page": 32
+     },
+     {
+      "id": "c11",
+      "see": "नेटवर्क रिपोर्ट में E-1",
+      "code": "E-1",
+      "means": "शायद नेटवर्क केबल ढीली है, या राउटर बंद है।",
+      "steps": [
+       "देख लीजिए कि राउटर चालू है और नेटवर्क केबल प्रिंटर और राउटर दोनों में ठीक से कसकर लगी है।"
+      ],
+      "page": 27
+     },
+     {
+      "id": "c12",
+      "see": "नेटवर्क रिपोर्ट में E-8",
+      "code": "E-8",
+      "means": "प्रिंटर को राउटर से गलत नेटवर्क एड्रेस मिला है।",
+      "steps": [
+       "प्रिंटर और राउटर दोनों बंद कीजिए, करीब 10 सेकंड रुकिए, फिर दोनों को दोबारा चालू कीजिए।"
+      ],
+      "page": 29
+     }
+    ],
+    "spanish": [
+     {
+      "id": "c1",
+      "see": "Luz de papel fija, sin parpadear",
+      "means": "No hay papel en la impresora, o entraron varias hojas a la vez.",
+      "steps": [
+       "Pon papel en la impresora y luego pulsa el botón de copia en B&W o el botón de copia en color para que se apague la luz."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c2",
+      "see": "Luz de papel parpadeando",
+      "means": "Hay papel atascado en la impresora.",
+      "steps": [
+       "Saca el papel atascado de la impresora.",
+       "Pulsa el botón de copia en B&W o el botón de copia en color para que se apague la luz."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c3",
+      "see": "Impresión pálida o con huecos",
+      "means": "Puede que estén tapados los agujeritos por donde sale la tinta en el cabezal de impresión.",
+      "steps": [
+       "Pon unas hojas de papel normal. Apaga la impresora con el botón de encendido. Mantén pulsado el botón de parar y pulsa el botón de encendido; suelta los dos cuando se encienda. Se imprime una hoja de prueba.",
+       "Si la prueba sale pálida o con huecos, mantén pulsado el botón de parar durante 5 segundos para limpiar el cabezal de impresión. La luz de encendido parpadea mientras se limpia. No apagues la impresora ni abras la tapa delantera hasta que la luz se quede fija.",
+       "Si después de 3 limpiezas no mejora, apaga la impresora y déjala apagada al menos 12 horas. Luego imprime otra vez la hoja de prueba y vuelve a limpiar el cabezal de impresión."
+      ],
+      "page": 139
+     },
+     {
+      "id": "c4",
+      "see": "Todas las luces parpadean",
+      "means": "Hay papel o material de embalaje atascado dentro de la impresora.",
+      "steps": [
+       "Abre la tapa delantera y saca el papel atascado o el material de embalaje que haya.",
+       "Apaga la impresora con el botón de encendido y vuelve a encenderla."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c5",
+      "see": "Las dos luces Wi-Fi parpadean",
+      "means": "La impresora no pudo conectarse al Wi-Fi.",
+      "steps": [
+       "Pulsa el botón Wi-Fi de la impresora para que se apaguen las luces y vuelve a intentarlo."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c6",
+      "see": "Luces de tinta y papel fijas",
+      "means": "La última vez, la impresora no se apagó con su botón de encendido.",
+      "steps": [
+       "Pulsa el botón de copia en B&W o el botón de copia en color para que se apaguen las luces.",
+       "Pon unas hojas de papel normal. Apaga la impresora con el botón de encendido. Mantén pulsado el botón de parar y pulsa el botón de encendido; suelta los dos cuando se encienda. Se imprime una hoja de prueba.",
+       "Cancela las impresiones que sigan pendientes en el ordenador. A partir de ahora, apaga siempre la impresora con su botón de encendido."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c7",
+      "see": "Tinta y papel parpadean a la vez",
+      "means": "Una almohadilla de tinta de dentro de la impresora está casi o del todo gastada.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c8",
+      "see": "Tinta y papel parpadean por turnos",
+      "means": "La almohadilla de tinta que se usa para imprimir sin bordes está casi o del todo gastada.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c9",
+      "see": "E-2, E-3 o E-7 en el informe",
+      "code": "E-2 / E-3 / E-7",
+      "means": "Puede que la impresora no encuentre tu red Wi-Fi, o que la contraseña del Wi-Fi no sea correcta.",
+      "steps": [
+       "Mira que el router esté encendido. Apaga el router, espera unos 10 segundos y vuelve a encenderlo.",
+       "Acerca la impresora al router y quita lo que haya entre los dos. Mantenla lejos de teléfonos inalámbricos y microondas.",
+       "Comprueba que el nombre del Wi-Fi que sale en el informe sea el mismo que el de la etiqueta del router, y que la contraseña usada sea la de esa etiqueta."
+      ],
+      "page": 28
+     },
+     {
+      "id": "c10",
+      "see": "Informe: hay que mejorar el Wi-Fi",
+      "means": "La señal Wi-Fi que llega a la impresora es débil.",
+      "steps": [
+       "Acerca la impresora al router y quita lo que haya entre los dos.",
+       "Apaga el router, espera unos 10 segundos y vuelve a encenderlo."
+      ],
+      "page": 32
+     },
+     {
+      "id": "c11",
+      "see": "E-1 en el informe de red",
+      "code": "E-1",
+      "means": "Puede que haya un cable de red suelto o que el router esté apagado.",
+      "steps": [
+       "Asegúrate de que el router esté encendido y de que el cable de red esté bien enchufado a la impresora y al router."
+      ],
+      "page": 27
+     },
+     {
+      "id": "c12",
+      "see": "E-8 en el informe de red",
+      "code": "E-8",
+      "means": "La impresora recibió del router una dirección de red equivocada.",
+      "steps": [
+       "Apaga la impresora y el router, espera unos 10 segundos y vuelve a encender los dos."
+      ],
+      "page": 29
+     }
+    ],
+    "italian": [
+     {
+      "id": "c1",
+      "see": "Spia carta accesa fissa",
+      "means": "Nella stampante non c'è carta, oppure sono entrati più fogli insieme.",
+      "steps": [
+       "Metti la carta nella stampante, poi premi il pulsante di copia in B/N o quello di copia a colori per far spegnere la spia."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c2",
+      "see": "Spia carta lampeggiante",
+      "means": "La carta è incastrata nella stampante.",
+      "steps": [
+       "Togli la carta incastrata dalla stampante.",
+       "Premi il pulsante di copia in B/N o quello di copia a colori per far spegnere la spia."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c3",
+      "see": "Stampa sbiadita o con righe vuote",
+      "means": "I forellini da cui esce l'inchiostro, nella testina di stampa, potrebbero essere otturati.",
+      "steps": [
+       "Metti qualche foglio di carta comune. Spegni la stampante con il pulsante di accensione. Tieni premuto il pulsante di stop e premi il pulsante di accensione, poi lasciali tutti e due quando si accende. Stamperà una pagina di prova.",
+       "Se la prova è sbiadita o ha degli spazi vuoti, tieni premuto il pulsante di stop per 5 secondi per pulire la testina di stampa. Durante la pulizia la spia di accensione lampeggia. Non spegnere la stampante e non aprire il coperchio anteriore finché la spia non resta accesa fissa.",
+       "Se 3 pulizie non bastano, spegni la stampante e lasciala spenta per almeno 12 ore. Poi stampa di nuovo la pagina di prova e pulisci ancora la testina di stampa."
+      ],
+      "page": 139
+     },
+     {
+      "id": "c4",
+      "see": "Tutte le spie lampeggiano",
+      "means": "Dentro la stampante è incastrata della carta o del materiale d'imballaggio.",
+      "steps": [
+       "Apri il coperchio anteriore e togli la carta o il materiale d'imballaggio incastrato.",
+       "Spegni la stampante con il pulsante di accensione, poi riaccendila."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c5",
+      "see": "Le due spie Wi-Fi lampeggiano",
+      "means": "La stampante non è riuscita a collegarsi al Wi-Fi.",
+      "steps": [
+       "Premi il pulsante Wi-Fi sulla stampante per far spegnere le spie, poi riprova."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c6",
+      "see": "Spie inchiostro e carta accese",
+      "means": "L'ultima volta la stampante non è stata spenta con il suo pulsante di accensione.",
+      "steps": [
+       "Premi il pulsante di copia in B/N o quello di copia a colori per far spegnere le spie.",
+       "Metti qualche foglio di carta comune. Spegni la stampante con il pulsante di accensione. Tieni premuto il pulsante di stop e premi il pulsante di accensione, poi lasciali tutti e due quando si accende. Stamperà una pagina di prova.",
+       "Annulla le stampe ancora in attesa sul computer. D'ora in poi spegni sempre la stampante con il suo pulsante di accensione."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c7",
+      "see": "Inchiostro e carta: lampi insieme",
+      "means": "Un tampone per l'inchiostro dentro la stampante è quasi o del tutto esaurito.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c8",
+      "see": "Inchiostro e carta: lampi alterni",
+      "means": "Il tampone per l'inchiostro usato per la stampa senza bordi è quasi o del tutto esaurito.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c9",
+      "see": "E-2, E-3 o E-7 sul rapporto",
+      "code": "E-2 / E-3 / E-7",
+      "means": "Forse la stampante non trova la tua rete Wi-Fi, oppure la password del Wi-Fi è sbagliata.",
+      "steps": [
+       "Controlla che il router sia acceso. Spegni il router, aspetta circa 10 secondi e riaccendilo.",
+       "Avvicina la stampante al router e togli quello che c'è in mezzo. Tienila lontana da telefoni cordless e forni a microonde.",
+       "Controlla che il nome del Wi-Fi sul rapporto sia uguale a quello sull'etichetta del router, e che la password usata sia quella scritta su quell'etichetta."
+      ],
+      "page": 28
+     },
+     {
+      "id": "c10",
+      "see": "Rapporto: Wi-Fi da migliorare",
+      "means": "Il segnale Wi-Fi che arriva alla stampante è debole.",
+      "steps": [
+       "Avvicina la stampante al router e togli quello che c'è in mezzo.",
+       "Spegni il router, aspetta circa 10 secondi e riaccendilo."
+      ],
+      "page": 32
+     },
+     {
+      "id": "c11",
+      "see": "E-1 sul rapporto di rete",
+      "code": "E-1",
+      "means": "Forse un cavo di rete è allentato, oppure il router è spento.",
+      "steps": [
+       "Controlla che il router sia acceso e che il cavo di rete sia ben inserito sia nella stampante sia nel router."
+      ],
+      "page": 27
+     },
+     {
+      "id": "c12",
+      "see": "E-8 sul rapporto di rete",
+      "code": "E-8",
+      "means": "La stampante ha ricevuto dal router un indirizzo di rete sbagliato.",
+      "steps": [
+       "Spegni la stampante e il router, aspetta circa 10 secondi, poi riaccendili tutti e due."
+      ],
+      "page": 29
+     }
     ]
    }
   },
@@ -896,7 +1250,9 @@
      "remind": "person",
      "nextDue": "2026-12-22T10:20:31.393Z",
      "says": {
-      "hindi in latin letters": "Khaali drum mein anti-limescale powder ke saath Tub Clean programme chalaiye, phir sookhne ke liye darwaza khula chhod dijiye."
+      "hindi in latin letters": "Khaali drum mein anti-limescale powder ke saath Tub Clean programme chalaiye, phir sookhne ke liye darwaza khula chhod dijiye.",
+      "arabic": "شغّل برنامج Tub Clean مع مسحوق إزالة الكلس والحلة فارغة، ثم اترك الباب مفتوحًا ليجف الداخل.",
+      "chinese": "放入除水垢粉，在滚筒空着的情况下运行 Tub Clean 程序，然后让门开着晾干。"
      }
     },
     {
@@ -907,7 +1263,9 @@
      "remind": "person",
      "nextDue": "2027-01-21T10:17:04.409Z",
      "says": {
-      "hindi in latin letters": "Detergent drawer bahar nikaaliye aur jami hui gandagi sirf garam paani se dho dijiye."
+      "hindi in latin letters": "Detergent drawer bahar nikaaliye aur jami hui gandagi sirf garam paani se dho dijiye.",
+      "arabic": "أخرج درج المسحوق واشطف الرواسب عنه بالماء الدافئ فقط.",
+      "chinese": "取出洗涤剂盒，只用温水把积垢冲洗掉。"
      }
     },
     {
@@ -918,7 +1276,9 @@
      "remind": "person",
      "nextDue": "2027-06-20T10:17:04.409Z",
      "says": {
-      "hindi in latin letters": "Aage ke chhote dhakkan ke peeche wala drain pump filter saaf kijiye. Pehle plug nikaaliye aur neeche ek tray rakhiye, kyunki paani niklega."
+      "hindi in latin letters": "Aage ke chhote dhakkan ke peeche wala drain pump filter saaf kijiye. Pehle plug nikaaliye aur neeche ek tray rakhiye, kyunki paani niklega.",
+      "arabic": "نظف فلتر مضخة التصريف خلف الغطاء الأمامي. افصل الكهرباء أولًا وضع صينية تحته لأن الماء سيخرج منه.",
+      "chinese": "清洗正面小盖子后面的排水泵过滤器。先拔掉插头，再在下面放个托盘，因为会有水流出来。"
      }
     },
     {
@@ -929,7 +1289,9 @@
      "remind": "owner",
      "nextDue": "2027-06-20T10:17:04.409Z",
      "says": {
-      "hindi in latin letters": "Paani aane wala filter saaf kijiye: nal band kijiye, paani aane wala pipe kholiye, chhote pliers se filter bahar kheenchiye aur brush se saaf kijiye."
+      "hindi in latin letters": "Paani aane wala filter saaf kijiye: nal band kijiye, paani aane wala pipe kholiye, chhote pliers se filter bahar kheenchiye aur brush se saaf kijiye.",
+      "arabic": "نظف فلتر دخول الماء: أغلق الحنفية، وفك خرطوم دخول الماء، واسحب الفلتر بكماشة صغيرة ونظفه بالفرشاة.",
+      "chinese": "清洗进水过滤网：关上水龙头，拧下进水管，用小钳子把过滤网拔出来，再刷干净。"
      }
     }
    ],
@@ -1288,6 +1650,264 @@
       "steps": [
        "Drain pipe aur drain pump ko pighlaane ke liye drum mein garam paani daaliye.",
        "Machine ke peeche paani aane wale pipe par garam, geela towel lapet dijiye."
+      ],
+      "page": 44
+     }
+    ],
+    "arabic": [
+     {
+      "id": "c1",
+      "see": "1E على الشاشة",
+      "code": "1E",
+      "means": "الماء لا يدخل إلى الغسالة، أو يدخل ببطء شديد.",
+      "steps": [
+       "افتح حنفية ثانية في البيت وتأكد أن الماء ينزل منها.",
+       "افتح حنفية الماء الخاصة بالغسالة على الآخر.",
+       "انظر إلى خرطوم الماء خلف الغسالة على طوله، وافرده إذا كان مثنيًا أو ملتويًا."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c2",
+      "see": "OE على الشاشة",
+      "code": "OE",
+      "means": "الماء لا يخرج من الغسالة. قد يكون خرطوم التصريف أو فلتر التصريف مسدودًا.",
+      "steps": [
+       "انظر إلى خرطوم التصريف خلف الغسالة على طوله. افرده إذا كان مثنيًا وأزل أي شيء يسدّه.",
+       "اترك الماء يبرد وافصل الغسالة عن الكهرباء. افتح الغطاء الصغير في الأسفل من الأمام، وصرّف الماء بالأنبوب الصغير، ثم فك الفلتر ببطء ونظفه.",
+       "أعد تركيب الفلتر بلفّه بحذر في اتجاه عقارب الساعة، وأعد السدادة إلى الأنبوب الصغير، وضع الأنبوب في مكانه وأغلق الغطاء."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c3",
+      "see": "UE على الشاشة",
+      "code": "UE",
+      "means": "الملابس غير موزعة بالتساوي داخل الحلة، لذلك لا تستطيع الغسالة أن تعصر جيدًا.",
+      "steps": [
+       "افتح الباب ووزع الملابس بالتساوي داخل الحلة، ثم أغلق الباب واضغط Start/Pause. قد تمر لحظات قليلة قبل أن يبدأ العصر.",
+       "إذا كانت هناك قطعة واحدة ثقيلة فقط، مثل دعاسة الحمام أو روب الحمام، فأضف 1 أو 2 من القطع المشابهة. أغلق الباب واضغط Start/Pause."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c4",
+      "see": "CL على الشاشة",
+      "code": "CL",
+      "means": "قفل الأطفال يعمل، لذلك كل الأزرار مقفلة ما عدا Power.",
+      "steps": [
+       "تأكد أن الغسالة شغالة. اضغط على زري Delay End وAdd Item معًا لمدة 3 ثوانٍ حتى تختفي CL."
+      ],
+      "page": 34
+     },
+     {
+      "id": "c5",
+      "see": "tcL على الشاشة",
+      "code": "tcL",
+      "means": "الغسالة تذكّرك بتشغيل Tub Clean لتنظيف الحلة من الداخل.",
+      "steps": [
+       "أخرج كل الملابس من الحلة وأغلق الباب. افتح درج المسحوق، وضع مسحوق إزالة الكلس في خانة الغسيل الرئيسي، ثم أغلق الدرج ببطء.",
+       "شغّل الغسالة واختر Tub Clean واضغط Start/Pause.",
+       "عندما تنتهي، اترك الباب مفتوحًا حتى يجف الداخل تمامًا. افعل ذلك فقط إذا كان الأطفال في البيت تحت المراقبة."
+      ],
+      "page": 40
+     },
+     {
+      "id": "c6",
+      "see": "PF على الشاشة",
+      "code": "PF",
+      "means": "انقطعت الكهرباء أو كانت ضعيفة جدًا أثناء الغسيل.",
+      "steps": [
+       "اضغط على زر Start/Pause ليبدأ الغسيل من جديد."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c7",
+      "see": "الغسالة لا تبدأ",
+      "means": "قد تكون الغسالة مفصولة عن الكهرباء، أو مطفأة، أو الماء مقفولًا عنها، أو الباب غير مغلق تمامًا.",
+      "steps": [
+       "تأكد أن الفيش مثبت جيدًا في مقبس كهرباء يعمل، ثم اضغط على زر Power.",
+       "افتح حنفية الماء الخاصة بالغسالة على الآخر.",
+       "اختر البرنامج من جديد. أغلق الباب بإحكام وتأكد أن الملابس غير عالقة فيه، ثم اضغط Start/Pause."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c8",
+      "see": "ماء يتسرب على الأرض",
+      "means": "قد يتسرب الماء من خرطوم تصريف مثني أو مسدود، أو من غطاء فلتر تصريف غير مركب جيدًا.",
+      "steps": [
+       "انظر إلى خرطوم التصريف خلف الغسالة على طوله. افرده إذا كان مثنيًا وأزل أي شيء يسدّه.",
+       "افتح الغطاء الصغير في الأسفل من الأمام، ولفّ فلتر التصريف في اتجاه عقارب الساعة بحذر حتى النهاية. ثم أغلق الغطاء."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c9",
+      "see": "صوت خبط أو اهتزاز",
+      "means": "الملابس الثقيلة قد تصدر صوت خبط، وهذا طبيعي في العادة، لكن قد تكون الملابس أيضًا غير موزعة بالتساوي داخل الحلة.",
+      "steps": [
+       "اضغط Start/Pause لإيقاف الغسيل مؤقتًا. عندما ينفتح قفل الباب، افتحه ووزع الملابس بالتساوي، ثم أغلق الباب واضغط Start/Pause."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c10",
+      "see": "صوت خشخشة أو قرقعة",
+      "means": "قد يكون داخل الحلة شيء مثل مفاتيح أو نقود معدنية أو دبابيس.",
+      "steps": [
+       "أوقف الغسالة. عندما ينفتح قفل الباب، انظر داخل الحلة وأخرج أي مفاتيح أو نقود معدنية أو أشياء صغيرة أخرى، ثم شغّلها من جديد."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c11",
+      "see": "LE على الشاشة",
+      "code": "LE",
+      "means": "الحمل زائد على الموتور ويحتاج أن يبرد.",
+      "steps": [
+       "اترك الغسالة 30 دقيقة حتى يبرد الموتور، ثم ابدأ الغسيل من جديد."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c12",
+      "see": "FF على الشاشة",
+      "code": "FF",
+      "means": "قد يكون أحد الخراطيم أو مضخة التصريف متجمدًا.",
+      "steps": [
+       "ضع ماءً دافئًا في الحلة ليذوب الثلج في خرطوم التصريف ومضخة التصريف.",
+       "لفّ خرطوم دخول الماء خلف الغسالة بفوطة دافئة ومبللة."
+      ],
+      "page": 44
+     }
+    ],
+    "chinese": [
+     {
+      "id": "c1",
+      "see": "屏幕显示 1E",
+      "code": "1E",
+      "means": "洗衣机没有进水，或者进水太慢。",
+      "steps": [
+       "打开家里另一个水龙头，看看有没有水。",
+       "把洗衣机的水龙头完全拧开。",
+       "顺着洗衣机背后的进水管看一看，如果有弯折或打结，请把它理直。"
+      ],
+      "page": 43
+     },
+     {
+      "id": "c2",
+      "see": "屏幕显示 OE",
+      "code": "OE",
+      "means": "洗衣机里的水排不出去。可能是排水管或排水过滤器堵住了。",
+      "steps": [
+       "顺着洗衣机背后的排水管看一看。弯了就理直，有东西堵住就清理掉。",
+       "等水凉下来，拔掉洗衣机的插头。打开正面底部的小盖子，用小管子把水放掉，再慢慢拧下过滤器，清洗干净。",
+       "小心地按顺时针方向把过滤器拧回去，把小管子的塞子塞好，把管子放回卡座，再盖上小盖子。"
+      ],
+      "page": 43
+     },
+     {
+      "id": "c3",
+      "see": "屏幕显示 UE",
+      "code": "UE",
+      "means": "衣服在滚筒里分布不均匀，所以洗衣机没法正常脱水。",
+      "steps": [
+       "打开门，把滚筒里的衣服均匀摊开，关上门，再按 Start/Pause。可能要等一会儿才开始脱水。",
+       "如果只有一件很重的东西，比如浴室地垫或浴袍，请再放 1 或 2 件类似的进去。关上门，再按 Start/Pause。"
+      ],
+      "page": 43
+     },
+     {
+      "id": "c4",
+      "see": "屏幕显示 CL",
+      "code": "CL",
+      "means": "童锁开着，所以除了 Power，其他按钮都锁住了。",
+      "steps": [
+       "先确认洗衣机已经开机。同时按住 Delay End 和 Add Item 两个按钮 3 秒，直到 CL 消失。"
+      ],
+      "page": 34
+     },
+     {
+      "id": "c5",
+      "see": "屏幕显示 tcL",
+      "code": "tcL",
+      "means": "洗衣机在提醒您运行一次 Tub Clean，清洁滚筒内部。",
+      "steps": [
+       "把滚筒里的衣服全部拿出来，关上门。拉开洗涤剂盒，把除水垢粉放进主洗格，再慢慢推回去。",
+       "打开洗衣机，选择 Tub Clean，再按 Start/Pause。",
+       "结束后让门开着，好让里面完全晾干。家里有孩子的话，一定要有人看着孩子才能这样做。"
+      ],
+      "page": 40
+     },
+     {
+      "id": "c6",
+      "see": "屏幕显示 PF",
+      "code": "PF",
+      "means": "洗衣机洗衣服时停电了，或者电压太低。",
+      "steps": [
+       "按一下 Start/Pause 按钮，重新开始洗衣。"
+      ],
+      "page": 44
+     },
+     {
+      "id": "c7",
+      "see": "洗衣机不启动",
+      "means": "可能是插头没插、没有开机、水龙头关着，或者门没有完全关好。",
+      "steps": [
+       "看看插头有没有在有电的插座里插紧，然后按 Power 按钮。",
+       "把洗衣机的水龙头完全拧开。",
+       "重新选择洗衣程序。把门关紧，注意别夹到衣服，然后按 Start/Pause。"
+      ],
+      "page": 45
+     },
+     {
+      "id": "c8",
+      "see": "地上漏水",
+      "means": "可能是排水管弯了或堵了，也可能是排水过滤器的盖子没有装好，所以漏水。",
+      "steps": [
+       "顺着洗衣机背后的排水管看一看。弯了就理直，有东西堵住就清理掉。",
+       "打开正面底部的小盖子，小心地按顺时针方向把排水过滤器完全拧紧。再盖上小盖子。"
+      ],
+      "page": 45
+     },
+     {
+      "id": "c9",
+      "see": "有咚咚声或晃动声",
+      "means": "厚重的衣服会发出咚咚声，这通常是正常的，但也可能是衣服在滚筒里分布不均匀。",
+      "steps": [
+       "按 Start/Pause 暂停洗衣。等门解锁后打开门，把衣服均匀摊开，关上门，再按 Start/Pause。"
+      ],
+      "page": 44
+     },
+     {
+      "id": "c10",
+      "see": "有哗啦声或叮当声",
+      "means": "滚筒里可能有钥匙、硬币或别针之类的东西。",
+      "steps": [
+       "让洗衣机停下来。等门解锁后，看看滚筒里面，把钥匙、硬币或其他小东西拿出来，然后重新启动。"
+      ],
+      "page": 44
+     },
+     {
+      "id": "c11",
+      "see": "屏幕显示 LE",
+      "code": "LE",
+      "means": "电机负荷过重，需要冷却一下。",
+      "steps": [
+       "让洗衣机停 30 分钟，等电机凉下来，再重新开始洗衣。"
+      ],
+      "page": 44
+     },
+     {
+      "id": "c12",
+      "see": "屏幕显示 FF",
+      "code": "FF",
+      "means": "可能是水管或排水泵冻住了。",
+      "steps": [
+       "往滚筒里倒些温水，让排水管和排水泵化冻。",
+       "用温热的湿毛巾把洗衣机背后的进水管包起来。"
       ],
       "page": 44
      }
