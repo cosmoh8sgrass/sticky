@@ -1,4 +1,5 @@
 import type { Words } from "./words.ts";
+import type { Before } from "./setup.ts";
 
 export type ErrorCode = {
   code: string;
@@ -177,6 +178,12 @@ export type Db = {
   failed?: Record<string, string>;
   /** How many safety checks in a row got no answer. */
   checksMissed?: number;
+  /** What the links to the dashboard carry. */
+  httpToken?: string;
+  /** Hashes of the helper's rules as Sticky wrote them, to tell its own old version from somebody's edits. */
+  helperFiles?: Record<string, string>;
+  /** What setup found and `sticky remove` puts back. */
+  before?: Before;
 };
 
 export type ManualPage = { page: number; text: string };

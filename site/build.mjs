@@ -8,6 +8,9 @@ import { build } from "esbuild";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const at = (...parts) => path.join(ROOT, ...parts);
 const OUT = at("site", "dist");
+// The page says that typed chats are played back, so it needs some. --draft builds it without them, for a look.
+const { recordings } = JSON.parse(fs.readFileSync(at("site", "sample.json"), "utf8"));
+if (!recordings.length && !process.argv.includes("--draft")) throw new Error("site/sample.json has no recorded chats. Record them with node site/record.mjs, or pass --draft.");
 const swap = (text, from, to) => {
   if (text.split(from).length !== 2) throw new Error(`expected exactly one "${from.slice(0, 60)}" in the page`);
   return text.replace(from, () => to);
@@ -25,7 +28,7 @@ await build({
   target: "es2022",
   define: { "import.meta.url": '"https://sticky.invalid/"', "process.pid": "0", "process.env": "{}" },
   external: ["unpdf", "openclaw/plugin-sdk/ssrf-runtime"],
-  alias: { "node:fs": "./site/shims/fs.ts", "node:path": "./site/shims/node.ts", "node:os": "./site/shims/node.ts", "node:crypto": "./site/shims/node.ts" },
+  alias: { "node:zlib": "./site/shims/node.ts", "node:url": "./site/shims/node.ts", "node:fs": "./site/shims/fs.ts", "node:path": "./site/shims/node.ts", "node:os": "./site/shims/node.ts", "node:crypto": "./site/shims/node.ts" },
   legalComments: "none",
   logLevel: "warning",
 });

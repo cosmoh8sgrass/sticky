@@ -20,7 +20,7 @@ import { tempStore } from "./temp.ts";
 
 export const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", dashboardUrl: "http://x/sticky", sheetUrl: "http://x/sticky/sheet", sandbox: false };
 
-export type Sent = { to: string; text: string; buttons: { text: string; tap: string }[] };
+export type Sent = { to: string; text: string; buttons: { text: string; tap: string }[]; silent?: boolean; picture?: string };
 
 type Options = {
   screen?: Screen;
@@ -55,7 +55,7 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, chaseMs, 
   const notes: string[] = [];
   const deliver = async (message: any) => {
     if (losing-- > 0) throw new Error("the line dropped");
-    delivered.push({ to: message.to, text: message.text, buttons: buttonsOf(message.payload?.channelData?.telegram?.buttons) });
+    delivered.push({ to: message.to, text: message.text, buttons: buttonsOf(message.payload?.channelData?.telegram?.buttons), ...(message.silent ? { silent: true } : {}), ...(message.mediaUrl ? { picture: message.mediaUrl } : {}) });
   };
   const api = {
     on: (name: string, handler: (event: any, ctx: any) => any) => handlers.set(name, handler),
@@ -66,7 +66,7 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, chaseMs, 
     lifecycle,
     runtime: {
       config: { current: () => ({}) },
-      channel: { outbound: { loadAdapter: async () => ({ sendText: deliver, sendPayload: deliver }) } },
+      channel: { outbound: { loadAdapter: async () => ({ sendText: deliver, sendPayload: deliver, sendMedia: deliver }) } },
       system: {
         enqueueSystemEvent: (text: string) => void notes.push(text),
       },
@@ -80,7 +80,7 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, chaseMs, 
   };
   const activity = new Activity();
   const background = createBackground(api);
-  const notifier = createNotifier(api, store, activity, background, retryMs);
+  const notifier = createNotifier(api, store, activity, background, { retryMs, quietHours: () => own?.quietHours ?? "off" });
   const settings = () => ({ ...SETTINGS, ...own });
   const packs = createPacks(api, { store, shipped: words ?? {} });
   const talks = new Map<string, Exchange[]>();

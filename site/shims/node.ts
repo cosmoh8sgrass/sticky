@@ -4,5 +4,7 @@ const unused = (): never => {
   throw new Error("not in the browser demo");
 };
 
+const [deflateSync, inflateSync, crc32, fileURLToPath] = [unused, unused, unused, () => "/"];
+export { crc32, deflateSync, fileURLToPath, inflateSync };
 export const randomUUID = (): string => crypto.randomUUID();
-export default { join, dirname: (file: string) => file.replace(/\/[^/]*$/, ""), homedir: () => "/", tmpdir: () => "/", randomUUID, randomBytes: unused, randomInt: unused, createHash: unused, isIP: unused };
+export default { join, resolve: join, dirname: (file: string) => file.replace(/\/[^/]*$/, ""), homedir: () => "/", tmpdir: () => "/", randomUUID, randomBytes: unused, randomInt: unused, createHash: unused, isIP: unused };

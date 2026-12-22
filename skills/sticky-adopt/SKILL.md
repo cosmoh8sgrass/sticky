@@ -25,8 +25,15 @@ Sticky gives each device a QR sticker. When a family member scans it, a separate
 7. **Report back, short.** The owner reads this on a phone. At most 60 words in three or four short lines, with no headings and no list of sources:
    - the device, and how many lights, codes and upkeep jobs you saved,
    - only what they must know or do, if anything: no manual for that exact version, or a password on the label that you did not save,
-   - the sticker sheet as a link.
+   - the sticker: when `sticky_profile_set` says it is in their chat as a picture, say so. Otherwise give the sheet as a link.
    They can ask for the rest.
+
+## Afterwards
+
+- "Send me the sticker again", "I lost it", "I can't open the sheet": `sticky_sticker`.
+- A new name, room, person or sticker language, sold or thrown out, or a sticker that a stranger has seen: `sticky_device_edit`.
+- A code or a fix that is wrong: `sticky_device_show` to see what is saved, then `sticky_code_set` for that one code. Do not write the whole profile again.
+- A ready answer that is wrong: `sticky_answer_hide` takes it out at once.
 
 ## Rules
 

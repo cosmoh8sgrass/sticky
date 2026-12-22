@@ -54,6 +54,7 @@
   .msg.person { align-self: flex-end; background: var(--solid); color: #fff; border-bottom-right-radius: 5px; }
   .msg time { float: right; font: 400 10.5px/1 var(--mono); margin: 9px 0 0 12px; opacity: 0.8; }
   .msg img { display: block; width: calc(100% + 14px); max-width: none; max-height: 210px; object-fit: cover; border-radius: 11px; margin: -3px -7px 8px; }
+  .msg.bot img { object-fit: contain; max-height: 300px; border-radius: 0; margin: 2px 0 9px; width: 100%; object-position: left; }
   .msg code { font: 13px var(--mono); background: rgba(127, 127, 127, 0.16); padding: 1px 5px; border-radius: 4px; }
   .msg pre { margin: 4px 0; white-space: pre-wrap; font: 13px/1.5 var(--mono); }
   .msg blockquote { margin: 4px 0; padding-left: 10px; border-left: 2px solid var(--accent); }
@@ -160,6 +161,7 @@
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line-2); }
     .tabs button { border: 0; background: none; color: var(--ink-3); font-size: 14px; }
     .tabs button + button { border-left: 1px solid var(--line); }
+    .tabs button.news::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 8px; vertical-align: 1px; background: var(--crit); }
     .tabs button.on { color: var(--ink); box-shadow: inset 0 -2px var(--accent); font-weight: 500; }
     main, .stage { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); }
     .stage, main .col { display: none; }
@@ -170,7 +172,8 @@
     #family .col-head:has(select) { height: auto; flex-wrap: wrap; gap: 9px; }
   }
   @media (max-height: 820px) { #tray img { width: min(100%, 10vh); } #tray span { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .msg, .ev, .scanned { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .msg, .ev, .scanned, .keyed, .typing i { animation: none; } .typing i { opacity: 0.6; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body data-tab="family">
@@ -179,7 +182,7 @@
   <nav><a data-page="/sticky/try" href="#" aria-current="page">Sandbox</a><a data-page="/sticky" href="#">Dashboard</a><a data-page="/sticky/sheet" href="#">Stickers</a></nav>
   <div class="side">Scan the sticker, say what's wrong, get the fix from the manual.</div>
 </header>
-<div class="tabs" id="tabs"><button type="button" data-tab="family" class="on">Family</button><button type="button" data-tab="owner"><span class="owner-name">Owner</span></button><button type="button" data-tab="feed">Engine room</button></div>
+<div class="tabs" id="tabs"><button type="button" data-tab="family" class="on" aria-pressed="true">Family</button><button type="button" data-tab="owner" aria-pressed="false"><span class="owner-name">Owner</span></button><button type="button" data-tab="feed" aria-pressed="false">Engine room</button></div>
 <main>
   <div class="stage">
     <canvas class="field" data-cell="4" data-seed="11" data-rise="0.62" aria-hidden="true"></canvas>
@@ -188,7 +191,7 @@
       <div class="phone"><div class="screen">
         <div class="island"><time class="now"></time><i></i></div>
         <div class="chat-head"><span class="avatar"><svg class="i"><use href="/sticky/assets/icons.svg#mark"/></svg></span><div><b>Sticky</b><small id="about">family helper</small></div><button type="button" id="scan-again"><svg class="i"><use href="/sticky/assets/icons.svg#scan"/></svg>Scan</button></div>
-        <div class="messages" id="family-messages"></div>
+        <div class="messages" id="family-messages" role="log" aria-label="Chat with Sticky on the family's phone"></div>
         <div class="chips" id="family-chips"></div>
         <form class="composer" id="family-form">
           <label title="Send a photo, for example of the display"><svg class="i"><use href="/sticky/assets/icons.svg#photo"/></svg><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Send a photo"></label>
@@ -202,7 +205,7 @@
       <div class="phone"><div class="screen">
         <div class="island"><time class="now"></time><i></i></div>
         <div class="chat-head"><span class="avatar"><svg class="i"><use href="/sticky/assets/icons.svg#mark"/></svg></span><div><b>Sticky</b><small>your own agent</small></div></div>
-        <div class="messages" id="owner-messages"></div>
+        <div class="messages" id="owner-messages" role="log" aria-label="Chat with Sticky on the owner's phone"></div>
         <div class="chips" id="owner-chips"></div>
         <form class="composer" id="owner-form">
           <label title="Send a photo of a device label"><svg class="i"><use href="/sticky/assets/icons.svg#photo"/></svg><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Send a photo"></label>
@@ -318,8 +321,25 @@
     });
   });
   window.addEventListener("keydown", function () { Object.keys(following).forEach(function (boxId) { readerAt[boxId] = Date.now(); }); });
+  /** The newest message, and a long one from its first line: people read from the top. */
   function follow(boxId) {
-    if (following[boxId]) $(boxId).scrollTop = $(boxId).scrollHeight;
+    var box = $(boxId), last = box.lastElementChild;
+    if (!following[boxId] || !last) return;
+    var top = last.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 12;
+    box.scrollTop = Math.min(top, box.scrollHeight - box.clientHeight);
+  }
+
+  // Whoever uses the keyboard goes on where they were: a tapped message is drawn again, and what had the focus is gone.
+  var refocus = {};
+  function keepFocus(boxId, chat) {
+    var last = chat && chat.messages[chat.messages.length - 1];
+    if (!refocus[boxId] || !last || last.from !== "bot") return;
+    refocus[boxId] = false;
+    // Nothing has it, or something that is no longer on the screen, such as the sticker that was just scanned.
+    var free = !document.activeElement.offsetParent || $(boxId).contains(document.activeElement);
+    var next = $(boxId).lastElementChild.querySelector(".keys button:not(:disabled)") || $(boxId.replace("messages", "form")).querySelector('input[type="text"]');
+    // On a touch screen this would open the keyboard over the answer.
+    if (free && (next.tagName === "BUTTON" || matchMedia("(hover: hover)").matches)) next.focus({ preventScroll: true });
   }
 
   function scanOf(message) {
@@ -366,8 +386,10 @@
       var device = byCode(scanOf(message));
       return { key: JSON.stringify([chatId, message, device && device.nickname]), make: function () { return still(bubbleOf(boxId, message, device), chatId + " " + message.id, quiet); } };
     });
-    if (typing) entries.push({ key: "typing", make: function () { var dots = el("div", "typing"); dots.append(el("i"), el("i"), el("i")); return dots; } });
+    if (typing) entries.push({ key: "typing", make: function () { var dots = el("div", "typing"); dots.setAttribute("aria-hidden", "true"); dots.append(el("i"), el("i"), el("i")); return dots; } });
+    var held = box.contains(document.activeElement);
     patch(box, entries);
+    if (held && !box.contains(document.activeElement)) refocus[boxId] = true;
     follow(boxId);
   }
 
@@ -385,10 +407,11 @@
     if (message.photo) {
       var img = document.createElement("img");
       img.src = server.photo(message.photo);
-      img.alt = "photo";
+      img.alt = message.from === "bot" ? "The sticker, with its QR code" : "A photo";
       img.addEventListener("load", function () { follow(boxId); });
       bubble.appendChild(img);
     }
+    if (message.from !== "page") bubble.appendChild(el("span", "sr", message.from === "bot" ? "Sticky: " : "Written: "));
     fillText(bubble, message);
     bubble.appendChild(el("time", "", clock(message.at)));
     if (message.reaction) bubble.appendChild(el("span", "react", message.reaction));
@@ -428,6 +451,7 @@
       }
       button.appendChild(el("span", "", entry.text || entry));
       button.addEventListener("click", function () {
+        if (entry.language) { languages.value = entry.language; languages.dispatchEvent(new Event("change")); return; }
         if (!entry.photo) { say(who, entry.text || entry); return; }
         fetch("/sticky/assets/samples/" + entry.photo).then(function (response) { return response.blob(); }).then(function (blob) { sayWithPhoto(who, entry.text, blob); });
       });
@@ -536,7 +560,7 @@
     if (!turns.length) {
       var blank = el("div", "blank"), steps = el("ol");
       blank.appendChild(el("h3", "", "Every message shows up here, with what the agents did and how long it took."));
-      (devices.length ? ["Click a sticker on Mum's phone.", "Tell it what is wrong, in any language.", "Send it the scam pop-up, then watch " + OWNER.name + "'s phone."] : ["On " + OWNER.name + "'s phone, send the photo of the router's label.", "The agent finds the maker's manual and makes a sticker.", "Click that sticker on Mum's phone."])
+      (server.steps || devices.length ? server.steps || ["Click a sticker on Mum's phone.", "Tell it what is wrong, in any language.", "Send it the scam pop-up, then watch " + OWNER.name + "'s phone."] : ["On " + OWNER.name + "'s phone, send the photo of the router's label.", "The agent finds the maker's manual and makes a sticker.", "Click that sticker on Mum's phone."])
         .forEach(function (step) { steps.appendChild(el("li", "", step)); });
       blank.appendChild(steps);
       feed.appendChild(blank);
@@ -583,7 +607,7 @@
       words.appendChild(el("b", "", device.nickname));
       words.appendChild(el("span", "", device.code));
       button.appendChild(words);
-      button.addEventListener("click", function () { cameraAsked = false; say(persona, "/start " + device.code); });
+      button.addEventListener("click", function () { cameraAsked = false; refocus["family-messages"] = true; say(persona, "/start " + device.code); });
       tray.appendChild(button);
     });
   }
@@ -603,6 +627,18 @@
     following[who.id === OWNER.id ? "owner-messages" : "family-messages"] = true;
     return server.send({ id: who.id, name: who.name, text: text, photo: photo || undefined }).then(refresh).then(watchFor(who));
   }
+  /** On a phone only one of the three is on the screen. */
+  var viewed = {};
+  function newsOn(tab, chat) {
+    var last = chat ? chat.messages.reduce(function (id, message) { return message.from === "bot" ? Math.max(id, message.id) : id; }, 0) : 0;
+    if (document.body.dataset.tab === tab || viewed[tab] === undefined) viewed[tab] = last;
+    var button = $("tabs").querySelector('[data-tab="' + tab + '"]'), news = last > viewed[tab];
+    if (button.classList.contains("news") === news) return;
+    button.classList.toggle("news", news);
+    if (news) button.appendChild(el("span", "sr", ", new message"));
+    else button.querySelector(".sr").remove();
+  }
+
   function tap(who, messageId, data) {
     waiting[who.id] = Date.now();
     following[who.id === OWNER.id ? "owner-messages" : "family-messages"] = true;
@@ -648,27 +684,42 @@
       var offers = device && quiet && messages[messages.length - 1].from === "bot" ? server.suggest(persona.key, device.kind) : [];
       // With buttons to tap, one example of own words is enough, and the scam.
       if (offers.length > 2 && messages[messages.length - 1].buttons) offers = [offers[0], offers[offers.length - 1]];
+      // The page's language menu is small, and that there are ten is worth seeing.
+      if (languages && device && quiet && languages.value === "english") offers = offers.concat({ language: "arabic", text: "Try it in Arabic" });
       $("about").textContent = stranger ? "a bot this phone found by chance" : device ? device.nickname : "family helper";
       renderChips("family-chips", persona, stranger ? (messages.length ? [] : STRANGE) : offers);
-      renderChips("owner-chips", OWNER, owner && owner.messages.length ? [] : OWNER_FIRST.filter(function (entry) { return !devices.some(function (known) { return known.kind === entry.adds; }); }));
+      renderChips("owner-chips", OWNER, owner && owner.messages.length ? [] : OWNER_FIRST.filter(function (entry) { return !devices.some(function (known) { return known.kind === entry.adds && !known.sample; }); }));
       $("scan-again").style.display = stranger ? "none" : "";
       $("camera").classList.toggle("first", !messages.length);
-      $("camera").classList.toggle("on", !stranger && (cameraAsked || (!messages.length && !waiting[persona.id])));
+      var camera = $("camera"), open = !stranger && (cameraAsked || (!messages.length && !waiting[persona.id]));
+      if (camera.classList.contains("on") !== open) {
+        camera.classList.toggle("on", open);
+        // What is behind the camera can't be seen, so the Tab key should not go there either.
+        camera.parentNode.querySelectorAll(":scope > :not(#camera, .island)").forEach(function (part) { part.inert = open; });
+        if (open && cameraAsked) camera.querySelector("button.close").focus();
+      }
+      newsOn("family", family);
+      newsOn("owner", owner);
 
       renderFeed(state);
       renderTray();
       // Heights can still change after a render (the chips, a resize, a zoom).
       Object.keys(following).forEach(follow);
+      keepFocus("family-messages", family);
+      keepFocus("owner-messages", owner);
     }).catch(function () {});
   }
 
   $("scan-again").addEventListener("click", function () { cameraAsked = true; refresh(); });
-  document.querySelector("#camera .close").addEventListener("click", function () { cameraAsked = false; refresh(); });
+  function closeCamera() { cameraAsked = false; refresh().then(function () { $("scan-again").focus(); }); }
+  document.querySelector("#camera .close").addEventListener("click", closeCamera);
+  $("camera").addEventListener("keydown", function (event) { if (event.key === "Escape" && cameraAsked) closeCamera(); });
   $("tabs").addEventListener("click", function (event) {
     var button = event.target.closest("button");
     if (!button) return;
     document.body.dataset.tab = button.dataset.tab;
-    $("tabs").querySelectorAll("button").forEach(function (other) { other.classList.toggle("on", other === button); });
+    $("tabs").querySelectorAll("button").forEach(function (other) { other.classList.toggle("on", other === button); other.setAttribute("aria-pressed", String(other === button)); });
+    refresh();
     Object.keys(following).forEach(follow);
   });
 
@@ -682,10 +733,11 @@
   PERSONAS.forEach(function (entry) {
     var button = el("button", entry === persona ? "on" : "", entry.tab);
     button.type = "button";
+    button.setAttribute("aria-pressed", String(entry === persona));
     button.addEventListener("click", function () {
       persona = entry;
       cameraAsked = false;
-      $("personas").querySelectorAll("button").forEach(function (other) { other.className = other === button ? "on" : ""; });
+      $("personas").querySelectorAll("button").forEach(function (other) { other.className = other === button ? "on" : ""; other.setAttribute("aria-pressed", String(other === button)); });
       name();
       rendered["family-messages"] = null;
       following["family-messages"] = true;
@@ -736,6 +788,9 @@
   composer($("family-form"), function () { return persona; });
   composer($("owner-form"), function () { return OWNER; });
 
+  // A sticker of the demo, scanned from this screen with a real phone, opens the demo there and is scanned already.
+  var scanned = server.steps && new URLSearchParams(location.search).get("scan");
+  if (scanned) say(persona, "/start " + scanned);
   refresh();
   setInterval(refresh, 700);
 })();

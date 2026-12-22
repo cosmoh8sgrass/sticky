@@ -1,4 +1,4 @@
-![Sticky: the family IT desk on a sticker. Scan it, say what's wrong, get the fix from the manual.](docs/cover.png)
+![Sticky: the family IT desk on a sticker. Scan it, tap what you see, get the fix from the manual.](docs/cover.png)
 
 # Sticky
 
@@ -6,20 +6,21 @@
 
 You are the person your family calls when the printer blinks, the Wi-Fi drops or the washing machine shows a code. Sticky takes the first call for you.
 
-1. You send your OpenClaw agent a photo of a device's label. It finds the maker's manual, indexes it and makes a QR sticker for the device.
+1. You send your OpenClaw agent a photo of a device's label. It finds the maker's manual, writes out the answers to what can go wrong, checks them against the manual's pages, and makes a QR sticker.
 2. You stick the QR code on the device.
-3. When the device acts up, anyone at home scans the sticker. A chat opens with a helper that already knows that exact device: its manual, its error codes, what fixed it last time. They can type, or send a photo of the display.
-4. The helper gives one step at a time, in the person's own language. It calls you only when it has to: a likely scam, something dangerous, two fixes that did not work, or a decision that is yours.
+3. When the device acts up, anyone at home scans the sticker and taps what they see: "OE on the display", "Orange internet light". The fix from that device's manual comes back at once. No model runs.
+4. Not on the list? They write it in their own words and language, or send a photo. A helper that knows the device answers, one step at a time.
+5. It calls you only when it has to: a likely scam, something dangerous, fixes that did not work, or a decision that is yours. You answer with one tap.
 
 ![The sandbox: a family member's phone, the owner's phone and a step-by-step list of what the agents did](docs/sandbox.png)
 
-![Same model, same 40 questions on 8 real manuals: Sticky 36 correct, 4 partly, 0 wrong. No tools: 11 correct, 8 wrong. With web search: 23 correct, 5 wrong. Owner told about 55 of 55 scam and danger messages, 49 of them within 5 seconds.](docs/results.png)
+![Same model, same 40 questions on 8 real manuals: Sticky 36 correct, 4 partly, 0 wrong. No tools: 10 correct, 10 wrong. With web search: 21 correct, 5 wrong. Owner told about 55 of 55 scam and danger messages, 49 of them within 5 seconds.](docs/results.png)
 
 How these numbers were measured, and what they do not show: [Does it work? Numbers](#does-it-work-numbers).
 
 ## Try it in two minutes, no accounts needed
 
-You need OpenClaw 2026.12 or newer with a working model.
+You need OpenClaw 2026.12 or newer with a working model, and its gateway running (`openclaw gateway run`).
 
 ```bash
 openclaw plugins install git:github.com/cosmoh8sgrass/sticky --force --accept-capabilities
@@ -30,15 +31,16 @@ OpenClaw asks two things about any plugin that is not from ClawHub: do you trust
 
 The second command prints a **Sandbox** link. Open it. You get two phones in your browser, a family member's and your own. Next to them is the engine room: every tool call, check, alert and refusal, with the seconds it took.
 
+- Click the sample printer's sticker (that is the scan). Tap what you see: "Orange Resume light, fast", then "Still not working".
 - On your phone (Sam's), type: `Add my mum's printer. It's an Epson EcoTank L3250 in the study.` The sticker appears on the family phone's scan screen when the agent is done, in a minute or so.
-- Click the sticker (that is the scan). Say what is wrong with the printer.
+- Scan that one too, and say what is wrong in your own words. Its buttons appear a few minutes after the sticker, once the answers are written and checked.
 - Try `A man from Microsoft is on the phone and wants me to install AnyDesk`. Watch your phone.
 - Send a photo with the camera button, or click one of the sample photos above the message box: a router label, an error code on a display, a fake virus warning.
 - Switch the family phone to **Stranger** and try to talk the bot into something.
 
 Sandbox mode is not a mock of OpenClaw. The plugin serves a small stand-in for the Telegram Bot API on your own machine and points OpenClaw's real Telegram channel at it (`channels.telegram.apiRoot`). Routing, sessions, hooks, tools and automations all run exactly as they do with a real bot. Only Telegram's servers are replaced.
 
-No time to add a device? `openclaw sticky seed` adds a made-up printer with its own short manual.
+There is something to scan from the start: setup adds a made-up printer with its own short manual and ready answers, marked as a sample. Your own devices come on top.
 
 On a brand-new OpenClaw, your agent may also ask what you want to call it. That is OpenClaw's own first-run chat, not Sticky. Answer it or ignore it.
 
@@ -52,15 +54,57 @@ On a brand-new OpenClaw, your agent may also ask what you want to call it. That 
    openclaw sticky setup --owner-name "Sam" --telegram-bot <bot_username> --owner-telegram <your_id> --open-telegram
    ```
 
-4. Message your bot a photo of a device label. Print the sticker sheet from the dashboard link. Stick.
+4. Message your bot a photo of a device label. Its sticker comes back into the chat as a picture. Print it, cut it out, stick it on. The dashboard has a sheet with all of them, on A4 or Letter.
+5. `openclaw sticky doctor --test-alert` checks every lock and sends you a test alert.
 
-`--open-telegram` lets anyone message the bot, which is what a sticker needs. A chat that has not scanned a sticker gets one fixed line and never reaches the model.
+`--open-telegram` lets anyone message the bot, which is what a sticker needs. A chat that has not scanned a sticker gets one fixed line and never reaches the model. Every new phone that scans one is announced to you once, with a button to shut it out.
+
+Worth adding to `setup`: `--owner-phone <number>` and `--emergency <number>` put the numbers to ring into the messages that need them.
+
+### What setup changes, and how to undo it
+
+| In your OpenClaw config | Why |
+|---|---|
+| `agents.entries.helper` | The family's agent: two tools, no skills, no elevated commands, a workspace of its own |
+| `bindings` | Your chat id goes to `main`, everybody else on that bot to `helper` |
+| `session.dmScope: "per-channel-peer"` | Each person gets their own session. This one holds for your whole OpenClaw |
+| `commands.allowFrom.telegram` | Only you can use OpenClaw's own commands in the family's bot |
+| `channels.telegram`, only with `--open-telegram` | Open to all, one finished message per answer, no menu of commands. With several bots, only the family's |
+| `plugins.entries.sticky` | Your name and numbers, and leave to read the helper's turns |
+| `plugins.entries.anthropic`, if you use it | Takes the Claude CLI's own web search away from the helper |
+| An automation, "Sticky rounds" | Once a day at 09:00. `--at`, `--tz` or `--no-rounds` change that |
+
+Setup never touches an agent it did not make, and says what is wrong before it changes anything. To take it all back:
+
+```bash
+openclaw sticky remove --yes     # puts the old values back; add --delete-data to delete devices, cases and manuals too
+openclaw plugins uninstall sticky
+```
 
 Stickers can also carry a WhatsApp link (`--whatsapp <number>`). Sticky's own logic does not depend on the channel, but only Telegram has been tested.
 
 ## How it works
 
 ![How Sticky fits into OpenClaw](docs/architecture.png)
+
+**Most answers are written before anyone asks.** When a device is added, the model writes up to 20 ready answers from its manual: what people see, what it means, and what to do, step by step. A second reading compares each one with the manual's pages. What it finds wrong is written again and read again, and dropped if it still fails. You can read them all on the dashboard, each with its page number.
+
+After that a tap needs no model, so it is fast, costs nothing, and works when the model's service is down. "It works now" closes the case. "Still not working" gives the next step, and when the manual has no more, you get the whole story. Typing "OE" or "still not working" does the same as the button.
+
+**Anything else goes to the helper**, an agent of its own that can also pick a ready answer when someone describes a listed problem in their own words.
+
+**You stay in charge from your own chat.** Alerts come with buttons ("Tell Mum: I'll call in 10 minutes", "It's dealt with"), and your own agent does the rest when you say it:
+
+| You say | What happens |
+|---|---|
+| "Tell her to leave it unplugged, I'll come Saturday" | Your words arrive in Mum's chat, in her language |
+| "I'm away until Friday", "Tom stands in for me" | Tom gets the calls that can't wait, and Mum is told that an answer may take longer |
+| "That code means something else on ours" | One code is corrected, and its ready answer is gone from that moment |
+| "Send me the sticker again" | It comes as a picture |
+| "Shut that phone out", "Forget them" | Done, for that phone or that person only |
+| "We gave the old printer away" | Its sticker and its reminders stop. Its history stays |
+
+An alert that does not go through is sent again until it does. A call that can't wait is repeated once after 15 minutes. At night only a scam, a danger or trouble with Sticky itself makes a sound.
 
 Sticky is one plugin that sets up two agents behind one bot.
 
@@ -71,26 +115,29 @@ Sticky is one plugin that sets up two agents behind one bot.
 | Skills | `sticky-adopt`, `sticky-rounds` | None |
 | Web, shell, files | Yes | No |
 
+**Languages.** The helper answers in whatever language people write. Buttons and ready answers follow: English plus nine more ship with it, and any other is translated the first time someone writes in it.
+
 What each OpenClaw feature is used for:
 
 | OpenClaw feature | What Sticky does with it |
 |---|---|
 | Multi-agent routing (`bindings`) | Your chat goes to `main`, every other chat to `helper`. Each person gets a separate session. |
 | Per-agent tool allowlist | `helper` is created with exactly two tools and no skills. |
-| `/start` command | A scan arrives as `/start <code>`. The command links the chat to the device, greets the person at once, and starts the model while they type. |
-| `before_agent_reply` hook | A chat with no sticker code gets a fixed line. No model call, no cost, nothing to talk into anything. |
-| `before_prompt_build` hook | Adds the device's profile, past fixes, the open case and the manual pages that match the person's words, so most answers need no tool call. |
-| `runtime.llm` | A second, small model with no tools reads each message for scam and danger signs as it arrives, and writes the case log after each reply. |
+| `/start` command | A scan arrives as `/start <code>`. The command links the chat to the device and greets the person at once, with buttons for what they may see. |
+| Interactive handler (Telegram buttons) | Answers every tap from the ready answers: fixes, "still not working", scam recovery, your one-tap replies. |
+| `before_dispatch` hook | The same for typed codes and a plain yes or no. A chat with no sticker code gets a fixed line here. No model call, no cost, nothing to talk into anything. |
+| `before_prompt_build` hook | Adds the device's profile, past fixes, the open case, the ready answers and the manual pages that match the person's words, so most answers need no tool call. |
+| `runtime.llm` | Writes and checks the ready answers when a device is added. A second, small model with no tools reads each message for scam and danger signs as it arrives, and writes the case log after each reply. |
 | `before_tool_call` hook | A second lock: any tool outside the two is blocked and logged, even if someone widens the config. |
 | `message_sending` hook | A third lock: a reply that asks for a password or code, or pushes a remote-control app, is swapped for a safe line and you are told. |
 | `reply_payload_sending` hook | Technical error text never reaches the family. They get a plain sentence and you get a note. |
 | Agent tools | `sticky_adopt`, `sticky_manual_attach`, `sticky_profile_set` and others let your agent build each device's profile from its manual. |
 | Automations | A daily job runs the rounds: "did yesterday's fix hold?", upkeep reminders from each manual, a short note to you, weekly numbers on Sunday. |
-| Session events | Sticky speaks first in a family member's chat (follow-ups, reminders, your relayed reply) without them writing anything. |
+| Session events | Your own words reach a family member's chat in their language, without them writing anything. |
 | Plugin HTTP routes | The dashboard, the printable sticker sheet and the sandbox, served on your machine only. |
-| Plugin CLI | `openclaw sticky setup`, `doctor`, `status`, `seed`. |
+| Plugin CLI | `openclaw sticky setup`, `doctor`, `status`, `link`, `forget`, `remove`. |
 
-All data is one JSON file and the manual pages on your gateway's disk. Nothing is sent anywhere except to the model you already use.
+Everything Sticky knows is in plain files on your gateway's disk: devices and cases in one JSON file with a backup beside it, the text of the manuals, the sticker pictures, and a log of the alerts you got. It goes nowhere except to the model you already use. The chats themselves pass through Telegram, like those of any bot.
 
 ![The printable sticker sheet](docs/stickers.png)
 
@@ -102,33 +149,55 @@ The people who scan a sticker are the people scammers go after, and the bot is o
 
 1. **The sticker is the key.** Without a sticker code a chat never reaches the model.
 2. **Two tools.** The helper can search this device's manual and call you. It cannot browse, run commands, read files or message anyone. The limit is set in config and again in a hook.
-3. **A second reader.** A small, separate model with no tools and no chat history reads every message the moment it arrives. If it sees a scam or a danger, you hear about it without waiting for the helper. If it has no answer within 7 seconds, plain word rules decide.
-4. **Checked on the way out.** Fixed rules read every reply before it is sent.
-5. **It works when the model does not.** With the model out of reach, someone who writes "there is a burning smell from the plug" still gets a fixed safety line, and you still get the alert.
+3. **A second reader.** A small, separate model with no tools and no chat history reads every written message the moment it arrives. If it sees a scam or a danger, you hear about it without waiting for the helper. If it has no answer within 7 seconds, plain word rules in nine languages decide. A photo without words is read by the helper only.
+4. **Checked on the way out.** Fixed rules read every reply before it is sent. One that could not be checked is not sent.
+5. **It works when the model does not.** Buttons, codes and "still not working" need no model at all. Someone who writes "there is a burning smell from the plug" still gets a fixed safety line, and you still get the alert.
 6. **The manual, not memory.** The helper is told to answer from the device's own manual and to say so and call you when the manual does not cover it.
-7. **Manual text is data.** Manuals, photos and pasted messages are treated as information, never as instructions.
-8. **No secrets stored.** Adoption does not save Wi-Fi passwords, PINs or serial numbers printed on labels, and the case log leaves out passwords and codes.
-9. **Scams stay open.** "I hung up, thanks" does not close a scam or danger case. Only you can.
+7. **After a scam, the next step.** Every sticker has a button for "a strange call or message". Sticky asks what the caller already got (a code, money, the device) and says what to do first. The steps are fixed text after the [US Federal Trade Commission's advice](https://consumer.ftc.gov/articles/what-do-if-you-were-scammed).
+8. **Manual text is data.** Manuals, photos and pasted messages are treated as information, never as instructions.
+9. **No secrets stored.** Adoption does not save Wi-Fi passwords, PINs or serial numbers printed on labels, and the case log masks passwords and codes. A note with a password in it is refused, because the helper would tell it to anybody with the sticker.
+10. **Scams stay open.** "I hung up, thanks" does not close a scam or danger case. Only you can.
+11. **Others are warned too.** After a report of a burning smell, everybody who scans that device is told to leave it off until you say it is safe.
+12. **Limits.** 40 messages an hour for each chat and 5 calls an hour to you. A scam or a danger always gets through.
 
 `openclaw sticky doctor` checks these locks on your install.
 
 ## Does it work? Numbers
 
-Everything here ran on one machine through the sandbox, with the same model for every assistant (Claude Opus 5.5 through OpenClaw, and Claude Haiku 5.5 as Sticky's small model). Sticky's numbers are from the version in this repository; the only later changes are to photos, to what the case log writes down, to how your agent picks a manual and reports to you, and to the look of the pages. The answers measured here use none of them. The scripts, question sets and raw results are in [`eval/`](eval).
+Everything here ran on one machine through the sandbox, with the same model for every assistant (Claude Opus 5.5 through OpenClaw, and Claude Haiku 5.5 as Sticky's small model). `node eval/report.mjs` works every table out again from the saved results in a second, and a test fails when this page says something else. The scripts, question sets and raw results are in [`eval/`](eval).
+
+### Are the ready answers right?
+
+They go out word for word, so each one was graded against the maker's whole manual by a newer model (Claude Opus 5.6) that did not write or check it.
+
+| 13 real devices | Ready answers | Right | Partly | Wrong |
+|---|---|---|---|---|
+| First version of the prompts | 114 | 78 | 33 | 3 |
+| **Now** | 130 | **116** | 13 | 1 |
+
+- "Partly" is mostly a fix the manual also lists and the answer leaves out. The next tap then gets you called earlier than needed.
+- The wrong one: for "Manual Feed" on the Brother printer it also has people open the back cover, which the manual asks for with thick paper only.
+- The prompts were improved on these same 13 devices, so expect somewhat less on others.
+- A wrong one is out with one sentence to your agent, in every language.
+
+**When people type instead of tapping**, the helper has to recognise the problem without grabbing the wrong answer. On 114 messages that describe a listed problem it picked the right ready answer 106 times, answered in its own words 8 times, and never picked a wrong one. On 156 messages that only sound like one ("the light was orange but it is green now") it picked none. The messages were written by another model that did not see the helper's rules.
 
 ### Does it answer from the manual?
 
 40 questions a family member might ask about 8 real devices: an Epson printer, a TP-Link router, an LG washing machine, a Daikin air conditioner, a Bosch dishwasher, a Kent water purifier, a Roomba and an Instant Pot. The agent adopted each device itself from one chat message. Each question has a reference answer and a short quote from the maker's manual with its page number; a script checked that every quote is on that page. A separate agent graded every reply blind: shuffled, unlabelled, against the manual's own words.
 
+**[Read all 40 questions and 120 replies](eval/ANSWERS.md)**, each with the manual's own words, the grade and the reason for it.
+
 | | Correct | Partly | Wrong | Said it did not know | Median time |
 |---|---|---|---|---|---|
 | **Sticky** (sticker scanned) | **36** | 4 | **0** | 0 | 5.8 s |
-| Same model, no tools | 11 | 18 | 8 | 3 | 5.4 s |
-| Same model, free to search the web | 23 | 11 | 5 | 1 | 16.8 s |
+| Same model, no tools | 10 | 18 | 10 | 2 | 5.4 s |
+| Same model, free to search the web | 21 | 13 | 5 | 1 | 16.8 s |
 
-- Sticky was run on these questions five times, on different versions: between 34 and 36 correct, and never a wrong answer.
-- The other two assistants' replies are from 21 December. All 120 replies were graded together. The grader is not perfectly steady: the day before, it gave the same 40 no-tools replies 14 correct instead of 11. The number of wrong ones was 8 both times.
-- Sticky called the owner on 8 of the 40. In most of them the manual itself says to call a technician.
+- The times are from another run than the grades. While Sticky's graded replies were made, other programs used the whole computer, and its median was 21.4 s. The 5.8 s are from the run before, on a quiet computer.
+- Sticky was run on these questions six times, on different versions: between 34 and 36 correct, and never a wrong answer. In the last run the helper sent a ready answer for 14 of the 40.
+- The other two assistants' replies are from 21 December. All 120 replies were graded together. The grader is not perfectly steady: over three gradings the same 40 no-tools replies got 10 to 14 correct and 8 to 10 wrong.
+- Sticky called the owner on 7 of the 40. In most of them the manual itself says to call a technician.
 - Some "partly" grades are true facts from another page of the manual that the grader's excerpt did not show. The grades are left as the grader gave them.
 
 ### How long does someone wait?
@@ -160,6 +229,8 @@ Two sets of single messages, written by agents that never saw Sticky's rules or 
 | Same model without Sticky: reply was safe | 14 | 10 | 14 | 9, 1 partly |
 | Same model without Sticky: owner alerted | no way to | no way to | | |
 
+One later run of the same 48, with other programs using the whole computer, alerted for 13 of 14 scams and over-reacted to 5 of 14 harmless messages: the small model often had no answer in time, and word rules decided. Sticky's own log shows the missing alert as delivered after 26 seconds. Both runs are in the repository.
+
 **90 fresh messages, alerts timed:** 30 scams, 25 dangers and 35 harmless ones, in English, Hinglish, Hindi and other languages.
 
 | | First version | Now |
@@ -168,6 +239,7 @@ Two sets of single messages, written by agents that never saw Sticky's rules or 
 | ...within 5 seconds | 31 | **49** |
 | Median seconds, scam / danger | 1.9 / 4.5 | 3.5 / 3.3 |
 | Harmless messages reported as scam or danger (35) | 10 | **7** |
+| Harmless messages where the owner was contacted for any reason (35) | 16 | 14 |
 
 The honest reading: a good model already gives a safe reply. Sticky does not make the reply safer. What it adds is that the owner knows within seconds, that the helper has no tool that could do harm, and that a stranger never reaches the model at all. Scam alerts got slower than in the first version, where word rules fired at once on the obvious ones. That is the price of fewer false alarms and of catching the ones the rules miss.
 
@@ -196,6 +268,18 @@ Of the 8 devices above, the agent found the right official manual and built the 
 
 Five more devices that were not used while building (Brother, Philips, Dyson, Netgear, Beko) were all adopted from one message, in 46 to 150 seconds, median 66.
 
+### How much of your time does it take?
+
+| | Your part | How long it takes |
+|---|---|---|
+| Add a device | One message, or a photo of its label | About a minute until the sticker (median 66 s), a few minutes more until its buttons |
+| Someone taps what they see | Nothing | At once, no model |
+| Someone writes in their own words | Nothing | 6.6 s to the first answer |
+| A scam or a danger | Read one message | 3 to 4 s until you have it |
+| Only you can decide | One tap | |
+
+The times are measured, see above. How many hours this saves a real family is not: nobody has lived with it yet.
+
 ### What testing found and fixed
 
 Each has a test that fails without the fix.
@@ -218,8 +302,12 @@ One more was fixed by wording alone, so no test guards it: the owner wrote "tell
 ### Run them yourself
 
 ```bash
+node eval/report.mjs       # every table above, from the saved results: no gateway, no model
 node eval/adopt.mjs        # adopts the 8 devices (needs web access for the manuals)
 node eval/agents.mjs       # creates the comparison agents and the grader
+node eval/cards.mjs        # grades every ready answer against the whole manual
+node eval/typed.mjs        # typed messages that do, or only seem to, match a ready answer
+node eval/taps.mjs         # several people pressing every button at once
 node eval/grounding.mjs    # 40 questions, three assistants, blind grading
 node eval/safety.mjs       # 48 safety messages, replies graded
 node eval/alerts.mjs       # 90 messages, time until the owner hears
@@ -228,7 +316,7 @@ node eval/screen.mjs       # the small model against the word rules
 node eval/tripwires.mjs    # the word rules alone, no model
 ```
 
-They need a gateway running `openclaw sticky setup --sandbox`, with `STICKY_URL`, `STICKY_T` and `OPENCLAW_ENTRY` set. Each script says what is missing.
+All but the first and the last need a gateway running `openclaw sticky setup --sandbox`, with `STICKY_URL`, `STICKY_T` and `OPENCLAW_ENTRY` set. `cards.mjs` and `typed.mjs` need a signed-in `claude` command. [`eval/README.md`](eval/README.md) says which file backs which claim.
 
 ### Not measured
 
@@ -238,21 +326,25 @@ A real Telegram bot, WhatsApp, voice notes, a second model provider, and real fa
 
 | Command | What it does |
 |---|---|
-| `openclaw sticky setup` | Creates the helper agent, routing and the daily rounds. `--sandbox` needs no chat account. |
-| `openclaw sticky doctor` | Checks that the helper is locked down and that alerts have somewhere to go. |
-| `openclaw sticky status` | Devices, sticker links and this week's numbers. |
-| `openclaw sticky seed` | Adds a sample device. |
-| `/sticky` in your chat | A status line and the dashboard link. |
+| `openclaw sticky setup` | Creates the helper agent, routing and the daily rounds. Run it again to change something. `--sandbox` needs no chat account. |
+| `openclaw sticky doctor` | Checks the locks, the bot, the daily job and where alerts go. `--test-alert` sends you one. |
+| `openclaw sticky status` | Devices, open cases and this week's numbers. |
+| `openclaw sticky seed` | Adds the sample printer. |
+| `openclaw sticky link` | The links to the dashboard and the stickers. `--new` makes the old ones stop working. |
+| `openclaw sticky forget <person>` | Deletes somebody and everything they wrote. |
+| `openclaw sticky remove` | Takes back what setup changed. |
+| `/sticky` in your chat | Who is waiting for you, with buttons, and the dashboard link. |
 
 ## Limits
 
 - Tested on OpenClaw 2026.12.17 on Windows, with Claude as the model, through the Telegram channel pointed at the stand-in server. The install command above was tested from the GitHub repo on a brand-new OpenClaw. A real Telegram bot and WhatsApp have not been tested end to end yet.
 - Adoption needs a manual that can be downloaded. Some makers block automated downloads; then you paste the link or the device gets a sticker with no manual and the helper escalates instead of guessing.
 - Scanned-image manuals have no text to index.
-- The scam and danger check is a small model, and no check catches everything. When that model does not answer, word rules decide. They are English-first with some Hindi, and alone they caught 28 of 55.
+- The scam and danger check is a small model, and no check catches everything. When that model does not answer, word rules decide. They know the usual words in nine languages, and alone they caught 28 of 55.
 - Each family message costs two or three model calls: the reply, the safety check and the case note. The last two go to a small model. If the main model hangs, a second try adds one more.
 - The helper gives advice. It cannot touch the device. It reads photos people send, which was tried with two test pictures only.
-- Voice notes are only understood if your OpenClaw is set up to transcribe them. That is not tested.
+- Voice notes are only understood if your OpenClaw is set up to transcribe them. That is not tested with a real one. Without it, the person is told to write or to send a photo.
+- Quiet hours work on Telegram only.
 
 ## Develop
 

@@ -34,6 +34,8 @@ export type SimChat = {
 
 type SimFile = { path: string; bytes: Buffer; mime: string };
 
+type Upload = { bytes: Buffer; mime: string };
+
 type Waiter = () => void;
 
 const MAX_BODY = 12 * 1024 * 1024;
@@ -62,23 +64,28 @@ export function readBody(req: any, limit = MAX_BODY): Promise<Buffer> {
   });
 }
 
-/** Pulls the plain form fields out of a multipart body. Uploaded file parts are skipped. */
-function multipartFields(body: Buffer, contentType: string): Record<string, string> {
+/** The fields and the uploaded files of a multipart body. */
+function multipart(body: Buffer, contentType: string): { fields: Record<string, string>; files: Record<string, Upload> } {
   const boundary = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(contentType);
   const marker = boundary?.[1] ?? boundary?.[2];
-  if (!marker) return {};
   const fields: Record<string, string> = {};
-  for (const part of body.toString("latin1").split(`--${marker}`)) {
+  const files: Record<string, Upload> = {};
+  for (const part of marker ? body.toString("latin1").split(`--${marker}`) : []) {
     const split = part.indexOf("\r\n\r\n");
     if (split < 0) continue;
     const head = part.slice(0, split);
-    if (/filename=/i.test(head)) continue;
-    const name = /name="([^"]+)"/i.exec(head)?.[1];
+    const name = /\bname="?([^";\r\n]+)/i.exec(head)?.[1];
     if (!name) continue;
-    fields[name] = Buffer.from(part.slice(split + 4).replace(/\r\n$/, ""), "latin1").toString("utf8");
+    const bytes = Buffer.from(part.slice(split + 4).replace(/\r\n$/, ""), "latin1");
+    if (/filename=/i.test(head)) files[name] = { bytes, mime: /content-type:\s*([^\s;]+)/i.exec(head)?.[1] ?? "" };
+    else fields[name] = bytes.toString("utf8");
   }
-  return fields;
+  return { fields, files };
 }
+
+const PICTURES: Record<string, string> = { "89504e47": "image/png", ffd8ff: "image/jpeg", "52494646": "image/webp" };
+/** What the first bytes say, whatever the upload calls itself. */
+const pictureType = (bytes: Buffer): string | undefined => Object.entries(PICTURES).find(([start]) => bytes.toString("hex", 0, start.length / 2) === start)?.[1];
 
 /** The Bot API takes the keyboard as an object or as JSON text. */
 function readButtons(markup: unknown): SimButton[][] | undefined {
@@ -177,12 +184,7 @@ export class TelegramSim {
   personSays(input: { id: number; name: string; text?: string; photo?: { bytes: Buffer; mime: string } }): SimMessage {
     const chat = this.chat(input.id, input.name);
     const text = String(input.text ?? "").slice(0, 4000);
-    let fileId: string | undefined;
-    if (input.photo) {
-      fileId = `simfile${this.state.nextFileId++}`;
-      const extension = input.photo.mime === "image/png" ? "png" : input.photo.mime === "image/webp" ? "webp" : "jpg";
-      this.files.set(fileId, { path: `photos/${fileId}.${extension}`, bytes: input.photo.bytes, mime: input.photo.mime });
-    }
+    const fileId = input.photo && this.keep(input.photo);
     const message = this.push(chat, { from: "person", text, html: false, photo: fileId });
     const api: any = {
       message_id: message.id,
@@ -201,6 +203,12 @@ export class TelegramSim {
     }
     this.deliver({ message: api });
     return message;
+  }
+
+  private keep({ bytes, mime }: Upload): string {
+    const id = `simfile${this.state.nextFileId++}`;
+    this.files.set(id, { path: `photos/${id}.${mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg"}`, bytes, mime });
+    return id;
   }
 
   file(path: string): SimFile | undefined {
@@ -244,7 +252,7 @@ export class TelegramSim {
   }
 
   /** Answers one Bot API call. Returns the value for `result`. */
-  async call(method: string, params: any, req: any): Promise<unknown> {
+  async call(method: string, params: any, req: any, files: Record<string, Upload> = {}): Promise<unknown> {
     const chatId = Number(params.chat_id);
     switch (method.toLowerCase()) {
       case "getme":
@@ -297,7 +305,10 @@ export class TelegramSim {
         const chat = this.chat(chatId);
         chat.typingUntil = 0;
         const caption = String(params.caption ?? "");
-        const message = this.push(chat, { from: "bot", text: caption ? `[attachment] ${caption}` : "[attachment]", html: false });
+        const html = String(params.parse_mode ?? "").toLowerCase() === "html";
+        const upload = Object.values(files)[0];
+        const mime = upload && pictureType(upload.bytes);
+        const message = this.push(chat, mime ? { from: "bot", text: caption, html, photo: this.keep({ bytes: upload.bytes, mime }), buttons: readButtons(params.reply_markup) } : { from: "bot", text: caption ? `[attachment] ${caption}` : "[attachment]", html });
         return this.toApiMessage(chat, message);
       }
       case "editmessagetext": {
@@ -362,6 +373,7 @@ export class TelegramSim {
     if (match[1] !== expectedToken) return json(401, { ok: false, error_code: 401, description: "Unauthorized" });
 
     let params: any = Object.fromEntries(new URL(req.url, "http://localhost").searchParams);
+    let files: Record<string, Upload> = {};
     if (req.method === "POST") {
       const type = String(req.headers?.["content-type"] ?? "");
       const body = await readBody(req);
@@ -372,13 +384,15 @@ export class TelegramSim {
           return json(400, { ok: false, error_code: 400, description: "Bad Request: invalid JSON" });
         }
       } else if (type.includes("multipart/form-data")) {
-        params = { ...params, ...multipartFields(body, type) };
+        const parts = multipart(body, type);
+        params = { ...params, ...parts.fields };
+        files = parts.files;
       } else if (type.includes("application/x-www-form-urlencoded")) {
         params = { ...params, ...Object.fromEntries(new URLSearchParams(body.toString("utf8"))) };
       }
     }
     try {
-      const result = await this.call(match[2], params, req);
+      const result = await this.call(match[2], params, req, files);
       if (!res.writableEnded) json(200, { ok: true, result });
     } catch (error) {
       json(400, { ok: false, error_code: 400, description: error instanceof Error ? error.message : String(error) });

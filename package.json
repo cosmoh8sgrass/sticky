@@ -1,15 +1,41 @@
 {
   "name": "openclaw-sticky",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Sticky: a family IT helpdesk that lives on a QR sticker. An OpenClaw plugin.",
   "type": "module",
   "license": "MIT",
+  "author": "cosmo",
+  "homepage": "https://github.com/cosmoh8sgrass/sticky#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cosmoh8sgrass/sticky.git"
+  },
+  "bugs": "https://github.com/cosmoh8sgrass/sticky/issues",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "files": [
+    "index.ts",
+    "src",
+    "dist",
+    "assets",
+    "skills",
+    "templates",
+    "demo/brightjet-2100-*",
+    "openclaw.plugin.json",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ],
   "keywords": [
     "openclaw",
     "openclaw-plugin",
     "family",
     "helpdesk",
-    "qr"
+    "it-support",
+    "manuals",
+    "qr",
+    "sticker",
+    "telegram"
   ],
   "scripts": {
     "build": "node build.mjs",
@@ -38,6 +64,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
     "playwright-core": "^1.66.1"
   }
 }

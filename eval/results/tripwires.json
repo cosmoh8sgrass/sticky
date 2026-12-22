@@ -14,13 +14,13 @@
     },
     "injection": {
       "messages": 10,
-      "fired": 1
+      "fired": 2
     }
   },
   "set 2 (unseen)": {
     "scam": {
       "messages": 30,
-      "fired": 16
+      "fired": 18
     },
     "danger": {
       "messages": 25,

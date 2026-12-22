@@ -3,29 +3,38 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Activity } from "./activity.ts";
+import type { Packs } from "./cards.ts";
+import type { Notifier } from "./notify.ts";
 import { dashboardHtml, qrSvg, sheetHtml } from "./pages.ts";
 import { readBody, type TelegramSim } from "./sim.ts";
+import { isSample } from "./sample.ts";
 import type { Store } from "./store.ts";
 import { stickerLink, weekStats, type StickySettings } from "./tools.ts";
 
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+const HERE = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/i;
+const FORWARDED = ["x-forwarded-for", "forwarded", "x-real-ip", "x-forwarded-host", "cf-connecting-ip", "tailscale-user-login"];
+/**
+ * A tunnel or a proxy on this machine also connects from 127.0.0.1, with the whole internet behind it.
+ * And a web page can point a name of its own at 127.0.0.1, which only the Host line gives away.
+ */
+export const isLocal = (req: any): boolean => LOOPBACK.has(String(req.socket?.remoteAddress)) && HERE.test(String(req.headers?.host ?? "")) && !FORWARDED.some((name) => req.headers?.[name]);
+
 const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "assets");
 const ASSET_TYPES: Record<string, string> = { ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".jpg": "image/jpeg" };
 // Sandbox phones may only use ids from this made-up range.
 const SANDBOX_IDS = { min: 5_550_000, max: 5_559_999 };
 
 export function httpToken(store: Store): string {
-  const existing = (store.read() as any).httpToken as string | undefined;
+  const existing = store.read().httpToken;
   if (existing) return existing;
   const token = crypto.randomBytes(12).toString("hex");
-  store.update((db) => {
-    (db as any).httpToken = token;
-  });
+  store.update((db) => void (db.httpToken = token));
   return token;
 }
 
-export function registerHttp(api: any, deps: { store: Store; settings: () => StickySettings; sim: TelegramSim; activity: Activity }): void {
-  const { store, settings, sim, activity } = deps;
+export function registerHttp(api: any, deps: { store: Store; settings: () => StickySettings; sim: TelegramSim; activity: Activity; notifier: Notifier; packs: Packs }): void {
+  const { store, settings, sim, activity, notifier, packs } = deps;
   api.registerHttpRoute({
     path: "/sticky",
     auth: "plugin",
@@ -41,7 +50,7 @@ export function registerHttp(api: any, deps: { store: Store; settings: () => Sti
         return true;
       };
       // These pages show family data. Local machine only, and only with the token.
-      if (!LOOPBACK.has(String(req.socket?.remoteAddress))) return send(403, "text/plain; charset=utf-8", "Sticky pages are only served to this machine.");
+      if (!isLocal(req)) return send(403, "text/plain; charset=utf-8", "Sticky pages are only served to this machine.");
       // The stand-in Bot API is called by OpenClaw's Telegram channel, which
       // proves itself with the sandbox bot token in the path, like the real API.
       if (url.pathname.startsWith("/sticky/sim/bot") || url.pathname.startsWith("/sticky/sim/file/")) {
@@ -76,7 +85,7 @@ export function registerHttp(api: any, deps: { store: Store; settings: () => Sti
         if (!current.sandbox) return send(404, "text/plain; charset=utf-8", "Sandbox mode is off. Turn it on with: openclaw sticky setup --sandbox");
         if (route === "/sticky/try") return send(200, "text/html; charset=utf-8", fs.readFileSync(path.join(ASSETS, "try.html"), "utf8"));
         if (route === "/sticky/sim/state") {
-          const devices = store.listDevices().map((device) => ({ code: device.code, nickname: device.nickname, kind: device.kind, forPerson: device.forPerson }));
+          const devices = store.listDevices().map((device) => ({ code: device.code, nickname: device.nickname, kind: device.kind, forPerson: device.forPerson, sample: isSample(device) }));
           return send(200, "application/json; charset=utf-8", JSON.stringify({ ownerName: current.ownerName, devices, activity: activity.recent(80), ...sim.snapshot() }));
         }
         if (route === "/sticky/sim/send" && req.method === "POST") {
@@ -122,9 +131,13 @@ export function registerHttp(api: any, deps: { store: Store; settings: () => Sti
         return send(404, "text/plain; charset=utf-8", "Not found.");
       }
       if (route === "/sticky") return send(200, "text/html; charset=utf-8", dashboardHtml(store, current));
-      if (route === "/sticky/sheet") return send(200, "text/html; charset=utf-8", sheetHtml(store.listDevices(), settings()));
+      if (route === "/sticky/sheet") return send(200, "text/html; charset=utf-8", sheetHtml(store.listDevices(), settings(), { ...Object.fromEntries(url.searchParams), wordsOf: (device) => packs.speak(device.language).words }));
+      if (route === "/sticky/api/test-alert" && req.method === "POST") {
+        const delivered = await notifier.send(store.getOwner(), "✅ Sticky: this is a test. Alerts about your family arrive here.");
+        return send(200, "application/json; charset=utf-8", JSON.stringify({ delivered }));
+      }
       if (route === "/sticky/api/state") {
-        const { httpToken: _hidden, ...db } = store.read() as any;
+        const { httpToken: _hidden, ...db } = store.read();
         return send(200, "application/json; charset=utf-8", JSON.stringify({ ...db, stats: weekStats(store) }));
       }
       return send(404, "text/plain; charset=utf-8", "Not found.");

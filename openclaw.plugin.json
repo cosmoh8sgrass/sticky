@@ -25,7 +25,8 @@
       "sticky_code_set",
       "sticky_answer_hide",
       "sticky_person",
-      "sticky_away"
+      "sticky_away",
+      "sticky_sticker"
     ]
   },
   "activation": {
@@ -58,6 +59,10 @@
         "type": "string",
         "description": "Telegram bot username. Stickers then open https://t.me/<bot>?start=<code>."
       },
+      "telegramAccount": {
+        "type": "string",
+        "description": "Which of the owner's Telegram bots is the family's, when there are several."
+      },
       "whatsappNumber": {
         "type": "string",
         "description": "WhatsApp number in international format. Stickers then open a wa.me link with the code prefilled."
@@ -69,6 +74,10 @@
       "emergencyNumber": {
         "type": "string",
         "description": "The emergency number where the family lives, such as 112. Shown with the danger answers."
+      },
+      "quietHours": {
+        "type": "string",
+        "description": "When messages that can wait reach the owner without a sound, in the time of this computer. 22:00-08:00 when left out, \"off\" for never. A scam, a danger or trouble with Sticky itself always makes a sound. Telegram only."
       },
       "sandbox": {
         "type": "boolean",

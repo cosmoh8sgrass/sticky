@@ -2,8 +2,9 @@ import qrcode from "qrcode-generator";
 import { clip } from "./activity.ts";
 import { HOME_LANGUAGE } from "./cards.ts";
 import type { Store } from "./store.ts";
-import { dueWork, ownerAnswered, stickerLink, weekStats, type StickySettings } from "./tools.ts";
+import { dueWork, ownerAnswered, stickerLink, waitingCases, weekStats, type StickySettings } from "./tools.ts";
 import type { Case, Device } from "./types.ts";
+import { ENGLISH, type Words } from "./words.ts";
 
 const esc = (value: unknown): string =>
   String(value ?? "")
@@ -60,17 +61,28 @@ function topBar(current: "dashboard" | "sheet", settings: StickySettings): strin
 // ---------------------------------------------------------------- stickers
 
 const SHEET_CSS = `
-  @page { size: A4; margin: 10mm; }
   body { background: var(--bg-3); }
   .bar { width: 210mm; max-width: calc(100% - 32px); margin: 0 auto; padding: 40px 0 26px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
   .bar h1 { margin: 0; font-weight: 500; font-size: 34px; line-height: 1.1; letter-spacing: -0.035em; }
   .bar p { margin: 8px 0 0; color: var(--ink-3); }
+  .bar .acts { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; justify-content: flex-end; }
+  .pick { display: grid; gap: 5px; font-size: 13px; color: var(--ink-3); }
+  .pick select { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line-3); border-radius: 8px; height: 40px; padding: 0 10px; }
+  .which { width: 210mm; max-width: calc(100% - 32px); margin: 0 auto 26px; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 15px; }
+  .which label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .which input { width: 17px; height: 17px; accent-color: var(--accent); }
+  .dead { box-sizing: border-box; width: 210mm; max-width: calc(100% - 32px); margin: 0 auto 26px; padding: 16px 20px; border: 1px solid var(--crit); border-left-width: 4px; background: var(--bg); }
+  .bar .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .dead code { white-space: nowrap; }
+  .dead b { color: var(--crit); font-weight: 500; }
   .paper { width: 210mm; min-height: 297mm; margin: 0 auto 60px; padding: 10mm; background: #fff; box-shadow: 0 0 0 1px var(--line-2); }
   .sheet { display: grid; grid-template-columns: repeat(3, 60mm); gap: 5mm; }
   .sticker { width: 60mm; height: 78mm; background: #2449e8; color: #fff; border-radius: 3mm; padding: 4.2mm 4.2mm 3.8mm; display: flex; flex-direction: column; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .paper.letter { width: 215.9mm; min-height: 279.4mm; padding: 10mm 12.9mm; }
   .sticker header { display: flex; justify-content: space-between; align-items: flex-start; }
   .sticker header .i { width: 8.6mm; height: 8.6mm; }
   .sticker h2 { margin: -0.7mm 0 0; font: 500 6.6mm/1.03 var(--sans); letter-spacing: -0.045em; }
+  .sticker h2.long { font-size: 4.5mm; line-height: 1.12; min-height: 13mm; }
   .sticker .middle { display: flex; justify-content: space-between; margin: 2.6mm 0 2.3mm; height: 39mm; }
   /* The white edge is as wide as four squares of the code, which scanners need. */
   .sticker .qr { width: 39mm; height: 39mm; background: #fff; border-radius: 1.4mm; padding: 4.2mm; }
@@ -80,6 +92,8 @@ const SHEET_CSS = `
   .sticker .side .i { width: 8.6mm; height: 3.1mm; }
   .sticker .code { writing-mode: vertical-rl; margin: 0; font: 500 3.1mm/1 var(--mono); letter-spacing: 0.05em; }
   .sticker .name { margin: 0; font: 500 3.5mm/1.2 var(--sans); letter-spacing: -0.02em; }
+  .sticker .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .sticker .name.long { font-size: 2.9mm; line-height: 1.45; }
   .sticker .say { margin: auto 0 0; font: 400 2.75mm/1.2 var(--sans); letter-spacing: -0.005em; }
   .slot { width: 60mm; height: 78mm; border: 1px dashed var(--line-3); border-radius: 3mm; }
   .light .sticker { background: #fff; color: #0b1015; box-shadow: inset 0 0 0 0.35mm #2449e8; }
@@ -89,30 +103,74 @@ const SHEET_CSS = `
   .empty b { display: block; color: var(--ink); font-weight: 500; font-size: 20px; letter-spacing: -0.02em; margin-bottom: 6px; }
   .empty .i { width: 48px; height: 48px; margin: 0 auto 18px; color: var(--accent); }
   @media (max-width: 860px) { .slot { display: none; } .paper { width: auto; min-height: 0; background: none; box-shadow: none; padding: 0 16px; } .sheet { grid-template-columns: repeat(auto-fit, 60mm); justify-content: center; } .bar { flex-direction: column; align-items: flex-start; } }
-  @media print { body { background: #fff; } header.top, .bar, .slot { display: none; } .paper { width: 190mm; min-height: 0; margin: 0 auto; padding: 0; box-shadow: none; } .sheet { grid-template-columns: repeat(3, 60mm); } }
+  @media print { body { background: #fff; } header.top, .bar, .which, .dead { display: none; } .slot { border-color: transparent; } .paper, .paper.letter { width: 190mm; min-height: 0; margin: 0 auto; padding: 0; box-shadow: none; } .paper + .paper { break-before: page; } .sheet { grid-template-columns: repeat(3, 60mm); } }
 `;
 
-export function sheetHtml(devices: Device[], settings: StickySettings): string {
-  const stickers = devices
-    .map(
-      (device) => `<article class="sticker">
-  <header><h2>Acting up?<br>Scan me first.</h2>${drawing(device)}</header>
+export type SheetOptions = {
+  /** Sticker codes, with commas. Without it, all of them. */
+  only?: string;
+  copies?: string;
+  /** Places at the start that are gone from a sheet that was used before. */
+  skip?: string;
+  paper?: string;
+  /** What a sticker says, in the language of whoever it is for. */
+  wordsOf?: (device: Device) => Words;
+};
+const PLACES = 9;
+const RTL = /[\u0590-\u08ff]/;
+
+function stickerHtml(device: Device, settings: StickySettings, words: Words): string {
+  const [first, ...rest] = words.stickerTitle.split(/(?<=[.?!؟。？！])\s*/).filter(Boolean);
+  // A router is scanned when there is no Wi-Fi, by a phone that still tries to use it.
+  const say = device.kind === "router" ? words.stickerOffline : words.stickerSay;
+  const long = words.stickerTitle.length > 27 ? " long" : "";
+  return `<article class="sticker"${RTL.test(words.stickerTitle) ? ' dir="rtl"' : ""}>
+  <header><h2 class="title${long}">${esc(first)}${rest.length ? `<br>${esc(rest.join(" "))}` : ""}</h2>${drawing(device)}</header>
   <div class="middle"><div class="qr">${qrSvg(stickerLink(device, settings))}</div><div class="side"><p class="code">${esc(device.code)}</p>${icon("wordmark")}</div></div>
-  <p class="name">${esc(device.nickname)}</p>
-  <p class="say">Write in any language, or send a photo.</p>
-</article>`,
-    )
-    .join("\n");
+  <p class="name${device.nickname.length > 28 ? " long" : ""}" dir="auto">${esc(device.nickname)}</p>
+  <p class="say">${esc(say)}</p>
+</article>`;
+}
+
+export function sheetHtml(devices: Device[], settings: StickySettings, options: SheetOptions = {}): string {
+  const number = (value: string | undefined, max: number): number => Math.min(max, Math.max(0, Math.trunc(Number(value)) || 0));
+  const wanted = new Set((options.only ?? "").toUpperCase().split(",").filter(Boolean));
+  const chosen = wanted.size ? devices.filter((device) => wanted.has(device.code)) : devices;
+  const copies = number(options.copies, 9) || 1;
+  const skip = number(options.skip, PLACES - 1);
+  const letter = options.paper === "letter";
+  const stickers = chosen.flatMap((device) => Array<string>(copies).fill(stickerHtml(device, settings, options.wordsOf?.(device) ?? ENGLISH)));
+  const free = '<i class="slot"></i>';
+  const places = [...Array<string>(skip).fill(free), ...stickers];
+  while (places.length % PLACES) places.push(free);
+  const sheets = Array.from({ length: places.length / PLACES }, (_, at) => `<main class="paper${letter ? " letter" : ""}"><div class="sheet">${places.slice(at * PLACES, (at + 1) * PLACES).join("\n")}</div></main>`);
+  const pick = (name: string, values: [string, string][], now: string) => `<label class="pick">${name}<select data-set="${name === "Paper" ? "paper" : name === "Copies" ? "copies" : "skip"}">${values.map(([value, text]) => `<option value="${value}"${value === now ? " selected" : ""}>${text}</option>`).join("")}</select></label>`;
+  const numbers = (from: number, to: number): [string, string][] => Array.from({ length: to - from + 1 }, (_, at) => [String(from + at), String(from + at)]);
+  // A sticker without a link opens nothing, and nobody notices before it is on the fridge.
+  const dead = !settings.telegramBot && !settings.whatsappNumber && !settings.sandbox;
   const page = devices.length
-    ? `<div class="bar"><div><h1>${count(devices.length, "sticker")}, ready to print</h1><p>One A4 page holds nine, 60 by 78 mm each.</p></div>
-<div style="display:flex;gap:12px;align-items:center"><span class="seg" id="ink"><button type="button" class="on">Colour</button><button type="button">Save ink</button></span><button class="btn solid" onclick="window.print()">Print</button></div></div>
-<main class="paper"><div class="sheet" id="sheet">${stickers}${'<i class="slot"></i>'.repeat((9 - (devices.length % 9)) % 9)}</div></main>
+    ? `<div class="bar"><div><h1>${chosen.length ? `${count(stickers.length, "sticker")}, ready to print` : "Nothing chosen"}</h1><p>One page holds nine, 60 by 78 mm each. Print at 100 %, not "fit to page".</p></div>
+<div class="acts">${pick("Paper", [["a4", "A4"], ["letter", "Letter"]], letter ? "letter" : "a4")}${pick("Copies", numbers(1, 9), String(copies))}${pick("First free place", Array.from({ length: PLACES }, (_, at): [string, string] => [String(at), String(at + 1)]), String(skip))}<span class="seg" id="ink"><button type="button" class="on">Colour</button><button type="button">Save ink</button></span><button class="btn solid" onclick="window.print()"${dead ? " disabled" : ""}>Print</button></div></div>
+${dead ? `<p class="dead" role="alert"><b>Do not print these yet.</b> Sticky does not know your bot, so they open nothing. Run <code>openclaw sticky setup --telegram-bot &lt;name&gt;</code>, then open this page again.</p>` : ""}
+<form class="which">${devices.map((device) => `<label><input type="checkbox" value="${esc(device.code)}"${chosen.includes(device) ? " checked" : ""}>${esc(device.nickname)}</label>`).join("")}</form>
+<style media="print">@page { size: ${letter ? "letter" : "A4"}; margin: 10mm; }</style>
+<div id="sheets">${sheets.join("\n")}</div>
 <script>
+function go(name, value) {
+  var here = new URL(location.href);
+  if (value) here.searchParams.set(name, value); else here.searchParams.delete(name);
+  location.href = here.href;
+}
 document.getElementById("ink").addEventListener("click", function (event) {
   var buttons = [].slice.call(this.children), at = buttons.indexOf(event.target);
   if (at < 0) return;
   buttons.forEach(function (button, index) { button.className = index === at ? "on" : ""; });
-  document.getElementById("sheet").classList.toggle("light", at === 1);
+  document.getElementById("sheets").classList.toggle("light", at === 1);
+});
+document.querySelectorAll("[data-set]").forEach(function (list) { list.addEventListener("change", function () { go(list.dataset.set, list.value); }); });
+document.querySelector(".which").addEventListener("change", function () {
+  var all = [].slice.call(this.querySelectorAll("input")), on = all.filter(function (box) { return box.checked; });
+  go("only", on.length === all.length ? "" : on.map(function (box) { return box.value; }).join(",") || "none");
 });
 </script>`
     : `<div class="bar"><div><h1>No stickers yet</h1></div></div><div class="empty">${icon("scan")}<b>Add the first device</b>Send your agent a photo of a device label. It finds the manual and makes the sticker.</div>`;
@@ -143,6 +201,8 @@ const DASH_CSS = `
   .need .pic { display: grid; place-items: start center; padding-top: 24px; color: var(--crit); }
   .need .pic .i { width: 32px; height: 32px; }
   .need .what { padding: 22px 30px 24px 4px; }
+  .need .what.wide { grid-column: 2 / -1; }
+  .need .lost { margin-top: 10px; color: var(--crit); }
   .need h3 { margin: 6px 0 8px; font-weight: 500; font-size: 22px; line-height: 1.22; letter-spacing: -0.025em; }
   .need p { margin: 0; color: var(--ink-2); max-width: 620px; }
   .need .act { border-left: 1px solid var(--line); padding: 22px 24px; background: var(--bg-2); display: flex; flex-direction: column; gap: 10px; }
@@ -182,6 +242,7 @@ const DASH_CSS = `
   .device dl div::after { content: ""; order: 1; flex: 1; height: 3px; background: radial-gradient(circle, var(--line-3) 1px, transparent 1.2px) 0 50% / 7px 3px repeat-x; }
   .device dt { color: var(--ink-3); }
   .device dd { margin: 0; order: 2; font: 400 13px/20px var(--mono); }
+  .device dd a, .ready .card > span:last-child a, .device .next a { color: var(--accent-text); text-underline-offset: 3px; }
   .device .next { margin: 10px 0 0; color: var(--ink-3); font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
   .ready details + details { border-top: 1px solid var(--line-2); }
@@ -241,6 +302,16 @@ const DASH_CSS = `
 
 const REASON: Record<string, string> = { scam: "Likely scam", danger: "Danger" };
 
+const webLink = (url: string | undefined): string | undefined => (url && /^https?:\/\//i.test(url) ? url : undefined);
+/** Where a ready answer comes from: the page itself, when the manual is a PDF on the web. */
+function source(device: Device, page: number | undefined): string {
+  if (!page) return "";
+  const { manual } = device;
+  const words = manual?.paged === false ? `part ${page}` : `page ${page}`;
+  const url = manual?.paged === false ? undefined : webLink(manual?.url);
+  return url ? `<a href="${esc(url.replace(/#.*$/, ""))}#page=${page}" target="_blank" rel="noopener noreferrer" title="Open the manual at this page">${words}</a>` : words;
+}
+
 /** Seven columns, today on the right. One square is one event, up to four. */
 function sevenDays(times: string[]): string {
   const today = new Date();
@@ -261,11 +332,11 @@ export function dashboardHtml(store: Store, settings: StickySettings): string {
   const stats = weekStats(store);
   const due = dueWork(store);
   const devices = store.listDevices();
-  const who = (c: Case) => db.people[c.personKey]?.name ?? "Someone";
+  const who = (c: Case) => store.speakerForOwner(c.personKey) ?? "Someone";
   const where = (c: Case) => db.devices[c.deviceId]?.nickname ?? c.deviceId;
 
   const passedOn = db.cases.filter((c) => c.status === "escalated").reverse();
-  const needs = passedOn.filter((c) => !ownerAnswered(c));
+  const needs = waitingCases(store).reverse();
   const needRows = [...needs, ...passedOn.filter(ownerAnswered)]
     .map((c) => {
       const device = db.devices[c.deviceId];
@@ -276,10 +347,16 @@ export function dashboardHtml(store: Store, settings: StickySettings): string {
         : `<span class="dim">Answer from your own chat. Sticky passes it on.</span><q>Tell ${esc(who(c))} I'll call in 10 minutes.</q>`;
       const status = ownerAnswered(c) ? `<span class="status"><i class="g ring"></i>${esc(reason ?? "Passed to you")}, still open</span>` : `<span class="status crit"><i class="g crit"></i>${esc(reason ?? "Needs you")}</span>`;
       return `<article class="need${ownerAnswered(c) ? " answered" : ""}"><div class="pic">${picture}</div>
-<div class="what">${status}<h3>${esc(who(c))}, ${ago(c.escalation?.at ?? c.updatedAt)}</h3><p>${esc(c.escalation?.summary ?? c.problem)}</p></div>
+<div class="what">${status}<h3>${esc(who(c))}, ${ago(c.escalation?.at ?? c.updatedAt)}</h3><p>${esc(c.escalation?.summary ?? c.problem)}</p>${c.escalation?.delivered === false ? `<p class="lost">The alert did not reach your chat. ${esc(who(c))} was told to call you.</p>` : ""}</div>
 <div class="act">${act}</div></article>`;
     })
     .join("\n");
+
+  const trouble = [
+    db.undelivered?.length ? [`${count(db.undelivered.length, "alert has", "alerts have")} not reached you`, "Sticky keeps trying. Has your bot been stopped, or did you never write to it from your own chat?"] : undefined,
+    (db.checksMissed ?? 0) >= 3 ? ["The safety check does not answer", "Until it does, only simple word rules look for scams and dangers. Is the model signed in, and is anything left of its plan?"] : undefined,
+    !settings.telegramBot && !settings.whatsappNumber && !settings.sandbox && devices.length ? ["The stickers open nothing yet", "Sticky does not know your bot. Run: openclaw sticky setup --telegram-bot <name>"] : undefined,
+  ].flatMap((one) => (one ? [`<article class="need"><div class="pic">${icon("warning")}</div><div class="what wide"><span class="status crit"><i class="g crit"></i>Sticky itself</span><h3>${esc(one[0])}</h3><p>${esc(one[1])}</p></div></article>`] : []));
 
   const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
   const cases = db.cases.filter((c) => c.openedAt >= since);
@@ -296,14 +373,22 @@ export function dashboardHtml(store: Store, settings: StickySettings): string {
     tile(stats.tripwires + stats.blockedToolCalls + stats.repliesReplaced + stats.strangersTurnedAway, "flagged or refused", times(refused)),
   ].join("");
 
+  const manualOf = (device: Device): string => {
+    if (!device.manual) return "none";
+    const length = count(device.manual.pages, device.manual.paged === false ? "part" : "page");
+    const url = webLink(device.manual.url);
+    return url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(device.manual.title ?? "Open the manual")}">${length}</a>` : length;
+  };
+  const retired = Object.values(db.devices).filter((device) => device.retiredAt);
   const deviceCells = devices
     .map((device) => {
+      const wanted = webLink(device.manualWanted);
       const next = [...device.maintenance].sort((x, y) => x.nextDue.localeCompare(y.nextDue))[0];
       const made = [device.make, device.model].filter(Boolean).join(" ") || "model not recorded";
       return `<article class="device"><div class="row">${drawing(device)}<div class="qr">${qrSvg(stickerLink(device, settings))}</div></div>
 <h3>${esc(device.nickname)}</h3><p class="model">${esc(made)}${device.forPerson ? `, for ${esc(device.forPerson)}` : ""}</p>
-<dl><div><dt>Manual</dt><dd>${device.manual ? count(device.manual.pages, "page") : "none"}</dd></div><div><dt>Codes and lights explained</dt><dd>${device.profile?.errorCodes.length ?? 0}</dd></div><div><dt>Ready answers</dt><dd>${device.cards?.[HOME_LANGUAGE]?.length ?? 0}</dd></div>${next ? `<div><dt>Next upkeep</dt><dd>${day(next.nextDue)}</dd></div>` : ""}<div><dt>Sticker</dt><dd>${esc(device.code)}</dd></div></dl>
-${next ? `<p class="next">${esc(next.task)}</p>` : ""}</article>`;
+<dl><div><dt>Manual</dt><dd>${manualOf(device)}</dd></div><div><dt>Codes and lights explained</dt><dd>${device.profile?.errorCodes.length ?? 0}</dd></div><div><dt>Ready answers</dt><dd>${device.cards?.[HOME_LANGUAGE]?.length ?? 0}</dd></div>${next ? `<div><dt>Next upkeep</dt><dd>${day(next.nextDue)}</dd></div>` : ""}${device.warrantyUntil ? `<div><dt>Warranty</dt><dd>${device.warrantyUntil >= new Date().toISOString().slice(0, 10) ? "until" : "ended"} ${new Date(device.warrantyUntil).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</dd></div>` : ""}<div><dt>Sticker</dt><dd>${esc(device.code)}</dd></div></dl>
+${next ? `<p class="next">${esc(next.task)}</p>` : ""}${wanted ? `<p class="next">The maker's site only lets people in. Save the manual <a href="${esc(wanted)}" target="_blank" rel="noopener noreferrer">from here</a> and send it to your agent.</p>` : ""}</article>`;
     })
     .join("\n");
 
@@ -313,8 +398,9 @@ ${next ? `<p class="next">${esc(next.task)}</p>` : ""}</article>`;
     .map((device) => {
       const cards = device.cards![HOME_LANGUAGE];
       const others = Object.keys(device.cards!).filter((language) => language !== HOME_LANGUAGE).map(languageName);
-      const rows = cards.map((card) => `<div class="card"><span class="key">${esc(card.see)}</span><div>${esc(card.means)}${card.steps.length ? `<ol>${card.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : `<small>Not one to fix at home, so you are called.</small>`}</div><span>${card.page ? `page ${card.page}` : ""}</span></div>`);
-      return `<details id="ready-${esc(device.code)}"><summary>${drawing(device)}<b>${esc(device.nickname)}</b><span class="dim">${count(cards.length, "answer")}${others.length ? `, also in ${esc(others.join(", "))}` : ""}</span></summary><div class="cards">${rows.join("")}</div></details>`;
+      const rows = cards.map((card) => `<div class="card"><span class="key">${esc(card.see)}</span><div>${esc(card.means)}${card.steps.length ? `<ol>${card.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : `<small>Not one to fix at home, so you are called.</small>`}</div><span>${source(device, card.page)}</span></div>`);
+      const hidden = device.hidden?.length ? `<div class="card"><small>You took out ${count(device.hidden.length, "answer")}: ${esc(device.hidden.join(", "))}. The helper answers those from the manual.</small></div>` : "";
+      return `<details id="ready-${esc(device.code)}"><summary>${drawing(device)}<b>${esc(device.nickname)}</b><span class="dim">${count(cards.length, "answer")}${others.length ? `, also in ${esc(others.join(", "))}` : ""}</span></summary><div class="cards">${rows.join("")}${hidden}</div></details>`;
     })
     .join("\n");
 
@@ -347,8 +433,19 @@ ${next ? `<p class="next">${esc(next.task)}</p>` : ""}</article>`;
     })
     .join("\n");
 
+  const phones = Object.values(db.people)
+    .filter((person) => person.devices?.length || person.blocked)
+    .sort((x, y) => y.lastSeen.localeCompare(x.lastSeen))
+    .slice(0, 30)
+    .map((person) => {
+      const uses = (person.devices ?? []).flatMap((id) => db.devices[id]?.nickname ?? []).join(", ");
+      const role = person.blocked ? "Shut out" : db.owner?.backup === person.key ? "Stands in for you" : "Family";
+      return `<div><span class="status${person.blocked ? " crit" : ""}"><i class="g ${person.blocked ? "crit" : db.owner?.backup === person.key ? "ring" : ""}"></i>${role}</span><span><b>${esc(person.name ?? "No name yet")}</b><small>${person.nameFromApp ? "the name on their chat account" : person.language ? `writes ${esc(languageName(person.language))}` : ""}</small></span><span>${esc(uses)}</span><time>${ago(person.lastSeen)}</time></div>`;
+    })
+    .join("\n");
+
   const isNew = !devices.length && !db.cases.length;
-  const headline = isNew ? "Add the first device." : needs.length ? `${count(needs.length, "thing needs", "things need")} you.` : passedOn.length ? "You have answered everyone." : "Nothing needs you.";
+  const headline = isNew ? "Add the first device." : trouble.length && !needs.length ? "Sticky needs a look." : needs.length ? `${count(needs.length, "thing needs", "things need")} you.` : passedOn.length ? "You have answered everyone." : "Nothing needs you.";
   const summary = stats.opened ? `${stats.resolvedWithoutOwner}\u00a0of\u00a0${stats.opened} question${stats.opened === 1 ? "" : "s"} fixed without you.` : isNew ? "One photo of its label is enough." : "Nobody asked for help this week.";
   const rounds = due.followUps.length + due.maintenance.length ? `Next rounds: ${count(due.followUps.length, "follow-up")}, ${count(due.maintenance.length, "upkeep reminder")}` : "";
   const section = (title: string, body: string, side = "") => `<section><div class="title"><h2>${title}</h2><span class="dim">${side}</span></div>${body}</section>`;
@@ -360,11 +457,12 @@ ${next ? `<p class="next">${esc(next.task)}</p>` : ""}</article>`;
   ].map(([name, title, words]) => `<div>${icon(name)}<b>${title}</b><p>${words}</p></div>`);
   const body = isNew
     ? `<section><div class="grid first">${firstSteps.join("")}</div></section>`
-    : `${needRows ? `<section><div class="grid">${needRows}</div></section>` : ""}
+    : `${trouble.length || needRows ? `<section><div class="grid">${trouble.join("\n")}${needRows}</div></section>` : ""}
 ${section("Last 7 days", `<div class="grid week">${week}</div>`, rounds)}
-${section("Devices", devices.length ? `<div class="grid devices">${deviceCells}</div>` : `<div class="grid empty">No devices. Send your agent a photo of a device label to add one.</div>`)}
-${readyRows ? section("Ready answers", `<div class="grid ready">${readyRows}</div>`, "Written from the manual and checked against it. Something wrong? Tell your agent, and they are written again.") : ""}
+${section("Devices", devices.length ? `<div class="grid devices">${deviceCells}</div>` : `<div class="grid empty">No devices. Send your agent a photo of a device label to add one.</div>`, retired.length ? `Out of service: ${esc(retired.map((device) => device.nickname).join(", "))}` : "")}
+${readyRows ? section("Ready answers", `<div class="grid ready">${readyRows}</div>`, "Written from the manual and checked against it. Something wrong? Tell your agent to take it out, and it is gone at once.") : ""}
 ${section("Cases", caseRows ? `<div class="grid log">${caseRows}</div>` : `<div class="grid empty">Nobody has needed help yet.</div>`)}
+${phones ? section("People", `<div class="grid log">${phones}</div>`, "Every phone that has scanned a sticker. Not one of yours? Tell your agent to shut it out.") : ""}
 ${section("Safety log", safetyRows ? `<div class="grid log safety">${safetyRows}</div>` : `<div class="grid empty">Nothing flagged or refused yet.</div>`)}`;
 
   return `${head("Sticky", DASH_CSS)}

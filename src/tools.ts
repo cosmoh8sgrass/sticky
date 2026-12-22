@@ -1,9 +1,11 @@
-import type { Packs } from "./cards.ts";
+import fs from "node:fs";
 import path from "node:path";
+import type { Packs } from "./cards.ts";
 import { plainKey, HOME_LANGUAGE } from "./cards.ts";
 import { callOwner } from "./escalate.ts";
 import { maskSecrets } from "./guard.ts";
 import { ASK_FOR_FILE, fetchManual, keyPages, pageNumbers, searchManual } from "./manual.ts";
+import { stickerPng } from "./sticker-image.ts";
 import type { Background } from "./background.ts";
 import type { Notifier } from "./notify.ts";
 import type { Taps } from "./taps.ts";
@@ -30,6 +32,7 @@ export const OWNER_TOOLS = [
   "sticky_answer_hide",
   "sticky_person",
   "sticky_away",
+  "sticky_sticker",
 ] as const;
 
 export type StickySettings = {
@@ -40,8 +43,12 @@ export type StickySettings = {
   /** Shown to the family where they are told to call the owner, or the emergency services. */
   ownerPhone?: string;
   emergencyNumber?: string;
+  /** When messages that can wait arrive without a sound, "22:00-08:00". */
+  quietHours?: string;
   dashboardUrl: string;
   sheetUrl: string;
+  /** Where the demo in a browser is: its stickers open that page, and not a bot that nobody owns. */
+  demoUrl?: string;
   /** Sandbox mode: the Telegram channel talks to the stand-in server in this plugin. */
   sandbox: boolean;
   sandboxToken?: string;
@@ -64,10 +71,14 @@ const SHORT_MANUAL_CHARS = 12_000;
 const pageText = (pages: { page: number; text: string }[]) => pages.map((page) => `[manual p.${page.page}]\n${page.text.slice(0, 6000)}`).join("\n\n");
 
 export function stickerLink(device: Device, settings: StickySettings): string {
+  if (settings.demoUrl) return `${settings.demoUrl}?scan=${device.code}`;
   if (settings.telegramBot) return `https://t.me/${settings.telegramBot.replace(/^@/, "")}?start=${device.code}`;
   if (settings.whatsappNumber) return `https://wa.me/${settings.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(`Sticky ${device.code}`)}`;
   return `Sticky ${device.code}`;
 }
+
+/** Whether scanning it opens a chat at all. A sandbox sticker opens one on the sandbox page. */
+export const isLiveLink = (settings: StickySettings): boolean => Boolean(settings.telegramBot || settings.whatsappNumber || settings.sandbox);
 
 function routeFromContext(ctx: any): Route {
   const delivery = ctx?.deliveryContext ?? {};
@@ -167,6 +178,17 @@ export function weekStats(store: Store, now = new Date()) {
 
 export function registerTools(api: any, deps: ToolDeps): void {
   const { store, notifier, settings, taps, packs, background } = deps;
+
+  /** The sticker as a picture in the owner's chat: the sheet opens only on the computer that runs OpenClaw, and the owner is on the phone. */
+  const sendSticker = async (device: Device): Promise<boolean> => {
+    if (!isLiveLink(settings())) return false;
+    const file = path.join(store.dir, "stickers", `${device.code}.png`);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, stickerPng(device, stickerLink(device, settings())));
+    return notifier.sendPicture(store.getOwner(), file, `The sticker for "${device.nickname}". ${settings().sandbox ? "It is made for the sandbox: click it on the family's phone there. With a real bot, a phone's camera opens it." : "Print it 6 cm wide, cut it out and stick it on."}`);
+  };
+  const sheet = (device: Device): string => `[Sticker sheet](${settings().sheetUrl}&only=${device.code}), which opens on the computer that runs OpenClaw (send it as a link, never as a bare address)`;
+  const stickerSent = async (device: Device): Promise<string> => ((await sendSticker(device)) ? `Its sticker is in the owner's chat now, as a picture to print. Every sticker on one page: ${sheet(device)}.` : `To print its sticker: ${sheet(device)}.`);
 
   const requireBinding = (ctx: any): Binding | undefined => store.getBinding(ctx?.sessionKey);
 
@@ -382,6 +404,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         const device = store.getDevice(params.device);
         if (!device) return fail("Unknown device.");
         if ([params.summary, ...(params.quick_facts ?? [])].some(holdsSecret)) return fail(NO_SECRETS);
+        const first = !device.profile;
         const updated = store.patchDevice(device.id, (d) => {
           const jobs = d.maintenance;
           d.profile = {
@@ -410,7 +433,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         background.run(() => packs.write(device.id));
         return text(
           `Profile saved for ${updated.nickname}: ${updated.profile?.errorCodes.length ?? 0} codes, ${updated.maintenance.length} maintenance tasks. ` +
-            `Printable sheet, on the computer that runs OpenClaw (send it as a link, never as a bare address): [Sticker sheet](${settings().sheetUrl})\n` +
+            `${first ? await stickerSent(updated) : ""}\n` +
             "Now report to the owner, who reads it on a phone: at most 60 words, no headings, no list of sources.",
         );
       },
@@ -660,7 +683,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         });
         if (params.retired === true) said.push("Its sticker no longer works, and its reminders have stopped. Its history stays.");
         if (params.new_code) said.push(`New code ${store.replaceCode(device.id).code}. The old sticker opens nothing now, and everybody has to scan the new one.`);
-        if (params.nickname || params.language || params.new_code) said.push(`The sticker has to be printed again: [Sticker sheet](${settings().sheetUrl}&only=${store.getDevice(device.id)!.code})`);
+        if (params.nickname || params.language || params.new_code) said.push(`The sticker has to be printed again. ${await stickerSent(store.getDevice(device.id)!)}`);
         if (params.remove_note !== undefined || params.language) background.run(() => packs.write(device.id));
         return text(["Saved.", ...said].join(" "));
       },
@@ -796,6 +819,22 @@ export function registerTools(api: any, deps: ToolDeps): void {
       },
     },
     { name: "sticky_away" },
+  );
+
+  api.registerTool(
+    {
+      name: "sticky_sticker",
+      description: "Send the owner the QR sticker of a device as a picture, in their own chat, ready to print from a phone. Use it when they ask for a sticker, lost one, or can't open the sheet.",
+      parameters: obj({ device: str("Device id, sticker code or nickname.") }, ["device"]),
+      async execute(_id: string, params: any): Promise<ToolResult> {
+        const device = store.getDevice(params.device);
+        if (!device) return fail(`Unknown device. Devices: ${store.listDevices().map((one) => one.nickname).join(", ") || "none yet"}.`);
+        if (device.retiredAt) return fail(`"${device.nickname}" is out of service, so its sticker opens nothing.`);
+        if (!isLiveLink(settings())) return fail("Sticky does not know the family's bot or number yet, so a sticker would open nothing. The owner has to run: openclaw sticky setup --telegram-bot <name>");
+        return text(await stickerSent(device));
+      },
+    },
+    { name: "sticky_sticker" },
   );
 }
 

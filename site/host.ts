@@ -34,7 +34,7 @@ type Recording = { persona: "mum" | "dad"; kind: string; text: string; photo?: s
 
 const OWNER = 5_550_100;
 const PEOPLE = { 5550001: { name: "Meena", language: "english" }, 5550002: { name: "Ravi", language: "hindi in latin letters" } } as const;
-const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", telegramBot: "sticky_sandbox_bot", dashboardUrl: "#dashboard", sheetUrl: "#stickers", sandbox: true };
+const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", demoUrl: `${location.origin}${location.pathname}`, dashboardUrl: "#dashboard", sheetUrl: "#stickers", sandbox: true };
 const recordings = SAMPLE.recordings as Recording[];
 
 const store = new Store("/sticky");
@@ -170,6 +170,8 @@ const own = (html: string): string => html.replaceAll("/sticky/assets/", "assets
   },
   photo: (id: string) => photos.get(id),
   qr: (code: string) => `data:image/svg+xml,${encodeURIComponent(qrSvg(stickerLink(store.getDevice(code)!, SETTINGS)))}`,
+  /** What to do here, in three steps that work without a model. */
+  steps: ["Click the router's sticker on Mum's phone.", "Tap “Orange Internet light”, then “Still not working”.", "Look at Sam's phone, and answer from there."],
   /** What to offer in a chat about this kind of device: only what was recorded. */
   suggest: (persona: string, kind: string) => recordings.filter((entry) => entry.persona === persona && (entry.kind === kind || entry.kind === "any")).map(({ text, photo }) => (photo ? { text, photo } : text)),
   languages: ["english", ...Object.keys(WORDS)],

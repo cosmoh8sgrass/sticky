@@ -4,6 +4,7 @@ import { createBackground } from "./src/background.ts";
 import { createPacks } from "./src/cards.ts";
 import { createClerk } from "./src/clerk.ts";
 import { registerCli } from "./src/cli.ts";
+import { writeHelperFiles } from "./src/helper-files.ts";
 import { registerHooks } from "./src/hooks.ts";
 import { httpToken, registerHttp } from "./src/http.ts";
 import { createNotifier } from "./src/notify.ts";
@@ -49,6 +50,7 @@ export default definePluginEntry({
         whatsappNumber: mine.whatsappNumber,
         ownerPhone: mine.ownerPhone,
         emergencyNumber: mine.emergencyNumber,
+        quietHours: mine.quietHours ?? "22:00-08:00",
         dashboardUrl: `${base}?t=${token}`,
         sheetUrl: `${base}/sheet?t=${token}`,
         sandbox,
@@ -68,7 +70,7 @@ export default definePluginEntry({
       if (kind) activity.add({ kind, session: event.sessionKey, title: event.detail });
     };
     const background = createBackground(api);
-    const notifier = createNotifier(api, store, activity, background);
+    const notifier = createNotifier(api, store, activity, background, { quietHours: () => settings().quietHours! });
     const warnOnce = (what: string, text: string): void => {
       if (trouble.has(what)) return;
       trouble.add(what);
@@ -84,13 +86,19 @@ export default definePluginEntry({
     const taps = createTaps({ store, notifier, settings, activity, packs, background, remember });
     registerTools(api, { store, notifier, settings, taps, packs, background });
     const hooks = registerHooks(api, { store, notifier, settings, activity, taps, packs, talks, screen: createScreen(api), clerk: createClerk(api), standIn: createStandIn(api) });
-    registerHttp(api, { store, settings, sim: new TelegramSim(), activity });
+    registerHttp(api, { store, settings, sim: new TelegramSim(), activity, notifier, packs });
     if (api.registrationMode !== "full") return;
     const devices = store.listDevices().length;
     if (store.recoveredFrom) warnOnce("damaged", `⚠️ Sticky: my data file was damaged, probably by a power cut. I went back to the copy from ${new Date(store.recoveredFrom).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}. The damaged file is kept next to it as db.json.damaged.`);
     taps.resume();
     hooks.resume();
     background.run(() => packs.catchUp());
+    // An update of the plugin brings new rules for the helper, and nobody thinks of running setup again.
+    background.run(() => {
+      const workspace = api.runtime?.config?.current?.()?.agents?.entries?.[settings().helperAgentId]?.workspace;
+      const files = workspace ? writeHelperFiles(workspace, store) : [];
+      if (files.length) api.logger.info(`[sticky] updated the helper's rules: ${files.join(", ")}`);
+    });
     api.logger.info(`[sticky] ready. data=${store.dir} devices=${devices}`);
   },
 });
