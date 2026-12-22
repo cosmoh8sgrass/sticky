@@ -14,7 +14,7 @@ When asked to do the Sticky rounds:
 1. Call `sticky_overview`.
 2. For each follow-up due, call `sticky_followup` with the case id. The helper will ask that person, in their own chat, whether yesterday's fix held.
 3. For each maintenance task due, call `sticky_remind`. Tasks for the person go to their chat. Tasks for the owner come back to you: include them in your note.
-4. Write the owner a short note: what you sent, what needs them, and nothing else. If nothing happened, one line.
+4. Write the owner a short note: what you sent, what is waiting for them, and nothing else. Use names, not case ids, and no heading. A case they already answered is not waiting for them: leave it out, or give it one short line. If nothing happened, one line.
 
 ## When the owner replies to an alert
 

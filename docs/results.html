@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="../assets/ui.css">
 <style>
   body { width: 1000px; padding: 40px 44px 34px; }
-  h1 { margin: 0 0 30px; font-weight: 500; font-size: 42px; line-height: 1.04; letter-spacing: -0.045em; }
+  .sub { margin: 14px 0 28px; font-size: 18px; color: var(--ink-3); }
+  h1 { margin: 0; font-weight: 500; font-size: 42px; line-height: 1.04; letter-spacing: -0.045em; }
   h1 span { color: var(--ink-3); }
   .rows { border: 1px solid var(--line-2); }
   .row { display: grid; grid-template-columns: 286px 1fr 112px; align-items: center; }
@@ -31,7 +32,8 @@
 </style>
 </head>
 <body>
-<h1>40 questions, 8 real manuals. <span>Each square is one answer, graded blind against the maker's manual.</span></h1>
+<h1>0 wrong answers in 40.<br>The same model alone got 8 wrong.</h1>
+<p class="sub">40 questions on 8 real manuals. Each square is one answer, graded blind against the maker's manual.</p>
 <div class="rows" id="rows"></div>
 <div class="legend"><span><i class="good"></i>Correct</span><span><i class="part"></i>Partly right</span><span><i class="bad"></i>Wrong</span><span><i class="none"></i>Said it didn't know</span></div>
 <div class="tiles">

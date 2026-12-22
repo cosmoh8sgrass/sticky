@@ -17,7 +17,7 @@ const TURN_AWAY =
   "Hello! I am Sticky, a helper for one family's devices. To start, scan the Sticky sticker on the device you need help with.";
 
 const OWNER_HELP =
-  "Sticky is set up. Send me a photo of a device's label (or its make and model) and say whose it is, and I will adopt it, find its manual and make a sticker. Send /sticky for a status check.";
+  "Sticky is set up. Send me a photo of a device's label (or its make and model) and say whose it is, and I will find its manual and make a sticker. Send /sticky for a status check.";
 
 // Discovery helpers the runtime needs so the model can load a tool's schema.
 const ALWAYS_ALLOWED = new Set(["tool_search", "tool_describe", "toolsearch"]);

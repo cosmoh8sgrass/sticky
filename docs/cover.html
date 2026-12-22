@@ -9,26 +9,27 @@
 <script src="../node_modules/qrcode-generator/dist/qrcode.js"></script>
 <style>
   body { width: 1000px; height: 420px; overflow: hidden; position: relative; color: #fff; background: var(--field); }
-  .words { position: absolute; left: 48px; top: 44px; bottom: 44px; display: flex; flex-direction: column; justify-content: space-between; }
+  .words { position: absolute; left: 48px; top: 42px; bottom: 38px; display: flex; flex-direction: column; justify-content: space-between; }
   .logo { display: flex; align-items: center; gap: 14px; }
   .logo .mark { width: 38px; height: 38px; } .logo .wordmark { width: 100px; height: 36px; margin-top: 6px; }
   h1 { margin: 0; font-weight: 500; font-size: 63px; line-height: 0.99; letter-spacing: -0.052em; }
   .words p { margin: 0; font-weight: 500; font-size: 20px; line-height: 1.35; letter-spacing: -0.015em; }
-  .phone { position: absolute; left: 712px; top: 34px; width: 300px; height: 560px; padding: 6px; background: #0b1015; border-radius: 42px; box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 34px 60px -20px rgba(4,10,56,.8); }
+  .phone { position: absolute; left: 706px; top: 32px; width: 270px; height: 560px; padding: 6px; background: #0b1015; border-radius: 42px; box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 34px 60px -20px rgba(4,10,56,.8); }
   .screen { height: 100%; border-radius: 36px; background: #fff; color: #0b1015; overflow: hidden; }
   .island { width: 74px; height: 20px; border-radius: 12px; background: #0b1015; margin: 10px auto 8px; }
   .head { display: flex; align-items: center; gap: 10px; padding: 0 16px 10px; border-bottom: 1px solid #ebebeb; }
   .head span { width: 34px; height: 34px; border-radius: 10px; background: #2449e8; color: #fff; display: grid; place-items: center; } .head .i { width: 20px; height: 20px; }
   .head b { display: block; font-weight: 600; font-size: 14.5px; line-height: 1.2; } .head small { display: block; font-size: 12px; line-height: 1.3; color: #6d7073; }
   .chat { padding: 14px 13px; display: flex; flex-direction: column; gap: 9px; }
-  .msg { border-radius: 17px; padding: 9px 13px; font-size: 15.5px; line-height: 1.36; max-width: 236px; }
+  .msg { border-radius: 17px; padding: 9px 13px; font-size: 15px; line-height: 1.36; max-width: 214px; }
   .me { align-self: flex-end; background: #2449e8; color: #fff; border-bottom-right-radius: 5px; }
   .bot { background: #f4f4f6; border-bottom-left-radius: 5px; }
-  .sticker { position: absolute; left: 484px; top: 92px; width: 208px; height: 270px; border-radius: 11px; background: #fff; color: #0b1015; padding: 16px; transform: rotate(-6deg); box-shadow: 0 26px 44px -14px rgba(4,10,56,.7); }
-  .sticker header { display: flex; justify-content: space-between; align-items: flex-start; color: #2449e8; } .sticker .wordmark { width: 47px; height: 17px; } .sticker header .i:last-child { width: 27px; height: 27px; }
-  .sticker h2 { margin: 3px 0 11px; font-weight: 500; font-size: 25px; line-height: 1.02; letter-spacing: -0.045em; color: #2449e8; }
-  .sticker .qr { width: 134px; height: 134px; } .sticker .qr svg { width: 100%; height: 100%; display: block; }
-  .sticker p { position: absolute; right: 16px; top: 88px; writing-mode: vertical-rl; margin: 0; font: 500 11.5px/1 var(--mono); letter-spacing: 0.05em; }
+  .sticker { position: absolute; left: 474px; top: 56px; width: 246px; height: 306px; border-radius: 12px; background: #fff; color: #0b1015; padding: 18px; transform: rotate(-6deg); box-shadow: 0 26px 44px -14px rgba(4,10,56,.7); }
+  .sticker header { display: flex; justify-content: space-between; align-items: flex-start; color: #2449e8; } .sticker header .i { width: 36px; height: 36px; }
+  .sticker h2 { margin: -3px 0 14px; font-weight: 500; font-size: 28px; line-height: 1.02; letter-spacing: -0.045em; color: #2449e8; }
+  .sticker .qr { width: 164px; height: 164px; } .sticker .qr svg { width: 100%; height: 100%; display: block; }
+  .sticker b { display: block; margin-top: 14px; font-weight: 500; font-size: 16px; letter-spacing: -0.02em; }
+  .sticker p { position: absolute; right: 19px; top: 90px; writing-mode: vertical-rl; margin: 0; font: 500 11.5px/1 var(--mono); letter-spacing: 0.05em; }
 </style>
 </head>
 <body>
@@ -36,13 +37,13 @@
 <div class="words">
   <div class="logo"><svg class="i mark"><use href="../assets/icons.svg#mark"/></svg><svg class="i wordmark"><use href="../assets/icons.svg#wordmark"/></svg></div>
   <h1>The family<br>IT desk on<br>a sticker.</h1>
-  <p>An OpenClaw plugin that takes the first call.</p>
+  <p>Scan it, say what's wrong, get the<br>fix from the manual. On OpenClaw.</p>
 </div>
 <div class="phone"><div class="screen"><div class="island"></div>
   <div class="head"><span><svg class="i"><use href="../assets/icons.svg#mark"/></svg></span><div><b>Sticky</b><small>Wi-Fi router in the hall</small></div></div>
   <div class="chat"><div class="msg me">There's an orange light on the box.</div><div class="msg bot">That light means the router is on, but the internet isn't reaching it.<br><br>Unplug it for one minute, then plug it back in. Is the light green now?</div></div>
 </div></div>
-<div class="sticker"><header><svg class="i wordmark"><use href="../assets/icons.svg#wordmark"/></svg><svg class="i"><use href="../assets/icons.svg#router"/></svg></header><h2>Acting up?<br>Scan me first.</h2><div class="qr" id="qr"></div><p>RTR-DP62AQ</p></div>
+<div class="sticker"><header><h2>Acting up?<br>Scan me first.</h2><svg class="i"><use href="../assets/icons.svg#router"/></svg></header><div class="qr" id="qr"></div><b>Wi-Fi router in the hall</b><p>RTR-DP62AQ</p></div>
 <script>
   // This one really scans: it opens the repository.
   var qr = qrcode(0, "M");

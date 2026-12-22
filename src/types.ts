@@ -71,6 +71,8 @@ export type Case = {
   steps: string[];
   resolution?: string;
   escalation?: { reason: string; urgency: string; summary: string; at: string; delivered: boolean };
+  /** What the owner last had passed on to the person about this case. */
+  ownerReply?: { text: string; at: string };
   followUpAt?: string;
   followUpDone?: boolean;
 };

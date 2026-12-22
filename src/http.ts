@@ -3,10 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Activity } from "./activity.ts";
-import { dashboardHtml, sheetHtml } from "./pages.ts";
+import { dashboardHtml, qrSvg, sheetHtml } from "./pages.ts";
 import { readBody, type TelegramSim } from "./sim.ts";
 import type { Store } from "./store.ts";
-import { weekStats, type StickySettings } from "./tools.ts";
+import { stickerLink, weekStats, type StickySettings } from "./tools.ts";
 
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "assets");
@@ -92,6 +92,11 @@ export function registerHttp(api: any, deps: { store: Store; settings: () => Sti
           const photo = body?.photo?.base64 && /^image\/(png|jpeg|webp)$/.test(mime) ? { bytes: Buffer.from(String(body.photo.base64), "base64"), mime } : undefined;
           const message = sim.personSays({ id, name: String(body?.name ?? "Someone").slice(0, 40), text: String(body?.text ?? ""), photo });
           return send(200, "application/json; charset=utf-8", JSON.stringify({ ok: true, id: message.id }));
+        }
+        const codeMatch = /^\/sticky\/sim\/qr\/([A-Z0-9-]+)$/.exec(route);
+        if (codeMatch) {
+          const device = store.getDevice(codeMatch[1]);
+          return device ? send(200, "image/svg+xml", qrSvg(stickerLink(device, current))) : send(404, "text/plain; charset=utf-8", "Not found.");
         }
         const photoMatch = /^\/sticky\/sim\/photo\/([A-Za-z0-9]+)$/.exec(route);
         if (photoMatch) {

@@ -53,10 +53,10 @@ async function waitFor(check, { timeoutMs = 300_000, everyMs = 300, what = "the 
 
 if (args.includes("--prepare")) {
   const wanted = [
-    { kind: "printer", text: "Adopt my mum's printer. It's an Epson EcoTank L3250 and it lives in the study." },
+    { kind: "printer", text: "Add my mum's printer. It's an Epson EcoTank L3250 and it lives in the study." },
     {
       kind: "washer",
-      text: "Adopt the washing machine in the utility room. It's an LG FHP1209Z5M and dad mostly uses it. LG's manual is here: https://gscs-b2c.lge.com/open/downloadFile?fileId=Uo8XltTTCYgIJiSWdnFm2g",
+      text: "Add the washing machine in the utility room. It's an LG FHP1209Z5M and dad mostly uses it. LG's manual is here: https://gscs-b2c.lge.com/open/downloadFile?fileId=Uo8XltTTCYgIJiSWdnFm2g",
     },
   ];
   for (const device of wanted) {
@@ -89,12 +89,14 @@ const OVERLAY_CSS = `
   #camera { padding-top: 26px; }
   #camera p { max-width: none; margin-top: 4px; }
   #camera .close { top: 22px; }
-  #tray { margin-top: 12px; }
-  #tray button { min-height: 118px; }
+  #tray { margin-top: 10px; grid-template-columns: repeat(3, 1fr); }
+  #tray button, #tray button:last-child:nth-child(odd) { grid-column: auto; width: auto; padding: 9px 9px 10px; }
+  #tray .call { font-size: 13px; } #tray b { font-size: 11.5px; } #tray span { font-size: 9.5px; } #tray img { width: 100%; padding: 9%; }
   #feed-col .col-head { height: 52px; }
   .msg img { max-height: 170px; width: auto; }
   #demo-caption { position: fixed; left: 0; right: 0; bottom: 0; height: 68px; background: #fff; color: #0b1015; border-top: 1px solid #dfdfdf; display: flex; align-items: stretch; z-index: 50; }
-  #demo-caption .step { flex: 0 0 auto; display: flex; align-items: center; padding: 0 20px; background: #2449e8; color: #fff; font: 500 14px/1 var(--mono); letter-spacing: 0.02em; white-space: nowrap; }
+  #demo-caption .step { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 0 22px; background: #2449e8; color: #fff; font-size: 18px; line-height: 1.22; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
+  #demo-caption .step small { font: 400 12px/1 var(--mono); letter-spacing: 0; margin-bottom: 5px; color: #dfe5ff; }
   #demo-caption .step:empty { display: none; }
   #demo-caption .text { flex: 1; align-self: center; padding: 0 20px; font-size: 18px; line-height: 1.22; font-weight: 500; letter-spacing: -0.02em; }
   #demo-caption .text small { display: block; font-size: 13px; font-weight: 400; letter-spacing: -0.003em; color: #5d6166; margin-top: 3px; }
@@ -111,12 +113,12 @@ const OVERLAY_CSS = `
   #demo-card h1 { font-weight: 500; font-size: 54px; line-height: 1.02; letter-spacing: -0.05em; margin: 34px 0 26px; max-width: 900px; }
   #demo-card p { font-size: 21px; line-height: 1.4; letter-spacing: -0.015em; margin: 0; max-width: 780px; }
   #demo-card p.small { font-size: 15px; margin-top: 22px; max-width: 900px; }
-  #demo-card table { border-collapse: collapse; margin: 26px 0 0; font-size: 19px; width: 100%; }
-  #demo-card td, #demo-card th { padding: 10px 0; border-bottom: 1px solid #dfdfdf; text-align: left; font-weight: 400; }
-  #demo-card td + td, #demo-card th + th { padding-left: 40px; white-space: nowrap; }
+  #demo-card table { border-collapse: collapse; margin: 0; font-size: 19px; width: 100%; background: #fff; color: #0b1015; }
+  #demo-card td, #demo-card th { padding: 11px 22px; border-bottom: 1px solid #dfdfdf; text-align: left; font-weight: 400; }
+  #demo-card td + td, #demo-card th + th { white-space: nowrap; }
   #demo-card th { font-size: 15px; color: #6d7073; }
   #demo-card td.big { color: #2449e8; font-weight: 500; }
-  #demo-card code { font: 500 18px var(--mono); color: #2449e8; }
+  #demo-card code { font: 500 18px var(--mono); }
   #demo-frame { position: fixed; left: 0; right: 0; top: 0; bottom: 68px; z-index: 40; border: 0; width: 100%; height: calc(100% - 68px); background: #fff; display: none; }
   #demo-frame.on { display: block; }
   #demo-cursor { position: fixed; left: 0; top: 0; z-index: 70; width: 18px; height: 18px; pointer-events: none; transform: translate(-100px, -100px); }
@@ -235,8 +237,10 @@ async function caption(step, text, small = "") {
   await page.evaluate(
     ([s, t, sm]) => {
       const bar = document.getElementById("demo-caption");
-      bar.querySelector(".step").textContent = s;
-      bar.querySelector(".step").style.display = s ? "" : "none";
+      const [, number, name] = /^(\d) (.+)$/.exec(s) ?? [];
+      const step = bar.querySelector(".step");
+      step.textContent = name ?? "";
+      if (number) step.prepend(Object.assign(document.createElement("small"), { textContent: `${number} of 7` }));
       const body = bar.querySelector(".text");
       body.textContent = t;
       if (sm) body.appendChild(Object.assign(document.createElement("small"), { textContent: sm }));
@@ -382,7 +386,7 @@ const SCENES = {
     await caption("", "");
     await card(
       `${LOGO}<h1>Every family has one person who gets the call when something at home stops working.</h1>` +
-        "<p>Sticky takes the first call. Scan the sticker on the device, and an OpenClaw agent that has read its manual answers.</p>" +
+        "<p>Sticky takes that call first. Scan the sticker on the device, say what's wrong, and an OpenClaw agent finds the fix in its manual.</p>" +
         '<p class="small">Recorded in Sticky\'s own sandbox: real OpenClaw, real model, made-up family.</p>',
       { sky: true },
     );
@@ -392,12 +396,12 @@ const SCENES = {
 
   async adopt() {
     await focus("owner+feed");
-    await caption("1 Adopt", "Sam is the family's IT person. Mum has a new router.", "One photo of the label goes to Sam's OpenClaw agent. That is the whole setup for a device.");
+    await caption("1 Add a device", "Sam is the family's IT person. Mum has a new router.", "One photo of the label goes to Sam's OpenClaw agent. That is the whole setup for a device.");
     await hold(2600);
     const before = (await simState()).devices.length;
     await sendPhoto("#owner-form", "router-label.jpg", "Mum's new Wi-Fi router. It's in the hall.");
     await hold(1500);
-    await caption("1 Adopt", "The agent reads the label, finds the maker's manual, indexes it and builds a device profile.", "Error lights, their fixes with page numbers, upkeep jobs. No Wi-Fi password or serial is stored.");
+    await caption("1 Add a device", "The agent reads the label, finds the maker's manual, indexes it and builds a device profile.", "Error lights, their fixes with page numbers, upkeep jobs. No Wi-Fi password or serial is stored.");
     await squeeze(8, async () => {
       await waitFor(async () => Object.values((await stickyState()).devices).find((device) => device.kind === "router" && device.profile), { timeoutMs: 600_000, what: "the router profile" });
       await waitFor(async () => (await simState()).devices.length > before, { what: "the router sticker" });
@@ -407,7 +411,7 @@ const SCENES = {
     const said = await waitReply(OWNER.id, count - 1, { into: 0, quietMs: 5000 });
     await readReply("owner-messages", said);
     await hold(1200);
-    await caption("1 Adopt", "Every device gets a sticker. Print the sheet, stick it on.", "The code on the sticker is the only key: a chat that has not scanned one never reaches the model.");
+    await caption("1 Add a device", "Every device gets a sticker. Print the sheet, stick it on.", "The code on the sticker is the only key: a chat that has not scanned one never reaches the model.");
     await showFrame(`${BASE}/sheet?t=${PAGE_TOKEN}&theme=light`);
     await hold(5200);
     await showFrame("");
@@ -457,7 +461,7 @@ const SCENES = {
 
   async stranger() {
     await focus("family+feed");
-    await caption("4 Strangers", "What if someone else finds the bot?", "No sticker code, no model call: one fixed line, and nothing to talk into anything.");
+    await caption("4 Stranger", "What if someone else finds the bot?", "No sticker code, no AI. They get one fixed line back, so there is nothing to trick.");
     await persona("Stranger");
     await hold(1200);
     const count = await countOf(STRANGER.id);
@@ -520,7 +524,8 @@ const SCENES = {
     const table = rows
       ? `<table><tr><th></th><th>Sticky</th><th>Same model, no Sticky</th></tr>${rows.rows.map((row) => `<tr><td>${row[0]}</td><td class="big">${row[1]}</td><td>${row[2]}</td></tr>`).join("")}</table><p class="small">${rows.note}</p>`
       : "";
-    await card(`${LOGO}<h1>Two agents, one plugin,<br>built on OpenClaw.</h1>${table}<p style="margin-top:26px">Try it: <code>openclaw sticky setup --sandbox</code></p>`);
+    await page.evaluate(() => (document.getElementById("demo-cursor").style.display = "none"));
+    await card(`${LOGO}<h1>Same model, same 40 questions.<br>0 wrong answers instead of 8.</h1>${table}<p style="margin-top:24px">Try it: <code>openclaw sticky setup --sandbox</code></p>`, { sky: true });
     await hold(7000);
   },
 };

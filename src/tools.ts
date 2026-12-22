@@ -62,7 +62,12 @@ function routeFromContext(ctx: any): Route {
 function describeCase(store: Store, c: Case): string {
   const device = store.getDevice(c.deviceId);
   const person = store.read().people[c.personKey];
-  return `${c.id} [${c.status}] ${person?.name ?? "someone"} + ${device?.nickname ?? c.deviceId}: "${c.problem}"${c.resolution ? ` -> ${c.resolution}` : ""}`;
+  return `${c.id} [${c.status}] ${person?.name ?? "someone"} + ${device?.nickname ?? c.deviceId}: "${c.problem}"${c.resolution ? ` -> ${c.resolution}` : ""}${ownerAnswered(c) ? ` (the owner answered: "${c.ownerReply!.text}")` : ""}`;
+}
+
+/** The owner has said something about this case since it was last passed to them. */
+export function ownerAnswered(c: Case): boolean {
+  return Boolean(c.ownerReply && c.ownerReply.at >= (c.escalation?.at ?? c.openedAt));
 }
 
 export function dueWork(store: Store, now = new Date()) {
@@ -242,7 +247,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         const current = settings();
         return text(
           `Adopted "${device.nickname}" as ${device.id}. Sticker code ${device.code}. Sticker link: ${stickerLink(device, current)}. ` +
-            `Printable sheet: ${current.sheetUrl}. Now find the official manual and call sticky_manual_attach.`,
+            `Printable sheet, on the computer that runs OpenClaw (send it as a link, never as a bare address): [Sticker sheet](${current.sheetUrl}). Now find the official manual and call sticky_manual_attach.`,
           { deviceId: device.id, code: device.code },
         );
       },
@@ -364,7 +369,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         });
         return text(
           `Profile saved for ${updated.nickname}: ${updated.profile?.errorCodes.length ?? 0} codes, ${updated.maintenance.length} maintenance tasks. ` +
-            `Sticker sheet: ${settings().sheetUrl}`,
+            `Printable sheet, on the computer that runs OpenClaw (send it as a link, never as a bare address): [Sticker sheet](${settings().sheetUrl})`,
         );
       },
     },
@@ -404,7 +409,12 @@ export function registerTools(api: any, deps: ToolDeps): void {
           );
         }
         const active = db.cases.filter((c) => c.status !== "resolved");
-        lines.push(`\nNeeds attention (${active.length}):`, ...active.map((c) => `- ${describeCase(store, c)}`));
+        const waiting = active.filter((c) => c.status === "escalated" && !ownerAnswered(c));
+        const answered = active.filter(ownerAnswered);
+        const withHelper = active.filter((c) => c.status === "open" && !ownerAnswered(c));
+        lines.push(`\nWaiting for the owner (${waiting.length}):`, ...waiting.map((c) => `- ${describeCase(store, c)}`));
+        lines.push(`\nAnswered by the owner, still open (${answered.length}):`, ...answered.map((c) => `- ${describeCase(store, c)}`));
+        lines.push(`\nOpen with the helper (${withHelper.length}):`, ...withHelper.map((c) => `- ${describeCase(store, c)}`));
         lines.push(`\nFollow-ups due (${due.followUps.length}): call sticky_followup for each`, ...due.followUps.map((c) => `- ${describeCase(store, c)}`));
         lines.push(
           `\nMaintenance due (${due.maintenance.length}): call sticky_remind for each`,
@@ -414,7 +424,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
           `\nLast 7 days: ${stats.scans} sticker scans, ${stats.opened} cases, ${stats.resolvedWithoutOwner} fixed without you, ${stats.escalated} escalated to you, ` +
             `${stats.tripwires} warning-sign alerts, ${stats.blockedToolCalls} blocked tool calls, ${stats.repliesReplaced} replies replaced, ${stats.strangersTurnedAway} strangers turned away.`,
         );
-        lines.push(`\nDashboard: ${current.dashboardUrl}  Sticker sheet: ${current.sheetUrl}`);
+        lines.push(`\nPages, on the computer that runs OpenClaw. Send them as links, never as bare addresses: [Dashboard](${current.dashboardUrl}) and [Sticker sheet](${current.sheetUrl})`);
         return text(lines.join("\n"), { stats });
       },
     },
@@ -507,7 +517,11 @@ export function registerTools(api: any, deps: ToolDeps): void {
           binding,
           `[Sticky] ${settings().ownerName} asked you to pass this on. Say it in the person's language, warmly, without adding instructions of your own: ${String(params.message)}`,
         );
-        return text(sent ? "Passed on." : "Could not reach their chat.");
+        if (!sent) return text("Could not reach their chat.");
+        store.patchCase(c.id, (entry) => {
+          entry.ownerReply = { text: String(params.message).trim(), at: nowIso() };
+        });
+        return text("Passed on.");
       },
     },
     { name: "sticky_relay" },

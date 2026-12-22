@@ -54,7 +54,7 @@ export function describeToolCall(name: string, params: any): string {
     case "sticky_escalate":
       return `called the owner (${short(p.reason, 20)}, ${short(p.urgency, 12)}): ${short(p.summary)}`;
     case "sticky_adopt":
-      return `adopted a device: ${short(p.nickname ?? [p.make, p.model].filter(Boolean).join(" "), 60)}`;
+      return `added a device: ${short(p.nickname ?? [p.make, p.model].filter(Boolean).join(" "), 60)}`;
     case "sticky_manual_attach":
       return `fetched the manual from ${short(p.url ?? p.file_path ?? "pasted text", 70)}`;
     case "sticky_manual_read":
@@ -70,7 +70,7 @@ export function describeToolCall(name: string, params: any): string {
     case "sticky_remind":
       return "sent an upkeep reminder";
     case "sticky_overview":
-      return "checked the overview";
+      return "looked for anything due or open";
     case "sticky_note":
       return `saved a note: ${short(p.note)}`;
     case "sticky_maintenance_done":

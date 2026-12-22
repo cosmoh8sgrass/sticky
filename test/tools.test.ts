@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { Activity } from "../src/activity.ts";
 import { buildHelperContext } from "../src/context.ts";
 import { createNotifier } from "../src/notify.ts";
+import { dashboardHtml } from "../src/pages.ts";
 import { Store, addDays, nowIso } from "../src/store.ts";
 import { registerTools, type StickySettings } from "../src/tools.ts";
 
@@ -18,7 +19,7 @@ function rig() {
   const api = {
     registerTool: (tool: any, meta: { name: string }) => tools.set(meta.name, tool),
     logger: { info() {}, warn() {} },
-    runtime: { config: { current: () => ({}) }, channel: { outbound: { loadAdapter: async () => undefined } }, system: { enqueueSystemEvent() {} } },
+    runtime: { config: { current: () => ({}) }, channel: { outbound: { loadAdapter: async () => undefined } }, system: { enqueueSystemEvent() {}, captureSessionEventTarget: async () => ({}), enqueueSessionEvent: () => ({ accepted: Promise.resolve({ ok: true }), completion: Promise.resolve({ ok: true }) }) } },
   };
   registerTools(api, { store, notifier: createNotifier(api, store, new Activity()), settings: () => SETTINGS });
   const sessionKey = "agent:helper:telegram:direct:7";
@@ -58,4 +59,24 @@ test("a manual that is only one short chapter is called out when it is indexed",
   const line = "The Internet LED is orange when there is no internet. ";
   assert.match(await call("sticky_manual_attach", { device: device.id, text: line.repeat(90) }), /not the whole manual/);
   assert.doesNotMatch(await call("sticky_manual_attach", { device: device.id, text: line.repeat(900) }), /not the whole manual/);
+});
+
+test("a case the owner has answered no longer counts as waiting for the owner", async () => {
+  const { store, call, sessionKey } = rig();
+  const device = store.addDevice({ nickname: "Router in the hall", kind: "router" });
+  const binding = store.bind(sessionKey, device.id, "telegram:7", { channel: "telegram", to: "7" });
+  const { id } = store.upsertCase(binding, (c) => {
+    c.problem = "A pop-up says to call a number.";
+    c.status = "escalated";
+    c.escalation = { reason: "scam", urgency: "now", summary: "A pop-up says to call a number.", at: nowIso(), delivered: true };
+  });
+  assert.match(await call("sticky_overview", {}), /Waiting for the owner \(1\)/);
+  assert.match(dashboardHtml(store, SETTINGS), /1 thing needs you/);
+
+  await call("sticky_relay", { case_id: id, message: "I'll call you in 10 minutes." });
+  const overview = await call("sticky_overview", {});
+  assert.match(overview, /Waiting for the owner \(0\)/);
+  assert.match(overview, /Answered by the owner, still open \(1\)[^]*I'll call you in 10 minutes/);
+  assert.doesNotMatch(dashboardHtml(store, SETTINGS), /1 thing needs you/);
+  assert.match(dashboardHtml(store, SETTINGS), /You answered[^]*I&#39;ll call you in 10 minutes|You answered[^]*I'll call you in 10 minutes/);
 });
