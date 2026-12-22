@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -17,7 +18,7 @@ const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", da
  * Wires the real hooks, store and notifier to a stand-in for the OpenClaw
  * plugin API. The shapes of `ctx` below were copied from a live gateway log.
  */
-function rig({ screen, clerk, canSend = true, ...timing }: { screen?: Screen; clerk?: Clerk; canSend?: boolean; slowMs?: number; giveUpMs?: number; rulesAfterMs?: number } = {}) {
+function rig({ screen, clerk, lifecycle, canSend = true, ...timing }: { screen?: Screen; clerk?: Clerk; lifecycle?: object; canSend?: boolean; slowMs?: number; giveUpMs?: number; rulesAfterMs?: number } = {}) {
   const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-hooks-")));
   const handlers = new Map<string, (event: any, ctx: any) => any>();
   const commands = new Map<string, (ctx: any) => any>();
@@ -26,6 +27,7 @@ function rig({ screen, clerk, canSend = true, ...timing }: { screen?: Screen; cl
     on: (name: string, handler: (event: any, ctx: any) => any) => handlers.set(name, handler),
     registerCommand: (command: any) => commands.set(command.name, command.handler),
     logger: { info() {}, warn() {} },
+    lifecycle,
     runtime: {
       config: { current: () => ({}) },
       channel: { outbound: { loadAdapter: async () => canSend && ({ sendText: async (message: any) => delivered.push({ to: message.to, text: message.text }) }) } },
@@ -149,6 +151,60 @@ test("the case log is written from the exchange after the reply, not by the help
   handlers.get("message_sending")!({ to: "12", content: "Wonderful!" }, ctx);
   await settle();
   assert.match(seen[1].before!, /Is a sheet stuck there/);
+});
+
+test("the case log is still written when OpenClaw has already closed the turn it belongs to", async () => {
+  // OpenClaw refuses a model call from the scope of a finished turn, and hands plugins a way out of it.
+  const scope = new AsyncLocalStorage<{ closed: boolean }>();
+  const { store, handlers } = rig({
+    lifecycle: { runInBackgroundContext: (run: () => unknown) => scope.exit(run) },
+    clerk: async () => {
+      if (scope.getStore()?.closed) throw new Error("LLM_RUNTIME_LIFECYCLE");
+      return { problem: "Nothing prints.", resolved: false };
+    },
+  });
+  const device = store.addDevice({ nickname: "Printer", kind: "printer" });
+  const ctx = helperTurn("18");
+  store.bind(ctx.sessionKey, device.id, "telegram:18", { channel: "telegram", to: "18" });
+  const turn = { closed: false };
+  scope.run(turn, () => {
+    handlers.get("before_prompt_build")!({ prompt: "it wont print" }, ctx);
+    handlers.get("message_sending")!({ to: "18", content: "Is it switched on?" }, ctx);
+  });
+  turn.closed = true;
+  await settle();
+  assert.equal(store.openCaseFor(ctx.sessionKey)?.problem, "Nothing prints.");
+});
+
+test("a slow note about the first message does not reopen a problem that was solved meanwhile", async () => {
+  const { store, handlers } = rig({
+    clerk: async (turn) => {
+      if (turn.said !== "it wont print") return turn.open ? { resolved: true, resolution: "Pulled out the paper." } : { problem: "Paper was stuck.", resolved: true, resolution: "Pulled out the paper." };
+      await new Promise((resolve) => setTimeout(resolve, 12));
+      return { problem: "Nothing prints.", resolved: false };
+    },
+  });
+  const device = store.addDevice({ nickname: "Printer", kind: "printer" });
+  const ctx = helperTurn("19");
+  store.bind(ctx.sessionKey, device.id, "telegram:19", { channel: "telegram", to: "19" });
+  handlers.get("before_prompt_build")!({ prompt: "it wont print" }, ctx);
+  handlers.get("message_sending")!({ to: "19", content: "Pull out the paper." }, ctx);
+  handlers.get("before_prompt_build")!({ prompt: "that did it, thanks" }, ctx);
+  handlers.get("message_sending")!({ to: "19", content: "Wonderful!" }, ctx);
+  await settle();
+  await settle();
+  assert.deepEqual(store.read().cases.map((c) => [c.problem, c.status]), [["Nothing prints.", "resolved"]]);
+});
+
+test("the owner's address comes from the owner's own chat, not from a scheduled run of their agent", () => {
+  const { store, handlers } = rig();
+  const chat = { agentId: "main", channel: "telegram", messageProvider: "telegram", accountId: "default" };
+  handlers.get("before_prompt_build")!({ prompt: "hi" }, { ...chat, sessionKey: "agent:main:telegram:direct:5550100", chatId: "5550100", senderId: "5550100", trigger: "user" });
+  assert.equal(store.getOwner()?.to, "5550100");
+  // The daily rounds job. After it ran on a live gateway, alerts went to a chat called "telegram" and never arrived.
+  handlers.get("before_prompt_build")!({ prompt: "Do the Sticky rounds." }, { ...chat, sessionKey: "agent:main:cron:73b8ada6:run:06367431", chatId: "telegram", trigger: "cron" });
+  assert.equal(store.getOwner()?.to, "5550100");
+  assert.equal(store.getOwner()?.sessionKey, "agent:main:telegram:direct:5550100");
 });
 
 test("when a problem the owner was called about is solved, the owner is told what worked", async () => {

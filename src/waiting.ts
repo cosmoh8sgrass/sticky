@@ -5,6 +5,7 @@
  * minutes of silence and then a technical error, and the owner heard nothing for over three
  * minutes. Nothing in this file needs a model.
  */
+import type { Background } from "./background.ts";
 import type { InboundSignal } from "./guard.ts";
 import type { Notifier } from "./notify.ts";
 import type { Store } from "./store.ts";
@@ -31,8 +32,8 @@ export type Waiting = {
   failed(sessionKey: string): Promise<string | undefined>;
 };
 
-export function createWaiting(deps: { store: Store; notifier: Notifier; ownerName: () => string; slowMs?: number; giveUpMs?: number }): Waiting {
-  const { store, notifier, ownerName, slowMs = 12_000, giveUpMs = 75_000 } = deps;
+export function createWaiting(deps: { store: Store; notifier: Notifier; background: Background; ownerName: () => string; slowMs?: number; giveUpMs?: number }): Waiting {
+  const { store, notifier, background, ownerName, slowMs = 12_000, giveUpMs = 75_000 } = deps;
   const waits = new Map<string, Wait>();
 
   const end = (sessionKey: string): void => {
@@ -64,14 +65,14 @@ export function createWaiting(deps: { store: Store; notifier: Notifier; ownerNam
       }
       end(sessionKey);
       const wait: Wait = { binding, said, urgent, toldToKeepSafe: false, gaveUp: false, timers: [] };
-      const slow = setTimeout(() => {
+      const slow = background.later(slowMs, () => {
         wait.toldToKeepSafe = Boolean(wait.urgent);
-        void notifier.send(binding, wait.urgent ? `⏳ I am still looking into it. Until then: ${SAFETY_LINE[wait.urgent](ownerName())}` : "⏳ One moment please, I am still looking into it.");
-      }, slowMs);
-      const giveUp = setTimeout(async () => {
+        return notifier.send(binding, wait.urgent ? `⏳ I am still looking into it. Until then: ${SAFETY_LINE[wait.urgent](ownerName())}` : "⏳ One moment please, I am still looking into it.");
+      });
+      const giveUp = background.later(giveUpMs, async () => {
         wait.gaveUp = true;
         await notifier.send(binding, await apology(wait));
-      }, giveUpMs);
+      });
       wait.timers = [slow, giveUp];
       for (const timer of wait.timers) timer.unref?.();
       waits.set(sessionKey, wait);

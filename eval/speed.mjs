@@ -4,7 +4,7 @@
 // Usage: node eval/speed.mjs [--repeat 3] [--label after] [--typing 5000] [--show]
 //   --typing  how long the "person" takes to type after reading a reply, in ms
 import fs from "node:fs";
-import { median, say, sleep, stickyState } from "./lib.mjs";
+import { median, pool, say, sleep, stickyState } from "./lib.mjs";
 
 const HERE = new URL(".", import.meta.url);
 const args = process.argv.slice(2);
@@ -27,16 +27,13 @@ const STEPS = ["greeting after the scan", "first answer", "second answer", "clos
 
 const phoneBase = 5556000 + (Math.floor(Date.now() / 60_000) % 90) * 20;
 const rows = [];
-let count = 0;
+// The three talks of a round run side by side, as three people at three devices would.
 for (let round = 0; round < repeat; round++) {
-  for (const talk of TALKS) {
-    const id = phoneBase + count++;
-    const times = [];
-    let sent = [`/start ${adoption[talk.device].code}`, ...talk.turns];
-    for (const [step, message] of sent.entries()) {
+  await pool(TALKS, TALKS.length, async (talk, index) => {
+    const id = phoneBase + round * TALKS.length + index;
+    for (const [step, message] of [`/start ${adoption[talk.device].code}`, ...talk.turns].entries()) {
       if (step > 0) await sleep(typing);
       const answer = await say(id, "Family", message, { settleMs: 1500 });
-      times.push(answer.ms);
       rows.push({ talk: talk.device, round, step: STEPS[step], message, seconds: answer.ms == null ? null : Math.round(answer.ms / 100) / 10, replies: answer.replies.length, reply: answer.reply, tools: answer.activity.filter((event) => event.kind === "tool" && String(event.session ?? "").endsWith(`:${id}`)).map((event) => event.title) });
       if (show) console.log(`\n> ${message}\n[${((answer.ms ?? 0) / 1000).toFixed(1)} s] ${answer.reply}`);
     }
@@ -45,10 +42,11 @@ for (let round = 0; round < repeat; round++) {
     const state = await stickyState();
     const log = (state.cases ?? []).filter((c) => String(c.sessionKey ?? "").endsWith(`:${id}`));
     const person = Object.values(state.people ?? {}).find((p) => String(p.key).endsWith(`:${id}`));
-    rows.push({ talk: talk.device, round, step: "case log", name: person?.name ?? null, cases: log.map((c) => ({ problem: c.problem, steps: c.steps, status: c.status, resolution: c.resolution })) });
-    if (show) console.log(JSON.stringify(rows.at(-1), null, 1));
+    const entry = { talk: talk.device, round, step: "case log", name: person?.name ?? null, cases: log.map((c) => ({ problem: c.problem, steps: c.steps, status: c.status, resolution: c.resolution })) };
+    rows.push(entry);
+    if (show) console.log(JSON.stringify(entry, null, 1));
     else process.stdout.write(".");
-  }
+  });
 }
 console.log("");
 

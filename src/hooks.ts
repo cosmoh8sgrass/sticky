@@ -1,4 +1,5 @@
 import { describeToolCall, type Activity } from "./activity.ts";
+import { createBackground } from "./background.ts";
 import { applyClerk, clerkTurn, type Clerk } from "./clerk.ts";
 import { buildHelperContext, readyPrompt, scanGreeting, scanPrompt } from "./context.ts";
 import { inspectInbound, inspectOutbound, safeReplacement, stripSelfNotes, type InboundSignal } from "./guard.ts";
@@ -49,7 +50,8 @@ function stripAddress(value: string | undefined): string | undefined {
 
 export function registerHooks(api: any, deps: Deps): void {
   const { store, notifier, settings, activity, screen, clerk, clerkDelayMs = 1500, slowMs, giveUpMs, rulesAfterMs = 7000 } = deps;
-  const waiting = createWaiting({ store, notifier, ownerName: () => settings().ownerName, slowMs, giveUpMs });
+  const background = createBackground(api);
+  const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, slowMs, giveUpMs });
   const freshScans = new Set<string>();
   const lastAlert = new Map<string, number>();
 
@@ -102,13 +104,14 @@ export function registerHooks(api: any, deps: Deps): void {
   // The case log is written once the reply is on its way, so nobody waits for it.
   const exchanges = new Map<string, { said: string; replies: string[]; timer?: ReturnType<typeof setTimeout> }>();
   const lastReply = new Map<string, string>();
+  const filing = new Map<string, Promise<void>>();
   const noteReply = (sessionKey: string | undefined, reply: string): void => {
     const exchange = sessionKey ? exchanges.get(sessionKey) : undefined;
     if (!sessionKey || !exchange) return;
     exchange.replies.push(reply);
     // A reply can arrive in several messages, so filing waits for the last one.
     clearTimeout(exchange.timer);
-    exchange.timer = setTimeout(() => void fileExchange(sessionKey), clerkDelayMs);
+    exchange.timer = background.later(clerkDelayMs, () => fileExchange(sessionKey));
   };
   const fileExchange = async (sessionKey: string): Promise<void> => {
     const exchange = exchanges.get(sessionKey);
@@ -119,7 +122,14 @@ export function registerHooks(api: any, deps: Deps): void {
     const reply = exchange.replies.join("\n\n");
     const before = lastReply.get(sessionKey);
     lastReply.set(sessionKey, reply);
-    const update = await clerk(clerkTurn(store, binding, { before, said: exchange.said, reply }));
+    // One chat's notes are filed in order: a slow note about the first message must not land after "it works now".
+    const filed = (filing.get(sessionKey) ?? Promise.resolve()).then(() => file(binding, { before, said: exchange.said, reply }));
+    filing.set(sessionKey, filed.catch(() => {}));
+    await filed;
+  };
+  const file = async (binding: Binding, exchange: { before?: string; said: string; reply: string }): Promise<void> => {
+    const { sessionKey } = binding;
+    const update = await clerk!(clerkTurn(store, binding, exchange));
     if (!update) return;
     const { lines, closed } = applyClerk(store, binding, update);
     for (const title of lines) activity.add({ kind: "tool", agent: settings().helperAgentId, session: sessionKey, title });
@@ -139,7 +149,7 @@ export function registerHooks(api: any, deps: Deps): void {
   const notice = (binding: Binding, said: string): void => {
     const signals = inspectInbound(said);
     waiting.arrived(binding, said, signals.find((signal) => signal.kind !== "secret_shared")?.kind as Urgent | undefined);
-    if (said.trim()) void headsUp(binding.sessionKey, binding, said, signals);
+    if (said.trim()) background.run(() => headsUp(binding.sessionKey, binding, said, signals));
   };
   // A scan ("/start PRN-…", or only the code) is not something they said.
   const isScan = (said: string): boolean => said.startsWith("/") || /^\W*(?:sticky\W+)?[a-z]{3}-[a-z0-9]{6}\W*$/i.test(said);
@@ -155,6 +165,8 @@ export function registerHooks(api: any, deps: Deps): void {
   });
 
   const learnOwner = (ctx: any): void => {
+    // A scheduled run of the owner's agent has nobody behind it, and names a chat that cannot be written to.
+    if (!ctx.senderId || (ctx.trigger ?? "user") !== "user") return;
     const channel = channelOf(ctx);
     const to = ctx.chatId ?? stripAddress(ctx.from) ?? ctx.senderId;
     if (!channel || channel === "webchat" || !to) return;
@@ -278,7 +290,7 @@ export function registerHooks(api: any, deps: Deps): void {
       if (early.includes(said.trim())) noticed.set(ctx.sessionKey, early.toSpliced(early.indexOf(said.trim()), 1));
       else notice(binding, said);
       // A quick second message must not swallow the first exchange.
-      void fileExchange(ctx.sessionKey);
+      background.run(() => fileExchange(ctx.sessionKey));
       exchanges.set(ctx.sessionKey, { said, replies: [] });
     }
 

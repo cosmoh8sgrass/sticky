@@ -1620,6 +1620,18 @@ Stickers: ${settings().sheetUrl}`);
   );
 }
 
+// src/background.ts
+function createBackground(api) {
+  const outside = (work) => api.lifecycle?.runInBackgroundContext ? api.lifecycle.runInBackgroundContext(work) : work();
+  const run = (work) => {
+    void (async () => outside(work))().catch((error) => api.logger?.warn?.(`[sticky] background work failed: ${String(error)}`));
+  };
+  return {
+    run,
+    later: (ms, work) => outside(() => setTimeout(() => run(work), ms))
+  };
+}
+
 // src/context.ts
 function describeDevice(device) {
   const identity = [device.make, device.model].filter(Boolean).join(" ");
@@ -1818,7 +1830,7 @@ var SAFETY_LINE = {
   scam: (owner) => `If someone is asking you to pay, to share a code or to install an app: stop, and hang up. Do not send or install anything until you have talked to ${owner}.`
 };
 function createWaiting(deps) {
-  const { store, notifier, ownerName, slowMs = 12e3, giveUpMs = 75e3 } = deps;
+  const { store, notifier, background, ownerName, slowMs = 12e3, giveUpMs = 75e3 } = deps;
   const waits = /* @__PURE__ */ new Map();
   const end = (sessionKey) => {
     for (const timer of waits.get(sessionKey)?.timers ?? []) clearTimeout(timer);
@@ -1850,14 +1862,14 @@ ${SAFETY_LINE[wait.urgent](owner)}` : sorry;
       }
       end(sessionKey);
       const wait = { binding, said, urgent, toldToKeepSafe: false, gaveUp: false, timers: [] };
-      const slow = setTimeout(() => {
+      const slow = background.later(slowMs, () => {
         wait.toldToKeepSafe = Boolean(wait.urgent);
-        void notifier.send(binding, wait.urgent ? `\u23F3 I am still looking into it. Until then: ${SAFETY_LINE[wait.urgent](ownerName())}` : "\u23F3 One moment please, I am still looking into it.");
-      }, slowMs);
-      const giveUp = setTimeout(async () => {
+        return notifier.send(binding, wait.urgent ? `\u23F3 I am still looking into it. Until then: ${SAFETY_LINE[wait.urgent](ownerName())}` : "\u23F3 One moment please, I am still looking into it.");
+      });
+      const giveUp = background.later(giveUpMs, async () => {
         wait.gaveUp = true;
         await notifier.send(binding, await apology(wait));
-      }, giveUpMs);
+      });
       wait.timers = [slow, giveUp];
       for (const timer of wait.timers) timer.unref?.();
       waits.set(sessionKey, wait);
@@ -1898,7 +1910,8 @@ function stripAddress(value) {
 }
 function registerHooks(api, deps) {
   const { store, notifier, settings, activity, screen, clerk, clerkDelayMs = 1500, slowMs, giveUpMs, rulesAfterMs = 7e3 } = deps;
-  const waiting = createWaiting({ store, notifier, ownerName: () => settings().ownerName, slowMs, giveUpMs });
+  const background = createBackground(api);
+  const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, slowMs, giveUpMs });
   const freshScans = /* @__PURE__ */ new Set();
   const lastAlert = /* @__PURE__ */ new Map();
   const bindScan = (sessionKey, device, sender) => {
@@ -1938,12 +1951,13 @@ function registerHooks(api, deps) {
   };
   const exchanges = /* @__PURE__ */ new Map();
   const lastReply = /* @__PURE__ */ new Map();
+  const filing = /* @__PURE__ */ new Map();
   const noteReply = (sessionKey, reply) => {
     const exchange = sessionKey ? exchanges.get(sessionKey) : void 0;
     if (!sessionKey || !exchange) return;
     exchange.replies.push(reply);
     clearTimeout(exchange.timer);
-    exchange.timer = setTimeout(() => void fileExchange(sessionKey), clerkDelayMs);
+    exchange.timer = background.later(clerkDelayMs, () => fileExchange(sessionKey));
   };
   const fileExchange = async (sessionKey) => {
     const exchange = exchanges.get(sessionKey);
@@ -1954,7 +1968,14 @@ function registerHooks(api, deps) {
     const reply = exchange.replies.join("\n\n");
     const before = lastReply.get(sessionKey);
     lastReply.set(sessionKey, reply);
-    const update = await clerk(clerkTurn(store, binding, { before, said: exchange.said, reply }));
+    const filed = (filing.get(sessionKey) ?? Promise.resolve()).then(() => file(binding, { before, said: exchange.said, reply }));
+    filing.set(sessionKey, filed.catch(() => {
+    }));
+    await filed;
+  };
+  const file = async (binding, exchange) => {
+    const { sessionKey } = binding;
+    const update = await clerk(clerkTurn(store, binding, exchange));
     if (!update) return;
     const { lines, closed } = applyClerk(store, binding, update);
     for (const title of lines) activity.add({ kind: "tool", agent: settings().helperAgentId, session: sessionKey, title });
@@ -1971,7 +1992,7 @@ Case ${closed.id} is closed.`, sessionKey);
   const notice = (binding, said) => {
     const signals = inspectInbound(said);
     waiting.arrived(binding, said, signals.find((signal) => signal.kind !== "secret_shared")?.kind);
-    if (said.trim()) void headsUp(binding.sessionKey, binding, said, signals);
+    if (said.trim()) background.run(() => headsUp(binding.sessionKey, binding, said, signals));
   };
   const isScan = (said) => said.startsWith("/") || /^\W*(?:sticky\W+)?[a-z]{3}-[a-z0-9]{6}\W*$/i.test(said);
   api.on("message_received", (event, ctx) => {
@@ -1984,6 +2005,7 @@ Case ${closed.id} is closed.`, sessionKey);
     notice(binding, said);
   });
   const learnOwner = (ctx) => {
+    if (!ctx.senderId || (ctx.trigger ?? "user") !== "user") return;
     const channel = channelOf(ctx);
     const to = ctx.chatId ?? stripAddress(ctx.from) ?? ctx.senderId;
     if (!channel || channel === "webchat" || !to) return;
@@ -2092,7 +2114,7 @@ Case ${closed.id} is closed.`, sessionKey);
       const early = noticed.get(ctx.sessionKey) ?? [];
       if (early.includes(said.trim())) noticed.set(ctx.sessionKey, early.toSpliced(early.indexOf(said.trim()), 1));
       else notice(binding, said);
-      void fileExchange(ctx.sessionKey);
+      background.run(() => fileExchange(ctx.sessionKey));
       exchanges.set(ctx.sessionKey, { said, replies: [] });
     }
     const scanned = freshScans.delete(ctx.sessionKey);
