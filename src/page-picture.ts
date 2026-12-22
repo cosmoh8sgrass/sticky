@@ -142,6 +142,27 @@ function cut(picture: Picture, { left, right, top, bottom }: Band): Picture {
   return { width, height, rgba };
 }
 
+/**
+ * What a phone shows of a tall page is too small to read. A piece about as tall as it is wide fills
+ * the chat, with the marked part in the middle and no row or paragraph cut in two.
+ */
+function around(marked: Part[], parts: Part[], area: Band): Band {
+  const [first, last] = [Math.min(...marked.map((part) => part.top)), Math.max(...marked.map((part) => part.bottom))];
+  const room = Math.max(0, (area.right - area.left) * 0.9 - (last - first)) / 2;
+  let [top, bottom] = [first - room, last + room];
+  // What does not fit on one side goes to the other.
+  if (top < area.top) bottom += area.top - top;
+  if (bottom > area.bottom) top -= bottom - area.bottom;
+  for (const part of parts) {
+    if (part.top < top && part.bottom > top) top = part.top - 2;
+    if (part.top < bottom && part.bottom > bottom) bottom = part.bottom + 2;
+  }
+  // Leaving out one last line is not worth it.
+  if (top - area.top < 90) top = area.top;
+  if (area.bottom - bottom < 90) bottom = area.bottom;
+  return { ...area, top: Math.max(area.top, Math.floor(top)), bottom: Math.min(area.bottom, Math.ceil(bottom)) };
+}
+
 /** The words of a page and where they stand, in the picture's own pixels. */
 async function linesOf(bytes: Uint8Array, page: number, picture: Picture): Promise<Line[]> {
   const { getDocumentProxy } = await import("unpdf");
@@ -197,8 +218,9 @@ export async function pagePicture(file: string, page: number, card: Problem): Pr
   const footer = lines.filter((line) => line.top > picture.height * 0.85 && /^\W*\d+\W*$/.test(line.text));
   for (const { left, right, top, bottom } of footer) for (let y = Math.max(0, Math.floor(top)); y <= Math.min(bottom + 1, picture.height - 1); y++) picture.rgba.fill(255, (y * picture.width + Math.max(0, Math.floor(left))) * 4, (y * picture.width + Math.min(picture.width, Math.ceil(right) + 1)) * 4);
   const area = printed(picture);
-  const found = partsFor(card, partsOf(lines, picture, area)).filter((part) => part.bottom - part.top < picture.height * TOO_TALL);
+  const parts = partsOf(lines, picture, area);
+  const found = partsFor(card, parts).filter((part) => part.bottom - part.top < picture.height * TOO_TALL);
   for (const part of found) mark(picture, part);
-  const { width, height, rgba } = cut(picture, area);
+  const { width, height, rgba } = cut(picture, found.length ? around(found, parts, area) : area);
   return { png: await encodePng(rgba, { width, height }), marked: found.length > 0 };
 }

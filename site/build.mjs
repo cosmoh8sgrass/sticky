@@ -4,6 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { fetchManual } from "../src/manual.ts";
+import { pagePicture } from "../src/page-picture.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const at = (...parts) => path.join(ROOT, ...parts);
@@ -17,6 +19,16 @@ const swap = (text, from, to) => {
 };
 
 fs.mkdirSync(at("site", "dist", "assets", "fonts"), { recursive: true });
+// The pages of the made-up printer's guide, as the plugin would draw them on the first tap.
+fs.mkdirSync(path.join(OUT, "pages"), { recursive: true });
+const guide = at("demo", "brightjet-2100-manual.pdf");
+const marked = {};
+for (const card of JSON.parse(fs.readFileSync(at("demo", "brightjet-2100-profile.json"), "utf8")).cards) {
+  const picture = await pagePicture(guide, card.page, card);
+  fs.writeFileSync(path.join(OUT, "pages", `${card.id}.png`), picture.png);
+  marked[card.id] = picture.marked;
+}
+fs.writeFileSync(path.join(OUT, "pages", "pages.json"), JSON.stringify({ marked, pages: (await fetchManual({ filePath: guide })).pages }));
 await build({
   absWorkingDir: ROOT,
   entryPoints: ["site/host.ts"],
@@ -28,6 +40,7 @@ await build({
   target: "es2022",
   define: { "import.meta.url": '"https://sticky.invalid/"', "process.pid": "0", "process.env": "{}" },
   external: ["unpdf", "openclaw/plugin-sdk/ssrf-runtime"],
+  plugins: [{ name: "drawn before", setup: (bundle) => void bundle.onResolve({ filter: /\/page-picture\.ts$/ }, () => ({ path: at("site", "shims", "page-picture.ts") })) }],
   alias: { "node:zlib": "./site/shims/node.ts", "node:url": "./site/shims/node.ts", "node:fs": "./site/shims/fs.ts", "node:path": "./site/shims/node.ts", "node:os": "./site/shims/node.ts", "node:crypto": "./site/shims/node.ts" },
   legalComments: "none",
   logLevel: "warning",

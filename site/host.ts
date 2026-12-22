@@ -20,6 +20,9 @@ import { registerTools, stickerLink, type StickySettings } from "../src/tools.ts
 import type { Binding, Db, Device } from "../src/types.ts";
 import REPLIES from "../assets/replies.json";
 import WORDS from "../assets/words.json";
+import PROFILE from "../demo/brightjet-2100-profile.json";
+import { putSample } from "../src/sample.ts";
+import PAGES from "./dist/pages/pages.json";
 import SAMPLE from "./sample.json";
 
 /** What happened after a message in the real sandbox. Times are in milliseconds after it was sent. */
@@ -45,12 +48,24 @@ store.update((db: Db) => {
   for (const [id, person] of Object.entries(PEOPLE)) db.people[`telegram:${id}`] = { key: `telegram:${id}`, ...person, firstSeen: now, lastSeen: now };
 });
 
+// The made-up printer is the only one whose manual may be shown here: the others belong to their makers.
+const madeUp = putSample(store, PROFILE, { pages: PAGES.pages, paged: true, pdf: new Uint8Array() });
+// The same on every visit, so that its sticker still opens it.
+store.patchDevice(madeUp.id, (device) => void (device.code = "PRN-BRTJET"));
+
 const sim = new TelegramSim({ fresh: true });
 const handlers = new Map<string, (event: any, ctx: any) => any>();
 const commands = new Map<string, (ctx: any) => any>();
 let onTap: (ctx: any) => Promise<any>;
 const send = async (message: any) => {
   const buttons = message.payload?.channelData?.telegram?.buttons;
+  if (message.mediaUrl) {
+    await sim.call("sendPhoto", { chat_id: message.to, caption: message.text, reply_markup: buttons && { inline_keyboard: buttons } }, {}, { photo: { bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47]) as any, mime: "image/png" } });
+    const { photo } = sim.snapshot().chats.find((chat) => chat.id === Number(message.to))!.messages.at(-1)!;
+    // It was drawn when this page was built, under the name the plugin gives it.
+    photos.set(photo!, `pages/${message.mediaUrl.split("-").at(-1)}`);
+    return;
+  }
   await sim.call("sendMessage", { chat_id: message.to, text: message.text, reply_markup: buttons && { inline_keyboard: buttons } }, {});
 };
 const api = {
@@ -61,10 +76,11 @@ const api = {
   logger: { info() {}, warn: (line: string) => console.warn(line) },
   runtime: {
     config: { current: () => ({}) },
-    channel: { outbound: { loadAdapter: async () => ({ sendText: send, sendPayload: send }) } },
+    channel: { outbound: { loadAdapter: async () => ({ sendText: send, sendPayload: send, sendMedia: send }) } },
     system: { enqueueSystemEvent() {} },
   },
 };
+const photos = new Map<string, string>();
 const activity = new Activity();
 const notifier = createNotifier(api, store, activity);
 const background = createBackground(api);
@@ -149,8 +165,7 @@ async function drain(): Promise<void> {
   }
 }
 
-const photos = new Map<string, string>();
-const own = (html: string): string => html.replaceAll("/sticky/assets/", "assets/");
+const own = (html: string): string => html.replaceAll("/sticky/assets/", "assets/").replace(/data-page="\/sticky\/page" data-with="[^"]*card=(\w+)" href="#"/g, 'href="pages/$1.png"');
 
 (window as any).stickyDemo = {
   async state() {

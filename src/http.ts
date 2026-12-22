@@ -3,8 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Activity } from "./activity.ts";
-import type { Packs } from "./cards.ts";
+import { HOME_LANGUAGE, type Packs } from "./cards.ts";
 import type { Notifier } from "./notify.ts";
+import { pagePicture } from "./page-picture.ts";
 import { dashboardHtml, qrSvg, sheetHtml } from "./pages.ts";
 import { readBody, type TelegramSim } from "./sim.ts";
 import { isSample } from "./sample.ts";
@@ -41,7 +42,7 @@ export function registerHttp(api: any, deps: { store: Store; settings: () => Sti
     match: "prefix",
     handler: async (req: any, res: any) => {
       const url = new URL(req.url ?? "/sticky", "http://localhost");
-      const send = (status: number, type: string, body: string) => {
+      const send = (status: number, type: string, body: string | Buffer) => {
         res.statusCode = status;
         res.setHeader("Content-Type", type);
         res.setHeader("Cache-Control", "no-store");
@@ -132,6 +133,13 @@ export function registerHttp(api: any, deps: { store: Store; settings: () => Sti
       }
       if (route === "/sticky") return send(200, "text/html; charset=utf-8", dashboardHtml(store, current));
       if (route === "/sticky/sheet") return send(200, "text/html; charset=utf-8", sheetHtml(store.listDevices(), settings(), { ...Object.fromEntries(url.searchParams), wordsOf: (device) => packs.speak(device.language).words }));
+      if (route === "/sticky/page") {
+        const device = store.getDevice(url.searchParams.get("device") ?? undefined);
+        const card = device?.cards?.[HOME_LANGUAGE]?.find((entry) => entry.id === url.searchParams.get("card"));
+        const pdf = device && store.manualPdf(device.id);
+        const picture = pdf && card?.page ? await pagePicture(pdf, card.page, card).catch(() => undefined) : undefined;
+        return picture ? send(200, "image/png", Buffer.from(picture.png)) : send(404, "text/plain; charset=utf-8", "There is no picture of that page.");
+      }
       if (route === "/sticky/api/test-alert" && req.method === "POST") {
         const delivered = await notifier.send(store.getOwner(), "✅ Sticky: this is a test. Alerts about your family arrive here.");
         return send(200, "application/json; charset=utf-8", JSON.stringify({ delivered }));

@@ -3,7 +3,7 @@ import { clip } from "./activity.ts";
 import { HOME_LANGUAGE } from "./cards.ts";
 import type { Store } from "./store.ts";
 import { dueWork, ownerAnswered, stickerLink, waitingCases, weekStats, type StickySettings } from "./tools.ts";
-import type { Case, Device } from "./types.ts";
+import type { Card, Case, Device } from "./types.ts";
 import { ENGLISH, type Words } from "./words.ts";
 
 const esc = (value: unknown): string =>
@@ -303,9 +303,10 @@ const DASH_CSS = `
 const REASON: Record<string, string> = { scam: "Likely scam", danger: "Danger" };
 
 const webLink = (url: string | undefined): string | undefined => (url && /^https?:\/\//i.test(url) ? url : undefined);
-/** Where a ready answer comes from: the page itself, when the manual is a PDF on the web. */
-function source(device: Device, page: number | undefined): string {
+/** Where a ready answer comes from: a picture of the page with the right part marked, or the maker's file on the web. */
+function source(store: Store, device: Device, { id, page }: Card): string {
   if (!page) return "";
+  if (store.manualPdf(device.id)) return `<a data-page="/sticky/page" data-with="device=${esc(encodeURIComponent(device.id))}&amp;card=${esc(id)}" href="#" target="_blank" title="See the page this answer comes from">page ${page}</a>`;
   const { manual } = device;
   const words = manual?.paged === false ? `part ${page}` : `page ${page}`;
   const url = manual?.paged === false ? undefined : webLink(manual?.url);
@@ -398,7 +399,7 @@ ${next ? `<p class="next">${esc(next.task)}</p>` : ""}${wanted ? `<p class="next
     .map((device) => {
       const cards = device.cards![HOME_LANGUAGE];
       const others = Object.keys(device.cards!).filter((language) => language !== HOME_LANGUAGE).map(languageName);
-      const rows = cards.map((card) => `<div class="card"><span class="key">${esc(card.see)}</span><div>${esc(card.means)}${card.steps.length ? `<ol>${card.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : `<small>Not one to fix at home, so you are called.</small>`}</div><span>${source(device, card.page)}</span></div>`);
+      const rows = cards.map((card) => `<div class="card"><span class="key">${esc(card.see)}</span><div>${esc(card.means)}${card.steps.length ? `<ol>${card.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : `<small>Not one to fix at home, so you are called.</small>`}</div><span>${source(store, device, card)}</span></div>`);
       const hidden = device.hidden?.length ? `<div class="card"><small>You took out ${count(device.hidden.length, "answer")}: ${esc(device.hidden.join(", "))}. The helper answers those from the manual.</small></div>` : "";
       return `<details id="ready-${esc(device.code)}"><summary>${drawing(device)}<b>${esc(device.nickname)}</b><span class="dim">${count(cards.length, "answer")}${others.length ? `, also in ${esc(others.join(", "))}` : ""}</span></summary><div class="cards">${rows.join("")}${hidden}</div></details>`;
     })

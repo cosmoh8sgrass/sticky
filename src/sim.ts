@@ -85,7 +85,7 @@ function multipart(body: Buffer, contentType: string): { fields: Record<string, 
 
 const PICTURES: Record<string, string> = { "89504e47": "image/png", ffd8ff: "image/jpeg", "52494646": "image/webp" };
 /** What the first bytes say, whatever the upload calls itself. */
-const pictureType = (bytes: Buffer): string | undefined => Object.entries(PICTURES).find(([start]) => bytes.toString("hex", 0, start.length / 2) === start)?.[1];
+const pictureType = (bytes: Uint8Array): string | undefined => Object.entries(PICTURES).find(([start]) => [...bytes.subarray(0, start.length / 2)].map((byte) => byte.toString(16).padStart(2, "0")).join("") === start)?.[1];
 
 /** The Bot API takes the keyboard as an object or as JSON text. */
 function readButtons(markup: unknown): SimButton[][] | undefined {

@@ -10,7 +10,7 @@ You are the person your family calls when the printer blinks, the Wi-Fi drops or
 
 1. You send your OpenClaw agent a photo of a device's label. It finds the maker's manual, writes out the answers to what can go wrong, checks them against the manual's pages, and makes a QR sticker.
 2. You stick the QR code on the device.
-3. When the device acts up, anyone at home scans the sticker and taps what they see: "OE on the display", "Orange internet light". The fix from that device's manual comes back at once. No model runs.
+3. When the device acts up, anyone at home scans the sticker and taps what they see: "OE on the display", "Orange internet light". The fix from that device's manual comes back at once. No model runs. "Show me in the manual" sends a picture of the page, with the right part marked in yellow.
 4. Not on the list? They write it in their own words and language, or send a photo. A helper that knows the device answers, one step at a time.
 5. It calls you only when it has to: a likely scam, something dangerous, fixes that did not work, or a decision that is yours. You answer with one tap.
 
@@ -33,7 +33,7 @@ OpenClaw asks two things about any plugin that is not from ClawHub: do you trust
 
 The second command prints a **Sandbox** link. Open it. You get two phones in your browser, a family member's and your own. Next to them is the engine room: every tool call, check, alert and refusal, with the seconds it took.
 
-- Click the sample printer's sticker (that is the scan). Tap what you see: "Orange Resume light, fast", then "Still not working".
+- Click the sample printer's sticker (that is the scan). Tap what you see: "Orange Resume light, fast", then "Show me in the manual".
 - On your phone (Sam's), type: `Add my mum's printer. It's an Epson EcoTank L3250 in the study.` The sticker appears on the family phone's scan screen when the agent is done, in a minute or so.
 - Scan that one too, and say what is wrong in your own words. Its buttons appear a few minutes after the sticker, once the answers are written and checked.
 - Try `A man from Microsoft is on the phone and wants me to install AnyDesk`. Watch your phone.
@@ -91,7 +91,7 @@ Stickers can also carry a WhatsApp link (`--whatsapp <number>`). Sticky's own lo
 
 **Most answers are written before anyone asks.** When a device is added, the model writes up to 20 ready answers from its manual: what people see, what it means, and what to do, step by step. A second reading compares each one with the manual's pages. What it finds wrong is written again and read again, and dropped if it still fails. You can read them all on the dashboard, each with its page number.
 
-After that a tap needs no model, so it is fast, costs nothing, and works when the model's service is down. "It works now" closes the case. "Still not working" gives the next step, and when the manual has no more, you get the whole story. Typing "OE" or "still not working" does the same as the button.
+After that a tap needs no model, so it is fast, costs nothing, and works when the model's service is down. "It works now" closes the case. "Still not working" gives the next step, and when the manual has no more, you get the whole story. Typing "OE" or "still not working" does the same as the button. "Show me in the manual" sends the page as it is printed, because "the paper light" means little next to four unlabelled symbols. The row about this problem is marked. When it is not clear which row that is, nothing is marked.
 
 **Anything else goes to the helper**, an agent of its own that can also pick a ready answer when someone describes a listed problem in their own words.
 
@@ -364,7 +364,7 @@ OpenClaw runs TypeScript only from a linked checkout (`openclaw plugins install 
 
 - Built during the DEV OpenClaw Challenge, Round 2 (December 2026). No pre-existing code.
 - Model provider: Anthropic (Claude), through OpenClaw. No paid service is required beyond the model you already run OpenClaw with.
-- Third-party code: [`unpdf`](https://github.com/unjs/unpdf) reads manual PDFs, [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) draws the stickers. The pages use the [Geist and Geist Mono](https://github.com/vercel/geist-font) typefaces (SIL Open Font License, included in `assets/fonts/`). `playwright-core` and `esbuild` are dev dependencies, used to record the demo and to build `dist/`.
+- Third-party code: [`unpdf`](https://github.com/unjs/unpdf) reads manual PDFs, [`clawpdf`](https://github.com/openclaw/clawpdf) (from the OpenClaw team) draws their pages, [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) draws the stickers. The pages use the [Geist and Geist Mono](https://github.com/vercel/geist-font) typefaces (SIL Open Font License, included in `assets/fonts/`). `playwright-core` and `esbuild` are dev dependencies, used to record the demo and to build `dist/`.
 - Written with the help of an AI coding assistant (Claude Code).
 - The evaluation uses publicly available manuals from Epson, TP-Link, LG, Daikin, Bosch, Kent, iRobot and Instant Pot. The manuals are not included in this repository; the question set quotes one short passage per question with its page number.
 

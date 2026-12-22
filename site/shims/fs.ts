@@ -17,6 +17,7 @@ export default {
   openSync: (file: string) => file,
   fsyncSync: () => undefined,
   closeSync: () => undefined,
+  rmSync: (file: string) => void files.delete(file),
   copyFileSync: (from: string, to: string) => void files.set(to, files.get(from) ?? missing(from)),
   renameSync(from: string, to: string) {
     files.set(to, files.get(from) ?? missing(from));

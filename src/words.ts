@@ -25,7 +25,7 @@ export const ENGLISH = {
   tryNext: "Try the next step",
   askOwner: "Ask {owner}",
   seePage: "Show me in the manual",
-  fromManual: "This is the page from the manual.",
+  fromManual: "This is from the manual.",
   yellow: "The yellow part is about this.",
   next: "Then let's try this.",
   fixed: "Wonderful! I have noted what worked, so next time is quicker.",

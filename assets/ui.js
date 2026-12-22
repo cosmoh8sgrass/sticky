@@ -62,7 +62,7 @@
     var keep = new URLSearchParams();
     if (params.get("t")) keep.set("t", params.get("t"));
     if (asked) keep.set("theme", asked);
-    document.querySelectorAll("a[data-page]").forEach(function (link) { link.href = link.dataset.page + "?" + keep; });
+    document.querySelectorAll("a[data-page]").forEach(function (link) { link.href = link.dataset.page + "?" + keep + (link.dataset.with ? "&" + link.dataset.with : ""); });
     var canvases = document.querySelectorAll("canvas.field");
     canvases.forEach(function (canvas) {
       draw(canvas);

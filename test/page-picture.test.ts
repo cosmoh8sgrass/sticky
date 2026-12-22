@@ -65,7 +65,7 @@ test("'show me in the manual' sends the page with the same buttons under it", as
   await settle();
   const sent = delivered.at(-1)!;
   assert.equal(sent.to, "7");
-  assert.match(sent.text, /page from the manual[^]*yellow part/);
+  assert.match(sent.text, /from the manual[^]*yellow part/);
   assert.deepEqual(sent.buttons.map((entry) => entry.text), ["It works now", "Still not working", "Ask Sam"]);
   assert.ok(pixelsOf(fs.readFileSync(sent.picture!)).width > 500);
   assert.equal(pressed.submitted, undefined);

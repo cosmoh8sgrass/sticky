@@ -588,7 +588,7 @@ var ENGLISH = {
   tryNext: "Try the next step",
   askOwner: "Ask {owner}",
   seePage: "Show me in the manual",
-  fromManual: "This is the page from the manual.",
+  fromManual: "This is from the manual.",
   yellow: "The yellow part is about this.",
   next: "Then let's try this.",
   fixed: "Wonderful! I have noted what worked, so next time is quicker.",
@@ -1731,6 +1731,20 @@ function cut(picture, { left, right, top, bottom }) {
   }
   return { width, height, rgba };
 }
+function around(marked, parts2, area) {
+  const [first, last] = [Math.min(...marked.map((part2) => part2.top)), Math.max(...marked.map((part2) => part2.bottom))];
+  const room = Math.max(0, (area.right - area.left) * 0.9 - (last - first)) / 2;
+  let [top, bottom] = [first - room, last + room];
+  if (top < area.top) bottom += area.top - top;
+  if (bottom > area.bottom) top -= bottom - area.bottom;
+  for (const part2 of parts2) {
+    if (part2.top < top && part2.bottom > top) top = part2.top - 2;
+    if (part2.top < bottom && part2.bottom > bottom) bottom = part2.bottom + 2;
+  }
+  if (top - area.top < 90) top = area.top;
+  if (area.bottom - bottom < 90) bottom = area.bottom;
+  return { ...area, top: Math.max(area.top, Math.floor(top)), bottom: Math.min(area.bottom, Math.ceil(bottom)) };
+}
 async function linesOf(bytes, page, picture) {
   const { getDocumentProxy } = await import("unpdf");
   const pdf = await getDocumentProxy(bytes);
@@ -1780,9 +1794,10 @@ async function pagePicture(file, page, card) {
   const footer = lines.filter((line) => line.top > picture.height * 0.85 && /^\W*\d+\W*$/.test(line.text));
   for (const { left, right, top, bottom } of footer) for (let y = Math.max(0, Math.floor(top)); y <= Math.min(bottom + 1, picture.height - 1); y++) picture.rgba.fill(255, (y * picture.width + Math.max(0, Math.floor(left))) * 4, (y * picture.width + Math.min(picture.width, Math.ceil(right) + 1)) * 4);
   const area = printed(picture);
-  const found = partsFor(card, partsOf(lines, picture, area)).filter((part2) => part2.bottom - part2.top < picture.height * TOO_TALL);
+  const parts2 = partsOf(lines, picture, area);
+  const found = partsFor(card, parts2).filter((part2) => part2.bottom - part2.top < picture.height * TOO_TALL);
   for (const part2 of found) mark(picture, part2);
-  const { width, height, rgba } = cut(picture, area);
+  const { width, height, rgba } = cut(picture, found.length ? around(found, parts2, area) : area);
   return { png: await encodePng(rgba, { width, height }), marked: found.length > 0 };
 }
 
@@ -3444,10 +3459,12 @@ import path8 from "node:path";
 var MODEL = "2100 (made up)";
 var isSample = (device) => device.make === "BrightJet" && device.model === MODEL;
 async function addSample(store) {
-  const read = (file) => fs10.readFileSync(path8.join(PLUGIN_ROOT, "demo", file), "utf8");
-  const profile = JSON.parse(read("brightjet-2100-profile.json"));
+  const profile = JSON.parse(fs10.readFileSync(path8.join(PLUGIN_ROOT, "demo", "brightjet-2100-profile.json"), "utf8"));
+  const manual = await fetchManual({ filePath: path8.join(PLUGIN_ROOT, "demo", "brightjet-2100-manual.pdf") });
+  return putSample(store, profile, manual);
+}
+function putSample(store, profile, { pages, pdf }) {
   const device = store.listDevices().find(isSample) ?? store.addDevice({ nickname: "Sample printer", kind: profile.kind, make: profile.make, model: MODEL, notes: profile.notes });
-  const { pages, pdf } = await fetchManual({ filePath: path8.join(PLUGIN_ROOT, "demo", "brightjet-2100-manual.pdf") });
   store.saveManual(device.id, pages, pdf);
   return store.patchDevice(device.id, (d) => {
     d.manual = { title: "BrightJet 2100 user guide (made up)", pages: pages.length, chars: pages.reduce((sum, page) => sum + page.text.length, 0), fetchedAt: nowIso(), paged: true };
@@ -3635,7 +3652,7 @@ function multipart(body, contentType) {
   return { fields, files };
 }
 var PICTURES = { "89504e47": "image/png", ffd8ff: "image/jpeg", "52494646": "image/webp" };
-var pictureType = (bytes) => Object.entries(PICTURES).find(([start]) => bytes.toString("hex", 0, start.length / 2) === start)?.[1];
+var pictureType = (bytes) => Object.entries(PICTURES).find(([start]) => [...bytes.subarray(0, start.length / 2)].map((byte) => byte.toString(16).padStart(2, "0")).join("") === start)?.[1];
 function readButtons(markup) {
   const rows2 = (typeof markup === "string" ? JSON.parse(markup || "{}") : markup)?.inline_keyboard;
   return Array.isArray(rows2) && rows2.length ? rows2.map((row) => row.map((button) => ({ text: String(button.text), callback_data: String(button.callback_data ?? "") }))) : void 0;
@@ -5085,8 +5102,9 @@ var DASH_CSS = `
 `;
 var REASON = { scam: "Likely scam", danger: "Danger" };
 var webLink = (url) => url && /^https?:\/\//i.test(url) ? url : void 0;
-function source(device, page) {
+function source(store, device, { id, page }) {
   if (!page) return "";
+  if (store.manualPdf(device.id)) return `<a data-page="/sticky/page" data-with="device=${esc(encodeURIComponent(device.id))}&amp;card=${esc(id)}" href="#" target="_blank" title="See the page this answer comes from">page ${page}</a>`;
   const { manual } = device;
   const words = manual?.paged === false ? `part ${page}` : `page ${page}`;
   const url = manual?.paged === false ? void 0 : webLink(manual?.url);
@@ -5162,7 +5180,7 @@ ${next ? `<p class="next">${esc(next.task)}</p>` : ""}${wanted ? `<p class="next
   const readyRows = prepared.map((device) => {
     const cards = device.cards[HOME_LANGUAGE];
     const others = Object.keys(device.cards).filter((language) => language !== HOME_LANGUAGE).map(languageName);
-    const rows2 = cards.map((card) => `<div class="card"><span class="key">${esc(card.see)}</span><div>${esc(card.means)}${card.steps.length ? `<ol>${card.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : `<small>Not one to fix at home, so you are called.</small>`}</div><span>${source(device, card.page)}</span></div>`);
+    const rows2 = cards.map((card) => `<div class="card"><span class="key">${esc(card.see)}</span><div>${esc(card.means)}${card.steps.length ? `<ol>${card.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : `<small>Not one to fix at home, so you are called.</small>`}</div><span>${source(store, device, card)}</span></div>`);
     const hidden = device.hidden?.length ? `<div class="card"><small>You took out ${count(device.hidden.length, "answer")}: ${esc(device.hidden.join(", "))}. The helper answers those from the manual.</small></div>` : "";
     return `<details id="ready-${esc(device.code)}"><summary>${drawing(device)}<b>${esc(device.nickname)}</b><span class="dim">${count(cards.length, "answer")}${others.length ? `, also in ${esc(others.join(", "))}` : ""}</span></summary><div class="cards">${rows2.join("")}${hidden}</div></details>`;
   }).join("\n");
@@ -5338,6 +5356,13 @@ function registerHttp(api, deps) {
       }
       if (route === "/sticky") return send(200, "text/html; charset=utf-8", dashboardHtml(store, current));
       if (route === "/sticky/sheet") return send(200, "text/html; charset=utf-8", sheetHtml(store.listDevices(), settings(), { ...Object.fromEntries(url.searchParams), wordsOf: (device) => packs.speak(device.language).words }));
+      if (route === "/sticky/page") {
+        const device = store.getDevice(url.searchParams.get("device") ?? void 0);
+        const card = device?.cards?.[HOME_LANGUAGE]?.find((entry) => entry.id === url.searchParams.get("card"));
+        const pdf = device && store.manualPdf(device.id);
+        const picture = pdf && card?.page ? await pagePicture(pdf, card.page, card).catch(() => void 0) : void 0;
+        return picture ? send(200, "image/png", Buffer.from(picture.png)) : send(404, "text/plain; charset=utf-8", "There is no picture of that page.");
+      }
       if (route === "/sticky/api/test-alert" && req.method === "POST") {
         const delivered = await notifier.send(store.getOwner(), "\u2705 Sticky: this is a test. Alerts about your family arrive here.");
         return send(200, "application/json; charset=utf-8", JSON.stringify({ delivered }));

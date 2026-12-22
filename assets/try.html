@@ -53,8 +53,12 @@
   .msg.bot { align-self: flex-start; background: var(--bg-3); border-bottom-left-radius: 5px; }
   .msg.person { align-self: flex-end; background: var(--solid); color: #fff; border-bottom-right-radius: 5px; }
   .msg time { float: right; font: 400 10.5px/1 var(--mono); margin: 9px 0 0 12px; opacity: 0.8; }
-  .msg img { display: block; width: calc(100% + 14px); max-width: none; max-height: 210px; object-fit: cover; border-radius: 11px; margin: -3px -7px 8px; }
-  .msg.bot img { object-fit: contain; max-height: 300px; border-radius: 0; margin: 2px 0 9px; width: 100%; object-position: left; }
+  .zoomed { display: block; width: calc(100% + 14px); margin: -3px -7px 8px; padding: 0; border: 0; border-radius: 11px; background: none; overflow: hidden; cursor: zoom-in; }
+  .msg img { display: block; width: 100%; max-height: 210px; object-fit: cover; }
+  .msg.bot img { object-fit: contain; max-height: 340px; object-position: left; }
+  #zoom { max-width: min(94vw, 1100px); max-height: 94vh; padding: 0; border: 0; background: none; cursor: zoom-out; }
+  #zoom::backdrop { background: rgba(5, 10, 25, 0.82); }
+  #zoom img { display: block; max-width: 100%; max-height: 94vh; border-radius: 6px; }
   .msg code { font: 13px var(--mono); background: rgba(127, 127, 127, 0.16); padding: 1px 5px; border-radius: 4px; }
   .msg pre { margin: 4px 0; white-space: pre-wrap; font: 13px/1.5 var(--mono); }
   .msg blockquote { margin: 4px 0; padding-left: 10px; border-left: 2px solid var(--accent); }
@@ -221,6 +225,7 @@
     <div class="feed" id="feed"></div>
   </section>
 </main>
+<dialog id="zoom" aria-label="Picture"><img alt=""></dialog>
 <footer><span>Real OpenClaw, real model, real Telegram channel.</span><span>Only the phones and Telegram's server are simulated, on this machine.</span></footer>
 
 <script>
@@ -228,6 +233,8 @@
   var T = new URLSearchParams(location.search).get("t") || "";
   var $ = function (id) { return document.getElementById(id); };
   var icon = window.stickyIcon;
+  // Anywhere closes it, as in a chat app. Escape does too.
+  document.getElementById("zoom").addEventListener("click", function () { this.close(); });
 
   function json(route, body) {
     return fetch("/sticky/sim/" + route + "?t=" + encodeURIComponent(T), body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (response) { return response.json(); });
@@ -410,9 +417,19 @@
     if (message.photo) {
       var img = document.createElement("img");
       img.src = server.photo(message.photo);
-      img.alt = message.from === "bot" ? "The sticker, with its QR code" : "A photo";
+      img.alt = message.from === "bot" ? "A picture from Sticky" : "A photo";
       img.addEventListener("load", function () { follow(boxId); });
-      bubble.appendChild(img);
+      var opener = el("button", "zoomed");
+      opener.type = "button";
+      opener.setAttribute("aria-label", img.alt + ". Show it larger");
+      opener.addEventListener("click", function () {
+        var zoom = document.getElementById("zoom");
+        zoom.querySelector("img").src = img.src;
+        zoom.querySelector("img").alt = img.alt;
+        zoom.showModal();
+      });
+      opener.appendChild(img);
+      bubble.appendChild(opener);
     }
     if (message.from !== "page") bubble.appendChild(el("span", "sr", message.from === "bot" ? "Sticky: " : "Written: "));
     fillText(bubble, message);
