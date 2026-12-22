@@ -135,13 +135,29 @@ function readFile(filePath: string, keepOut?: string, allowed = MANUAL_FILES): U
   return new Uint8Array(fs.readFileSync(real));
 }
 
+/** Whoever has the booklet in their hands looks for the number that is printed on the page. */
+function numbered(photos: { text: string; page?: number }[]): ManualPage[] {
+  const taken = new Set(photos.map((photo) => Number(photo.page)).filter((page) => Number.isInteger(page) && page > 0));
+  const given = new Set<number>();
+  let next = 1;
+  return photos.map((photo, at) => {
+    let page = Number(photo.page);
+    if (!taken.has(page) || given.has(page)) {
+      while (taken.has(next) || given.has(next)) next++;
+      page = next;
+    }
+    given.add(page);
+    return { page, text: cleanText(String(photo.text ?? "")), sheet: at + 1 };
+  });
+}
+
 /** `keepOut` is OpenClaw's own folder. Files that came in through a chat are in its media folder, and are fine. */
-export async function fetchManual(source: { url?: string; filePath?: string; text?: string; photos?: { path: string; text: string }[] }, { get = guarded, keepOut }: { get?: Get; keepOut?: string } = {}): Promise<Manual> {
+export async function fetchManual(source: { url?: string; filePath?: string; text?: string; photos?: { path: string; text: string; page?: number }[] }, { get = guarded, keepOut }: { get?: Get; keepOut?: string } = {}): Promise<Manual> {
   const read = async (): Promise<Manual> => {
     if (source.photos?.length) {
       const photos = source.photos.map((photo) => readJpeg(readFile(String(photo.path), keepOut, PHOTO_FILES)));
       if (!photos.every((photo) => photo !== undefined)) throw new Error("One of those files is not a photo.");
-      return { pages: source.photos.map((photo, at) => ({ page: at + 1, text: cleanText(String(photo.text ?? "")) })), paged: true, pdf: photosToPdf(photos) };
+      return { pages: numbered(source.photos), paged: true, pdf: photosToPdf(photos) };
     }
     if (source.text) return { pages: splitIntoPages(cleanText(source.text)), paged: false };
     if (source.filePath) return bytesToPages(readFile(source.filePath, keepOut), source.filePath);

@@ -475,12 +475,26 @@ function readFile(filePath, keepOut, allowed = MANUAL_FILES) {
   if (fs.statSync(real).size > MAX_BYTES) throw new Error("That file is larger than 60 MB.");
   return new Uint8Array(fs.readFileSync(real));
 }
+function numbered(photos) {
+  const taken = new Set(photos.map((photo) => Number(photo.page)).filter((page) => Number.isInteger(page) && page > 0));
+  const given = /* @__PURE__ */ new Set();
+  let next = 1;
+  return photos.map((photo, at) => {
+    let page = Number(photo.page);
+    if (!taken.has(page) || given.has(page)) {
+      while (taken.has(next) || given.has(next)) next++;
+      page = next;
+    }
+    given.add(page);
+    return { page, text: cleanText(String(photo.text ?? "")), sheet: at + 1 };
+  });
+}
 async function fetchManual(source2, { get = guarded, keepOut } = {}) {
   const read = async () => {
     if (source2.photos?.length) {
       const photos = source2.photos.map((photo) => readJpeg(readFile(String(photo.path), keepOut, PHOTO_FILES)));
       if (!photos.every((photo) => photo !== void 0)) throw new Error("One of those files is not a photo.");
-      return { pages: source2.photos.map((photo, at) => ({ page: at + 1, text: cleanText(String(photo.text ?? "")) })), paged: true, pdf: photosToPdf(photos) };
+      return { pages: numbered(source2.photos), paged: true, pdf: photosToPdf(photos) };
     }
     if (source2.text) return { pages: splitIntoPages(cleanText(source2.text)), paged: false };
     if (source2.filePath) return bytesToPages(readFile(source2.filePath, keepOut), source2.filePath);
@@ -705,6 +719,7 @@ var ENGLISH = {
   cantAnswer: "I'm sorry, I can't answer right now.",
   heldBack: "I need to stop here. Please do not share any passwords or codes, and do not install anything new.",
   sayAgain: "Sorry, I was away for a moment. Please send me that again.",
+  wasOff: "Sorry, I was switched off and see this only now.",
   slowDown: "That is a lot at once, so I need a short break. If it can't wait, please call {owner}.",
   cantHear: "I can't listen to voice messages or watch videos here. Please write it in a few words, or send a photo.",
   oldButton: "That button is from an older message.",
@@ -1259,6 +1274,10 @@ var Store = class {
     const file = this.manualFile(deviceId).replace(/json$/, "pdf");
     return fs3.existsSync(file) ? file : void 0;
   }
+  /** Where a page of the manual is in its PDF. */
+  manualSheet(deviceId, page) {
+    return this.loadManual(deviceId).find((one) => one.page === page)?.sheet ?? page;
+  }
   saveManual(deviceId, pages, pdf) {
     const file = this.manualFile(deviceId);
     fs3.mkdirSync(path2.dirname(file), { recursive: true });
@@ -1609,16 +1628,16 @@ ${choices.map((button) => `\u2022 ${button.says ?? button.text}`).join("\n")}` }
       api.logger.warn(`[sticky] could not queue owner context: ${String(error)}`);
     }
   };
-  let clock;
+  let clock2;
   const retryLater = () => {
     const waiting = store.read().undelivered ?? [];
-    if (!waiting.length || clock || !background) return;
+    if (!waiting.length || clock2 || !background) return;
     const tries = Math.min(...waiting.map((entry) => entry.tries));
-    clock = background.later(retryMs[Math.min(tries, retryMs.length - 1)], () => {
-      clock = void 0;
+    clock2 = background.later(retryMs[Math.min(tries, retryMs.length - 1)], () => {
+      clock2 = void 0;
       return notifier.retry();
     });
-    clock.unref?.();
+    clock2.unref?.();
   };
   const backupRoute = (aboutSession) => {
     const key = store.getOwner()?.backup;
@@ -2329,7 +2348,7 @@ ${passage.text}`);
           page_photos: {
             type: "array",
             maxItems: 40,
-            items: obj({ path: str("The photo's file path, from [media attached: ...]."), text: str("Everything written on that page, word for word, with tables row by row, and what each drawing or symbol shows.") }, ["path", "text"]),
+            items: obj({ path: str("The photo's file path, from [media attached: ...]."), text: str("Everything written on that page, word for word, with tables row by row, and what each drawing or symbol shows."), page: { type: "integer", description: "The page number printed on it. Leave it out if there is none." } }, ["path", "text"]),
             description: "Or photos of a paper manual the owner sent, one page each, all in one call. You read them: the helper can only search the text you write down. The family can be shown the photo."
           },
           title: str("Manual title, if known.")
@@ -2980,7 +2999,7 @@ function createTaps(deps) {
   };
   const showPage = async (binding, words, at, about, buttons) => {
     try {
-      const { png, marked } = await pagePicture(store.manualPdf(at.deviceId), at.page, about);
+      const { png, marked } = await pagePicture(store.manualPdf(at.deviceId), store.manualSheet(at.deviceId, at.page), about);
       const file = path7.join(store.dir, "pages", `${at.deviceId}-${at.name}.png`);
       fs10.mkdirSync(path7.dirname(file), { recursive: true });
       fs10.writeFileSync(file, png);
@@ -3964,6 +3983,7 @@ var TelegramSim = class {
     const text3 = String(input.text ?? "").slice(0, 4e3);
     const fileId = input.photo && this.keep(input.photo);
     const message = this.push(chat, { from: "person", text: text3, html: false, photo: fileId });
+    if (input.minutesAgo) message.at -= input.minutesAgo * 6e4;
     const api = {
       message_id: message.id,
       date: Math.floor(message.at / 1e3),
@@ -4503,6 +4523,9 @@ ${binding.tapped.map((line) => `- ${line}`).join("\n")}`);
   if (sentInstead) {
     lines.push(`Your last reply came too late and was not sent. The person got this from you instead, so go on from here: "${sentInstead}"`);
   }
+  if (binding.writtenAt) {
+    lines.push(`Their last message was written ${ago(binding.writtenAt)}, while Sticky was off. They have been told so. It may look different now, so ask how it is before you give steps, unless the message is a plain question.`);
+  }
   if (signals.length) {
     lines.push(
       `WARNING SIGNS in their last message: ${signals.map((signal) => `${signal.kind} (${signal.reason})`).join("; ")}. These come from simple word rules and can be wrong. If the warning is real, tell the person the one safe thing to do first, then call sticky_escalate, so ${ownerName} gets your summary and the case is marked.`
@@ -4510,6 +4533,43 @@ ${binding.tapped.map((line) => `- ${line}`).join("\n")}`);
   }
   lines.push("</sticky_context>");
   return lines.join("\n");
+}
+
+// src/late.ts
+var LATE_MS = 10 * 6e4;
+var clock = (at) => {
+  const [when, now] = [new Date(at), /* @__PURE__ */ new Date()];
+  const time = when.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  return when.toDateString() === now.toDateString() ? time : `${when.toLocaleDateString("en-GB", { weekday: "short" })} ${time}`;
+};
+function createLate(deps) {
+  const { store, notifier, background, wordsFor, gatherMs = 15e3 } = deps;
+  const missed = [];
+  const excuses = /* @__PURE__ */ new Map();
+  const report = async () => {
+    const all = missed.splice(0).sort((a, b) => a.at - b.at);
+    excuses.clear();
+    const lines = all.slice(0, 8).map((one) => `- ${clock(one.at)}, ${one.name ?? "somebody at home"}, "${one.device}"${one.said ? `: "${quote(one.said, 90)}"` : ""}`);
+    if (all.length > lines.length) lines.push(`- and ${all.length - lines.length} more`);
+    await notifier.tellOwner(`\u{1F4A4} Sticky was off or had no internet, and your family was waiting:
+${lines.join("\n")}
+I am answering them now. Does this computer go to sleep? Sticky can only help while it is awake.`);
+  };
+  return {
+    arrived(binding, sentAt, said) {
+      const { sessionKey } = binding;
+      const isLate = Boolean(sentAt) && Date.now() - sentAt >= LATE_MS;
+      if (isLate || binding.writtenAt) store.update((db) => {
+        if (isLate) db.bindings[sessionKey].writtenAt = new Date(sentAt).toISOString();
+        else delete db.bindings[sessionKey].writtenAt;
+      });
+      if (!isLate) return;
+      if (!missed.length) background.later(gatherMs, report);
+      missed.push({ name: store.speakerForOwner(binding.personKey), device: store.getDevice(binding.deviceId)?.nickname ?? binding.deviceId, at: sentAt, said });
+      if (!excuses.has(sessionKey)) excuses.set(sessionKey, notifier.send(binding, `\u{1F4A4} ${wordsFor(binding, said).wasOff}`).catch(() => false));
+    },
+    told: async (sessionKey) => excuses.get(sessionKey)
+  };
 }
 
 // src/waiting.ts
@@ -4663,7 +4723,7 @@ function stripAddress(value) {
   return value?.replace(/^[a-z]+:(?:direct:|user:|chat:)?/i, "");
 }
 function registerHooks(api, deps) {
-  const { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs = 1500, slowMs, urgentMs, giveUpMs, rulesAfterMs = 7e3 } = deps;
+  const { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs = 1500, slowMs, urgentMs, giveUpMs, gatherMs, rulesAfterMs = 7e3 } = deps;
   const background = createBackground(api);
   const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, wordsFor: (binding, said) => wordsInAnswerTo(binding, said), standIn: standIn && ((binding, said) => answerInstead(binding, said)), stoodIn: (sessionKey, reply) => stoodIn(sessionKey, reply), phones: () => ({ owner: settings().ownerPhone, emergency: settings().emergencyNumber }), unanswered: (binding, urgent) => void (urgent === "scam" && scamCase(binding)), slowMs, urgentMs, giveUpMs });
   const wordsForStranger = (said = "") => packs.speak(languageIn(said)).words;
@@ -4672,6 +4732,7 @@ function registerHooks(api, deps) {
     const now = !usual || usual in LANGUAGES ? languageIn(said) : void 0;
     return now ? packs.speak(now).words : taps.wordsFor(binding);
   };
+  const late = createLate({ store, notifier, background, wordsFor: wordsInAnswerTo, gatherMs });
   const lastAlert = /* @__PURE__ */ new Map();
   const personKeyOf = (sessionKey, sender) => sender.senderId ? `${sender.channel ?? "chat"}:${sender.senderId}` : sessionKey;
   const isBlocked = (sessionKey, sender = {}) => {
@@ -4806,6 +4867,7 @@ function registerHooks(api, deps) {
     const said = String(event.content ?? "").replace(PLACEHOLDER, "").trim();
     if (!binding || isBlocked(sessionKey)) return;
     store.setAppName(binding.personKey, event.metadata?.senderName);
+    late.arrived(binding, event.timestamp, isScan(said) ? "" : said);
     const files = (event.media ?? []).filter((file2) => file2.path && (/^(?:image|audio|video)$/.test(file2.kind ?? "") || /^(?:image|audio|video)\//.test(file2.contentType ?? ""))).map((file2) => String(file2.path));
     if (files.length) {
       store.update((db) => void (db.bindings[sessionKey].media = { files: files.slice(0, 4), at: nowIso() }));
@@ -4915,6 +4977,7 @@ function registerHooks(api, deps) {
     const said = String(event.content ?? "").replace(PLACEHOLDER, "").trim();
     if (!channel || channel === "webchat" || !to || /^\/start\b/i.test(said)) return;
     const route = { channel, to, accountId: ctx.accountId };
+    await late.told(sessionKey);
     try {
       const answer = await answerAtOnce(said, withPhoto.has(sessionKey), { sessionKey, senderId: ctx.senderId, route });
       if (!answer) return;
@@ -5589,7 +5652,7 @@ function registerHttp(api, deps) {
           if (!Number.isInteger(id) || id < SANDBOX_IDS.min || id > SANDBOX_IDS.max) return send(400, "application/json; charset=utf-8", JSON.stringify({ ok: false, error: "id outside the sandbox range" }));
           const mime = String(body?.photo?.mime ?? "");
           const photo = body?.photo?.base64 && /^image\/(png|jpeg|webp)$/.test(mime) ? { bytes: Buffer.from(String(body.photo.base64), "base64"), mime } : void 0;
-          const message = sim.personSays({ id, name: String(body?.name ?? "Someone").slice(0, 40), text: String(body?.text ?? ""), photo });
+          const message = sim.personSays({ id, name: String(body?.name ?? "Someone").slice(0, 40), text: String(body?.text ?? ""), photo, minutesAgo: Math.min(1440, Math.max(0, Number(body?.minutesAgo) || 0)) });
           return send(200, "application/json; charset=utf-8", JSON.stringify({ ok: true, id: message.id }));
         }
         if (route === "/sticky/sim/tap" && req.method === "POST") {
@@ -5626,7 +5689,7 @@ function registerHttp(api, deps) {
         const device = store.getDevice(url.searchParams.get("device") ?? void 0);
         const card = device?.cards?.[HOME_LANGUAGE]?.find((entry) => entry.id === url.searchParams.get("card"));
         const pdf = device && store.manualPdf(device.id);
-        const picture = pdf && card?.page ? await pagePicture(pdf, card.page, card).catch(() => void 0) : void 0;
+        const picture = pdf && card?.page ? await pagePicture(pdf, store.manualSheet(device.id, card.page), card).catch(() => void 0) : void 0;
         return picture ? send(200, "image/png", Buffer.from(picture.png)) : send(404, "text/plain; charset=utf-8", "There is no picture of that page.");
       }
       if (route === "/sticky/api/test-alert" && req.method === "POST") {

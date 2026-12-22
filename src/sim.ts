@@ -188,11 +188,12 @@ export class TelegramSim {
   }
 
   /** What a person typed (or the photo they sent) on a sandbox phone. */
-  personSays(input: { id: number; name: string; text?: string; photo?: { bytes: Buffer; mime: string } }): SimMessage {
+  personSays(input: { id: number; name: string; text?: string; photo?: { bytes: Buffer; mime: string }; /** As if it had been written this long ago, while the computer was off. */ minutesAgo?: number }): SimMessage {
     const chat = this.chat(input.id, input.name);
     const text = String(input.text ?? "").slice(0, 4000);
     const fileId = input.photo && this.keep(input.photo);
     const message = this.push(chat, { from: "person", text, html: false, photo: fileId });
+    if (input.minutesAgo) message.at -= input.minutesAgo * 60_000;
     const api: any = {
       message_id: message.id,
       date: Math.floor(message.at / 1000),

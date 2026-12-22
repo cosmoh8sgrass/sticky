@@ -274,3 +274,26 @@ test("a voice note that nobody can turn into words goes to the owner, who can li
   await sends();
   assert.deepEqual(toOwner().slice(3).map(({ picture }) => picture), [undefined, file], "the next one only comes along, without a second alarm");
 });
+
+test("whoever wrote while the computer was off hears why it took so long, and the owner hears who was waiting", async () => {
+  const { type, context, store, device, delivered, toAsha, toOwner } = await scanned({ gatherMs: 500, words: JSON.parse(fs.readFileSync("assets/words.json", "utf8")) });
+  store.touchPerson("telegram:9");
+  store.setPersonName("telegram:9", "Nani");
+  store.update((db) => void (db.people["telegram:9"].language = "hindi"));
+  store.bind(helperTurn("9").sessionKey, device.id, "telegram:9", { channel: "telegram", to: "9" });
+  const hoursAgo = (hours: number) => Date.now() - hours * 3_600_000;
+  await type("9", "मशीन पानी नहीं निकाल रही", undefined, hoursAgo(2));
+  await type("7", "it shows a strange sign", undefined, hoursAgo(3));
+  await type("7", "hello? are you there?", undefined, hoursAgo(1));
+  assert.equal(toAsha().filter((message) => /I was switched off/.test(message.text)).length, 1, "one excuse, not one for each message");
+  assert.match(delivered.find((message) => message.to === "9")!.text, /बंद था/);
+  assert.match(context("7", "hello? are you there?"), /written 60 minutes ago, while Sticky was off/);
+  await wait(600);
+  const news = toOwner().filter((message) => message.text.startsWith("💤"));
+  assert.equal(news.length, 1, "one message for all of them");
+  assert.match(news[0].text, /Asha, "[^"]+": "it shows a strange sign"\n[^\n]*Nani[^\n]*\n[^\n]*Asha[^\n]*are you there/);
+  await type("7", "it still shows it");
+  assert.doesNotMatch(context("7", "it still shows it"), /while Sticky was off/);
+  await wait(600);
+  assert.equal(toOwner().filter((message) => message.text.startsWith("💤")).length, 1, "a message that comes at once is not late");
+});

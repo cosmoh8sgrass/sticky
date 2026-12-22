@@ -41,6 +41,7 @@ type Options = {
   losing?: number;
   giveUpMs?: number;
   rulesAfterMs?: number;
+  gatherMs?: number;
 };
 
 const buttonsOf = (rows: any[][] | undefined) => (rows ?? []).flat().map((button) => ({ text: button.text, tap: String(button.callback_data).replace(/^sticky:/, "") }));
@@ -118,8 +119,8 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, voice, ch
     return fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
   };
   /** Someone's own words, all the way to the point where the helper would take over. True when Sticky answered by itself. */
-  const type = async (chat: string, content: string, media?: object[]) => {
-    handlers.get("message_received")!({ content, media }, { channelId: "telegram", sessionKey: helperTurn(chat).sessionKey });
+  const type = async (chat: string, content: string, media?: object[], timestamp = Date.now()) => {
+    handlers.get("message_received")!({ content, media, timestamp }, { channelId: "telegram", sessionKey: helperTurn(chat).sessionKey });
     const turn = await handlers.get("before_dispatch")!({ content, channel: "telegram" }, { ...helperTurn(chat), channelId: "telegram", conversationId: chat });
     await settle();
     return Boolean(turn?.handled);

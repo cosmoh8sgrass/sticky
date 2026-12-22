@@ -231,6 +231,11 @@ export class Store {
     return fs.existsSync(file) ? file : undefined;
   }
 
+  /** Where a page of the manual is in its PDF. */
+  manualSheet(deviceId: string, page: number): number {
+    return this.loadManual(deviceId).find((one) => one.page === page)?.sheet ?? page;
+  }
+
   saveManual(deviceId: string, pages: ManualPage[], pdf?: Uint8Array): void {
     const file = this.manualFile(deviceId);
     fs.mkdirSync(path.dirname(file), { recursive: true });

@@ -140,12 +140,13 @@ test("a leaflet of two pages is seen for what it is, in the engine room too", as
 test("photos of a paper manual are a manual: searched by what was read off them, shown as they are", async () => {
   const { call, callTool, sessionKey, store, device, see, tap, toAsha } = await owned();
   const photos = ["washer-display.jpg", "router-label.jpg"].map((name) => path.resolve("assets/samples", name));
-  const page_photos = [{ path: photos[0], text: "Care. Clean the filter every month." }, { path: photos[1], text: "Error codes. OE: the drain hose is kinked. Straighten it." }];
+  const page_photos = [{ path: photos[0], page: 2, text: "Care. Clean the filter every month." }, { path: photos[1], page: 7, text: "Error codes. OE: the drain hose is kinked. Straighten it." }];
+  assert.match(await call("sticky_manual_attach", { device: device.id, page_photos: page_photos.map(({ page: _, ...photo }) => photo) }), /\[manual p\.2\]\nError codes/, "without numbers they count from one");
   const answer = await call("sticky_manual_attach", { device: device.id, page_photos });
-  assert.match(answer, /Indexed 2 pages[^]*\[manual p\.2\]\nError codes\. OE/);
+  assert.match(answer, /Indexed 2 pages[^]*\[manual p\.7\]\nError codes\. OE/, "the number printed on the paper, not the order of the photos");
   assert.doesNotMatch(answer, /very short/, "a paper manual is as long as it is");
-  assert.match(await callTool(sessionKey, "sticky_manual_search", { query: "drain hose kinked" }), /p\.2/);
-  store.patchDevice(device.id, (found) => void (found.cards!.english[0].page = 2));
+  assert.match(await callTool(sessionKey, "sticky_manual_search", { query: "drain hose kinked" }), /p\.7/);
+  store.patchDevice(device.id, (found) => void (found.cards!.english[0].page = 7));
   await tap("7", button(await see("c1"), "Show me in the manual"));
   const shown = pixelsOf(new Uint8Array(fs.readFileSync(toAsha().at(-1)!.picture!)));
   const whole = pixelsOf((await pagePicture(store.manualPdf(device.id)!, 2, CARDS[0])).png);

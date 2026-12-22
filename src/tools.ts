@@ -324,7 +324,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
           page_photos: {
             type: "array",
             maxItems: 40,
-            items: obj({ path: str("The photo's file path, from [media attached: ...]."), text: str("Everything written on that page, word for word, with tables row by row, and what each drawing or symbol shows.") }, ["path", "text"]),
+            items: obj({ path: str("The photo's file path, from [media attached: ...]."), text: str("Everything written on that page, word for word, with tables row by row, and what each drawing or symbol shows."), page: { type: "integer", description: "The page number printed on it. Leave it out if there is none." } }, ["path", "text"]),
             description: "Or photos of a paper manual the owner sent, one page each, all in one call. You read them: the helper can only search the text you write down. The family can be shown the photo.",
           },
           title: str("Manual title, if known."),

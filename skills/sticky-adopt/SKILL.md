@@ -30,7 +30,7 @@ Sticky gives each device a QR sticker. When a family member scans it, a separate
 
 ## A paper manual
 
-When the owner sends photos of manual pages, read every one of them and call `sticky_manual_attach` once with `page_photos`: the path of each photo and all the words on it. Write down only what you can read. If a page is blurred or cut off, ask for that page again. Then go on with step 6.
+When the owner sends photos of manual pages, read every one of them and call `sticky_manual_attach` once with `page_photos`: the path of each photo, the page number printed on it and all the words on it. Write down only what you can read. If a page is blurred or cut off, ask for that page again. Then go on with step 6.
 
 ## Afterwards
 

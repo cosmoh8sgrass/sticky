@@ -207,7 +207,7 @@ export function createTaps(deps: Deps) {
   /** The page of the manual behind an answer. It shows the symbol next to the light and the code the way the display writes it. */
   const showPage = async (binding: Binding, words: Words, at: { deviceId: string; page: number; name: string }, about: Problem, buttons?: Buttons): Promise<Answer> => {
     try {
-      const { png, marked } = await pagePicture(store.manualPdf(at.deviceId)!, at.page, about);
+      const { png, marked } = await pagePicture(store.manualPdf(at.deviceId)!, store.manualSheet(at.deviceId, at.page), about);
       const file = path.join(store.dir, "pages", `${at.deviceId}-${at.name}.png`);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, png);

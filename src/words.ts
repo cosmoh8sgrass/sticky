@@ -82,6 +82,7 @@ export const ENGLISH = {
   cantAnswer: "I'm sorry, I can't answer right now.",
   heldBack: "I need to stop here. Please do not share any passwords or codes, and do not install anything new.",
   sayAgain: "Sorry, I was away for a moment. Please send me that again.",
+  wasOff: "Sorry, I was switched off and see this only now.",
   slowDown: "That is a lot at once, so I need a short break. If it can't wait, please call {owner}.",
   cantHear: "I can't listen to voice messages or watch videos here. Please write it in a few words, or send a photo.",
   oldButton: "That button is from an older message.",

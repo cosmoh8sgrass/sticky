@@ -119,6 +119,8 @@ export type Binding = Route & {
   media?: { files: string[]; at: string; shown?: true };
   /** Newest last. */
   kept?: Kept[];
+  /** When their latest message was written, if it came while Sticky was off. */
+  writtenAt?: string;
   /** A message nobody has answered yet. A restart of the gateway would lose it. */
   waiting?: { said: string; at: string };
 };
@@ -195,4 +197,4 @@ export type Db = {
   before?: Before;
 };
 
-export type ManualPage = { page: number; text: string };
+export type ManualPage = { page: number; text: string; /** Where it is in the PDF, when that is not the number printed on it. */ sheet?: number };

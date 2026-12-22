@@ -105,6 +105,9 @@ export function buildHelperContext(store: Store, binding: Binding, signals: Inbo
   if (sentInstead) {
     lines.push(`Your last reply came too late and was not sent. The person got this from you instead, so go on from here: "${sentInstead}"`);
   }
+  if (binding.writtenAt) {
+    lines.push(`Their last message was written ${ago(binding.writtenAt)}, while Sticky was off. They have been told so. It may look different now, so ask how it is before you give steps, unless the message is a plain question.`);
+  }
   if (signals.length) {
     lines.push(
       `WARNING SIGNS in their last message: ${signals.map((signal) => `${signal.kind} (${signal.reason})`).join("; ")}. ` +

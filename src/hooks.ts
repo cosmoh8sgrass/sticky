@@ -7,6 +7,7 @@ import { buildHelperContext } from "./context.ts";
 import { callOwner, showMedia, tellSolved, warnOwner } from "./escalate.ts";
 import { inspectInbound, inspectOutbound, quote, stripSelfNotes, type InboundSignal } from "./guard.ts";
 import { TAP_NAMESPACE, type Notifier } from "./notify.ts";
+import { createLate } from "./late.ts";
 import type { Screen } from "./screen.ts";
 import type { Exchange, StandIn } from "./stand-in.ts";
 import { CODE_PATTERN, nowIso, type Store } from "./store.ts";
@@ -16,7 +17,7 @@ import type { Binding, Device, Route } from "./types.ts";
 import { createWaiting, type Urgent } from "./waiting.ts";
 import { dial, ENGLISH, languageIn, LANGUAGES, say, type Words } from "./words.ts";
 
-type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; taps: Taps; packs: Packs; talks: Map<string, Exchange[]>; screen?: Screen; clerk?: Clerk; standIn?: StandIn; clerkDelayMs?: number; slowMs?: number; urgentMs?: number; giveUpMs?: number; rulesAfterMs?: number };
+type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; taps: Taps; packs: Packs; talks: Map<string, Exchange[]>; screen?: Screen; clerk?: Clerk; standIn?: StandIn; clerkDelayMs?: number; slowMs?: number; urgentMs?: number; giveUpMs?: number; rulesAfterMs?: number; gatherMs?: number };
 
 const OWNER_HELP =
   "Sticky is set up. Send me a photo of a device's label (or its make and model) and say whose it is, and I will find its manual and make a sticker. Send /sticky for a status check.";
@@ -80,7 +81,7 @@ function stripAddress(value: string | undefined): string | undefined {
 }
 
 export function registerHooks(api: any, deps: Deps): { resume: () => void } {
-  const { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs = 1500, slowMs, urgentMs, giveUpMs, rulesAfterMs = 7000 } = deps;
+  const { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs = 1500, slowMs, urgentMs, giveUpMs, gatherMs, rulesAfterMs = 7000 } = deps;
   const background = createBackground(api);
   const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, wordsFor: (binding, said) => wordsInAnswerTo(binding, said), standIn: standIn && ((binding, said) => answerInstead(binding, said)), stoodIn: (sessionKey, reply) => stoodIn(sessionKey, reply), phones: () => ({ owner: settings().ownerPhone, emergency: settings().emergencyNumber }), unanswered: (binding, urgent) => void (urgent === "scam" && scamCase(binding)), slowMs, urgentMs, giveUpMs });
   /** For a stranger, the letters they write in are the only hint. */
@@ -91,6 +92,7 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     const now = !usual || usual in LANGUAGES ? languageIn(said) : undefined;
     return now ? packs.speak(now).words : taps.wordsFor(binding);
   };
+  const late = createLate({ store, notifier, background, wordsFor: wordsInAnswerTo, gatherMs });
   const lastAlert = new Map<string, number>();
 
   const personKeyOf = (sessionKey: string, sender: { channel?: string; senderId?: string }): string => (sender.senderId ? `${sender.channel ?? "chat"}:${sender.senderId}` : sessionKey);
@@ -258,6 +260,7 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     const said = String(event.content ?? "").replace(PLACEHOLDER, "").trim();
     if (!binding || isBlocked(sessionKey)) return;
     store.setAppName(binding.personKey, event.metadata?.senderName);
+    late.arrived(binding, event.timestamp, isScan(said) ? "" : said);
     // Paths from OpenClaw itself. One that somebody typed is never opened.
     const files = (event.media ?? []).filter((file: any) => file.path && (/^(?:image|audio|video)$/.test(file.kind ?? "") || /^(?:image|audio|video)\//.test(file.contentType ?? ""))).map((file: any) => String(file.path));
     if (files.length) {
@@ -395,6 +398,7 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     // Without a chat to send to, before_agent_reply answers.
     if (!channel || channel === "webchat" || !to || /^\/start\b/i.test(said)) return;
     const route = { channel, to, accountId: ctx.accountId };
+    await late.told(sessionKey);
     try {
       const answer = await answerAtOnce(said, withPhoto.has(sessionKey), { sessionKey, senderId: ctx.senderId, route });
       if (!answer) return;

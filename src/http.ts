@@ -100,7 +100,7 @@ export function registerHttp(api: any, deps: { store: Store; settings: () => Sti
           if (!Number.isInteger(id) || id < SANDBOX_IDS.min || id > SANDBOX_IDS.max) return send(400, "application/json; charset=utf-8", JSON.stringify({ ok: false, error: "id outside the sandbox range" }));
           const mime = String(body?.photo?.mime ?? "");
           const photo = body?.photo?.base64 && /^image\/(png|jpeg|webp)$/.test(mime) ? { bytes: Buffer.from(String(body.photo.base64), "base64"), mime } : undefined;
-          const message = sim.personSays({ id, name: String(body?.name ?? "Someone").slice(0, 40), text: String(body?.text ?? ""), photo });
+          const message = sim.personSays({ id, name: String(body?.name ?? "Someone").slice(0, 40), text: String(body?.text ?? ""), photo, minutesAgo: Math.min(1440, Math.max(0, Number(body?.minutesAgo) || 0)) });
           return send(200, "application/json; charset=utf-8", JSON.stringify({ ok: true, id: message.id }));
         }
         if (route === "/sticky/sim/tap" && req.method === "POST") {
@@ -137,7 +137,7 @@ export function registerHttp(api: any, deps: { store: Store; settings: () => Sti
         const device = store.getDevice(url.searchParams.get("device") ?? undefined);
         const card = device?.cards?.[HOME_LANGUAGE]?.find((entry) => entry.id === url.searchParams.get("card"));
         const pdf = device && store.manualPdf(device.id);
-        const picture = pdf && card?.page ? await pagePicture(pdf, card.page, card).catch(() => undefined) : undefined;
+        const picture = pdf && card?.page ? await pagePicture(pdf, store.manualSheet(device.id, card.page), card).catch(() => undefined) : undefined;
         return picture ? send(200, "image/png", Buffer.from(picture.png)) : send(404, "text/plain; charset=utf-8", "There is no picture of that page.");
       }
       if (route === "/sticky/api/test-alert" && req.method === "POST") {
