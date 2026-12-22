@@ -18,6 +18,7 @@ import { Store } from "../src/store.ts";
 import { createTaps } from "../src/taps.ts";
 import { registerTools, stickerLink, type StickySettings } from "../src/tools.ts";
 import type { Binding, Db, Device } from "../src/types.ts";
+import REPLIES from "../assets/replies.json";
 import WORDS from "../assets/words.json";
 import SAMPLE from "./sample.json";
 
@@ -66,7 +67,7 @@ const activity = new Activity();
 const notifier = createNotifier(api, store, activity);
 const background = createBackground(api);
 const settings = () => SETTINGS;
-const packs = createPacks(api, { store, shipped: WORDS as any });
+const packs = createPacks(api, { store, shipped: WORDS as any, replies: REPLIES });
 const talks = new Map<string, Exchange[]>();
 const taps = createTaps({ store, notifier, settings, activity, packs, background, remember: (key, exchange) => void talks.set(key, [exchange]) });
 registerTools(api, { store, notifier, settings, taps, packs, background });

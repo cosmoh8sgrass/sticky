@@ -167,6 +167,7 @@
     body[data-tab="family"] #family, body[data-tab="owner"] #owner, body[data-tab="feed"] #feed-col { display: flex; }
     #feed-col { border-top: 0; }
     .stage .col { padding: 12px 14px 16px; }
+    #family .col-head:has(select) { height: auto; flex-wrap: wrap; gap: 9px; }
   }
   @media (max-height: 820px) { #tray img { width: min(100%, 10vh); } #tray span { display: none; } }
   @media (prefers-reduced-motion: reduce) { .msg, .ev, .scanned { animation: none; } }
