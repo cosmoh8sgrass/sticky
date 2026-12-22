@@ -287,7 +287,7 @@ ${next ? `<p class="next">${esc(next.task)}</p>` : ""}</article>`;
     .join("\n");
 
   const status = (c: Case) =>
-    c.status === "resolved" ? `<span class="status"><i class="g"></i>Fixed</span>` : c.status === "escalated" ? `<span class="status crit"><i class="g crit"></i>With you</span>` : `<span class="status"><i class="g ring"></i>Open</span>`;
+    c.status === "resolved" ? `<span class="status"><i class="g"></i>Fixed</span>` : ownerAnswered(c) ? `<span class="status"><i class="g ring"></i>Answered</span>` : c.status === "escalated" ? `<span class="status crit"><i class="g crit"></i>With you</span>` : `<span class="status"><i class="g ring"></i>Open</span>`;
   const outcome = (c: Case) => {
     if (c.status === "escalated") return ownerAnswered(c) ? "You answered, see above." : "Passed to you, see above.";
     if (c.resolution) return `What worked: ${esc(c.resolution)}`;

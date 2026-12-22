@@ -516,7 +516,8 @@ export function registerTools(api: any, deps: ToolDeps): void {
           settings().helperAgentId,
           c.sessionKey,
           binding,
-          `[Sticky] ${settings().ownerName} asked you to pass this on. Say it in the person's language, warmly, without adding instructions of your own: ${String(params.message)}`,
+          `[Sticky] ${settings().ownerName} asked you to pass this on. Say it in the person's language, as ${settings().ownerName}'s own words, and stop there. Add no advice, no promise and nothing about what ${settings().ownerName} is doing or will do: ${String(params.message)}`,
+          { repeat: true },
         );
         if (!sent) return text("Could not reach their chat.");
         store.patchCase(c.id, (entry) => {

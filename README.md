@@ -210,6 +210,10 @@ Each has a test that fails without the fix.
 8. A photo sent with words was taken for two messages, so the owner saw two warnings, and the second try could have answered without seeing the photo.
 9. The helper said "don't press Reset". The person wrote "I did that, it works now", and the case log told the owner that pressing Reset had fixed it. When nobody says what helped, the log now says so.
 10. In one of eight tries with the same router, the agent took a single web chapter for the whole manual. Sticky now says so and asks for the full guide.
+11. A case the owner had already answered was still reported to them as waiting for an answer.
+12. When the owner sent the same words twice in a day, the second time was dropped by a rule meant for reminders, and the owner was still told it had been passed on.
+
+One more was fixed by wording alone, so no test guards it: the owner wrote "tell her I'll call in 10 minutes", and the agents added advice and a promise of their own on the way to Mum. Both are now told to pass on the owner's words and nothing more.
 
 ### Run them yourself
 

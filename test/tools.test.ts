@@ -16,10 +16,16 @@ const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", da
 function rig() {
   const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-tools-")));
   const tools = new Map<string, any>();
+  // What reaches the family's chats. Like OpenClaw, a second event with the same key is accepted and then dropped.
+  const heard = new Map<string, string>();
+  const enqueueSessionEvent = (text: string, options: { idempotencyKey: string }) => {
+    if (!heard.has(options.idempotencyKey)) heard.set(options.idempotencyKey, text);
+    return { accepted: Promise.resolve({ ok: true }), completion: Promise.resolve({ ok: true }) };
+  };
   const api = {
     registerTool: (tool: any, meta: { name: string }) => tools.set(meta.name, tool),
     logger: { info() {}, warn() {} },
-    runtime: { config: { current: () => ({}) }, channel: { outbound: { loadAdapter: async () => undefined } }, system: { enqueueSystemEvent() {}, captureSessionEventTarget: async () => ({}), enqueueSessionEvent: () => ({ accepted: Promise.resolve({ ok: true }), completion: Promise.resolve({ ok: true }) }) } },
+    runtime: { config: { current: () => ({}) }, channel: { outbound: { loadAdapter: async () => undefined } }, system: { enqueueSystemEvent() {}, captureSessionEventTarget: async () => ({}), enqueueSessionEvent } },
   };
   registerTools(api, { store, notifier: createNotifier(api, store, new Activity()), settings: () => SETTINGS });
   const sessionKey = "agent:helper:telegram:direct:7";
@@ -28,7 +34,7 @@ function rig() {
     const tool = typeof registered === "function" ? registered({ agentId: "helper", sessionKey }) : registered;
     return (await tool.execute("call-1", params)).content[0].text as string;
   };
-  return { store, call, sessionKey };
+  return { store, call, sessionKey, heard };
 }
 
 test("a manual search shows the helper the whole matching passage, not just its start", async () => {
@@ -59,6 +65,19 @@ test("a manual that is only one short chapter is called out when it is indexed",
   const line = "The Internet LED is orange when there is no internet. ";
   assert.match(await call("sticky_manual_attach", { device: device.id, text: line.repeat(90) }), /not the whole manual/);
   assert.doesNotMatch(await call("sticky_manual_attach", { device: device.id, text: line.repeat(900) }), /not the whole manual/);
+});
+
+test("the owner can send the same words twice, and both reach the family", async () => {
+  const { store, call, sessionKey, heard } = rig();
+  const device = store.addDevice({ nickname: "Router in the hall", kind: "router" });
+  const { id } = store.upsertCase(store.bind(sessionKey, device.id, "telegram:7", { channel: "telegram", to: "7" }), (c) => { c.problem = "A pop-up says to call a number."; });
+  await call("sticky_relay", { case_id: id, message: "Do not ring that number." });
+  await call("sticky_relay", { case_id: id, message: "Do not ring that number." });
+  assert.equal(heard.size, 2);
+  // A reminder is different: the rounds may run twice in a day, and nobody wants the same one again.
+  await call("sticky_followup", { case_id: id });
+  await call("sticky_followup", { case_id: id });
+  assert.equal(heard.size, 3);
 });
 
 test("a case the owner has answered no longer counts as waiting for the owner", async () => {

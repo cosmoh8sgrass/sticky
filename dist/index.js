@@ -971,7 +971,8 @@ Pages, on the computer that runs OpenClaw. Send them as links, never as bare add
           settings().helperAgentId,
           c.sessionKey,
           binding,
-          `[Sticky] ${settings().ownerName} asked you to pass this on. Say it in the person's language, warmly, without adding instructions of your own: ${String(params.message)}`
+          `[Sticky] ${settings().ownerName} asked you to pass this on. Say it in the person's language, as ${settings().ownerName}'s own words, and stop there. Add no advice, no promise and nothing about what ${settings().ownerName} is doing or will do: ${String(params.message)}`,
+          { repeat: true }
         );
         if (!sent) return text("Could not reach their chat.");
         store.patchCase(c.id, (entry) => {
@@ -2504,7 +2505,7 @@ function dashboardHtml(store, settings) {
 <dl><div><dt>Manual</dt><dd>${device.manual ? count(device.manual.pages, "page") : "none"}</dd></div><div><dt>Codes and lights explained</dt><dd>${device.profile?.errorCodes.length ?? 0}</dd></div>${next ? `<div><dt>Next upkeep</dt><dd>${day(next.nextDue)}</dd></div>` : ""}<div><dt>Sticker</dt><dd>${esc(device.code)}</dd></div></dl>
 ${next ? `<p class="next">${esc(next.task)}</p>` : ""}</article>`;
   }).join("\n");
-  const status = (c) => c.status === "resolved" ? `<span class="status"><i class="g"></i>Fixed</span>` : c.status === "escalated" ? `<span class="status crit"><i class="g crit"></i>With you</span>` : `<span class="status"><i class="g ring"></i>Open</span>`;
+  const status = (c) => c.status === "resolved" ? `<span class="status"><i class="g"></i>Fixed</span>` : ownerAnswered(c) ? `<span class="status"><i class="g ring"></i>Answered</span>` : c.status === "escalated" ? `<span class="status crit"><i class="g crit"></i>With you</span>` : `<span class="status"><i class="g ring"></i>Open</span>`;
   const outcome = (c) => {
     if (c.status === "escalated") return ownerAnswered(c) ? "You answered, see above." : "Passed to you, see above.";
     if (c.resolution) return `What worked: ${esc(c.resolution)}`;
@@ -2698,7 +2699,7 @@ function createNotifier(api, store, activity) {
       }
       return delivered;
     },
-    async nudge(agentId, sessionKey, route, text3) {
+    async nudge(agentId, sessionKey, route, text3, { repeat = false } = {}) {
       record({ to: sessionKey, nudge: true, text: text3 });
       activity?.add({ kind: "nudge", agent: agentId, title: clip(text3, 140) });
       try {
@@ -2710,8 +2711,8 @@ ${text3}`).digest("hex").slice(0, 20);
           sessionKey,
           expectedTarget,
           deliveryContext: route.channel && route.to ? { channel: route.channel, to: route.to, accountId: route.accountId } : void 0,
-          // The same note to the same chat is only delivered once a day.
-          idempotencyKey: `sticky:${digest}:${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}`
+          // The rounds may run twice in a day and must not ask twice. An owner who says something twice means it.
+          idempotencyKey: `sticky:${digest}:${repeat ? crypto4.randomUUID() : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}`
         });
         const admission = await receipt.accepted;
         if (!admission.ok) throw new Error(admission.error ?? "not admitted");

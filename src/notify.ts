@@ -11,8 +11,8 @@ export type Notifier = {
   send(route: Route | undefined, text: string): Promise<boolean>;
   /** Tells the owner. Always recorded in the outbox, delivered when a channel is known. */
   tellOwner(text: string, aboutSession?: string): Promise<boolean>;
-  /** Starts an agent turn in someone's chat session, so the helper speaks first. */
-  nudge(agentId: string, sessionKey: string, route: Route, text: string): Promise<boolean>;
+  /** Starts an agent turn in someone's chat session, so the helper speaks first. The same text goes out once a day, unless `repeat` is set. */
+  nudge(agentId: string, sessionKey: string, route: Route, text: string, options?: { repeat?: boolean }): Promise<boolean>;
 };
 
 export function createNotifier(api: any, store: Store, activity?: Activity): Notifier {
@@ -56,7 +56,7 @@ export function createNotifier(api: any, store: Store, activity?: Activity): Not
       return delivered;
     },
 
-    async nudge(agentId: string, sessionKey: string, route: Route, text: string): Promise<boolean> {
+    async nudge(agentId: string, sessionKey: string, route: Route, text: string, { repeat = false } = {}): Promise<boolean> {
       record({ to: sessionKey, nudge: true, text });
       activity?.add({ kind: "nudge", agent: agentId, title: clip(text, 140) });
       try {
@@ -68,8 +68,8 @@ export function createNotifier(api: any, store: Store, activity?: Activity): Not
           sessionKey,
           expectedTarget,
           deliveryContext: route.channel && route.to ? { channel: route.channel, to: route.to, accountId: route.accountId } : undefined,
-          // The same note to the same chat is only delivered once a day.
-          idempotencyKey: `sticky:${digest}:${new Date().toISOString().slice(0, 10)}`,
+          // The rounds may run twice in a day and must not ask twice. An owner who says something twice means it.
+          idempotencyKey: `sticky:${digest}:${repeat ? crypto.randomUUID() : new Date().toISOString().slice(0, 10)}`,
         });
         const admission = await receipt.accepted;
         if (!admission.ok) throw new Error(admission.error ?? "not admitted");

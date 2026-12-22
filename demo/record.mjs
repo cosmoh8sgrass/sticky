@@ -93,7 +93,6 @@ const OVERLAY_CSS = `
   #tray button, #tray button:last-child:nth-child(odd) { grid-column: auto; width: auto; padding: 9px 9px 10px; }
   #tray .call { font-size: 13px; } #tray b { font-size: 11.5px; } #tray span { font-size: 9.5px; } #tray img { width: 100%; padding: 9%; }
   #feed-col .col-head { height: 52px; }
-  .msg img { max-height: 170px; width: auto; }
   #demo-caption { position: fixed; left: 0; right: 0; bottom: 0; height: 68px; background: #fff; color: #0b1015; border-top: 1px solid #dfdfdf; display: flex; align-items: stretch; z-index: 50; }
   #demo-caption .step { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 0 22px; background: #2449e8; color: #fff; font-size: 18px; line-height: 1.22; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
   #demo-caption .step small { font: 400 12px/1 var(--mono); letter-spacing: 0; margin-bottom: 5px; color: #dfe5ff; }
