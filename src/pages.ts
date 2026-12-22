@@ -3,7 +3,7 @@ import { clip } from "./activity.ts";
 import { HOME_LANGUAGE } from "./cards.ts";
 import { CARD_CSS, cardsFor, giftCardHtml } from "./gift-card.ts";
 import { drawing, drawingName, esc, icon, RTL } from "./html.ts";
-import type { Store } from "./store.ts";
+import { isWish, type Store } from "./store.ts";
 import { dueWork, ownerAnswered, stickerLink, waitingCases, weekStats, type StickySettings } from "./tools.ts";
 import type { Card, Case, Device } from "./types.ts";
 import { ENGLISH, type Words } from "./words.ts";
@@ -311,7 +311,7 @@ const DASH_CSS = `
   }
 `;
 
-const REASON: Record<string, string> = { scam: "Likely scam", danger: "Danger" };
+const REASON: Record<string, string> = { scam: "Likely scam", danger: "Danger", new_device: "No sticker yet" };
 
 const webLink = (url: string | undefined): string | undefined => (url && /^https?:\/\//i.test(url) ? url : undefined);
 /** Where a ready answer comes from: a picture of the page with the right part marked, or the maker's file on the web. */
@@ -357,7 +357,8 @@ export function dashboardHtml(store: Store, settings: StickySettings): string {
     .map((c) => {
       const device = db.devices[c.deviceId];
       const reason = REASON[c.escalation?.reason ?? ""];
-      const picture = icon(reason || !device ? "warning" : drawingName(device));
+      const wish = isWish(c);
+      const picture = icon(wish ? "device" : reason || !device ? "warning" : drawingName(device));
       const act = ownerAnswered(c)
         ? `<span class="dim">You answered ${ago(c.ownerReply!.at)}. Tell your agent when it is dealt with.</span><q>${esc(c.ownerReply!.text)}</q>`
         : `<span class="dim">Answer from your own chat. Sticky passes it on.</span><q>Tell ${esc(store.speakerForOwner(c.personKey) ?? "them")} I'll call in 10 minutes.</q>`;

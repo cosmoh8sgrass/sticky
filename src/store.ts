@@ -70,6 +70,9 @@ const cleanName = (raw: unknown): string => String(raw ?? "").replace(/[^\p{L}\p
  * A power cut can still leave a file that was never flushed. Flushing on every change would cost a
  * family member time on every tap, so a good copy is put aside every ten minutes instead.
  */
+/** Help for a device that has no sticker yet. It is kept with the device they scanned, and is not about that one. */
+export const isWish = (c: Case): boolean => c.escalation?.reason === "new_device";
+
 export class Store {
   readonly dir: string;
   private readonly file: string;
@@ -358,7 +361,12 @@ export class Store {
 
   /** The chat's newest case that is not over, about one device when it is named. */
   openCaseFor(sessionKey: string, deviceId?: string): Case | undefined {
-    return this.load().cases.findLast((c) => c.sessionKey === sessionKey && c.status !== "resolved" && (!deviceId || c.deviceId === deviceId));
+    return this.load().cases.findLast((c) => c.sessionKey === sessionKey && c.status !== "resolved" && !isWish(c) && (!deviceId || c.deviceId === deviceId));
+  }
+
+  /** The device without a sticker that this chat has asked for. */
+  openWish(sessionKey: string): Case | undefined {
+    return this.load().cases.findLast((c) => c.sessionKey === sessionKey && c.status !== "resolved" && isWish(c));
   }
 
   casesForDevice(deviceId: string, limit = 5): Case[] {
@@ -373,7 +381,7 @@ export class Store {
       let found: Case | undefined;
       for (let i = db.cases.length - 1; i >= 0 && !startNew; i--) {
         const candidate = db.cases[i];
-        if (candidate.sessionKey === binding.sessionKey && candidate.deviceId === binding.deviceId && candidate.status !== "resolved") {
+        if (candidate.sessionKey === binding.sessionKey && candidate.deviceId === binding.deviceId && candidate.status !== "resolved" && !isWish(candidate)) {
           found = candidate;
           break;
         }

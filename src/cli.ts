@@ -7,6 +7,7 @@ import { addSample, isSample } from "./sample.ts";
 import { doctorChecks, helperIdOf, isSandboxed, rememberBefore, setupPlan, setupProblem, undoPlan, type SetupOptions } from "./setup.ts";
 import { newSandboxToken } from "./sim.ts";
 import type { Store } from "./store.ts";
+import { sleepsAfter, STAY_AWAKE } from "./sleep.ts";
 import { stickerLink, weekStats, type StickySettings } from "./tools.ts";
 
 export const ROUNDS_PROMPT =
@@ -222,6 +223,8 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
           const { undelivered = [], checksMissed = 0 } = store.read();
           if (undelivered.length) check(false, `${undelivered.length} ${undelivered.length === 1 ? "alert has" : "alerts have"} not reached you yet`);
           if (checksMissed >= 3) check(false, "the safety check is not answering, so only simple word rules look for scams", "Is the model signed in, and is there anything left of its plan?");
+          const minutes = sleepsAfter();
+          if (minutes !== undefined) check(minutes === 0 ? true : undefined, minutes ? `this computer goes to sleep after ${minutes} minutes without use, and Sticky answers nobody while it sleeps` : "this computer stays awake on mains power", `Keep it awake: ${STAY_AWAKE[process.platform]}`);
           if (options.testAlert) {
             const sent = await page("/api/test-alert", "POST");
             check(sent?.delivered === true, sent?.delivered ? "a test alert is in your chat now" : "the test alert did NOT reach you", "Write to your bot once from your own chat. A bot cannot write first.");

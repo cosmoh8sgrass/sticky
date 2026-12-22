@@ -267,7 +267,7 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     const files = (event.media ?? []).filter((file: any) => file.path && (/^(?:image|audio|video)$/.test(file.kind ?? "") || /^(?:image|audio|video)\//.test(file.contentType ?? ""))).map((file: any) => String(file.path));
     if (files.length) {
       store.update((db) => void (db.bindings[sessionKey].media = { files: files.slice(0, 4), at: nowIso() }));
-      const open = store.openCaseFor(sessionKey, binding.deviceId);
+      const [open] = [store.openCaseFor(sessionKey, binding.deviceId), store.openWish(sessionKey)].filter((c) => c !== undefined).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       if (open?.escalation?.delivered) background.run(() => showMedia({ store, notifier }, open));
     }
     if (isScan(said)) return;

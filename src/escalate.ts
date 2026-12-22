@@ -4,7 +4,7 @@ import { clip } from "./activity.ts";
 import type { Background } from "./background.ts";
 import { quote } from "./guard.ts";
 import { isSound, type Buttons, type Notifier } from "./notify.ts";
-import { nowIso, type Store } from "./store.ts";
+import { isWish, nowIso, type Store } from "./store.ts";
 import type { Binding, Case } from "./types.ts";
 
 export type Call = {
@@ -47,6 +47,10 @@ export const OWNER_SAYS = {
 /** What the owner can answer with one tap. The words themselves are in words.ts. */
 export function ownerButtons(store: Store, c: Case, except?: string): Buttons {
   const name = store.speaker(c.personKey) ?? "them";
+  if (isWish(c)) {
+    const pictured = c.photos?.length || mediaOf(store, c);
+    return [[{ text: "Add it", tap: `add:${c.id}` }], ...(pictured ? [] : [[{ text: OWNER_SAYS.photo.label(name), tap: `say:${c.id}:photo` }]]), [{ text: "It's dealt with", tap: `closed:${c.id}` }]].filter(([button]) => button.tap !== except);
+  }
   // Nobody goes back to a burning socket to photograph it, and a caller has nothing to photograph.
   const says = (["call", "tonight", "photo"] as const).filter((what) => what !== "photo" || (!isOwnersToClose(c) && !mediaOf(store, c)?.files.some((file) => !isSound(file))));
   return [
@@ -107,7 +111,8 @@ async function alert(deps: Caller, c: Case, message: string): Promise<boolean> {
 
 export async function callOwner(deps: Caller, binding: Binding, call: Call): Promise<{ c: Case; delivered: boolean }> {
   const { store } = deps;
-  const open = call.about ?? store.openCaseFor(binding.sessionKey, binding.deviceId);
+  const wish = call.reason === "new_device";
+  const open = call.about ?? (wish ? store.openWish(binding.sessionKey) : store.openCaseFor(binding.sessionKey, binding.deviceId));
   // A scam that comes up while the washing machine is broken is a case of its own. On the washing
   // machine's case it would be closed by "it works now", and a later call would hide what it was.
   const mixes = (isOwnersToClose(open) || call.reason === "scam" || call.reason === "danger") && open?.escalation?.reason !== call.reason;
@@ -127,14 +132,14 @@ export async function callOwner(deps: Caller, binding: Binding, call: Call): Pro
   const marker = call.urgency === "now" ? "🔴" : call.urgency === "today" ? "🟠" : "🟡";
   const covered = device?.warrantyUntil && device.warrantyUntil >= nowIso().slice(0, 10) && !isOwnersToClose(c);
   const message = [
-    `${marker} Sticky: ${store.speakerForOwner(c.personKey) ?? "Someone at home"} needs you (${call.urgency})`,
-    `Device: ${device?.nickname ?? c.deviceId}${device?.model ? ` (${[device.make, device.model].filter(Boolean).join(" ")})` : ""}`,
-    covered ? `Under warranty until ${device.warrantyUntil}.` : "",
-    `Why: ${call.reason.replace("_", " ")}`,
+    wish ? `${marker} Sticky: ${store.speakerForOwner(c.personKey) ?? "Someone at home"} asks for help with something that has no sticker yet` : `${marker} Sticky: ${store.speakerForOwner(c.personKey) ?? "Someone at home"} needs you (${call.urgency})`,
+    wish ? "" : `Device: ${device?.nickname ?? c.deviceId}${device?.model ? ` (${[device.make, device.model].filter(Boolean).join(" ")})` : ""}`,
+    covered && !wish ? `Under warranty until ${device.warrantyUntil}.` : "",
+    wish ? "" : `Why: ${call.reason.replace("_", " ")}`,
     summary,
     c.steps.length ? `\nAlready tried:\n${c.steps.map((step) => `• ${step}`).join("\n")}` : "",
     calls === CALLS_AN_HOUR - 1 && call.urgency !== "now" ? "\nThat is the fifth message from this chat in an hour. More of them go to the dashboard only. A scam or a danger still reaches you here." : "",
-    `\nYour answer goes straight to them: pick one, or write it here. (${c.id})`,
+    wish ? `\nShall I add it? I look for its manual and make the sticker. (${c.id})` : `\nYour answer goes straight to them: pick one, or write it here. (${c.id})`,
   ]
     .filter((line) => line !== "")
     .join("\n");

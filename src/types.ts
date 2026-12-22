@@ -152,7 +152,7 @@ export type Case = {
   resolution?: string;
   escalation?: { reason: string; urgency: string; summary: string; at: string; delivered: boolean; /** The owner was asked a second time. */ chased?: boolean; /** The word rules or the safety check found this, and the helper has not called about it. */ unconfirmed?: true };
   /** What the owner last had passed on to the person about this case. `line` names one of Sticky's own lines, which it can say in any language. */
-  ownerReply?: { text: string; at: string; line?: "sayCall" | "sayTonight" | "sayPhoto" };
+  ownerReply?: { text: string; at: string; line?: "sayCall" | "sayTonight" | "sayPhoto" | "sayAdding" };
   followUpAt?: string;
   followUpDone?: boolean;
 };

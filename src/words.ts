@@ -62,6 +62,7 @@ export const ENGLISH = {
   sayCall: "I'll call you in 10 minutes. Please don't do anything until then.",
   sayTonight: "I'll look at it tonight. Please leave it as it is until then.",
   sayPhoto: "Please take a photo of it and send it here, so I can see it too.",
+  sayAdding: "I'm adding it. Soon it has a sticker of its own.",
   followUp: `Hello again{name}! Is "{device}" still working?`,
   notYet: `Hello again{name}! "{device}" was not fixed yet. How is it now?`,
   fine: "Yes, all good",

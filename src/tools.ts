@@ -234,10 +234,10 @@ export function registerTools(api: any, deps: ToolDeps): void {
     (ctx: any) => ({
       name: "sticky_escalate",
       description:
-        "Tell the owner that this person needs them. Use it for likely scams, anything about money or passwords, danger to people or the home, two failed fixes, or a decision only the owner should make. After calling it, tell the person that the owner has been told.",
+        "Tell the owner that this person needs them. Use it for likely scams, anything about money or passwords, danger to people or the home, two failed fixes, a decision only the owner should make, or a device that has no sticker yet. After calling it, tell the person that the owner has been told.",
       parameters: obj(
         {
-          reason: { type: "string", enum: ["scam", "danger", "stuck", "owner_decision", "distress", "other"] },
+          reason: { type: "string", enum: ["scam", "danger", "stuck", "owner_decision", "distress", "new_device", "other"] },
           urgency: { type: "string", enum: ["now", "today", "whenever"] },
           summary: str("At most 50 words for the owner, who reads it on a phone: what happened, what was tried, what you told them to do meanwhile. No advice to the owner. A name does not say whether someone is a he or a she: write \"they\" unless you were told."),
         },

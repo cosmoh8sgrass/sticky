@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { sleepsAfter } from "../src/sleep.ts";
 import { askBotName, ROUNDS_PROMPT, roundsEdits } from "../src/cli.ts";
 import { helperFiles, writeHelperFiles } from "../src/helper-files.ts";
 import { doctorChecks, rememberBefore, setupPlan, setupProblem, undoPlan } from "../src/setup.ts";
@@ -151,4 +152,15 @@ test("an update brings the helper its new rules, unless somebody has changed the
   assert.equal(helperFiles(workspace, store)[0].state, "outdated");
   assert.deepEqual(writeHelperFiles(workspace, store), ["AGENTS.md"]);
   assert.equal(fs.readFileSync(rules, "utf8"), current);
+});
+
+test("the doctor can tell when a computer goes to sleep, whatever language it speaks", () => {
+  const windows = (mains: string) => () => `Minimale mögliche Einstellung: 0x00000000\n Maximale mögliche Einstellung: 0xffffffff\n Mögliche Einstellungsinkremente: 0x00000001\n\n    Index der aktuellen Wechselstromeinstellung: ${mains}\n    Index der aktuellen Gleichstromeinstellung: 0x000000b4\n`;
+  assert.equal(sleepsAfter("win32", windows("0x00000708")), 30);
+  assert.equal(sleepsAfter("win32", windows("0x00000000")), 0);
+  assert.equal(sleepsAfter("win32", () => ""), undefined);
+  const mac = (mains: number) => () => `Battery Power:\n displaysleep         2\n sleep                1\nAC Power:\n displaysleep         10\n sleep                ${mains}\n womp                 1\n`;
+  assert.equal(sleepsAfter("darwin", mac(15)), 15);
+  assert.equal(sleepsAfter("darwin", mac(0)), 0);
+  assert.equal(sleepsAfter("linux", () => "x"), undefined);
 });
