@@ -407,7 +407,7 @@ const SCENES = {
     const asked = await countOf(OWNER.id);
     await sendPhoto("#owner-form", "router-label.jpg", "Mum's new Wi-Fi router. It's in the hall.");
     await hold(1500);
-    await caption("1 Add a device", "The agent reads the label, finds the maker's manual and writes the answers in advance.", "What people see, what it means, what to do. A second reading checks each one against the manual's pages.");
+    await caption("1 Add a device", "It reads the label, finds the maker's manual and writes the answers.", "A second reading checks each answer against the manual's pages.");
     await squeeze(8, async () => {
       await waitFor(async () => Object.values((await stickyState()).devices).find((device) => device.kind === "router" && device.profile), { timeoutMs: 600_000, what: "the router profile" });
       await waitFor(async () => (await simState()).devices.length > before, { what: "the router sticker" });
