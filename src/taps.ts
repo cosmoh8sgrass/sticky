@@ -16,7 +16,8 @@ import { pagePicture, type Problem } from "./page-picture.ts";
 import type { Exchange } from "./stand-in.ts";
 import { addDays, nowIso, type Store } from "./store.ts";
 import { describeDue, dueWork, markUpkeepDone, ownerAnswered, waitingCases, weekStats, type StickySettings } from "./tools.ts";
-import type { Asking, Binding, Card, Case, Device, Route } from "./types.ts";
+import type { Asking, Binding, Card, Case, Device, Kept, Route } from "./types.ts";
+import type { Voice } from "./voice.ts";
 import { dayIn, dial, ENGLISH, LANGUAGE_BUTTON, LANGUAGES, say, type Words } from "./words.ts";
 
 export type Message = { text: string; buttons?: Buttons };
@@ -35,6 +36,8 @@ type Deps = {
   activity: Activity;
   packs: Packs;
   background: Background;
+  /** Missing where OpenClaw has no voice. */
+  voice?: Voice;
   /** The chat so far, for whoever reads it next. */
   remember: (sessionKey: string, exchange: Exchange) => void;
   /** How long the owner may stay silent on a call that can't wait. */
@@ -43,6 +46,9 @@ type Deps = {
 
 /** Buttons under what the owner gets. */
 const OWNER_VERBS = new Set(["say", "closed", "block", "odone", "olater"]);
+
+/** Buttons that answer a question. */
+const WORTH_HEARING = /^(?:see|works|gave|held|job|cite|oops|danger):/;
 
 const ticked = (text: string): Button => ({ text: `✓ ${text}`, tap: "seen" });
 
@@ -81,7 +87,7 @@ function rows(buttons: Button[], short = 8): Buttons {
 }
 
 export function createTaps(deps: Deps) {
-  const { store, notifier, settings, activity, packs, background, remember, chaseMs = 15 * 60_000 } = deps;
+  const { store, notifier, settings, activity, packs, background, remember, voice, chaseMs = 15 * 60_000 } = deps;
 
   const personOf = (binding: Binding) => store.read().people[binding.personKey];
   const nameOf = (binding: Binding): string => {
@@ -106,6 +112,28 @@ export function createTaps(deps: Deps) {
     [{ text: words.other, tap: `more:${device.code}` }],
     ...alarmButtons(device, words),
   ];
+
+  const keep = (binding: Binding, what: Omit<Kept, "id">): number =>
+    store.update((db) => {
+      const found = db.bindings[binding.sessionKey];
+      const id = (found.kept?.at(-1)?.id ?? 0) + 1;
+      found.kept = [...(found.kept ?? []).slice(-7), { id, ...what }];
+      return id;
+    });
+  const kept = (binding: Binding, id: string): Kept | undefined => store.getBinding(binding.sessionKey)?.kept?.find((entry) => entry.id === Number(id));
+
+  /** Not everybody at home reads well. What asks something can be heard, and for somebody who listens so can everything else. */
+  const withVoice = (binding: Binding, message: Message): Message => {
+    const buttons = message.buttons ?? [];
+    if (!voice || !message.text || !store.getBinding(binding.sessionKey)) return message;
+    if (!buttons.flat().some((button) => WORTH_HEARING.test(button.tap)) && !personOf(binding)?.listens) return message;
+    const labels = buttons.flat().filter((button) => !/^(?:lang|seen)/.test(button.tap)).map((button) => button.text);
+    const hear: Button = { text: "🔊", says: wordsFor(binding).readAloud, tap: `hear:${keep(binding, { text: clip([message.text, ...labels].join("\n"), 1500) })}` };
+    // Beside a short button there is room for it.
+    const beside = buttons.findIndex((row) => row.length === 1 && /^(?:more|list|owner|ask|oops):/.test(row[0].tap));
+    return { ...message, buttons: beside < 0 ? [...buttons, [hear]] : buttons.toSpliced(beside, 1, [...buttons[beside], hear]) };
+  };
+  notifier.prepare = withVoice;
 
   /** Remembers what the buttons under Sticky's newest question do. Without `asking`, there is no open question. */
   const asks = (binding: Binding, asking?: Asking): void => {
@@ -202,13 +230,7 @@ export function createTaps(deps: Deps) {
     log(binding, at ? `checked the source of the answer: page ${at} says "${clip(quote!, 70)}"` : `could not find the source of the answer in the manual, so there is no button for it: "${clip(quote!, 70)}"`);
     // A number would answer what the helper asked, not this button.
     if (!at || binding.channel !== "telegram") return { text };
-    const id = store.update((db) => {
-      const found = db.bindings[binding.sessionKey];
-      const next = (found.cited?.at(-1)?.id ?? 0) + 1;
-      found.cited = [...(found.cited ?? []).slice(-7), { id: next, deviceId: binding.deviceId, page: at, quote: quote! }];
-      return next;
-    });
-    return { text, buttons: [[{ text: wordsFor(binding).seePage, tap: `cite:${id}` }]] };
+    return { text, buttons: [[{ text: wordsFor(binding).seePage, tap: `cite:${keep(binding, { source: { deviceId: binding.deviceId, page: at, quote: quote! } })}` }]] };
   };
 
   const log = (binding: Binding, title: string): void => activity.add({ kind: "tool", agent: settings().helperAgentId, session: binding.sessionKey, title });
@@ -321,10 +343,11 @@ export function createTaps(deps: Deps) {
     const standsIn = OWNER_VERBS.has(verb);
     if (standsIn && ((verb !== "say" && verb !== "closed") || binding.personKey !== store.getOwner()?.backup)) return undefined;
     const answer = standsIn ? await owners(verb, rest, backup()?.name ?? "") : await family(binding, verb, rest);
-    if (!answer?.text) return undefined;
+    // A picture or a recording is an answer too. What is left for the helper is not.
+    if (!answer || answer.submit) return undefined;
     if (standsIn) background.run(() => notifier.tellOwner(`Sticky: ${backup()?.name} answered for you: "${labelOf(verb, rest, binding)}". ${answer.text}`));
     after(binding, `they wrote "${clip(said, 80)}" and got`, said, answer);
-    return { text: answer.text, buttons: answer.buttons };
+    return { text: answer.text ?? "", buttons: answer.buttons };
   };
 
   /** After "Ask Sam", what they write next is for the owner, word for word. */
@@ -400,6 +423,15 @@ export function createTaps(deps: Deps) {
   /** One tap in a family member's chat, or something typed that stands for one. Undefined when the button is too old to mean anything. */
   const family = async (binding: Binding, verb: string, rest: string[]): Promise<Answer | undefined> => {
     const owner = settings().ownerName;
+    if (verb === "hear") {
+      const text = kept(binding, rest[0])?.text;
+      if (!text || !voice) return undefined;
+      const sound = await voice(text, languageOf(binding));
+      if (!sound || !(await notifier.sendVoice(binding, sound))) return { text: wordsFor(binding).noVoice };
+      store.update((db) => db.people[binding.personKey] && (db.people[binding.personKey].listens = true));
+      log(binding, "read it to them");
+      return {};
+    }
     // Whatever was asked is answered now. The answer below may ask something new.
     asks(binding);
     const who = store.speakerForOwner(binding.personKey) ?? "Someone at home";
@@ -421,8 +453,8 @@ export function createTaps(deps: Deps) {
     }
 
     if (verb === "cite") {
-      const cited = store.getBinding(binding.sessionKey)?.cited?.find((entry) => entry.id === Number(rest[0]));
-      return cited && showPage(binding, wordsFor(binding), { deviceId: cited.deviceId, page: cited.page, name: `p${cited.page}-${plainKey(cited.quote).replace(/[^a-z0-9]+/g, "-").slice(0, 60)}` }, { see: cited.quote, means: "", steps: [] });
+      const source = kept(binding, rest[0])?.source;
+      return source && showPage(binding, wordsFor(binding), { deviceId: source.deviceId, page: source.page, name: `p${source.page}-${plainKey(source.quote).replace(/[^a-z0-9]+/g, "-").slice(0, 60)}` }, { see: source.quote, means: "", steps: [] });
     }
 
     if (["see", "more", "list", "home", "which", "ask", "danger", "scam"].includes(verb)) {
@@ -707,13 +739,17 @@ export function createTaps(deps: Deps) {
       const now = device && greet(binding!, device, true);
       answer = now && { ...now, text: `${wordsFor(binding!).oldButton}\n\n${now.text}` };
     }
-    if (answer?.text) await ctx.respond.reply({ text: answer.text, buttons: toTelegram(answer.buttons) });
+    if (answer?.text) {
+      const message = { text: answer.text, buttons: answer.buttons };
+      const { text, buttons } = isOwner ? message : withVoice(binding!, message);
+      await ctx.respond.reply({ text, buttons: toTelegram(buttons) });
+    }
     background.run(async () => {
       // More than one of these can be right: a list to choose from stays as it is.
       if (answer?.left) await ctx.respond.editButtons({ buttons: toTelegram(answer.left) }).catch(() => {});
-      else if (!["see", "more", "list", "home", "which", "ask", "lang", "danger", "scam"].includes(verb)) {
-        const keep = isOwner && verb === "say" ? ownerButtons(store, db.cases.find((entry) => entry.id === rest[0])!).filter(([one]) => one.tap.startsWith("closed:") || (rest[1] === "photo" && !one.tap.endsWith(":photo"))) : [];
-        await ctx.respond.editButtons({ buttons: toTelegram(pressed([[{ text: label, tap: ctx.callback.payload }]], ctx.callback.payload, keep)) ?? [] }).catch(() => {});
+      else if (!["see", "more", "list", "home", "which", "ask", "lang", "danger", "scam", "hear", "cite"].includes(verb)) {
+        const stay = isOwner && verb === "say" ? ownerButtons(store, db.cases.find((entry) => entry.id === rest[0])!).filter(([one]) => one.tap.startsWith("closed:") || (rest[1] === "photo" && !one.tap.endsWith(":photo"))) : [];
+        await ctx.respond.editButtons({ buttons: toTelegram(pressed([[{ text: label, tap: ctx.callback.payload }]], ctx.callback.payload, stay)) ?? [] }).catch(() => {});
       }
       if (isOwner) {
         if (answer?.text && owner?.sessionKey && !standsIn) deps.notifier.note(owner.sessionKey, `[Sticky] ${settings().ownerName} tapped "${label}". ${answer.text}`);
@@ -737,7 +773,7 @@ export function createTaps(deps: Deps) {
     if (verb === "lang") return LANGUAGES[rest.join(":")] ?? "Language";
     if (verb === "home") return store.getDevice(rest[0])?.nickname ?? "an old button";
     const words = speakTo(binding!, store.getDevice(binding!.deviceId)).words;
-    const key = ({ more: "other", list: "other", which: "anotherDevice", ask: "askOwner", oops: "byMistake", danger: "dangerButton", scam: "scamButton", works: "works", still: "still", owner: "askOwner", page: "seePage", cite: "seePage", "held:yes": "fine", "held:no": "back", "gave:code": "gaveCode", "gave:money": "gaveMoney", "gave:access": "gaveAccess", "gave:nothing": "gaveNothing", "job:done": "jobDone", "job:how": "jobHow", "job:later": "jobLater" } as Record<string, keyof Words>)[["held", "gave", "job"].includes(verb) ? `${verb}:${rest.at(-1)}` : verb];
+    const key = ({ more: "other", list: "other", which: "anotherDevice", ask: "askOwner", oops: "byMistake", danger: "dangerButton", scam: "scamButton", works: "works", still: "still", owner: "askOwner", page: "seePage", cite: "seePage", hear: "readAloud", "held:yes": "fine", "held:no": "back", "gave:code": "gaveCode", "gave:money": "gaveMoney", "gave:access": "gaveAccess", "gave:nothing": "gaveNothing", "job:done": "jobDone", "job:how": "jobHow", "job:later": "jobLater" } as Record<string, keyof Words>)[["held", "gave", "job"].includes(verb) ? `${verb}:${rest.at(-1)}` : verb];
     return key ? say(words[key], { owner: settings().ownerName }) : "an old button";
   };
 

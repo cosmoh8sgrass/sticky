@@ -591,6 +591,8 @@ var ENGLISH = {
   seePage: "Show me in the manual",
   fromManual: "This is from the manual.",
   yellow: "The yellow part is about this.",
+  readAloud: "Read it to me",
+  noVoice: "I can't read it aloud right now.",
   next: "Then let's try this.",
   fixed: "Wonderful! I have noted what worked, so next time is quicker.",
   notYours: "This is not one to fix yourself.",
@@ -654,7 +656,7 @@ var ENGLISH = {
   stickerSay: "Write in any language, or send a photo.",
   stickerOffline: "No internet? Turn off Wi-Fi on your phone, then scan."
 };
-var LABELS = ["other", "works", "still", "notFixed", "tryNext", "askOwner", "seePage", "byMistake", "anotherDevice", "dangerButton", "scamButton", "gaveCode", "gaveMoney", "gaveAccess", "gaveNothing", "fine", "back", "jobDone", "jobHow", "jobLater"];
+var LABELS = ["other", "works", "still", "notFixed", "tryNext", "askOwner", "seePage", "readAloud", "byMistake", "anotherDevice", "dangerButton", "scamButton", "gaveCode", "gaveMoney", "gaveAccess", "gaveNothing", "fine", "back", "jobDone", "jobHow", "jobLater"];
 var LANGUAGES = {
   english: "English",
   hindi: "\u0939\u093F\u0928\u094D\u0926\u0940",
@@ -1283,7 +1285,7 @@ var Store = class {
         accountId: route.accountId ?? previous?.accountId,
         at: nowIso(),
         photos: previous?.photos,
-        cited: previous?.cited,
+        kept: previous?.kept,
         // The helper reads these at its next turn, by which time the chat is about another device.
         tapped: other ? previous?.tapped?.map((line) => line.startsWith("(about ") ? line : `(about "${other}") ${line}`) : previous?.tapped
       };
@@ -1600,20 +1602,21 @@ function createNotifier(api, store, activity, background, { retryMs = RETRY_MS, 
       api.logger.warn(`[sticky] could not write the outbox: ${String(error)}`);
     }
   };
-  const asReply = (channel, binding, { text: text3, buttons }) => {
+  const dress = (channel, binding, { text: text3, buttons }) => {
     if (!buttons?.length) return { text: text3 };
     if (channel === "telegram") return { text: text3, ...withButtons(buttons) };
     const choices = buttons.flat().filter((button) => button.tap !== "seen");
     if (!binding) return { text: `${text3}
 
 For example:
-${choices.map((button) => `\u2022 ${button.text}`).join("\n")}` };
+${choices.map((button) => `\u2022 ${button.says ?? button.text}`).join("\n")}` };
     store.update((db) => {
       const found = db.bindings[binding.sessionKey];
       if (found) found.asking = { ...found.asking, choices: choices.map((button) => button.tap) };
     });
-    return { text: [text3, choices.map((button, at) => `${at + 1}. ${button.text}`).join("\n"), notifier.pickNumber?.(binding)].filter(Boolean).join("\n\n") };
+    return { text: [text3, choices.map((button, at) => `${at + 1}. ${button.says ?? button.text}`).join("\n"), notifier.pickNumber?.(binding)].filter(Boolean).join("\n\n") };
   };
+  const asReply = (channel, binding, message) => dress(channel, binding, (binding && notifier.prepare?.(binding, message)) ?? message);
   const bindingAt = (route) => Object.values(store.read().bindings).find((entry) => entry.channel === route.channel && entry.to === route.to && (!entry.accountId || !route.accountId || entry.accountId === route.accountId));
   const send = async (route, text3, buttons, silent = false) => {
     if (!route?.channel || !route.to || route.channel === "webchat") return false;
@@ -1635,13 +1638,25 @@ ${choices.map((button) => `\u2022 ${button.text}`).join("\n")}` };
     try {
       const adapter = await api.runtime.channel.outbound.loadAdapter(route.channel);
       if (!adapter?.sendMedia) return false;
-      const payload = asReply(route.channel, bindingAt(route), { text: caption, buttons });
+      const payload = dress(route.channel, bindingAt(route), { text: caption, buttons });
       const message = { cfg: api.runtime.config.current(), to: route.to, text: payload.text, mediaUrl: file, mediaLocalRoots: [path3.dirname(file)], accountId: route.accountId ?? void 0, ...silent ? { silent } : {} };
       if (payload.channelData) await adapter.sendPayload({ ...message, payload: { ...payload, mediaUrl: file } });
       else await adapter.sendMedia(message);
       return true;
     } catch (error) {
       api.logger.warn(`[sticky] could not send a picture to ${route.channel}: ${String(error)}`);
+      return false;
+    }
+  };
+  const sendVoice = async (route, { file, asVoice }) => {
+    if (!route?.channel || !route.to || route.channel === "webchat") return false;
+    try {
+      const adapter = await api.runtime.channel.outbound.loadAdapter(route.channel);
+      if (!adapter?.sendPayload) return false;
+      await adapter.sendPayload({ cfg: api.runtime.config.current(), to: route.to, text: "", mediaUrl: file, mediaLocalRoots: [path3.dirname(file)], accountId: route.accountId ?? void 0, payload: { text: "", mediaUrl: file, audioAsVoice: asVoice } });
+      return true;
+    } catch (error) {
+      api.logger.warn(`[sticky] could not send a recording to ${route.channel}: ${String(error)}`);
       return false;
     }
   };
@@ -1671,6 +1686,7 @@ ${choices.map((button) => `\u2022 ${button.text}`).join("\n")}` };
     asReply,
     send,
     sendPicture,
+    sendVoice,
     async showOwner(file, caption, { session, backup, silent }) {
       const second = backup ? backupRoute(session) : void 0;
       const [delivered] = await Promise.all([sendPicture(store.getOwner(), file, caption, void 0, silent || isQuiet(quietHours())), second && sendPicture(second, file, caption, void 0, silent)]);
@@ -2772,6 +2788,7 @@ var FIRST_SCREEN = 5;
 var SECOND_SCREEN = 8;
 var NOT_SAID = "not known, they did not say what they did";
 var OWNER_VERBS = /* @__PURE__ */ new Set(["say", "closed", "block", "odone", "olater"]);
+var WORTH_HEARING = /^(?:see|works|gave|held|job|cite|oops|danger):/;
 var ticked = (text3) => ({ text: `\u2713 ${text3}`, tap: "seen" });
 var RECENT_MS = 14 * 864e5;
 var DOUBLE_TAP_MS = 3e3;
@@ -2796,7 +2813,7 @@ function rows(buttons, short = 8) {
   return out;
 }
 function createTaps(deps) {
-  const { store, notifier, settings, activity, packs, background, remember, chaseMs = 15 * 6e4 } = deps;
+  const { store, notifier, settings, activity, packs, background, remember, voice, chaseMs = 15 * 6e4 } = deps;
   const personOf = (binding) => store.read().people[binding.personKey];
   const nameOf = (binding) => {
     const name = store.speaker(binding.personKey);
@@ -2818,6 +2835,23 @@ function createTaps(deps) {
     [{ text: words.other, tap: `more:${device.code}` }],
     ...alarmButtons(device, words)
   ];
+  const keep = (binding, what) => store.update((db) => {
+    const found = db.bindings[binding.sessionKey];
+    const id = (found.kept?.at(-1)?.id ?? 0) + 1;
+    found.kept = [...(found.kept ?? []).slice(-7), { id, ...what }];
+    return id;
+  });
+  const kept = (binding, id) => store.getBinding(binding.sessionKey)?.kept?.find((entry) => entry.id === Number(id));
+  const withVoice = (binding, message) => {
+    const buttons = message.buttons ?? [];
+    if (!voice || !message.text || !store.getBinding(binding.sessionKey)) return message;
+    if (!buttons.flat().some((button) => WORTH_HEARING.test(button.tap)) && !personOf(binding)?.listens) return message;
+    const labels = buttons.flat().filter((button) => !/^(?:lang|seen)/.test(button.tap)).map((button) => button.text);
+    const hear = { text: "\u{1F50A}", says: wordsFor(binding).readAloud, tap: `hear:${keep(binding, { text: clip([message.text, ...labels].join("\n"), 1500) })}` };
+    const beside = buttons.findIndex((row) => row.length === 1 && /^(?:more|list|owner|ask|oops):/.test(row[0].tap));
+    return { ...message, buttons: beside < 0 ? [...buttons, [hear]] : buttons.toSpliced(beside, 1, [...buttons[beside], hear]) };
+  };
+  notifier.prepare = withVoice;
   const asks = (binding, asking) => {
     if (!asking && !store.getBinding(binding.sessionKey)?.asking) return;
     store.update((db) => {
@@ -2833,10 +2867,10 @@ function createTaps(deps) {
   };
   const greet = (binding, device, again = false) => {
     const owner = settings().ownerName;
-    const spoken = speakTo(binding, device);
+    const spoken2 = speakTo(binding, device);
     const mine = packs.speak(languageOf(binding, device));
     const { words } = mine;
-    const cards = spoken.language === mine.language ? spoken.cards : [];
+    const cards = spoken2.language === mine.language ? spoken2.cards : [];
     const lines = again ? [] : [say(words.hello, { name: nameOf(binding), device: device.nickname })];
     if (!again && !personOf(binding)?.toldWhoReads) {
       lines[0] += ` ${say(words.privacy, { owner: owner.replace(/^the /, "The ") })}`;
@@ -2894,13 +2928,7 @@ function createTaps(deps) {
     const at = pageWith(store.loadManual(binding.deviceId), page, quote2);
     log(binding, at ? `checked the source of the answer: page ${at} says "${clip(quote2, 70)}"` : `could not find the source of the answer in the manual, so there is no button for it: "${clip(quote2, 70)}"`);
     if (!at || binding.channel !== "telegram") return { text: text3 };
-    const id = store.update((db) => {
-      const found = db.bindings[binding.sessionKey];
-      const next = (found.cited?.at(-1)?.id ?? 0) + 1;
-      found.cited = [...(found.cited ?? []).slice(-7), { id: next, deviceId: binding.deviceId, page: at, quote: quote2 }];
-      return next;
-    });
-    return { text: text3, buttons: [[{ text: wordsFor(binding).seePage, tap: `cite:${id}` }]] };
+    return { text: text3, buttons: [[{ text: wordsFor(binding).seePage, tap: `cite:${keep(binding, { source: { deviceId: binding.deviceId, page: at, quote: quote2 } })}` }]] };
   };
   const log = (binding, title) => activity.add({ kind: "tool", agent: settings().helperAgentId, session: binding.sessionKey, title });
   const told = (binding, words, delivered) => {
@@ -3008,10 +3036,10 @@ ${english.steps.length ? "" : `${words.notYours} `}${told(binding, words, delive
     const standsIn = OWNER_VERBS.has(verb);
     if (standsIn && (verb !== "say" && verb !== "closed" || binding.personKey !== store.getOwner()?.backup)) return void 0;
     const answer = standsIn ? await owners(verb, rest, backup()?.name ?? "") : await family(binding, verb, rest);
-    if (!answer?.text) return void 0;
+    if (!answer || answer.submit) return void 0;
     if (standsIn) background.run(() => notifier.tellOwner(`Sticky: ${backup()?.name} answered for you: "${labelOf(verb, rest, binding)}". ${answer.text}`));
     after(binding, `they wrote "${clip(said, 80)}" and got`, said, answer);
-    return { text: answer.text, buttons: answer.buttons };
+    return { text: answer.text ?? "", buttons: answer.buttons };
   };
   const passOn = async (binding, said) => {
     const since = store.getBinding(binding.sessionKey)?.asking?.tell;
@@ -3070,6 +3098,15 @@ ${english.steps.length ? "" : `${words.notYours} `}${told(binding, words, delive
   };
   const family = async (binding, verb, rest) => {
     const owner = settings().ownerName;
+    if (verb === "hear") {
+      const text3 = kept(binding, rest[0])?.text;
+      if (!text3 || !voice) return void 0;
+      const sound = await voice(text3, languageOf(binding));
+      if (!sound || !await notifier.sendVoice(binding, sound)) return { text: wordsFor(binding).noVoice };
+      store.update((db) => db.people[binding.personKey] && (db.people[binding.personKey].listens = true));
+      log(binding, "read it to them");
+      return {};
+    }
     asks(binding);
     const who = store.speakerForOwner(binding.personKey) ?? "Someone at home";
     if (verb === "lang") {
@@ -3087,8 +3124,8 @@ ${english.steps.length ? "" : `${words.notYours} `}${told(binding, words, delive
       return device2 && { ...greet(binding, device2), also: () => learnFor(key, device2.id) };
     }
     if (verb === "cite") {
-      const cited = store.getBinding(binding.sessionKey)?.cited?.find((entry) => entry.id === Number(rest[0]));
-      return cited && showPage(binding, wordsFor(binding), { deviceId: cited.deviceId, page: cited.page, name: `p${cited.page}-${plainKey(cited.quote).replace(/[^a-z0-9]+/g, "-").slice(0, 60)}` }, { see: cited.quote, means: "", steps: [] });
+      const source2 = kept(binding, rest[0])?.source;
+      return source2 && showPage(binding, wordsFor(binding), { deviceId: source2.deviceId, page: source2.page, name: `p${source2.page}-${plainKey(source2.quote).replace(/[^a-z0-9]+/g, "-").slice(0, 60)}` }, { see: source2.quote, means: "", steps: [] });
     }
     if (["see", "more", "list", "home", "which", "ask", "danger", "scam"].includes(verb)) {
       const device2 = store.getDevice(rest[0]);
@@ -3322,9 +3359,9 @@ I said: ${say(ENGLISH[gave.line], { owner })}
       "To see it as they do, scan it with another phone."
     ].join("\n");
   };
-  const pressed = (buttons, tap, keep) => {
+  const pressed = (buttons, tap, keep2) => {
     const hit = buttons.flat().find((button) => button.tap === tap);
-    return [...hit ? [[ticked(hit.text)]] : [], ...keep];
+    return [...hit ? [[ticked(hit.text)]] : [], ...keep2];
   };
   const justTapped = /* @__PURE__ */ new Map();
   const handle = async (ctx) => {
@@ -3353,13 +3390,17 @@ I said: ${say(ENGLISH[gave.line], { owner })}
 
 ${now.text}` };
     }
-    if (answer?.text) await ctx.respond.reply({ text: answer.text, buttons: toTelegram(answer.buttons) });
+    if (answer?.text) {
+      const message = { text: answer.text, buttons: answer.buttons };
+      const { text: text3, buttons } = isOwner ? message : withVoice(binding, message);
+      await ctx.respond.reply({ text: text3, buttons: toTelegram(buttons) });
+    }
     background.run(async () => {
       if (answer?.left) await ctx.respond.editButtons({ buttons: toTelegram(answer.left) }).catch(() => {
       });
-      else if (!["see", "more", "list", "home", "which", "ask", "lang", "danger", "scam"].includes(verb)) {
-        const keep = isOwner && verb === "say" ? ownerButtons(store, db.cases.find((entry) => entry.id === rest[0])).filter(([one]) => one.tap.startsWith("closed:") || rest[1] === "photo" && !one.tap.endsWith(":photo")) : [];
-        await ctx.respond.editButtons({ buttons: toTelegram(pressed([[{ text: label, tap: ctx.callback.payload }]], ctx.callback.payload, keep)) ?? [] }).catch(() => {
+      else if (!["see", "more", "list", "home", "which", "ask", "lang", "danger", "scam", "hear", "cite"].includes(verb)) {
+        const stay = isOwner && verb === "say" ? ownerButtons(store, db.cases.find((entry) => entry.id === rest[0])).filter(([one]) => one.tap.startsWith("closed:") || rest[1] === "photo" && !one.tap.endsWith(":photo")) : [];
+        await ctx.respond.editButtons({ buttons: toTelegram(pressed([[{ text: label, tap: ctx.callback.payload }]], ctx.callback.payload, stay)) ?? [] }).catch(() => {
         });
       }
       if (isOwner) {
@@ -3382,7 +3423,7 @@ ${now.text}` };
     if (verb === "lang") return LANGUAGES[rest.join(":")] ?? "Language";
     if (verb === "home") return store.getDevice(rest[0])?.nickname ?? "an old button";
     const words = speakTo(binding, store.getDevice(binding.deviceId)).words;
-    const key = { more: "other", list: "other", which: "anotherDevice", ask: "askOwner", oops: "byMistake", danger: "dangerButton", scam: "scamButton", works: "works", still: "still", owner: "askOwner", page: "seePage", cite: "seePage", "held:yes": "fine", "held:no": "back", "gave:code": "gaveCode", "gave:money": "gaveMoney", "gave:access": "gaveAccess", "gave:nothing": "gaveNothing", "job:done": "jobDone", "job:how": "jobHow", "job:later": "jobLater" }[["held", "gave", "job"].includes(verb) ? `${verb}:${rest.at(-1)}` : verb];
+    const key = { more: "other", list: "other", which: "anotherDevice", ask: "askOwner", oops: "byMistake", danger: "dangerButton", scam: "scamButton", works: "works", still: "still", owner: "askOwner", page: "seePage", cite: "seePage", hear: "readAloud", "held:yes": "fine", "held:no": "back", "gave:code": "gaveCode", "gave:money": "gaveMoney", "gave:access": "gaveAccess", "gave:nothing": "gaveNothing", "job:done": "jobDone", "job:how": "jobHow", "job:later": "jobLater" }[["held", "gave", "job"].includes(verb) ? `${verb}:${rest.at(-1)}` : verb];
     return key ? say(words[key], { owner: settings().ownerName }) : "an old button";
   };
   const toTelegram = (buttons) => buttons?.map((row) => row.map((button) => ({ text: button.text, callback_data: `${TAP_NAMESPACE}:${button.tap}` })));
@@ -3769,6 +3810,10 @@ function multipart(body, contentType) {
   }
   return { fields, files };
 }
+var soundType = (bytes) => {
+  const start = Buffer.from(bytes.subarray(0, 4)).toString("latin1");
+  return start === "OggS" ? "audio/ogg" : start.startsWith("ID3") || bytes[0] === 255 && (bytes[1] & 224) === 224 ? "audio/mpeg" : void 0;
+};
 var PICTURES = { "89504e47": "image/png", ffd8ff: "image/jpeg", "52494646": "image/webp" };
 var pictureType = (bytes) => Object.entries(PICTURES).find(([start]) => [...bytes.subarray(0, start.length / 2)].map((byte) => byte.toString(16).padStart(2, "0")).join("") === start)?.[1];
 function readButtons(markup) {
@@ -3962,7 +4007,8 @@ var TelegramSim = class {
         const html = String(params.parse_mode ?? "").toLowerCase() === "html";
         const upload = Object.values(files)[0];
         const mime = upload && pictureType(upload.bytes);
-        const message = this.push(chat, mime ? { from: "bot", text: caption, html, photo: this.keep({ bytes: upload.bytes, mime }), buttons: readButtons(params.reply_markup) } : { from: "bot", text: caption ? `[attachment] ${caption}` : "[attachment]", html });
+        const sound = upload && !mime ? soundType(upload.bytes) : void 0;
+        const message = this.push(chat, sound ? { from: "bot", text: caption, html, audio: this.keep({ bytes: upload.bytes, mime: sound }), buttons: readButtons(params.reply_markup) } : mime ? { from: "bot", text: caption, html, photo: this.keep({ bytes: upload.bytes, mime }), buttons: readButtons(params.reply_markup) } : { from: "bot", text: caption ? `[attachment] ${caption}` : "[attachment]", html });
         return this.toApiMessage(chat, message);
       }
       case "editmessagetext": {
@@ -4525,8 +4571,8 @@ function typedWords(turn) {
   said = said.slice(placeholder?.[0].length ?? 0);
   const files = [...prefix.matchAll(/\[media attached[^\]\n]*\]/g)].map(([file]) => file).filter((file) => !/: \d+ files\]$/.test(file));
   const sound = (file) => /\((?:audio|video)\b/.test(file);
-  const spoken = TRANSCRIPT.exec(said);
-  if (spoken) said = `${JSON.parse(spoken[1])} ${said.slice(spoken[0].length)}`.trim();
+  const spoken2 = TRANSCRIPT.exec(said);
+  if (spoken2) said = `${JSON.parse(spoken2[1])} ${said.slice(spoken2[0].length)}`.trim();
   const hasSound = files.some(sound) || /^(?:audio|video)$/.test(placeholder?.[1] ?? "");
   const hasPicture = files.some((file) => !sound(file)) || (placeholder ? !/^(?:audio|video)$/.test(placeholder[1]) : false);
   return { said, hasMedia: hasPicture, unheard: hasSound && !hasPicture && !said.trim() };
@@ -4678,6 +4724,11 @@ function registerHooks(api, deps) {
     const sessionKey = ctx.sessionKey ?? event.sessionKey;
     if (!sessionKey || agentFromSessionKey(sessionKey) !== settings().helperAgentId) return;
     const hasMedia = Boolean(event.media?.length || event.mediaStagingPending || event.originalMedia?.length);
+    const spoke = (event.media ?? event.originalMedia ?? []).some((file2) => file2.kind === "audio" || /^audio\//.test(file2.contentType ?? ""));
+    if (spoke) store.update((db) => {
+      const person = db.people[db.bindings[sessionKey]?.personKey];
+      if (person) person.listens = true;
+    });
     if (hasMedia) withPhoto.add(sessionKey);
     else withPhoto.delete(sessionKey);
     const binding = store.getBinding(sessionKey);
@@ -4893,9 +4944,10 @@ ${words.ifDanger}${dial(emergencyNumber)}` } };
     if (!payload.isError && !payload.failure) {
       const reply = String(payload.text ?? "");
       const binding = store.getBinding(sessionKey);
-      if (!binding || readCitation(reply).text === reply) return;
-      const { text: text3, buttons } = taps.withSource(binding, reply);
-      return { payload: { ...payload, ...notifier.asReply(binding.channel, binding, { text: text3, buttons: inspectOutbound(text3).ok ? buttons : void 0 }) } };
+      const cited = readCitation(reply);
+      if (!binding || READY.test(reply) || cited.text === reply && !store.read().people[binding.personKey]?.listens) return;
+      if (!inspectOutbound(cited.text).ok) return { payload: { ...payload, text: cited.text } };
+      return { payload: { ...payload, ...notifier.asReply(binding.channel, binding, taps.withSource(binding, reply)) } };
     }
     store.audit({ kind: "reply_replaced", sessionKey, detail: `the turn failed: ${String(payload.text ?? "").slice(0, 160)}` });
     waiting.failed(sessionKey);
@@ -5592,6 +5644,38 @@ function createStandIn(api) {
   return (question) => askModel(api, { name: "stand-in", size: "main", systemPrompt: standInPrompt(helperRules, question.owner), input: standInInput(question), read: readReply, triesMs: [2e4, 25e3] });
 }
 
+// src/voice.ts
+var VOICES = {
+  english: "en-GB-SoniaNeural",
+  hindi: "hi-IN-SwaraNeural",
+  "hindi in latin letters": "en-IN-NeerjaNeural",
+  arabic: "ar-EG-SalmaNeural",
+  spanish: "es-ES-ElviraNeural",
+  french: "fr-FR-DeniseNeural",
+  german: "de-DE-KatjaNeural",
+  italian: "it-IT-ElsaNeural",
+  portuguese: "pt-BR-FranciscaNeural",
+  chinese: "zh-CN-XiaoxiaoNeural"
+};
+var ANY_LANGUAGE = "en-US-AvaMultilingualNeural";
+var voiceFor = (text3, language = "english") => VOICES[languageIn(text3) ?? language] ?? ANY_LANGUAGE;
+var spoken = (text3) => text3.replace(new RegExp("[\\u2066-\\u2069]|\\p{Extended_Pictographic}|\\ufe0f", "gu"), "").split(/\n+/).map((line) => line.trim()).filter(Boolean).map((line) => /[.!?:,;।。！？]$/.test(line) ? line : `${line}.`).join("\n");
+function createVoice(api) {
+  if (typeof api.runtime?.tts?.textToSpeech !== "function") return void 0;
+  return async (text3, language) => {
+    const cfg = api.runtime.config.current();
+    const voice = voiceFor(text3, language);
+    try {
+      const clip2 = await api.runtime.tts.textToSpeech({ text: spoken(text3), cfg, channel: "telegram", timeoutMs: 2e4, ...cfg?.tts?.provider ? {} : { overrides: { provider: "microsoft", providerOverrides: { microsoft: { voice } } } } });
+      if (clip2?.success && clip2.audioPath) return { file: clip2.audioPath, asVoice: clip2.audioAsVoice ?? clip2.voiceCompatible ?? false };
+      api.logger.warn(`[sticky] could not read aloud: ${String(clip2?.error ?? "no sound came back")}`);
+    } catch (error) {
+      api.logger.warn(`[sticky] could not read aloud: ${String(error)}`);
+    }
+    return void 0;
+  };
+}
+
 // index.ts
 var index_default = definePluginEntry({
   id: "sticky",
@@ -5656,7 +5740,7 @@ var index_default = definePluginEntry({
     const packs = createPacks(api, { store, activity, onFailed: (device) => void notifier.tellOwner(`Sticky: I could not write the ready answers for "${device.nickname}", because no model answered. The sticker works and the helper answers. I try again tomorrow.`) });
     const talks = /* @__PURE__ */ new Map();
     const remember = (sessionKey, exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []).slice(-5), exchange]);
-    const taps = createTaps({ store, notifier, settings, activity, packs, background, remember });
+    const taps = createTaps({ store, notifier, settings, activity, packs, background, remember, voice: createVoice(api) });
     registerTools(api, { store, notifier, settings, taps, packs, background, activity });
     const hooks = registerHooks(api, { store, notifier, settings, activity, taps, packs, talks, screen: createScreen(api), clerk: createClerk(api), standIn: createStandIn(api) });
     registerHttp(api, { store, settings, sim: new TelegramSim(), activity, notifier, packs });

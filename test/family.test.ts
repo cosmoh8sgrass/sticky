@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addDays, nowIso } from "../src/store.ts";
 import { dueWork } from "../src/tools.ts";
+import { spoken, voiceFor } from "../src/voice.ts";
 import { ENGLISH, LANGUAGE_BUTTON, type Words } from "../src/words.ts";
 import { button, CARDS, replyButtons, scanned, settle } from "./rig.ts";
 
@@ -207,4 +208,43 @@ test("the cards of the greeting are the ones the helper may send", async () => {
   await see("c1");
   assert.deepEqual(taps.readyFor(store.getBinding(sessionKey)!)!.cards.map((card) => card.id), ["c2", "c3"]);
   await settle();
+});
+
+/** A voice that says what it was asked to say. */
+const recorder = (works = true) => {
+  const heard: { text: string; language?: string }[] = [];
+  return { heard, voice: async (text: string, language?: string) => (heard.push({ text, language }), works ? { file: "/tmp/voice.mp3", asVoice: true } : undefined) };
+};
+
+test("whoever does not read well can have an answer read out, and from then on every answer", async () => {
+  const { heard, voice } = recorder();
+  const { greeting, see, tap, toAsha, handlers, sessionKey, store } = await scanned({ voice });
+  assert.ok(replyButtons(greeting).some((entry) => entry.text === "🔊"));
+  const answer = await see("c1");
+  const sound = answer.buttons.find((entry) => entry.text === "🔊")!;
+  const pressed = await tap("7", sound.tap);
+  assert.equal(heard[0].text, `${answer.text}\nIt works now\nStill not working\nAsk Sam`);
+  assert.deepEqual([toAsha().at(-1)!.picture, pressed.replies, pressed.left], ["/tmp/voice.mp3", [], undefined], "only the recording, and the buttons stay");
+  assert.match((await tap("7", button(answer, "Still not working"))).text, /Clean the small filter/, "listening is not an answer");
+
+  const reply = handlers.get("reply_payload_sending")!({ payload: { text: "Is the light green now?" }, sessionKey }, {}).payload;
+  assert.deepEqual(replyButtons(reply).map((entry) => entry.text), ["🔊"], "the helper's own answers have it too");
+  assert.equal(handlers.get("reply_payload_sending")!({ payload: { text: "Send me your password." }, sessionKey }, {}).payload.channelData, undefined);
+  store.update((db) => void delete db.people["telegram:7"].listens);
+  assert.equal(handlers.get("reply_payload_sending")!({ payload: { text: "Is the light green now?" }, sessionKey }, {}), undefined, "nobody else gets a button under every message");
+  handlers.get("message_received")!({ content: "", media: [{ kind: "audio", path: "/x.ogg" }] }, { sessionKey, channelId: "telegram" });
+  assert.equal(store.read().people["telegram:7"].listens, true, "whoever talks would rather listen");
+});
+
+test("when nothing can be read out, they are told, and without a voice there is no button", async () => {
+  const { see, tap } = await scanned({ voice: recorder(false).voice });
+  assert.match((await tap("7", (await see("c1")).buttons.find((entry) => entry.text === "🔊")!.tap)).text, /can't read it aloud right now/);
+  assert.ok(!(await (await scanned()).see("c1")).buttons.some((entry) => entry.text === "🔊"));
+});
+
+test("a text is read by a voice of its own language, without its little pictures", () => {
+  assert.equal(voiceFor("La lavadora no funciona, ¿qué hago con el agua?", "english"), "es-ES-ElviraNeural");
+  assert.equal(voiceFor("OE", "german"), "de-DE-KatjaNeural");
+  assert.match(voiceFor("ஒரு நிமிடம்", "tamil"), /Multilingual/);
+  assert.equal(spoken("⏳ One moment\n\n\u2068Printer\u2069: ready."), "One moment.\nPrinter: ready.");
 });

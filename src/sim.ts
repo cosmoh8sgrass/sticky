@@ -18,6 +18,7 @@ export type SimMessage = {
   html: boolean;
   at: number;
   photo?: string;
+  audio?: string;
   edited?: boolean;
   reaction?: string;
   buttons?: SimButton[][];
@@ -82,6 +83,12 @@ function multipart(body: Buffer, contentType: string): { fields: Record<string, 
   }
   return { fields, files };
 }
+
+/** What OpenClaw sends as a voice note or a song. */
+const soundType = (bytes: Uint8Array): string | undefined => {
+  const start = Buffer.from(bytes.subarray(0, 4)).toString("latin1");
+  return start === "OggS" ? "audio/ogg" : start.startsWith("ID3") || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0) ? "audio/mpeg" : undefined;
+};
 
 const PICTURES: Record<string, string> = { "89504e47": "image/png", ffd8ff: "image/jpeg", "52494646": "image/webp" };
 /** What the first bytes say, whatever the upload calls itself. */
@@ -308,7 +315,8 @@ export class TelegramSim {
         const html = String(params.parse_mode ?? "").toLowerCase() === "html";
         const upload = Object.values(files)[0];
         const mime = upload && pictureType(upload.bytes);
-        const message = this.push(chat, mime ? { from: "bot", text: caption, html, photo: this.keep({ bytes: upload.bytes, mime }), buttons: readButtons(params.reply_markup) } : { from: "bot", text: caption ? `[attachment] ${caption}` : "[attachment]", html });
+        const sound = upload && !mime ? soundType(upload.bytes) : undefined;
+        const message = this.push(chat, sound ? { from: "bot", text: caption, html, audio: this.keep({ bytes: upload.bytes, mime: sound }), buttons: readButtons(params.reply_markup) } : mime ? { from: "bot", text: caption, html, photo: this.keep({ bytes: upload.bytes, mime }), buttons: readButtons(params.reply_markup) } : { from: "bot", text: caption ? `[attachment] ${caption}` : "[attachment]", html });
         return this.toApiMessage(chat, message);
       }
       case "editmessagetext": {

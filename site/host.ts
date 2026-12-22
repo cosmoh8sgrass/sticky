@@ -18,11 +18,13 @@ import { Store } from "../src/store.ts";
 import { createTaps } from "../src/taps.ts";
 import { registerTools, stickerLink, type StickySettings } from "../src/tools.ts";
 import type { Binding, Db, Device } from "../src/types.ts";
+import { spoken, voiceFor, type Voice } from "../src/voice.ts";
 import REPLIES from "../assets/replies.json";
 import WORDS from "../assets/words.json";
 import PROFILE from "../demo/brightjet-2100-profile.json";
 import { putSample } from "../src/sample.ts";
 import PAGES from "./dist/pages/pages.json";
+import files from "./shims/fs.ts";
 import SAMPLE from "./sample.json";
 
 /** What happened after a message in the real sandbox. Times are in milliseconds after it was sent. */
@@ -59,11 +61,18 @@ const commands = new Map<string, (ctx: any) => any>();
 let onTap: (ctx: any) => Promise<any>;
 const send = async (message: any) => {
   const buttons = message.payload?.channelData?.telegram?.buttons;
+  if (message.payload?.audioAsVoice) {
+    await sim.call("sendVoice", { chat_id: message.to }, {}, { voice: { bytes: new Uint8Array([0x4f, 0x67, 0x67, 0x53]) as any, mime: "audio/ogg" } });
+    const { audio } = sim.snapshot().chats.find((chat) => chat.id === Number(message.to))!.messages.at(-1)!;
+    readings.set(audio!, readings.get(message.mediaUrl)!);
+    say(audio!);
+    return;
+  }
   if (message.mediaUrl) {
     await sim.call("sendPhoto", { chat_id: message.to, caption: message.text, reply_markup: buttons && { inline_keyboard: buttons } }, {}, { photo: { bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47]) as any, mime: "image/png" } });
     const { photo } = sim.snapshot().chats.find((chat) => chat.id === Number(message.to))!.messages.at(-1)!;
     // It was drawn when this page was built, under the name the plugin gives it.
-    photos.set(photo!, `pages/${message.mediaUrl.split("-").at(-1)}`);
+    photos.set(photo!, photos.get(message.mediaUrl) ?? `pages/${message.mediaUrl.split("-").at(-1)}`);
     return;
   }
   await sim.call("sendMessage", { chat_id: message.to, text: message.text, reply_markup: buttons && { inline_keyboard: buttons } }, {});
@@ -81,13 +90,25 @@ const api = {
   },
 };
 const photos = new Map<string, string>();
+/** This page has no key and sends nothing anywhere, so the browser itself reads aloud. */
+const readings = new Map<string, { text: string; locale: string }>();
+const say = (id: string): void => {
+  const { text, locale } = readings.get(id)!;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(text), { lang: locale }));
+};
+const voice: Voice | undefined = "speechSynthesis" in window ? async (text, language) => {
+  const file = `reading-${readings.size}`;
+  readings.set(file, { text: spoken(text), locale: voiceFor(text, language).slice(0, 5) });
+  return { file, asVoice: true };
+} : undefined;
 const activity = new Activity();
 const notifier = createNotifier(api, store, activity);
 const background = createBackground(api);
 const settings = () => SETTINGS;
 const packs = createPacks(api, { store, shipped: WORDS as any, replies: REPLIES });
 const talks = new Map<string, Exchange[]>();
-const taps = createTaps({ store, notifier, settings, activity, packs, background, remember: (key, exchange) => void talks.set(key, [exchange]) });
+const taps = createTaps({ store, notifier, settings, activity, packs, background, voice, remember: (key, exchange) => void talks.set(key, [exchange]) });
 registerTools(api, { store, notifier, settings, taps, packs, background });
 registerHooks(api, { store, notifier, settings, activity, taps, packs, talks });
 store.onAudit = (event) => {
@@ -118,7 +139,7 @@ async function play(chat: number, binding: Binding, recording: Recording): Promi
       c.problem ||= step.problem;
       if (step.step) c.steps.push(step.step);
     });
-    if (step.does === "escalate") await callOwner({ store, notifier }, binding, step);
+    if (step.does === "escalate") await callOwner({ store, notifier, background }, binding, step);
   }
   playing.delete(chat);
   await taps.askAboutScam(binding);
@@ -153,6 +174,11 @@ async function deliver(update: any): Promise<void> {
   if (!photo && (await handlers.get("before_dispatch")!({ content: said, channel: "telegram" }, ctx))?.handled) return;
   const recording = recordings.find((entry) => entry.text === said);
   const binding = store.getBinding(sessionKey);
+  if (photo && binding) {
+    const file = photo[0].file_id;
+    files.writeFileSync(file, "");
+    store.update((db) => void (db.bindings[sessionKey].photos = { files: [file], at: new Date().toISOString() }));
+  }
   if (recording && binding) return play(chat.id, binding, recording);
   note(chat.id, "Free text needs a model, and this page has none. Tap a button, type a code from the display, or play one of the recorded chats.");
 }
@@ -184,6 +210,7 @@ const own = (html: string): string => html.replaceAll("/sticky/assets/", "assets
     if (sim.personTaps(body)) void drain();
   },
   photo: (id: string) => photos.get(id),
+  say,
   qr: (code: string) => `data:image/svg+xml,${encodeURIComponent(qrSvg(stickerLink(store.getDevice(code)!, SETTINGS)))}`,
   /** What to do here, in three steps that work without a model. */
   steps: ["Click the router's sticker on Mum's phone.", "Tap “Orange Internet light”, then “Still not working”.", "Look at Sam's phone, and answer from there."],

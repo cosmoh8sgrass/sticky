@@ -84,6 +84,8 @@ export type Person = {
   nextLanguage?: string;
   /** The devices they have scanned, latest first. */
   devices?: string[];
+  /** They use their ears: they had something read aloud, or sent a voice note. */
+  listens?: true;
   /** They have been told who can read this chat. */
   toldWhoReads?: true;
   /** The owner shut this chat out. */
@@ -101,7 +103,8 @@ export type Route = {
 /** `yes` and `no` are what the two buttons do. `see` is the question what they see on the device. */
 export type Asking = { yes?: string; no?: string; see?: true; /** What they write next is for the owner, word for word. Since when. */ tell?: string; /** What each number does, where the choices are a numbered list. */ choices?: string[] };
 
-export type Cited = { id: number; deviceId: string; page: number; quote: string };
+/** A message whose buttons need it again: to read it aloud, or to show the place in the manual it rests on. */
+export type Kept = { id: number; text?: string; source?: { deviceId: string; page: number; quote: string } };
 
 export type Binding = Route & {
   sessionKey: string;
@@ -114,8 +117,8 @@ export type Binding = Route & {
   tapped?: string[];
   /** The last photos from this chat. `shown` once the owner has them. */
   photos?: { files: string[]; at: string; shown?: true };
-  /** Places in the manual that answers in this chat rest on, newest last, for the buttons under them. */
-  cited?: Cited[];
+  /** Newest last. */
+  kept?: Kept[];
   /** A message nobody has answered yet. A restart of the gateway would lose it. */
   waiting?: { said: string; at: string };
 };

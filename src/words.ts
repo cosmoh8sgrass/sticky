@@ -28,6 +28,8 @@ export const ENGLISH = {
   seePage: "Show me in the manual",
   fromManual: "This is from the manual.",
   yellow: "The yellow part is about this.",
+  readAloud: "Read it to me",
+  noVoice: "I can't read it aloud right now.",
   next: "Then let's try this.",
   fixed: "Wonderful! I have noted what worked, so next time is quicker.",
   notYours: "This is not one to fix yourself.",
@@ -95,7 +97,7 @@ export const ENGLISH = {
 export type Words = typeof ENGLISH;
 
 /** Labels go on a phone button, so a translation of one has to stay short. */
-export const LABELS = ["other", "works", "still", "notFixed", "tryNext", "askOwner", "seePage", "byMistake", "anotherDevice", "dangerButton", "scamButton", "gaveCode", "gaveMoney", "gaveAccess", "gaveNothing", "fine", "back", "jobDone", "jobHow", "jobLater"] as const satisfies (keyof Words)[];
+export const LABELS = ["other", "works", "still", "notFixed", "tryNext", "askOwner", "seePage", "readAloud", "byMistake", "anotherDevice", "dangerButton", "scamButton", "gaveCode", "gaveMoney", "gaveAccess", "gaveNothing", "fine", "back", "jobDone", "jobHow", "jobLater"] as const satisfies (keyof Words)[];
 
 /** The languages that ship with Sticky, each by its own name, for people who cannot read the others. */
 export const LANGUAGES: Record<string, string> = {

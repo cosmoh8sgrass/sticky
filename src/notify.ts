@@ -5,9 +5,10 @@ import type { Background } from "./background.ts";
 import type { Store } from "./store.ts";
 import { nowIso } from "./store.ts";
 import type { Binding, Route, Undelivered } from "./types.ts";
+import type { Clip } from "./voice.ts";
 
-/** Rows of buttons. `tap` comes back to taps.ts when one is pressed. */
-export type Button = { text: string; tap: string };
+/** Rows of buttons. `tap` comes back to taps.ts when one is pressed. `says` is what a picture on one stands for, where buttons are a list. */
+export type Button = { text: string; tap: string; says?: string };
 export type Buttons = Button[][];
 
 export const TAP_NAMESPACE = "sticky";
@@ -21,12 +22,16 @@ function withButtons(buttons: Buttons | undefined): { channelData?: { telegram: 
 export type Notifier = {
   /** A message as this chat can show it. Without buttons, the choices are a list to answer with a number. */
   asReply(channel: string | undefined, binding: Binding | undefined, message: { text: string; buttons?: Buttons }): { text: string; channelData?: object };
+  /** Adds what every message to the family carries. */
+  prepare?: (binding: Binding, message: { text: string; buttons?: Buttons }) => { text: string; buttons?: Buttons };
   /** "Answer with a number", in the language of this chat. */
   pickNumber?: (binding: Binding) => string;
   /** Sends plain text to a chat. Resolves false when there is no channel to send through. */
   send(route: Route | undefined, text: string, buttons?: Buttons): Promise<boolean>;
   /** Sends a picture file with a line and buttons under it. Resolves false when that chat cannot show one. */
   sendPicture(route: Route | undefined, file: string, caption: string, buttons?: Buttons, silent?: boolean): Promise<boolean>;
+  /** Sends a recording. Resolves false when that chat cannot play one. */
+  sendVoice(route: Route | undefined, clip: Clip): Promise<boolean>;
   /** Tells the owner. Always recorded in the outbox. What does not go through is tried again, and `caseId` is the case that then counts as told. */
   tellOwner(text: string, aboutSession?: string, buttons?: Buttons, caseId?: string): Promise<boolean>;
   /** Tells whoever stands in for the owner, if there is somebody. */
@@ -75,18 +80,19 @@ export function createNotifier(api: any, store: Store, activity?: Activity, back
     }
   };
 
-  const asReply: Notifier["asReply"] = (channel, binding, { text, buttons }) => {
+  const dress: Notifier["asReply"] = (channel, binding, { text, buttons }) => {
     if (!buttons?.length) return { text };
     if (channel === "telegram") return { text, ...withButtons(buttons) };
     const choices = buttons.flat().filter((button) => button.tap !== "seen");
     // The owner's chat is with their own agent, to whom a number could mean anything.
-    if (!binding) return { text: `${text}\n\nFor example:\n${choices.map((button) => `• ${button.text}`).join("\n")}` };
+    if (!binding) return { text: `${text}\n\nFor example:\n${choices.map((button) => `• ${button.says ?? button.text}`).join("\n")}` };
     store.update((db) => {
       const found = db.bindings[binding.sessionKey];
       if (found) found.asking = { ...found.asking, choices: choices.map((button) => button.tap) };
     });
-    return { text: [text, choices.map((button, at) => `${at + 1}. ${button.text}`).join("\n"), notifier.pickNumber?.(binding)].filter(Boolean).join("\n\n") };
+    return { text: [text, choices.map((button, at) => `${at + 1}. ${button.says ?? button.text}`).join("\n"), notifier.pickNumber?.(binding)].filter(Boolean).join("\n\n") };
   };
+  const asReply: Notifier["asReply"] = (channel, binding, message) => dress(channel, binding, (binding && notifier.prepare?.(binding, message)) ?? message);
   const bindingAt = (route: Route): Binding | undefined => Object.values(store.read().bindings).find((entry) => entry.channel === route.channel && entry.to === route.to && (!entry.accountId || !route.accountId || entry.accountId === route.accountId));
 
   const send = async (route: Route | undefined, text: string, buttons?: Buttons, silent = false): Promise<boolean> => {
@@ -110,13 +116,26 @@ export function createNotifier(api: any, store: Store, activity?: Activity, back
     try {
       const adapter = await api.runtime.channel.outbound.loadAdapter(route.channel);
       if (!adapter?.sendMedia) return false;
-      const payload = asReply(route.channel, bindingAt(route), { text: caption, buttons });
+      const payload = dress(route.channel, bindingAt(route), { text: caption, buttons });
       const message = { cfg: api.runtime.config.current(), to: route.to, text: payload.text, mediaUrl: file, mediaLocalRoots: [path.dirname(file)], accountId: route.accountId ?? undefined, ...(silent ? { silent } : {}) };
       if (payload.channelData) await adapter.sendPayload({ ...message, payload: { ...payload, mediaUrl: file } });
       else await adapter.sendMedia(message);
       return true;
     } catch (error) {
       api.logger.warn(`[sticky] could not send a picture to ${route.channel}: ${String(error)}`);
+      return false;
+    }
+  };
+
+  const sendVoice = async (route: Route | undefined, { file, asVoice }: Clip): Promise<boolean> => {
+    if (!route?.channel || !route.to || route.channel === "webchat") return false;
+    try {
+      const adapter = await api.runtime.channel.outbound.loadAdapter(route.channel);
+      if (!adapter?.sendPayload) return false;
+      await adapter.sendPayload({ cfg: api.runtime.config.current(), to: route.to, text: "", mediaUrl: file, mediaLocalRoots: [path.dirname(file)], accountId: route.accountId ?? undefined, payload: { text: "", mediaUrl: file, audioAsVoice: asVoice } });
+      return true;
+    } catch (error) {
+      api.logger.warn(`[sticky] could not send a recording to ${route.channel}: ${String(error)}`);
       return false;
     }
   };
@@ -151,6 +170,7 @@ export function createNotifier(api: any, store: Store, activity?: Activity, back
     asReply,
     send,
     sendPicture,
+    sendVoice,
 
     async showOwner(file, caption, { session, backup, silent }) {
       const second = backup ? backupRoute(session) : undefined;

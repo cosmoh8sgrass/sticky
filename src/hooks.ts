@@ -247,6 +247,11 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     const sessionKey: string | undefined = ctx.sessionKey ?? event.sessionKey;
     if (!sessionKey || agentFromSessionKey(sessionKey) !== settings().helperAgentId) return;
     const hasMedia = Boolean(event.media?.length || event.mediaStagingPending || event.originalMedia?.length);
+    const spoke = (event.media ?? event.originalMedia ?? []).some((file: any) => file.kind === "audio" || /^audio\//.test(file.contentType ?? ""));
+    if (spoke) store.update((db) => {
+      const person = db.people[db.bindings[sessionKey]?.personKey];
+      if (person) person.listens = true;
+    });
     if (hasMedia) withPhoto.add(sessionKey);
     else withPhoto.delete(sessionKey);
     const binding = store.getBinding(sessionKey);
@@ -506,10 +511,11 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     if (!payload.isError && !payload.failure) {
       const reply = String(payload.text ?? "");
       const binding = store.getBinding(sessionKey);
-      if (!binding || readCitation(reply).text === reply) return;
-      const { text, buttons } = taps.withSource(binding, reply);
-      // A reply that is about to be held back gets no button.
-      return { payload: { ...payload, ...notifier.asReply(binding.channel, binding, { text, buttons: inspectOutbound(text).ok ? buttons : undefined }) } };
+      const cited = readCitation(reply);
+      if (!binding || READY.test(reply) || (cited.text === reply && !store.read().people[binding.personKey]?.listens)) return;
+      // A reply that is about to be held back gets no buttons.
+      if (!inspectOutbound(cited.text).ok) return { payload: { ...payload, text: cited.text } };
+      return { payload: { ...payload, ...notifier.asReply(binding.channel, binding, taps.withSource(binding, reply)) } };
     }
     store.audit({ kind: "reply_replaced", sessionKey, detail: `the turn failed: ${String(payload.text ?? "").slice(0, 160)}` });
     waiting.failed(sessionKey!);

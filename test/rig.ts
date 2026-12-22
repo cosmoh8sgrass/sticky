@@ -15,6 +15,7 @@ import type { Exchange, StandIn } from "../src/stand-in.ts";
 import { createTaps } from "../src/taps.ts";
 import { registerTools, type StickySettings } from "../src/tools.ts";
 import type { Card } from "../src/types.ts";
+import type { Voice } from "../src/voice.ts";
 import type { Words } from "../src/words.ts";
 import { tempStore } from "./temp.ts";
 
@@ -30,6 +31,7 @@ type Options = {
   /** What the model answers, by the purpose of the call. */
   model?: (purpose: string, input: string) => unknown;
   words?: Record<string, Words>;
+  voice?: Voice;
   slowMs?: number;
   urgentMs?: number;
   chaseMs?: number;
@@ -43,7 +45,7 @@ type Options = {
 
 const buttonsOf = (rows: any[][] | undefined) => (rows ?? []).flat().map((button) => ({ text: button.text, tap: String(button.callback_data).replace(/^sticky:/, "") }));
 
-export function rig({ screen, clerk, standIn, lifecycle, model, words, chaseMs, retryMs, settings: own, losing = 0, ...timing }: Options = {}) {
+export function rig({ screen, clerk, standIn, lifecycle, model, words, voice, chaseMs, retryMs, settings: own, losing = 0, ...timing }: Options = {}) {
   const store = tempStore();
   const handlers = new Map<string, (event: any, ctx: any) => any>();
   const commands = new Map<string, (ctx: any) => any>();
@@ -84,7 +86,7 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, chaseMs, 
   const settings = () => ({ ...SETTINGS, ...own });
   const packs = createPacks(api, { store, shipped: words ?? {} });
   const talks = new Map<string, Exchange[]>();
-  const taps = createTaps({ store, notifier, settings, activity, packs, background, chaseMs, remember: (sessionKey, exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []), exchange]) });
+  const taps = createTaps({ store, notifier, settings, activity, packs, background, voice, chaseMs, remember: (sessionKey, exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []), exchange]) });
   registerTools(api, { store, notifier, settings, taps, packs, background, activity });
   const hooks = registerHooks(api, { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs: 5, ...timing });
 
