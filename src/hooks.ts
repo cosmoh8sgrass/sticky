@@ -89,6 +89,7 @@ export function registerHooks(api: any, deps: Deps): void {
       : urgent.map((signal) => signal.reason);
     if (verdict && verdict.alert !== "none") store.audit({ kind: "tripwire", sessionKey, detail: `${verdict.alert}: ${verdict.reason} (safety check)` });
     else if (!verdict && signals.length) store.audit({ kind: "tripwire", sessionKey, detail: signals.map((signal) => `${signal.kind}: ${signal.reason}`).join("; ") });
+    if (verdict?.alert === "none") activity.add({ kind: "check", session: sessionKey, title: "no sign of a scam or danger" });
     if (!reasons.length) return;
     if (Date.now() - (lastAlert.get(sessionKey) ?? 0) < 10 * 60_000) return;
     // If the helper already escalated, the owner has its fuller summary and needs no second ping.
@@ -318,6 +319,10 @@ export function registerHooks(api: any, deps: Deps): void {
     const scanned = freshScans.delete(ctx.sessionKey);
     const device = store.getDevice(binding.deviceId);
     const context = buildHelperContext(store, binding, signals, fromPerson && !isScan(said) ? said : "", sentInstead);
+    if (fromPerson && !isScan(said)) {
+      const pages = [...context.matchAll(/^\[manual p\.(\d+)\]$/gm)].map((match) => match[1]);
+      activity.add({ kind: "context", session: ctx.sessionKey, title: pages.length ? `opened the manual at ${pages.length > 1 ? "pages" : "page"} ${pages.join(", ")}` : "gave the helper this device's notes and codes" });
+    }
     return { prependContext: scanned && device ? `${context}\n${scanPrompt(device, false)}` : context };
   });
 

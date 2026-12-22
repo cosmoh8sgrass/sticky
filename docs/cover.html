@@ -1,57 +1,54 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <title>Sticky cover</title>
+<!-- Drawn with the plugin's own styles: serve the repository's root folder and open /docs/cover.html -->
+<link rel="stylesheet" href="../assets/ui.css">
+<script src="../assets/ui.js"></script>
+<script src="../node_modules/qrcode-generator/dist/qrcode.js"></script>
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #f6f2e9; color: #1d1b16; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-  .canvas { width: 1000px; height: 420px; padding: 40px 46px; display: grid; grid-template-columns: 1fr 424px; gap: 26px; align-items: center; overflow: hidden; }
-  .logo { display: inline-block; font-weight: 800; font-size: 40px; background: #ffd84d; padding: 2px 30px 9px; border-radius: 999px; letter-spacing: -0.02em; }
-  h1 { margin: 20px 0 12px; font-size: 39px; line-height: 1.08; letter-spacing: -0.025em; }
-  p { margin: 0; font-size: 17.5px; line-height: 1.4; color: #5d584b; }
-  .tags { margin-top: 18px; display: flex; gap: 7px; flex-wrap: nowrap; }
-  .tags span { font: 600 12px ui-monospace, Consolas, monospace; background: #1d1b16; color: #f6f2e9; border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
-  .scene { position: relative; height: 340px; }
-  .sticker { position: absolute; left: 8px; top: 10px; width: 178px; background: #ffd84d; border-radius: 20px; padding: 14px 14px 12px; text-align: center; outline: 2px dashed #b9ab7a; outline-offset: 6px; transform: rotate(-5deg); box-shadow: 0 10px 24px rgba(29, 27, 22, 0.14); }
-  .sticker .pill { display: inline-block; background: #1d1b16; color: #ffd84d; font-weight: 800; font-size: 14px; padding: 1px 11px 3px; border-radius: 999px; }
-  .qr { width: 108px; height: 108px; margin: 10px auto 8px; background: #fff; border-radius: 12px; display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; padding: 10px; }
-  .qr i { background: #1d1b16; border-radius: 1.5px; }
-  .qr i.o { background: transparent; }
-  .sticker b { display: block; font-size: 15.5px; }
-  .sticker small { display: block; font-size: 12.5px; margin-top: 2px; }
-  .chat { position: absolute; right: 0; bottom: 4px; width: 208px; display: flex; flex-direction: column; gap: 8px; }
-  .msg { border-radius: 16px; padding: 9px 12px; font-size: 14px; line-height: 1.32; box-shadow: 0 6px 16px rgba(29, 27, 22, 0.1); }
-  .me { background: #ffe680; align-self: flex-end; border-bottom-right-radius: 5px; max-width: 180px; }
-  .bot { background: #fffdf8; border: 1.5px solid #e6dfcd; border-bottom-left-radius: 5px; }
+  body { width: 1000px; height: 420px; overflow: hidden; position: relative; color: #fff; background: var(--field); }
+  .words { position: absolute; left: 48px; top: 44px; bottom: 44px; display: flex; flex-direction: column; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .logo .mark { width: 38px; height: 38px; } .logo .wordmark { width: 100px; height: 36px; margin-top: 6px; }
+  h1 { margin: 0; font-weight: 500; font-size: 63px; line-height: 0.99; letter-spacing: -0.052em; }
+  .words p { margin: 0; font-weight: 500; font-size: 20px; line-height: 1.35; letter-spacing: -0.015em; }
+  .phone { position: absolute; left: 712px; top: 34px; width: 300px; height: 560px; padding: 6px; background: #0b1015; border-radius: 42px; box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 34px 60px -20px rgba(4,10,56,.8); }
+  .screen { height: 100%; border-radius: 36px; background: #fff; color: #0b1015; overflow: hidden; }
+  .island { width: 74px; height: 20px; border-radius: 12px; background: #0b1015; margin: 10px auto 8px; }
+  .head { display: flex; align-items: center; gap: 10px; padding: 0 16px 10px; border-bottom: 1px solid #ebebeb; }
+  .head span { width: 34px; height: 34px; border-radius: 10px; background: #2449e8; color: #fff; display: grid; place-items: center; } .head .i { width: 20px; height: 20px; }
+  .head b { display: block; font-weight: 600; font-size: 14.5px; line-height: 1.2; } .head small { display: block; font-size: 12px; line-height: 1.3; color: #6d7073; }
+  .chat { padding: 14px 13px; display: flex; flex-direction: column; gap: 9px; }
+  .msg { border-radius: 17px; padding: 9px 13px; font-size: 15.5px; line-height: 1.36; max-width: 236px; }
+  .me { align-self: flex-end; background: #2449e8; color: #fff; border-bottom-right-radius: 5px; }
+  .bot { background: #f4f4f6; border-bottom-left-radius: 5px; }
+  .sticker { position: absolute; left: 484px; top: 92px; width: 208px; height: 270px; border-radius: 11px; background: #fff; color: #0b1015; padding: 16px; transform: rotate(-6deg); box-shadow: 0 26px 44px -14px rgba(4,10,56,.7); }
+  .sticker header { display: flex; justify-content: space-between; align-items: flex-start; color: #2449e8; } .sticker .wordmark { width: 47px; height: 17px; } .sticker header .i:last-child { width: 27px; height: 27px; }
+  .sticker h2 { margin: 3px 0 11px; font-weight: 500; font-size: 25px; line-height: 1.02; letter-spacing: -0.045em; color: #2449e8; }
+  .sticker .qr { width: 134px; height: 134px; } .sticker .qr svg { width: 100%; height: 100%; display: block; }
+  .sticker p { position: absolute; right: 16px; top: 88px; writing-mode: vertical-rl; margin: 0; font: 500 11.5px/1 var(--mono); letter-spacing: 0.05em; }
 </style>
 </head>
 <body>
-<div class="canvas">
-  <div>
-    <span class="logo">sticky</span>
-    <h1>The family IT desk that lives on a sticker</h1>
-    <p>Scan the sticker on the printer, the router or the washing machine. An OpenClaw agent that already knows that device answers.</p>
-    <div class="tags"><span>OpenClaw plugin</span><span>two agents</span><span>two tools</span><span>manual, not memory</span></div>
-  </div>
-  <div class="scene">
-    <div class="sticker">
-      <span class="pill">sticky</span>
-      <div class="qr" id="qr"></div>
-      <b>Wi-Fi router in the hall</b>
-      <small>Acting up? <b style="display:inline">Scan me first.</b></small>
-    </div>
-    <div class="chat">
-      <div class="msg me">There is an orange light on the box.</div>
-      <div class="msg bot">An orange light means the router is fine but the internet is not reaching it. Switch the router and the modem off for 1 full minute. Are both boxes dark now?</div>
-    </div>
-  </div>
+<canvas class="field" data-cell="5" data-seed="23" data-rise="0.6"></canvas>
+<div class="words">
+  <div class="logo"><svg class="i mark"><use href="../assets/icons.svg#mark"/></svg><svg class="i wordmark"><use href="../assets/icons.svg#wordmark"/></svg></div>
+  <h1>The family<br>IT desk on<br>a sticker.</h1>
+  <p>An OpenClaw plugin that takes the first call.</p>
 </div>
+<div class="phone"><div class="screen"><div class="island"></div>
+  <div class="head"><span><svg class="i"><use href="../assets/icons.svg#mark"/></svg></span><div><b>Sticky</b><small>Wi-Fi router in the hall</small></div></div>
+  <div class="chat"><div class="msg me">There's an orange light on the box.</div><div class="msg bot">That light means the router is on, but the internet isn't reaching it.<br><br>Unplug it for one minute, then plug it back in. Is the light green now?</div></div>
+</div></div>
+<div class="sticker"><header><svg class="i wordmark"><use href="../assets/icons.svg#wordmark"/></svg><svg class="i"><use href="../assets/icons.svg#router"/></svg></header><h2>Acting up?<br>Scan me first.</h2><div class="qr" id="qr"></div><p>RTR-DP62AQ</p></div>
 <script>
-  // A QR-looking pattern for the picture only. It does not encode anything.
-  var rows = ["111010111", "101001101", "111010111", "000110000", "110101011", "001011100", "111001010", "101010011", "111011101"];
-  var qr = document.getElementById("qr");
-  rows.join("").split("").forEach(function (bit) { var cell = document.createElement("i"); if (bit === "0") cell.className = "o"; qr.appendChild(cell); });
+  // This one really scans: it opens the repository.
+  var qr = qrcode(0, "M");
+  qr.addData("https://github.com/cosmoh8sgrass/sticky");
+  qr.make();
+  document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
 </script>
 </body>
 </html>

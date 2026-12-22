@@ -2,7 +2,7 @@
 export type ActivityEvent = {
   id: number;
   at: number;
-  kind: "tool" | "tripwire" | "scan" | "turned_away" | "blocked" | "replaced" | "escalation" | "alert" | "nudge";
+  kind: "tool" | "context" | "check" | "tripwire" | "scan" | "turned_away" | "blocked" | "replaced" | "escalation" | "alert" | "nudge";
   agent?: string;
   /** Session the event belongs to, when it has one. */
   session?: string;

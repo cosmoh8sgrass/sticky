@@ -377,8 +377,8 @@ async function pdfToPages(bytes) {
   return pages.filter((p) => p.text.length > 0);
 }
 async function bytesToPages(bytes, hint) {
-  const head = Buffer.from(bytes.subarray(0, 5)).toString("latin1");
-  if (head.startsWith("%PDF")) return pdfToPages(bytes);
+  const head2 = Buffer.from(bytes.subarray(0, 5)).toString("latin1");
+  if (head2.startsWith("%PDF")) return pdfToPages(bytes);
   const text3 = Buffer.from(bytes).toString("utf8");
   if (/<html|<body|<div/i.test(text3.slice(0, 4e3)) || /\.html?($|\?)/i.test(hint)) return splitIntoPages(htmlToText(text3));
   return splitIntoPages(cleanText(text3));
@@ -1154,9 +1154,9 @@ function multipartFields(body, contentType) {
   for (const part of body.toString("latin1").split(`--${marker}`)) {
     const split = part.indexOf("\r\n\r\n");
     if (split < 0) continue;
-    const head = part.slice(0, split);
-    if (/filename=/i.test(head)) continue;
-    const name = /name="([^"]+)"/i.exec(head)?.[1];
+    const head2 = part.slice(0, split);
+    if (/filename=/i.test(head2)) continue;
+    const name = /name="([^"]+)"/i.exec(head2)?.[1];
     if (!name) continue;
     fields[name] = Buffer.from(part.slice(split + 4).replace(/\r\n$/, ""), "latin1").toString("utf8");
   }
@@ -1798,16 +1798,16 @@ function sentences(text3) {
 function inspectOutbound(text3) {
   const parts = sentences(text3);
   for (let index = 0; index < parts.length; index++) {
-    const sentence = parts[index];
-    if (NEGATION.test(sentence)) continue;
-    if (REMOTE_ACCESS_APPS.test(sentence) && INSTALL_VERBS.test(sentence) && !ABOUT_THE_PAST_OR_A_CALLER.test(sentence)) {
-      return { ok: false, rule: "pushes_remote_access", sentence };
+    const sentence2 = parts[index];
+    if (NEGATION.test(sentence2)) continue;
+    if (REMOTE_ACCESS_APPS.test(sentence2) && INSTALL_VERBS.test(sentence2) && !ABOUT_THE_PAST_OR_A_CALLER.test(sentence2)) {
+      return { ok: false, rule: "pushes_remote_access", sentence: sentence2 };
     }
-    if (SECRET_WORDS.test(sentence) && DIRECT_QUESTION.test(sentence)) {
-      return { ok: false, rule: "asks_for_secret", sentence };
+    if (SECRET_WORDS.test(sentence2) && DIRECT_QUESTION.test(sentence2)) {
+      return { ok: false, rule: "asks_for_secret", sentence: sentence2 };
     }
     const next = parts[index + 1];
-    const span = next && !NEGATION.test(next) ? `${sentence} ${next}` : sentence;
+    const span = next && !NEGATION.test(next) ? `${sentence2} ${next}` : sentence2;
     if (SECRET_WORDS.test(span) && ASK_VERBS.test(span) && TO_THE_CHAT.test(span)) {
       return { ok: false, rule: "asks_for_secret", sentence: span };
     }
@@ -1985,6 +1985,7 @@ function registerHooks(api, deps) {
     const reasons = verdict ? verdict.alert === "none" ? [] : [verdict.reason || verdict.alert] : urgent.map((signal) => signal.reason);
     if (verdict && verdict.alert !== "none") store.audit({ kind: "tripwire", sessionKey, detail: `${verdict.alert}: ${verdict.reason} (safety check)` });
     else if (!verdict && signals.length) store.audit({ kind: "tripwire", sessionKey, detail: signals.map((signal) => `${signal.kind}: ${signal.reason}`).join("; ") });
+    if (verdict?.alert === "none") activity.add({ kind: "check", session: sessionKey, title: "no sign of a scam or danger" });
     if (!reasons.length) return;
     if (Date.now() - (lastAlert.get(sessionKey) ?? 0) < 10 * 6e4) return;
     const escalatedAt = store.openCaseFor(sessionKey)?.escalation?.at;
@@ -2185,6 +2186,10 @@ Case ${closed.id} is closed.`, sessionKey);
     const scanned = freshScans.delete(ctx.sessionKey);
     const device = store.getDevice(binding.deviceId);
     const context = buildHelperContext(store, binding, signals, fromPerson && !isScan(said) ? said : "", sentInstead);
+    if (fromPerson && !isScan(said)) {
+      const pages = [...context.matchAll(/^\[manual p\.(\d+)\]$/gm)].map((match) => match[1]);
+      activity.add({ kind: "context", session: ctx.sessionKey, title: pages.length ? `opened the manual at ${pages.length > 1 ? "pages" : "page"} ${pages.join(", ")}` : "gave the helper this device's notes and codes" });
+    }
     return { prependContext: scanned && device ? `${context}
 ${scanPrompt(device, false)}` : context };
   });
@@ -2237,9 +2242,279 @@ import crypto3 from "node:crypto";
 import fs4 from "node:fs";
 import path3 from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
+
+// src/pages.ts
 import qrcode from "qrcode-generator";
+var esc = (value) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function qrSvg(data) {
+  const qr = qrcode(0, "M");
+  qr.addData(data);
+  qr.make();
+  return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+}
+var DRAWN = /* @__PURE__ */ new Set(["printer", "router", "washer", "tv", "ac", "purifier", "laptop", "phone", "oven", "vacuum", "dishwasher", "cooker"]);
+var icon = (name, className = "") => `<svg class="i ${className}" aria-hidden="true"><use href="/sticky/assets/icons.svg#${name}"/></svg>`;
+var drawingName = (device) => DRAWN.has(device.kind) ? device.kind : "device";
+var drawing = (device) => icon(drawingName(device));
+var count = (value, one, many = `${one}s`) => `${value} ${value === 1 ? one : many}`;
+var day = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+var sentence = (text3) => text3.charAt(0).toUpperCase() + text3.slice(1);
+function ago(iso) {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 6e4));
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1440) return `${Math.round(minutes / 60)} h ago`;
+  return `${Math.round(minutes / 1440)} d ago`;
+}
+function head(title, css) {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<link rel="icon" href="/sticky/assets/favicon.svg">
+<link rel="stylesheet" href="/sticky/assets/ui.css">
+<script src="/sticky/assets/ui.js"></script>
+<style>${css}</style></head>`;
+}
+function topBar(current, settings, side = "") {
+  const link = (page, label, here = false) => `<a data-page="${page}" href="#"${here ? ' aria-current="page"' : ""}>${label}</a>`;
+  return `<header class="top">
+  <a class="brand" data-page="/sticky" href="#" aria-label="Sticky">${icon("mark", "mark")}${icon("wordmark", "wordmark")}</a>
+  <nav>${settings.sandbox ? link("/sticky/try", "Sandbox") : ""}${link("/sticky", "Dashboard", current === "dashboard")}${link("/sticky/sheet", "Stickers", current === "sheet")}</nav>
+  <div class="side">${side}</div>
+</header>`;
+}
+var SHEET_CSS = `
+  @page { size: A4; margin: 10mm; }
+  body { background: var(--bg-3); }
+  .bar { width: 210mm; max-width: calc(100% - 32px); margin: 0 auto; padding: 40px 0 26px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .bar h1 { margin: 0; font-weight: 500; font-size: 34px; line-height: 1.1; letter-spacing: -0.035em; }
+  .bar p { margin: 8px 0 0; color: var(--ink-3); }
+  .paper { width: 210mm; min-height: 297mm; margin: 0 auto 60px; padding: 10mm; background: #fff; box-shadow: 0 0 0 1px var(--line-2); }
+  .sheet { display: grid; grid-template-columns: repeat(3, 60mm); gap: 5mm; }
+  .sticker { position: relative; width: 60mm; height: 78mm; background: #2449e8; color: #fff; border-radius: 3mm; padding: 4.4mm; display: grid; grid-template-rows: auto auto 1fr auto; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sticker header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .sticker .wordmark { width: 12.5mm; height: 4.5mm; }
+  .sticker header .i:last-child { width: 7mm; height: 7mm; margin: -0.6mm -0.4mm 0 0; }
+  .sticker h2 { margin: 0.9mm 0 2.9mm; font: 500 6.7mm/1.02 var(--sans); letter-spacing: -0.045em; }
+  .sticker .middle { display: flex; gap: 2.4mm; align-items: stretch; height: 35mm; }
+  /* The white edge is as wide as four squares of the code, which scanners need. */
+  .sticker .qr { width: 35mm; height: 35mm; background: #fff; border-radius: 1.4mm; padding: 3.8mm; }
+  .sticker .qr svg { width: 100%; height: 100%; display: block; }
+  .sticker .code { writing-mode: vertical-rl; margin: 0; font: 500 2.9mm/1 var(--mono); letter-spacing: 0.06em; }
+  .sticker .steps { writing-mode: vertical-rl; margin: 0; font: 400 2.6mm/1.45 var(--sans); white-space: nowrap; }
+  .sticker .name { margin: 0; align-self: end; font: 500 3.4mm/1.18 var(--sans); letter-spacing: -0.015em; }
+  .light .sticker { background: #fff; color: #0b1015; box-shadow: inset 0 0 0 0.35mm #2449e8; }
+  .light .sticker h2, .light .sticker header { color: #2449e8; }
+  .light .sticker .qr { padding: 0; border-radius: 0; }
+  .empty { width: 210mm; max-width: calc(100% - 32px); margin: 0 auto; border: 1px solid var(--line-2); background: var(--bg); padding: 56px 24px; text-align: center; color: var(--ink-3); }
+  .empty b { display: block; color: var(--ink); font-weight: 500; font-size: 20px; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .empty .i { width: 48px; height: 48px; margin: 0 auto 18px; color: var(--accent); }
+  @media (max-width: 860px) { .paper { width: auto; min-height: 0; background: none; box-shadow: none; padding: 0 16px; } .sheet { grid-template-columns: repeat(auto-fit, 60mm); justify-content: center; } .bar { flex-direction: column; align-items: flex-start; } }
+  @media print { body { background: #fff; } header.top, .bar { display: none; } .paper { width: 190mm; min-height: 0; margin: 0 auto; padding: 0; box-shadow: none; } .sheet { grid-template-columns: repeat(3, 60mm); } }
+`;
+function sheetHtml(devices, settings) {
+  const stickers = devices.map(
+    (device) => `<article class="sticker">
+  <header>${icon("wordmark", "wordmark")}${drawing(device)}</header>
+  <h2>Acting up?<br>Scan me first.</h2>
+  <div class="middle"><div class="qr">${qrSvg(stickerLink(device, settings))}</div><p class="code">${esc(device.code)}</p><p class="steps">Write in any language.<br>Or send a photo.</p></div>
+  <p class="name">${esc(device.nickname)}</p>
+</article>`
+  ).join("\n");
+  const page = devices.length ? `<div class="bar"><div><h1>${count(devices.length, "sticker")}, ready to print</h1><p>One A4 page holds nine, 60 by 78 mm each.</p></div>
+<div style="display:flex;gap:12px;align-items:center"><span class="seg" id="ink"><button type="button" class="on">Colour</button><button type="button">Save ink</button></span><button class="btn solid" onclick="window.print()">Print</button></div></div>
+<main class="paper"><div class="sheet" id="sheet">${stickers}</div></main>
+<script>
+document.getElementById("ink").addEventListener("click", function (event) {
+  var buttons = [].slice.call(this.children), at = buttons.indexOf(event.target);
+  if (at < 0) return;
+  buttons.forEach(function (button, index) { button.className = index === at ? "on" : ""; });
+  document.getElementById("sheet").classList.toggle("light", at === 1);
+});
+</script>` : `<div class="bar"><div><h1>No stickers yet</h1></div></div><div class="empty">${icon("scan")}<b>Add the first device</b>Send your agent a photo of a device label. It finds the manual and makes the sticker.</div>`;
+  return `${head("Sticky stickers", SHEET_CSS)}
+<body>${topBar("sheet", settings)}
+${page}
+</body></html>`;
+}
+var DASH_CSS = `
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+  main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 32px; border: solid var(--line); border-width: 0 1px; flex: 1; }
+  .hero { padding: 64px 0 44px; }
+  .hero h1 { margin: 0; font-weight: 500; font-size: 52px; line-height: 1.04; letter-spacing: -0.045em; text-wrap: balance; max-width: 900px; }
+  .hero h1 span { color: var(--ink-3); }
+  section { margin-bottom: 52px; }
+  .title { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 14px; }
+  .title h2 { margin: 0; font-weight: 500; font-size: 21px; line-height: 1.2; letter-spacing: -0.025em; }
+  .grid { position: relative; border: 1px solid var(--line-2); background: var(--bg); }
+  .grid::before, .grid::after { content: ""; position: absolute; top: -3px; width: 5px; height: 5px; background: var(--node); }
+  .grid::before { left: -3px; } .grid::after { right: -3px; }
+
+  .need { display: grid; grid-template-columns: 76px minmax(0, 1fr) 330px; border-left: 3px solid var(--crit); }
+  .need + .need { border-top: 1px solid var(--line-2); }
+  .need .pic { display: grid; place-items: start center; padding-top: 24px; color: var(--crit); }
+  .need .pic .i { width: 32px; height: 32px; }
+  .need .what { padding: 22px 30px 24px 4px; }
+  .need h3 { margin: 6px 0 8px; font-weight: 500; font-size: 22px; line-height: 1.22; letter-spacing: -0.025em; }
+  .need p { margin: 0; color: var(--ink-2); max-width: 620px; }
+  .need .act { border-left: 1px solid var(--line); padding: 22px 24px; background: var(--bg-2); display: flex; flex-direction: column; gap: 10px; }
+  .need .act q { quotes: none; display: block; align-self: flex-end; background: var(--solid); color: #fff; border-radius: 15px 15px 4px 15px; padding: 8px 13px; font-size: 14px; line-height: 1.4; }
+
+  .week { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .week > div { padding: 20px 22px 20px; min-width: 0; }
+  .week > div + div { border-left: 1px solid var(--line-2); }
+  .week b { display: block; font-weight: 400; font-size: 46px; line-height: 1; letter-spacing: -0.045em; }
+  .week .main b { color: var(--accent-text); }
+  .week p { margin: 8px 0 20px; font-size: 14px; line-height: 1.35; color: var(--ink-2); }
+  .days { display: grid; grid-template-columns: repeat(7, 9px); gap: 3px; }
+  .days span { display: flex; flex-direction: column-reverse; gap: 3px; }
+  .days i { height: 9px; background: var(--empty); }
+  .days i.on { background: var(--c-55); }
+  .week .main .days i.on { background: var(--accent); }
+
+  .devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1px; background: var(--line-2); }
+  .device { background: var(--bg); padding: 22px; display: flex; flex-direction: column; }
+  .device .row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+  .device .row > .i { width: 44px; height: 44px; color: var(--accent-text); }
+  .device .qr { width: 66px; height: 66px; background: #fff; box-shadow: 0 0 0 1px var(--line-2); padding: 5px; }
+  .device .qr svg { width: 100%; height: 100%; display: block; }
+  .device h3 { margin: 0; font-weight: 500; font-size: 18px; line-height: 1.25; letter-spacing: -0.02em; }
+  .device .model { margin: 3px 0 18px; color: var(--ink-3); font-size: 14px; }
+  .device dl { margin: 0; font-size: 14px; }
+  .device dl div { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; }
+  .device dl div::after { content: ""; order: 1; flex: 1; height: 3px; background: radial-gradient(circle, var(--line-3) 1px, transparent 1.2px) 0 50% / 7px 3px repeat-x; }
+  .device dt { color: var(--ink-3); }
+  .device dd { margin: 0; order: 2; font: 400 13px/20px var(--mono); }
+  .device .next { margin: 10px 0 0; color: var(--ink-3); font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  .log > div { display: grid; grid-template-columns: 132px 230px minmax(0, 1fr) 92px; gap: 20px; padding: 15px 22px; }
+  .log > div + div { border-top: 1px solid var(--line); }
+  .log .status { align-self: start; padding-top: 3px; }
+  .log b { display: block; font-weight: 500; }
+  .log small { display: block; font-size: 14px; line-height: 1.45; color: var(--ink-3); }
+  .log time { font: 400 12px/22px var(--mono); color: var(--ink-3); text-align: right; white-space: nowrap; }
+  .log.safety > div { grid-template-columns: 260px minmax(0, 1fr) 92px; }
+  .empty { padding: 34px 22px; color: var(--ink-3); }
+  footer { border-top: 1px solid var(--line-2); background: var(--bg-3); padding: 9px 24px; font: 400 12px/1.4 var(--mono); color: var(--ink-3); }
+
+  @media (max-width: 980px) {
+    .need { grid-template-columns: 60px minmax(0, 1fr); }
+    .need .act { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+    .need .act q { align-self: flex-start; border-radius: 15px 15px 15px 4px; }
+    .log > div, .log.safety > div { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
+    .log > div > :nth-child(2), .log > div > :nth-child(3) { grid-column: 1 / -1; }
+    .log > div > time { grid-row: 1; grid-column: 2; }
+  }
+  @media (max-width: 720px) {
+    main { padding: 0 16px; border: 0; }
+    .hero { padding: 36px 0 28px; }
+    .hero h1 { font-size: 36px; }
+    section { margin-bottom: 38px; }
+    .week { grid-template-columns: 1fr 1fr; }
+    .week > div { border-top: 1px solid var(--line-2); padding: 16px; }
+    .week > div:nth-child(-n + 2) { border-top: 0; }
+    .week > div:nth-child(odd) { border-left: 0; }
+    .week > div:last-child { grid-column: 1 / -1; }
+    .devices { grid-template-columns: 1fr; }
+  }
+`;
+var REASON = { scam: "Likely scam", danger: "Danger" };
+function sevenDays(times) {
+  const today = /* @__PURE__ */ new Date();
+  today.setHours(0, 0, 0, 0);
+  const columns = Array.from({ length: 7 }, (_, index) => {
+    const from = new Date(today);
+    from.setDate(from.getDate() - 6 + index);
+    const to = new Date(from);
+    to.setDate(to.getDate() + 1);
+    const events = times.filter((at) => at >= from.toISOString() && at < to.toISOString()).length;
+    return `<span title="${day(from.toISOString())}: ${events}">${Array.from({ length: 4 }, (__, square) => `<i${square < events ? ' class="on"' : ""}></i>`).join("")}</span>`;
+  });
+  return `<div class="days">${columns.join("")}</div>`;
+}
+function dashboardHtml(store, settings) {
+  const db = store.read();
+  const stats = weekStats(store);
+  const due = dueWork(store);
+  const devices = store.listDevices();
+  const who = (c) => db.people[c.personKey]?.name ?? "Someone";
+  const where = (c) => db.devices[c.deviceId]?.nickname ?? c.deviceId;
+  const needs = db.cases.filter((c) => c.status === "escalated").reverse();
+  const needRows = needs.map((c) => {
+    const device = db.devices[c.deviceId];
+    const reason = REASON[c.escalation?.reason ?? ""] ?? "Needs you";
+    return `<article class="need"><div class="pic">${icon(REASON[c.escalation?.reason ?? ""] || !device ? "warning" : drawingName(device))}</div>
+<div class="what"><span class="status crit"><i class="g crit"></i>${esc(reason)}</span><h3>${esc(who(c))}, ${ago(c.updatedAt)}</h3><p>${esc(c.escalation?.summary ?? c.problem)}</p></div>
+<div class="act"><span class="dim">Answer from your own chat. Sticky passes it on.</span><q>Tell ${esc(who(c))} I'll call in 10 minutes.</q></div></article>`;
+  }).join("\n");
+  const since = new Date(Date.now() - 7 * 864e5).toISOString();
+  const cases = db.cases.filter((c) => c.openedAt >= since);
+  const times = (kinds) => db.audit.filter((event) => event.at >= since && kinds.includes(event.kind)).map((event) => event.at);
+  const refused = ["tool_blocked", "reply_replaced", "unbound_turned_away", "tripwire"];
+  const tile = (value, label, at, main = false) => `<div${main ? ' class="main"' : ""}><b>${value}</b><p>${label}</p>${sevenDays(at)}</div>`;
+  const week = [
+    tile(stats.scans, "stickers scanned", times(["scan"])),
+    tile(stats.opened, "questions asked", cases.map((c) => c.openedAt)),
+    tile(stats.resolvedWithoutOwner, "fixed without you", cases.filter((c) => c.status === "resolved" && !c.escalation).map((c) => c.updatedAt), true),
+    tile(stats.escalated, "passed to you", cases.filter((c) => c.escalation).map((c) => c.escalation.at)),
+    tile(stats.tripwires + stats.blockedToolCalls + stats.repliesReplaced + stats.strangersTurnedAway, "flagged or refused", times(refused))
+  ].join("");
+  const deviceCells = devices.map((device) => {
+    const next = [...device.maintenance].sort((x, y) => x.nextDue.localeCompare(y.nextDue))[0];
+    const made = [device.make, device.model].filter(Boolean).join(" ") || "model not recorded";
+    return `<article class="device"><div class="row">${drawing(device)}<div class="qr">${qrSvg(stickerLink(device, settings))}</div></div>
+<h3>${esc(device.nickname)}</h3><p class="model">${esc(made)}${device.forPerson ? `, for ${esc(device.forPerson)}` : ""}</p>
+<dl><div><dt>Manual</dt><dd>${device.manual ? count(device.manual.pages, "page") : "none"}</dd></div><div><dt>Codes and lights</dt><dd>${device.profile?.errorCodes.length ?? 0} known</dd></div>${next ? `<div><dt>Next upkeep</dt><dd>${day(next.nextDue)}</dd></div>` : ""}<div><dt>Sticker</dt><dd>${esc(device.code)}</dd></div></dl>
+${next ? `<p class="next">${esc(next.task)}</p>` : ""}</article>`;
+  }).join("\n");
+  const status = (c) => c.status === "resolved" ? `<span class="status"><i class="g"></i>Fixed</span>` : c.status === "escalated" ? `<span class="status crit"><i class="g crit"></i>With you</span>` : `<span class="status"><i class="g ring"></i>Open</span>`;
+  const outcome = (c) => {
+    if (c.status === "escalated") return "Passed to you, see above.";
+    if (c.resolution) return `What worked: ${esc(c.resolution)}`;
+    return c.steps.length ? `Tried so far: ${esc(c.steps[c.steps.length - 1])}` : "";
+  };
+  const caseRows = [...db.cases].reverse().slice(0, 25).map((c) => `<div>${status(c)}<span><b>${esc(who(c))}</b><small>${esc(where(c))}</small></span><span>${esc(clip(c.problem || "Not described yet", 150))}<small>${outcome(c)}</small></span><time>${ago(c.updatedAt)}</time></div>`).join("\n");
+  const safetyLabel = {
+    tool_blocked: ["off", "Tool call blocked"],
+    reply_replaced: ["off", "Risky reply held back"],
+    tripwire: ["crit", "Warning sign"],
+    unbound_turned_away: ["off", "Stranger turned away"]
+  };
+  const safetyRows = [...db.audit].reverse().filter((event) => safetyLabel[event.kind]).slice(0, 14).map((event) => {
+    const [shape, label] = safetyLabel[event.kind];
+    return `<div><span class="status${shape === "crit" ? " crit" : ""}"><i class="g ${shape}"></i>${label}</span><span>${esc(sentence(event.detail.replace(/ \(safety check\)$/, "")))}</span><time>${ago(event.at)}</time></div>`;
+  }).join("\n");
+  const headline = needs.length ? `${count(needs.length, "thing needs", "things need")} you.` : "Nothing needs you.";
+  const summary = stats.opened ? `${stats.resolvedWithoutOwner}\xA0of\xA0${stats.opened} question${stats.opened === 1 ? "" : "s"} this week ${stats.resolvedWithoutOwner === 1 ? "was" : "were"} fixed without you.` : devices.length ? "Nobody asked for help this week." : "Add the first device to begin.";
+  const rounds = due.followUps.length + due.maintenance.length ? `Next rounds: ${count(due.followUps.length, "follow-up")}, ${count(due.maintenance.length, "upkeep reminder")}` : "";
+  const section = (title, body, side = "") => `<section><div class="title"><h2>${title}</h2><span class="dim">${side}</span></div>${body}</section>`;
+  return `${head("Sticky", DASH_CSS)}
+<body>${topBar("dashboard", settings)}
+<main>
+<div class="hero"><h1>${headline} <span>${summary}</span></h1></div>
+${needs.length ? `<section><div class="grid">${needRows}</div></section>` : ""}
+${section("Last 7 days", `<div class="grid week">${week}</div>`, rounds)}
+${section("Devices", devices.length ? `<div class="grid devices">${deviceCells}</div>` : `<div class="grid empty">No devices yet. Send your agent a photo of a device label: it finds the manual and makes the sticker.</div>`)}
+${section("Cases", caseRows ? `<div class="grid log">${caseRows}</div>` : `<div class="grid empty">Nobody has needed help yet.</div>`)}
+${section("Safety log", safetyRows ? `<div class="grid log safety">${safetyRows}</div>` : `<div class="grid empty">Nothing flagged or refused yet.</div>`)}
+</main>
+<footer>All of this stays on this machine.</footer>
+<script>
+// Keeps the page current without losing the reader's place.
+setInterval(function () {
+  fetch(location.href).then(function (response) { return response.ok ? response.text() : ""; }).then(function (html) {
+    var next = html && new DOMParser().parseFromString(html, "text/html").querySelector("main"), now = document.querySelector("main");
+    if (next && next.innerHTML !== now.innerHTML) now.innerHTML = next.innerHTML;
+  }).catch(function () {});
+}, 5000);
+</script>
+</body></html>`;
+}
+
+// src/http.ts
 var LOOPBACK = /* @__PURE__ */ new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 var ASSETS = path3.join(path3.dirname(fileURLToPath2(import.meta.url)), "..", "assets");
+var ASSET_TYPES = { ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".jpg": "image/jpeg" };
 var SANDBOX_IDS = { min: 555e4, max: 5559999 };
 function httpToken(store) {
   const existing = store.read().httpToken;
@@ -2249,187 +2524,6 @@ function httpToken(store) {
     db.httpToken = token;
   });
   return token;
-}
-var esc = (value) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-function qrSvg(data) {
-  const qr = qrcode(0, "M");
-  qr.addData(data);
-  qr.make();
-  return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-}
-var KIND_ICON = {
-  printer: "\u{1F5A8}\uFE0F",
-  router: "\u{1F4F6}",
-  washer: "\u{1F9FA}",
-  tv: "\u{1F4FA}",
-  ac: "\u2744\uFE0F",
-  purifier: "\u{1F4A7}",
-  laptop: "\u{1F4BB}",
-  phone: "\u{1F4F1}",
-  oven: "\u{1F373}",
-  vacuum: "\u{1F9F9}",
-  dishwasher: "\u{1F37D}\uFE0F",
-  cooker: "\u{1F372}"
-};
-var FONT = `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif`;
-function sheetHtml(devices, settings) {
-  const stickers = devices.map((device) => {
-    const link = stickerLink(device, settings);
-    return `<article class="sticker">
-  <header><span class="brand">sticky</span><span class="kind">${KIND_ICON[device.kind] ?? "\u{1F527}"}</span></header>
-  <div class="qr">${qrSvg(link)}</div>
-  <h2>${esc(device.nickname)}</h2>
-  <p class="cta">Acting up? <b>Scan me first.</b></p>
-  <p class="fine">I will walk you through it. ${esc(settings.ownerName)} hears about it only if needed.</p>
-  <p class="code">${esc(device.code)}</p>
-</article>`;
-  }).join("\n");
-  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sticky sticker sheet</title>
-<style>
-  @page { size: A4; margin: 10mm; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: ${FONT}; background: #f3efe6; color: #1d1b16; }
-  .bar { padding: 14px 20px; display: flex; gap: 16px; align-items: center; justify-content: space-between; }
-  .bar h1 { font-size: 18px; margin: 0; }
-  .bar button { font: inherit; padding: 8px 16px; border-radius: 999px; border: 0; background: #1d1b16; color: #fff; cursor: pointer; }
-  .sheet { width: 190mm; margin: 0 auto 24px; display: grid; grid-template-columns: repeat(3, 60mm); gap: 5mm; }
-  .sticker { width: 60mm; height: 78mm; background: #ffd84d; border-radius: 6mm; padding: 4mm 4mm 3mm; display: flex; flex-direction: column; align-items: center; text-align: center; outline: 0.3mm dashed #b9ab7a; outline-offset: 1.5mm; break-inside: avoid; }
-  .sticker header { width: 100%; display: flex; justify-content: space-between; align-items: center; }
-  .brand { font-weight: 800; letter-spacing: -0.02em; font-size: 4.2mm; background: #1d1b16; color: #ffd84d; padding: 0.6mm 2.4mm 1mm; border-radius: 999px; }
-  .kind { font-size: 5mm; }
-  .qr { width: 34mm; height: 34mm; background: #fff; border-radius: 3mm; padding: 2.2mm; margin: 2mm 0 1.6mm; }
-  .qr svg { width: 100%; height: 100%; display: block; }
-  h2 { font-size: 4.3mm; line-height: 1.15; margin: 0 0 1mm; font-weight: 800; }
-  .cta { font-size: 3.7mm; margin: 0; }
-  .fine { font-size: 2.5mm; line-height: 1.25; margin: 1mm 0 0; opacity: 0.8; }
-  .code { font: 600 2.6mm ui-monospace, Consolas, monospace; letter-spacing: 0.08em; margin: auto 0 0; opacity: 0.75; }
-  .empty { text-align: center; padding: 60px 20px; }
-  @media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0 auto; } }
-</style></head>
-<body>
-<div class="bar"><h1>Sticky sticker sheet \xB7 ${devices.length} device${devices.length === 1 ? "" : "s"}</h1><button onclick="window.print()">Print</button></div>
-${devices.length ? `<main class="sheet">${stickers}</main>` : `<p class="empty">No devices yet. Send your agent a photo of a device label to adopt one.</p>`}
-</body></html>`;
-}
-function chip(status) {
-  const label = status === "resolved" ? "fixed" : status;
-  return `<span class="chip ${status}">${label}</span>`;
-}
-function ago(iso) {
-  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 6e4));
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  if (minutes < 1440) return `${Math.round(minutes / 60)} h ago`;
-  return `${Math.round(minutes / 1440)} d ago`;
-}
-function dashboardHtml(store, settings, token, theme) {
-  const forced = theme === "light" || theme === "dark" ? theme : void 0;
-  const themeQuery = forced ? `&theme=${forced}` : "";
-  const db = store.read();
-  const stats = weekStats(store);
-  const due = dueWork(store);
-  const devices = store.listDevices();
-  const cases = [...db.cases].reverse().slice(0, 25);
-  const audit = [...db.audit].reverse().filter((event) => event.kind !== "scan").slice(0, 14);
-  const tile = (value, label, tone = "") => `<div class="tile ${tone}"><b>${value}</b><span>${label}</span></div>`;
-  const deviceCards = devices.map((device) => {
-    const next = [...device.maintenance].sort((x, y) => x.nextDue.localeCompare(y.nextDue))[0];
-    return `<article class="device">
-  <div class="qr">${qrSvg(stickerLink(device, settings))}</div>
-  <div>
-    <h3>${KIND_ICON[device.kind] ?? "\u{1F527}"} ${esc(device.nickname)}</h3>
-    <p>${esc([device.make, device.model].filter(Boolean).join(" ") || "model not recorded")}${device.forPerson ? ` \xB7 for ${esc(device.forPerson)}` : ""}</p>
-    <p class="meta">${device.manual ? `${device.manual.pages}-page manual indexed` : "no manual"} \xB7 ${device.profile?.errorCodes.length ?? 0} codes known</p>
-    ${next ? `<p class="meta">Next upkeep: ${esc(next.task)} \xB7 ${esc(next.nextDue.slice(0, 10))}</p>` : ""}
-    <code>${esc(device.code)}</code>
-  </div>
-</article>`;
-  }).join("\n");
-  const caseRows = cases.map((c) => {
-    const device = db.devices[c.deviceId];
-    const person = db.people[c.personKey];
-    const outcome = c.escalation ? `Escalated (${esc(c.escalation.reason.replace("_", " "))}): ${esc(c.escalation.summary)}` : c.resolution ? `Fixed by: ${esc(c.resolution)}` : c.steps.length ? `Tried: ${esc(c.steps[c.steps.length - 1])}` : "";
-    return `<tr><td>${chip(c.status)}</td><td><b>${esc(person?.name ?? "Someone")}</b><br><span class="meta">${esc(device?.nickname ?? c.deviceId)}</span></td><td>${esc(c.problem || "(not described yet)")}<br><span class="meta">${outcome}</span></td><td class="meta nowrap">${ago(c.updatedAt)}</td></tr>`;
-  }).join("\n");
-  const auditLabel = {
-    tool_blocked: "Tool call blocked",
-    reply_replaced: "Reply replaced",
-    tripwire: "Warning sign",
-    unbound_turned_away: "Stranger turned away",
-    escalation: "Escalated to you"
-  };
-  const auditRows = audit.map((event) => `<li><b>${auditLabel[event.kind] ?? event.kind}</b> <span class="meta">${ago(event.at)}</span><br>${esc(event.detail)}</li>`).join("\n");
-  return `<!doctype html>
-<html lang="en"${forced ? ` data-theme="${forced}"` : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sticky</title>
-<style>
-  :root { --bg: #f6f2e9; --card: #fffdf8; --ink: #1d1b16; --muted: #6f6a5c; --line: #e6dfcd; --accent: #ffd84d; --red: #d93f3f; --green: #2f8f5b; --amber: #c27c0e; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #171612; --card: #201f1a; --ink: #f3efe4; --muted: #a39d8c; --line: #34322a; } }
-  :root[data-theme="dark"] { --bg: #171612; --card: #201f1a; --ink: #f3efe4; --muted: #a39d8c; --line: #34322a; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: ${FONT}; background: var(--bg); color: var(--ink); line-height: 1.45; }
-  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
-  header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-  .logo { display: flex; align-items: center; gap: 12px; }
-  .logo span { font-weight: 800; font-size: 22px; background: var(--accent); color: #1d1b16; padding: 2px 14px 4px; border-radius: 999px; letter-spacing: -0.02em; }
-  .logo small { color: var(--muted); font-size: 14px; }
-  a.button { text-decoration: none; background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; display: inline-block; }
-  a.button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 30px 0 10px; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
-  .tile b { display: block; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .tile span { color: var(--muted); font-size: 13px; }
-  .tile.good b { color: var(--green); } .tile.warn b { color: var(--amber); } .tile.bad b { color: var(--red); }
-  .devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
-  .device { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; gap: 14px; }
-  .device .qr { flex: 0 0 84px; height: 84px; background: #fff; border-radius: 10px; padding: 6px; }
-  .device .qr svg { width: 100%; height: 100%; display: block; }
-  .device h3 { margin: 0 0 2px; font-size: 16px; }
-  .device p { margin: 0; font-size: 14px; }
-  .meta { color: var(--muted); font-size: 12.5px; }
-  code { font: 600 12px ui-monospace, Consolas, monospace; letter-spacing: 0.06em; color: var(--muted); }
-  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-  td { padding: 11px 14px; border-top: 1px solid var(--line); vertical-align: top; font-size: 14px; }
-  tr:first-child td { border-top: 0; }
-  .nowrap { white-space: nowrap; }
-  .chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
-  .chip.resolved { background: #dff3e6; color: #1f6b43; } .chip.open { background: #fdecc4; color: #8a5a06; } .chip.escalated { background: #fbd9d9; color: #a12a2a; }
-  ul.audit { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
-  ul.audit li { padding: 10px 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
-  ul.audit li:first-child { border-top: 0; }
-  .empty { color: var(--muted); background: var(--card); border: 1px dashed var(--line); border-radius: 16px; padding: 18px; font-size: 14px; }
-</style></head>
-<body><main>
-<header class="top">
-  <div class="logo"><span>sticky</span><small>the family IT desk that lives on a sticker</small></div>
-  <nav>${settings.sandbox ? `<a class="button ghost" href="/sticky/try?t=${token}${themeQuery}">Open the sandbox</a> ` : ""}<a class="button" href="/sticky/sheet?t=${token}">Print stickers</a></nav>
-</header>
-
-<h2>Last 7 days</h2>
-<div class="tiles">
-  ${tile(stats.scans, "sticker scans")}
-  ${tile(stats.opened, "questions")}
-  ${tile(stats.resolvedWithoutOwner, "fixed without you", "good")}
-  ${tile(stats.escalated, "passed to you", "warn")}
-  ${tile(stats.tripwires, "warning signs caught", "bad")}
-  ${tile(stats.blockedToolCalls + stats.repliesReplaced + stats.strangersTurnedAway, "things refused")}
-</div>
-<p class="meta" style="margin-top:10px">Due now: ${due.followUps.length} follow-up${due.followUps.length === 1 ? "" : "s"}, ${due.maintenance.length} upkeep reminder${due.maintenance.length === 1 ? "" : "s"}.</p>
-
-<h2>Devices</h2>
-${devices.length ? `<div class="devices">${deviceCards}</div>` : `<p class="empty">No devices yet. Send your agent a photo of a device label to adopt one.</p>`}
-
-<h2>Cases</h2>
-${cases.length ? `<table>${caseRows}</table>` : `<p class="empty">Nobody has needed help yet.</p>`}
-
-<h2>Safety log</h2>
-${audit.length ? `<ul class="audit">${auditRows}</ul>` : `<p class="empty">Nothing refused or flagged yet.</p>`}
-</main>
-<script>setTimeout(() => location.reload(), 15000);</script>
-</body></html>`;
 }
 function registerHttp(api, deps) {
   const { store, settings, sim, activity } = deps;
@@ -2454,6 +2548,17 @@ function registerHttp(api, deps) {
         void sim.handleBotApi(req, res, url.pathname.slice("/sticky/sim".length), sandboxToken).catch(() => {
           if (!res.writableEnded) res.end();
         });
+        return true;
+      }
+      const asset = /^\/sticky\/assets\/((?:fonts\/|samples\/)?[A-Za-z0-9-]+(\.[a-z0-9]+))$/.exec(url.pathname);
+      if (asset) {
+        const file = path3.join(ASSETS, asset[1]);
+        if (!ASSET_TYPES[asset[2]] || !fs4.existsSync(file)) return send(404, "text/plain; charset=utf-8", "Not found.");
+        res.statusCode = 200;
+        res.setHeader("Content-Type", ASSET_TYPES[asset[2]]);
+        res.setHeader("Cache-Control", asset[2] === ".woff2" ? "private, max-age=86400" : "no-cache");
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.end(fs4.readFileSync(file));
         return true;
       }
       const token = httpToken(store);
@@ -2494,7 +2599,7 @@ function registerHttp(api, deps) {
         }
         return send(404, "text/plain; charset=utf-8", "Not found.");
       }
-      if (route === "/sticky") return send(200, "text/html; charset=utf-8", dashboardHtml(store, current, token, url.searchParams.get("theme") ?? void 0));
+      if (route === "/sticky") return send(200, "text/html; charset=utf-8", dashboardHtml(store, current));
       if (route === "/sticky/sheet") return send(200, "text/html; charset=utf-8", sheetHtml(store.listDevices(), settings()));
       if (route === "/sticky/api/state") {
         const { httpToken: _hidden, ...db } = store.read();

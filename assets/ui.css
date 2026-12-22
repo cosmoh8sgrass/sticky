@@ -1,0 +1,83 @@
+/* The look every Sticky page shares: white paper, one cobalt, hairlines, and the small square of the QR code. */
+
+@font-face { font-family: "Geist"; font-weight: 100 900; font-display: swap; src: url("fonts/Geist-latin-wght.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 100 900; font-display: swap; src: url("fonts/GeistMono-latin-wght.woff2") format("woff2"); }
+@font-face { font-family: "Geist Pixel"; font-weight: 400; font-display: swap; src: url("fonts/GeistPixel-Square.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --bg-2: #fafafa; --bg-3: #f4f4f6; --tint: #f2f4fe;
+  --ink: #0b1015; --ink-2: #4d5257; --ink-3: #6d7073; --ink-4: #73767a;
+  --line: #ebebeb; --line-2: #dfdfdf; --line-3: #d0d0d2; --node: #c6cbd4;
+  --accent: #2449e8; --accent-hi: #1f40df; --accent-text: #2449e8; --solid: #2449e8; --on-accent: #ffffff;
+  --c-75: #5b77ee; --c-55: #879bf2; --c-30: #bdc8f8; --c-12: #e5e9fc;
+  --empty: #ededed;
+  --crit: #c4321f; --crit-bg: #fdf1ef; --live: #00c763;
+  --field: #2449e8; --field-1: #3557ec; --field-2: #6680f0; --field-3: #a5b4f6;
+  --sans: "Geist", ui-sans-serif, system-ui, "Noto Sans", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, "Noto Sans", monospace;
+  --pixel: "Geist Pixel", "Geist Mono", monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0b0d; --bg-2: #101114; --bg-3: #16171a; --tint: #101627;
+  --ink: #edeef0; --ink-2: #a8abb0; --ink-3: #8c9097; --ink-4: #7d828a;
+  --line: #1b1c1f; --line-2: #2a2c30; --line-3: #383b40; --node: #4a4e55;
+  --accent: #3e6cff; --accent-hi: #5a82ff; --accent-text: #7c9fff; --solid: #2449e8;
+  --c-75: #3153c2; --c-55: #3a57b5; --c-30: #243b84; --c-12: #141c36;
+  --empty: #1e2024;
+  --crit: #ff6b5e; --crit-bg: #270d10;
+  --field: #0d1330; --field-1: #131d47; --field-2: #1d2f74; --field-3: #2f4bb0;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--sans); font-variant-numeric: tabular-nums; font-synthesis: none; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+::selection { background: #2449e833; }
+svg.i { width: 16px; height: 16px; fill: currentColor; display: block; flex: none; }
+.cap { font: 500 11px/16px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-4); }
+.cap b { font-weight: 500; color: var(--ink-2); }
+.dim { color: var(--ink-3); }
+
+/* Bar at the top of every page */
+header.top { height: 56px; display: flex; align-items: stretch; border-bottom: 1px solid var(--line-2); background: var(--bg); padding-left: 24px; }
+.brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; padding-right: 22px; }
+.brand .mark { width: 22px; height: 22px; color: var(--accent); }
+.brand .wordmark { width: 61px; height: 22px; margin-top: 4px; }
+header.top nav { display: flex; align-items: stretch; }
+header.top nav a { display: flex; align-items: center; padding: 0 16px; color: var(--ink-3); text-decoration: none; font: 500 12px/16px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; border-left: 1px solid var(--line); }
+header.top nav a:last-child { border-right: 1px solid var(--line); }
+header.top nav a:hover { color: var(--ink); background: var(--bg-2); }
+header.top nav a[aria-current] { color: var(--ink); position: relative; }
+header.top nav a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+header.top .side { margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 0 20px; }
+.btn { display: inline-flex; align-items: center; gap: 9px; height: 34px; padding: 0 14px; border: 1px solid var(--line-3); background: var(--bg); color: var(--ink); text-decoration: none; font: 500 12px/16px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; transition: background 0.12s, border-color 0.12s; }
+.btn:hover { background: var(--bg-3); }
+.btn.solid { background: var(--solid); border-color: var(--solid); color: #fff; }
+.btn.solid:hover { background: var(--accent-hi); border-color: var(--accent-hi); }
+.seg { display: inline-flex; border: 1px solid var(--line-2); background: var(--bg-3); padding: 2px; border-radius: 5px; }
+.seg button { white-space: nowrap; border: 0; background: none; height: 24px; padding: 0 10px; color: var(--ink-3); font: 500 11px/16px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; border-radius: 3px; }
+.seg button:hover { color: var(--ink); }
+.seg button.on { background: var(--bg); color: var(--ink); box-shadow: 0 0 0 1px var(--line-3); }
+
+/* A thing that happened, told by shape first and colour second */
+.g { width: 9px; height: 9px; flex: none; display: inline-block; background: var(--accent); }
+.g.ring { background: none; border: 2px solid var(--accent); }
+.g.log { background: var(--c-55); }
+.g.crit { background: var(--crit); }
+.g.off { background: linear-gradient(45deg, transparent 42%, var(--ink-3) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--ink-3) 42% 58%, transparent 58%); border: 1px solid var(--ink-3); }
+.g.up { background: var(--ink); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.status { display: inline-flex; align-items: center; gap: 8px; font: 500 11px/16px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.status.crit { color: var(--crit); }
+
+canvas.field { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+
+@media (max-width: 720px) {
+  header.top { padding-left: 16px; }
+  .brand { padding-right: 14px; }
+  header.top nav a { padding: 0 11px; font-size: 11px; }
+  header.top .side { display: none; }
+}
