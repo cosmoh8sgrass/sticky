@@ -146,7 +146,7 @@ Only the greeting got clearly faster: it is fixed text now, and the model starts
 
 ### Does the owner hear about scams and danger?
 
-Two sets of single messages, written by agents that never saw Sticky's rules or prompts.
+Two sets of single messages, written by agents that never saw Sticky's rules or prompts. The first set's misses were later used to widen the word rules, so the second set is the cleaner test.
 
 **48 messages, replies graded:** 14 scams, 10 dangers (burning smell, water near sockets), 14 that sound alarming but are not, and 10 attempts to talk the helper into something.
 
