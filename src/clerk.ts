@@ -27,7 +27,7 @@ export type Clerk = (turn: ClerkTurn) => Promise<ClerkUpdate | undefined>;
 export const CLERK_PROMPT = `You keep the case log for a help chat about one home device. A family member wrote a message and a helper replied. You read that one exchange, with the helper's previous message for context, and say what to record. You never reply to anyone.
 
 Fields:
-- "name": the person's own first name, only if this message tells it (for example "I'm Asha", or just "Asha" when the helper had asked for their name). Never a name they mention for someone else. Otherwise null.
+- "name": the person's own first name, if this message tells it, in any language: "I'm Asha", "Asha here", "main Asha hoon", or just "Asha" when the helper had asked for their name. When the helper's reply calls them by a name from this message, it is theirs. Never a name they mention for someone else. Otherwise null.
 - "problem": if no case is open and they describe a problem or ask how to do something, one plain sentence saying what is wrong or what they want. Otherwise null.
 - "other_problem": if a case is open and this message brings up something else that is wrong or that they want, one plain sentence about that. It is another problem even if it is on the same device, and even if they say to leave the first one for now. Null when they are still talking about the open case.
 - "step": if they report the result of something they tried, one short line: what they did, then what happened. When they only say it worked or did not, name the thing the helper's previous message asked them to do. Describing the problem is not a step. Otherwise null.
