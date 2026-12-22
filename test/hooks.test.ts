@@ -254,6 +254,24 @@ test("when the helper's turn fails, the stand-in answers instead of an apology",
   assert.deepEqual(got(), ["Press the paper button once."]);
 });
 
+test("the helper can have a ready answer sent instead of writing one, and a name it made up never reaches the chat", async () => {
+  const { writes, helperSays, delivered, got, store } = hanging(async () => "Which light is it?", {});
+  const { id } = store.listDevices()[0];
+  store.patchDevice(id, (device) => void (device.cards = { english: CARDS }));
+  assert.match(writes("it stopped with the water in and shows OE").prependContext, /READY c1: OE on the display/);
+  assert.equal(helperSays("READY c1").cancel, true);
+  await settle();
+  assert.match(got().at(-1)!, /can't drain[^]*Straighten the hose/);
+  assert.deepEqual(delivered.at(-1)!.buttons.map((button) => button.text), ["It works now", "Still not working", "Ask Sam"]);
+
+  const { prependContext } = writes("hose is straight, still there");
+  assert.match(prependContext, /you chose READY c1 and they got/);
+  assert.doesNotMatch(prependContext, /READY c1: /, "they have had that one");
+  assert.equal(helperSays("READY c1").cancel, true);
+  await settle();
+  assert.equal(got().at(-1), "Which light is it?");
+});
+
 test("words written right after a scan can get a stand-in too, although the scan itself cannot", async () => {
   const { writes, scan, store, got } = hanging(async () => "Press the paper button once.");
   const { code } = store.listDevices()[0];

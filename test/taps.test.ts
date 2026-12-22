@@ -152,3 +152,28 @@ test("a scam that came up in the chat is followed by the question what was given
   assert.deepEqual(toAsha()[0].buttons.map((entry) => entry.text), ["I gave a code or password", "I paid or gave card details", "They got into my device", "None of these"]);
   assert.ok(device);
 });
+
+test("a typed yes or no to Sticky's own question does what the button would have done, and nothing else is taken for one", async () => {
+  const { handlers, see, tap, device, only, toAsha } = await scanned();
+  const type = async (content: string) => {
+    const turn = await handlers.get("before_dispatch")!({ content, channel: "telegram" }, { ...helperTurn("7"), channelId: "telegram", conversationId: "7" });
+    await settle();
+    return Boolean(turn?.handled);
+  };
+  assert.equal(await type("yes"), false, "nothing was asked that a yes could answer");
+  await see("c1");
+  assert.equal(await type("still not working and there is water on the floor"), false);
+  assert.equal(await type("Abhi bhi nahi chal raha!"), true);
+  assert.match(toAsha().at(-1)!.text, /Clean the small filter/);
+  assert.deepEqual(only().steps, ["Straighten the hose at the back. (did not help)"]);
+  assert.equal(await type("it works now, thank you!"), true);
+  assert.equal(only().status, "resolved");
+  assert.equal(await type("yes"), false, "the question was answered already");
+
+  await see("c1");
+  handlers.get("before_prompt_build")!({ prompt: "which hose?" }, helperTurn("7"));
+  assert.equal(await type("no"), false, "the helper has spoken since, and may have asked something itself");
+
+  await tap("7", `scam:${device.code}`);
+  assert.equal(await type("still not working"), false, "after a scam, a half-fitting no must not become 'nothing was given away'");
+});

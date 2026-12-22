@@ -6,12 +6,13 @@
 import { clip, type Activity } from "./activity.ts";
 import type { Background } from "./background.ts";
 import { HOME_LANGUAGE, cardFor, type Packs } from "./cards.ts";
+import type { Ready } from "./context.ts";
 import { callOwner, ownerButtons, tellSolved } from "./escalate.ts";
 import { TAP_NAMESPACE, type Button, type Buttons, type Notifier } from "./notify.ts";
 import type { Exchange } from "./stand-in.ts";
 import { addDays, nowIso, type Store } from "./store.ts";
 import { markUpkeepDone, type StickySettings } from "./tools.ts";
-import type { Binding, Card, Case, Device } from "./types.ts";
+import type { Asking, Binding, Card, Case, Device } from "./types.ts";
 import { ENGLISH, say, type Words } from "./words.ts";
 
 export type Message = { text: string; buttons?: Buttons };
@@ -51,6 +52,17 @@ export function createTaps(deps: Deps) {
     [{ text: words.other, tap: `more:${device.code}` }],
   ];
 
+  /** Remembers what the buttons under Sticky's newest question do. Without `asking`, there is no open question. */
+  const asks = (binding: Binding, asking?: Asking): void => {
+    if (!asking && !store.getBinding(binding.sessionKey)?.asking) return;
+    store.update((db) => {
+      const found = db.bindings[binding.sessionKey];
+      if (!found) return;
+      if (asking) found.asking = asking;
+      else delete found.asking;
+    });
+  };
+
   /** What a scan is answered with. */
   const greet = (binding: Binding, device: Device): Message => {
     const { words, cards } = speakTo(binding, device);
@@ -59,16 +71,20 @@ export function createTaps(deps: Deps) {
     if (open?.deviceId === device.id && !open.escalation) {
       const last = open.card ? (englishCard(device, open.card)?.steps.length ?? 0) - 1 : -1;
       const step = last >= 0 ? Math.min(open.steps.length, last) : "-";
-      return { text: `${hello}\n\n${words.goOn}`, buttons: [[{ text: words.works, tap: `works:${open.id}:${step}` }, { text: words.still, tap: `still:${open.id}:${step}` }], [{ text: words.other, tap: `more:${device.code}` }]] };
+      const [yes, no] = [`works:${open.id}:${step}`, `still:${open.id}:${step}`];
+      asks(binding, { yes, no });
+      return { text: `${hello}\n\n${words.goOn}`, buttons: [[{ text: words.works, tap: yes }, { text: words.still, tap: no }], [{ text: words.other, tap: `more:${device.code}` }]] };
     }
+    asks(binding, { see: true });
     if (cards.length) return { text: `${hello}\n\n${words.whatSee}`, buttons: cardButtons(device, words, cards) };
     return { text: `${hello} ${words.whatNow}${personOf(binding)?.name ? "" : `\n\n${words.askName}`}` };
   };
 
-  const stepButtons = (words: Words, c: Case, step: number): Buttons => [
-    [{ text: words.works, tap: `works:${c.id}:${step}` }, { text: words.still, tap: `still:${c.id}:${step}` }],
-    [{ text: say(words.askOwner, { owner: settings().ownerName }), tap: `owner:${c.id}` }],
-  ];
+  const stepButtons = (binding: Binding, words: Words, c: Case, step: number): Buttons => {
+    const [yes, no] = [`works:${c.id}:${step}`, `still:${c.id}:${step}`];
+    asks(binding, { yes, no });
+    return [[{ text: words.works, tap: yes }, { text: words.still, tap: no }], [{ text: say(words.askOwner, { owner: settings().ownerName }), tap: `owner:${c.id}` }]];
+  };
 
   const log = (binding: Binding, title: string): void => activity.add({ kind: "tool", agent: settings().helperAgentId, session: binding.sessionKey, title });
 
@@ -91,23 +107,57 @@ export function createTaps(deps: Deps) {
     );
     activity.add({ kind: "ready", session: binding.sessionKey, title: card.page ? `manual page ${card.page}` : "" });
     log(binding, `opened a case: ${clip(c.problem, 90)}`);
-    if (card.steps.length) return { text: `${card.means}\n\n${card.steps[0]}\n\n${words.didHelp}`, buttons: stepButtons(words, c, 0) };
+    if (card.steps.length) return { text: `${card.means}\n\n${card.steps[0]}\n\n${words.didHelp}`, buttons: stepButtons(binding, words, c, 0) };
     const { delivered } = await callOwner(deps, binding, { reason: "stuck", urgency: "today", summary: `${english.see}. ${english.means} The manual leaves this one to service or to you, so nothing was tried.` });
     return { text: `${card.means}\n\n${words.notYours} ${told(words, delivered)}` };
   };
 
-  /** The card for a message that is only a code from the display, or the words on a button. */
-  const knowsCode = (binding: Binding, said: string): Card | undefined => {
+  /**
+   * The button that a typed message stands for: a code from the display, the words on a button, or
+   * a plain yes or no to what Sticky just asked. Anything with more to it is for the helper.
+   */
+  const standsFor = (binding: Binding, said: string): string | undefined => {
     const device = store.getDevice(binding.deviceId);
-    return device && cardFor(said, speakTo(binding, device).cards);
+    const card = device && cardFor(said, speakTo(binding, device).cards);
+    if (card) return `see:${device.code}:${card.id}`;
+    const meant = packs.means(said);
+    return meant && store.getBinding(binding.sessionKey)?.asking?.[meant];
   };
-  const answerCode = async (binding: Binding, said: string): Promise<Message | undefined> => {
-    const card = knowsCode(binding, said);
-    const answer = card && (await showCard(binding, store.getDevice(binding.deviceId)!, card.id));
+  const answerTyped = async (binding: Binding, said: string): Promise<Message | undefined> => {
+    const [verb, ...rest] = standsFor(binding, said)?.split(":") ?? [];
+    if (!verb) return undefined;
+    if (verb !== "see") activity.add({ kind: "ready", session: binding.sessionKey, title: "" });
+    const answer = await family(binding, verb, rest);
     if (!answer?.text) return undefined;
-    tellHelper(binding, `they wrote "${clip(said, 80)}" and got`, answer.text);
-    remember(binding.sessionKey, { said, reply: answer.text });
+    after(binding, `they wrote "${clip(said, 80)}" and got`, said, answer);
     return { text: answer.text, buttons: answer.buttons };
+  };
+
+  /** What the helper may choose from. Nothing in a chat that cannot be sent to, or for a problem whose answer they have had. */
+  const readyFor = (binding: Binding): Ready | undefined => {
+    const device = store.getDevice(binding.deviceId);
+    if (!device || !binding.to || binding.channel === "webchat") return undefined;
+    const { language, cards } = speakTo(binding, device);
+    const had = store.openCaseFor(binding.sessionKey)?.card;
+    return { language, cards: cards.filter((card) => card.id !== had) };
+  };
+  /** Sends the answer the helper chose. Returns its text. */
+  const sendReady = async (binding: Binding, id: string): Promise<string | undefined> => {
+    const answer = await showCard(binding, store.getDevice(binding.deviceId)!, id);
+    if (!answer?.text || !(await notifier.send(binding, answer.text, answer.buttons))) return undefined;
+    tellHelper(binding, `you chose READY ${id} and they got`, answer.text);
+    return answer.text;
+  };
+
+  /** What has to happen once the answer to a tap is out. */
+  const after = (binding: Binding, how: string, said: string, answer: Answer | undefined): void => {
+    background.run(async () => {
+      if (answer?.text) {
+        tellHelper(binding, how, answer.text);
+        remember(binding.sessionKey, { said, reply: answer.text });
+      }
+      await answer?.also?.();
+    });
   };
 
   const scamButtons = (words: Words, c: Case): Buttons => [
@@ -124,6 +174,7 @@ export function createTaps(deps: Deps) {
     store.patchCase(c.id, (found) => (found.scamAsked = true));
     const words = wordsFor(binding);
     if (await notifier.send(binding, words.scamAsk, scamButtons(words, c))) tellHelper(binding, "asked them", ENGLISH.scamAsk);
+    asks(binding);
   };
 
   /** The helper was not there for a tap, so its next turn is told what went on. */
@@ -140,9 +191,11 @@ export function createTaps(deps: Deps) {
     access: { said: "Someone got into their device.", owner: "let someone into a device", line: "afterAccess" },
   };
 
-  /** One tap in a family member's chat. Undefined when the button is too old to mean anything. */
+  /** One tap in a family member's chat, or something typed that stands for one. Undefined when the button is too old to mean anything. */
   const family = async (binding: Binding, verb: string, rest: string[]): Promise<Answer | undefined> => {
     const owner = settings().ownerName;
+    // Whatever was asked is answered now. The answer below may ask something new.
+    asks(binding);
     if (verb === "see" || verb === "more" || verb === "danger" || verb === "scam") {
       const device = store.getDevice(rest[0]);
       if (!device) return undefined;
@@ -151,6 +204,7 @@ export function createTaps(deps: Deps) {
       const { words, cards } = speakTo(here, device);
       if (verb === "see") return showCard(here, device, rest[1]);
       if (verb === "more") {
+        asks(here, { see: true });
         return {
           text: words.more,
           buttons: [
@@ -217,7 +271,7 @@ export function createTaps(deps: Deps) {
       if (!english || !card || !Number.isInteger(step)) return { submit: ENGLISH.still };
       const line = `${clip(english.steps[step] ?? "", 160)} (did not help)`;
       if (!c.steps.includes(line)) store.patchCase(c.id, (found) => void found.steps.push(line));
-      if (card.steps[step + 1]) return { text: `${words.next}\n\n${card.steps[step + 1]}\n\n${words.didHelp}`, buttons: stepButtons(words, c, step + 1) };
+      if (card.steps[step + 1]) return { text: `${words.next}\n\n${card.steps[step + 1]}\n\n${words.didHelp}`, buttons: stepButtons(binding, words, c, step + 1) };
       const { delivered } = await callOwner(deps, binding, { reason: "stuck", urgency: "today", summary: `${english.see}. ${english.means} Everything the manual offers was tried and it still does not work.` });
       return { text: told(words, delivered) };
     }
@@ -243,6 +297,7 @@ export function createTaps(deps: Deps) {
         delete found.card;
         delete found.resolution;
       });
+      asks(binding, { see: true });
       return device && cards.length ? { text: `${words.sorry} ${words.whatSee}`, buttons: cardButtons(device, words, cards) } : { text: `${words.sorry} ${words.whatNow}` };
     }
     return undefined;
@@ -305,12 +360,8 @@ export function createTaps(deps: Deps) {
         return;
       }
       store.audit({ kind: "tap", sessionKey: binding!.sessionKey, detail: label });
-      if (answer?.text) {
-        tellHelper(binding!, `they tapped "${label}" and got`, answer.text);
-        remember(binding!.sessionKey, { said: label, reply: answer.text });
-      }
-      await answer?.also?.();
     });
+    if (!isOwner) after(binding!, `they tapped "${label}" and got`, label, answer);
     return { handled: true, submitText: answer?.submit };
   };
 
@@ -332,7 +383,9 @@ export function createTaps(deps: Deps) {
       const device = store.getDevice(c.deviceId);
       const { words } = speakTo(binding, device);
       const text = say(words.followUp, { name: nameOf(binding), device: device?.nickname });
-      const sent = await notifier.send(binding, text, [[{ text: words.fine, tap: `held:${c.id}:yes` }, { text: words.back, tap: `held:${c.id}:no` }]]);
+      const [yes, no] = [`held:${c.id}:yes`, `held:${c.id}:no`];
+      const sent = await notifier.send(binding, text, [[{ text: words.fine, tap: yes }, { text: words.back, tap: no }]]);
+      if (sent) asks(binding, { yes, no });
       if (sent) tellHelper(binding, "asked them", text);
       return sent;
     },
@@ -342,10 +395,11 @@ export function createTaps(deps: Deps) {
       const text = say(words.upkeep, { name: nameOf(binding), device: device.nickname, task: task.says?.[language] ?? task.task });
       const at = `job:${device.code}:${taskId}`;
       const sent = await notifier.send(binding, text, [[{ text: words.jobDone, tap: `${at}:done` }, { text: words.jobHow, tap: `${at}:how` }], [{ text: words.jobLater, tap: `${at}:later` }]]);
+      if (sent) asks(binding);
       if (sent) tellHelper(binding, "reminded them", text);
       return sent;
     },
   };
 
-  return { greet, knowsCode, answerCode, handle, askAboutScam, wordsFor, ...tapTexts };
+  return { greet, asks, standsFor, answerTyped, readyFor, sendReady, handle, askAboutScam, wordsFor, ...tapTexts };
 }

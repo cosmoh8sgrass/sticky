@@ -43,15 +43,31 @@ test("a translation that lost a step, a card or a slot is refused", () => {
 const DEVICE = { nickname: "Washing machine", kind: "washer" };
 const PROFILE = { summary: "", quickFacts: [], errorCodes: [{ code: "OE", meaning: "Water can't drain", fix: "Straighten the hose", page: 34 }] };
 
-test("a card the second reading finds wrong is never shown, and none are shown when that reading fails", async () => {
-  const drafted = { cards: [card("OE on the display", { code: "OE" }), card("LE on the display", { code: "LE" })] };
-  for (const [check, left] of [[{ wrong: [{ id: "c2", why: "not in the manual" }] }, ["OE on the display"]], ["no idea", undefined]] as const) {
-    const { store, packs } = rig({ model: (purpose) => (purpose === "sticky.ready-answers" ? drafted : check) });
+test("a card the second reading finds wrong is written again, and shown only if the next reading passes it", async () => {
+  const drafted = { cards: [card("OE on the display", { code: "OE" }), card("LE on the display", { code: "LE" }), card("No water comes in")] };
+  const better = { cards: [{ id: "c2", ...card("LE on the display", { code: "LE", steps: ["Unplug it first. Then turn the filter until it clicks."] }) }] };
+  const wrong = { wrong: [{ id: "c2", why: "p.35 says to unplug it first" }] };
+  const run = async (checks: unknown[]) => {
+    let repairInput = "";
+    const { store, packs } = rig({
+      model: (purpose, input) => {
+        if (purpose === "sticky.ready-answers") return drafted;
+        if (purpose === "sticky.ready-answers-check") return checks.shift();
+        repairInput = input;
+        return better;
+      },
+    });
     const device = store.addDevice(DEVICE);
     store.patchDevice(device.id, (d) => void (d.profile = PROFILE));
     await packs.write(device.id);
-    assert.deepEqual(store.getDevice(device.id)!.cards?.english.map((entry) => entry.see), left);
-  }
+    return { cards: store.getDevice(device.id)!.cards?.english, repairInput };
+  };
+  const repaired = await run([wrong, { wrong: [] }]);
+  assert.match(repaired.repairInput, /unplug it first/);
+  assert.deepEqual(repaired.cards!.map((entry) => [entry.id, entry.see]), [["c1", "OE on the display"], ["c2", "LE on the display"], ["c3", "No water comes in"]]);
+  assert.match(repaired.cards![1].steps[0], /until it clicks/);
+  assert.deepEqual((await run([wrong, wrong])).cards!.map((entry) => entry.id), ["c1", "c3"]);
+  assert.equal((await run(["no idea", "no idea"])).cards, undefined, "answers nobody checked are not used");
 });
 
 test("a language is learned once, for the lines and for the cards, and used only when both are there", async () => {

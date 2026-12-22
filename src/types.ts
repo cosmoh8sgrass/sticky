@@ -73,11 +73,16 @@ export type Route = {
   accountId?: string;
 };
 
+/** `yes` and `no` are what the two buttons do. `see` is the question what they see on the device. */
+export type Asking = { yes?: string; no?: string; see?: true };
+
 export type Binding = Route & {
   sessionKey: string;
   deviceId: string;
   personKey: string;
   at: string;
+  /** The buttons under Sticky's last question, so that a typed "yes" can stand for a tap. */
+  asking?: Asking;
   /** What went on through buttons since the helper's last turn. It was not there, so it is told. */
   tapped?: string[];
 };

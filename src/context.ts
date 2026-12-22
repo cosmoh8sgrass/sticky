@@ -1,7 +1,7 @@
 import type { InboundSignal } from "./guard.ts";
 import { passagesFor } from "./manual.ts";
 import type { Store } from "./store.ts";
-import type { Binding, Device } from "./types.ts";
+import type { Binding, Card, Device } from "./types.ts";
 
 function describeDevice(device: Device): string {
   const identity = [device.make, device.model].filter(Boolean).join(" ");
@@ -34,7 +34,10 @@ function describeDevice(device: Device): string {
   return lines.join("\n");
 }
 
-export function buildHelperContext(store: Store, binding: Binding, signals: InboundSignal[], said = "", sentInstead?: string): string {
+/** What the helper can have sent in its place, and the language it is written in. */
+export type Ready = { language: string; cards: Card[] };
+
+export function buildHelperContext(store: Store, binding: Binding, signals: InboundSignal[], said = "", { sentInstead, ready }: { sentInstead?: string; ready?: Ready } = {}): string {
   const device = store.getDevice(binding.deviceId);
   const owner = store.getOwner();
   const person = store.read().people[binding.personKey];
@@ -48,6 +51,10 @@ export function buildHelperContext(store: Store, binding: Binding, signals: Inbo
   );
   if (person?.language) lines.push(`They last wrote in: ${person.language}`);
   if (device) lines.push(describeDevice(device));
+
+  if (ready?.cards.length) {
+    lines.push(`Ready answers, written in ${ready.language}. See "Ready answers" in your rules:\n${ready.cards.map((card) => `- READY ${card.id}: ${card.see}. ${card.means}`).join("\n")}`);
+  }
 
   const passages = device?.manual && said ? passagesFor(store.loadManual(device.id), said) : [];
   if (passages.length) {

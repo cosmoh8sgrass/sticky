@@ -45,6 +45,8 @@ function typedWords(turn: string): { said: string; hasMedia: boolean } {
   return { said: turn.slice(prefix.length), hasMedia: prefix.includes("[media attached") };
 }
 const WORDLESS = "(a photo or a voice note)";
+/** The helper's way of saying "send them that ready answer". */
+const READY = /^\W*READY\W+(c\d+)\W*$/i;
 
 /**
  * The channel's name ("telegram") for a turn. In agent hooks `channelId` holds
@@ -187,7 +189,7 @@ export function registerHooks(api: any, deps: Deps): void {
     const said = String(event.content ?? "").trim();
     if (!binding || isScan(said)) return;
     noticed.set(sessionKey!, [...(noticed.get(sessionKey!) ?? []).slice(-4), said]);
-    if (!hasMedia && taps.knowsCode(binding, said)) return;
+    if (!hasMedia && taps.standsFor(binding, said)) return;
     notice(binding, said, hasMedia);
   });
 
@@ -254,7 +256,8 @@ export function registerHooks(api: any, deps: Deps): void {
 
   /**
    * What needs no model: a stranger gets one fixed line (the sticker code is what lets a chat
-   * through), a scan its greeting, and a bare code from the display its ready answer.
+   * through), a scan its greeting, a bare code from the display its ready answer, and a plain yes
+   * or no to Sticky's own question what the button under it would have done.
    */
   const answerAtOnce = async (said: string, hasMedia: boolean, from: { sessionKey: string; senderId?: string; route: Route }): Promise<Message | undefined> => {
     const { sessionKey, senderId, route } = from;
@@ -269,7 +272,7 @@ export function registerHooks(api: any, deps: Deps): void {
       store.audit({ kind: "unbound_turned_away", sessionKey, detail: said.slice(0, 80) });
       return { text: TURN_AWAY };
     }
-    return hasMedia ? undefined : taps.answerCode(binding, said);
+    return hasMedia ? undefined : taps.answerTyped(binding, said);
   };
 
   // Before OpenClaw prepares a turn, which alone takes seconds.
@@ -343,11 +346,13 @@ export function registerHooks(api: any, deps: Deps): void {
     }
 
     const sentInstead = waiting.nextTurn(ctx.sessionKey);
-    const context = buildHelperContext(store, binding, signals, fromPerson && !isScan(said) ? said : "", sentInstead);
+    const context = buildHelperContext(store, binding, signals, fromPerson && !isScan(said) ? said : "", { sentInstead, ready: fromPerson && !hasMedia ? taps.readyFor(binding) : undefined });
     if (fromPerson && !isScan(said)) {
       const pages = [...context.matchAll(/^\[manual p\.(\d+)\]$/gm)].map((match) => Number(match[1])).sort((a, b) => a - b);
       activity.add({ kind: "context", session: ctx.sessionKey, title: pages.length ? `opened the manual at ${pages.length > 1 ? "pages" : "page"} ${pages.join(", ")}` : "gave the helper this device's notes and codes" });
     }
+    // From here on a "yes" may answer something the helper asked.
+    taps.asks(binding);
     if (binding.tapped) store.update((db) => void delete db.bindings[binding!.sessionKey]?.tapped);
     return { prependContext: context };
   });
@@ -390,10 +395,23 @@ export function registerHooks(api: any, deps: Deps): void {
     if (agentFromSessionKey(sessionKey) !== current.helperAgentId) return;
     const original = String(event.content ?? "");
     if (/^\W*NO_REPLY\W*$/i.test(original)) return { cancel: true, cancelReason: "sticky_silent" };
+    const binding = store.getBinding(sessionKey);
+    const chosen = READY.exec(original)?.[1].toLowerCase();
+    if (chosen && binding && !taps.readyFor(binding)?.cards.some((card) => card.id === chosen)) {
+      // There is no such answer, so somebody else has to give one.
+      waiting.failed(sessionKey!);
+      return { cancel: true, cancelReason: "sticky_no_such_ready_answer" };
+    }
     if (sessionKey && !waiting.answered(sessionKey)) return { cancel: true, cancelReason: "sticky_stand_in_was_faster" };
+    if (chosen && binding) {
+      background.run(async () => {
+        const reply = await taps.sendReady(binding, chosen);
+        if (reply) noteReply(sessionKey, reply);
+      });
+      return { cancel: true, cancelReason: "sticky_ready_answer_sent" };
+    }
     const content = stripSelfNotes(original);
     const verdict = inspectOutbound(content);
-    const binding = store.getBinding(sessionKey);
     const heldBack = say((binding ? taps.wordsFor(binding) : ENGLISH).heldBack, { owner: current.ownerName });
     noteReply(sessionKey, verdict.ok ? content : heldBack);
     if (verdict.ok) return content === original ? undefined : { content };
