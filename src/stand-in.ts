@@ -1,9 +1,9 @@
 /**
  * Answers in the helper's place when the helper's own turn hangs.
  *
- * 20 of 343 answers in the evaluation runs came after more than a minute: the model's service took
- * the request, stayed silent, and was asked again 60 seconds later. A second request on a fresh
- * connection, made after a few seconds, is nearly always answered first.
+ * 24 of 521 answers in the evaluation runs took more than 30 seconds, nearly all of them just over a
+ * minute: the model's service took the request, stayed silent, and was asked again 60 seconds later.
+ * A second request on a fresh connection, made after a few seconds, is nearly always answered first.
  */
 import fs from "node:fs";
 import { askModel } from "./ask-model.ts";
