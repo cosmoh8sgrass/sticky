@@ -1,5 +1,6 @@
 import qrcode from "qrcode-generator";
 import { clip } from "./activity.ts";
+import { HOME_LANGUAGE } from "./cards.ts";
 import type { Store } from "./store.ts";
 import { dueWork, ownerAnswered, stickerLink, weekStats, type StickySettings } from "./tools.ts";
 import type { Case, Device } from "./types.ts";
@@ -27,6 +28,8 @@ const drawing = (device: Device): string => icon(drawingName(device));
 const count = (value: number, one: string, many = `${one}s`): string => `${value} ${value === 1 ? one : many}`;
 const day = (iso: string): string => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const sentence = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+const languageName = (key: string): string => key.replace(/(^|\s)(?!in\s)(\p{L})/gu, (_, space: string, letter: string) => space + letter.toUpperCase());
 
 function ago(iso: string): string {
   const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
@@ -181,6 +184,22 @@ const DASH_CSS = `
   .device dd { margin: 0; order: 2; font: 400 13px/20px var(--mono); }
   .device .next { margin: 10px 0 0; color: var(--ink-3); font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
+  .ready details + details { border-top: 1px solid var(--line-2); }
+  .ready summary { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 14px; gap: 14px; align-items: center; padding: 15px 22px; cursor: pointer; list-style: none; }
+  .ready summary::-webkit-details-marker { display: none; }
+  .ready summary:hover { background: var(--bg-2); }
+  .ready summary .i { width: 26px; height: 26px; color: var(--accent-text); }
+  .ready summary b { font-weight: 500; }
+  .ready summary::after { content: ""; width: 7px; height: 7px; border: solid var(--ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-2px, -2px); }
+  .ready details[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+  .ready .cards { border-top: 1px solid var(--line); background: var(--bg-2); }
+  .ready .card { display: grid; grid-template-columns: 230px minmax(0, 1fr) 92px; gap: 20px; padding: 14px 22px 15px; }
+  .ready .card + .card { border-top: 1px solid var(--line); }
+  .ready .key { justify-self: start; align-self: start; border: 1px solid var(--c-30); border-radius: 10px; background: var(--bg); color: var(--accent-text); font-weight: 500; font-size: 14px; line-height: 1.3; padding: 6px 12px; }
+  .ready ol { margin: 6px 0 0; padding: 0 0 0 18px; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+  .ready .card small { display: block; margin-top: 6px; font-size: 14px; color: var(--ink-3); }
+  .ready .card > span:last-child { font: 400 12px/22px var(--mono); color: var(--ink-3); text-align: right; }
+
   .log > div { display: grid; grid-template-columns: 132px 230px minmax(0, 1fr) 92px; gap: 20px; padding: 15px 22px; }
   .log > div + div { border-top: 1px solid var(--line); }
   .log .status { align-self: start; padding-top: 3px; }
@@ -197,6 +216,8 @@ const DASH_CSS = `
     .need.answered { border-left-color: var(--accent); }
   .need.answered .pic { color: var(--accent-text); }
   .need .act q { align-self: flex-start; border-radius: 15px 15px 15px 4px; }
+    .ready .card { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; }
+    .ready .card > div { grid-column: 1 / -1; grid-row: 2; }
     .log > div, .log.safety > div { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
     .log > div > :nth-child(n + 2):not(time) { grid-column: 1 / -1; }
     .log > div > time { grid-row: 1; grid-column: 2; }
@@ -281,8 +302,19 @@ export function dashboardHtml(store: Store, settings: StickySettings): string {
       const made = [device.make, device.model].filter(Boolean).join(" ") || "model not recorded";
       return `<article class="device"><div class="row">${drawing(device)}<div class="qr">${qrSvg(stickerLink(device, settings))}</div></div>
 <h3>${esc(device.nickname)}</h3><p class="model">${esc(made)}${device.forPerson ? `, for ${esc(device.forPerson)}` : ""}</p>
-<dl><div><dt>Manual</dt><dd>${device.manual ? count(device.manual.pages, "page") : "none"}</dd></div><div><dt>Codes and lights explained</dt><dd>${device.profile?.errorCodes.length ?? 0}</dd></div>${next ? `<div><dt>Next upkeep</dt><dd>${day(next.nextDue)}</dd></div>` : ""}<div><dt>Sticker</dt><dd>${esc(device.code)}</dd></div></dl>
+<dl><div><dt>Manual</dt><dd>${device.manual ? count(device.manual.pages, "page") : "none"}</dd></div><div><dt>Codes and lights explained</dt><dd>${device.profile?.errorCodes.length ?? 0}</dd></div><div><dt>Ready answers</dt><dd>${device.cards?.[HOME_LANGUAGE]?.length ?? 0}</dd></div>${next ? `<div><dt>Next upkeep</dt><dd>${day(next.nextDue)}</dd></div>` : ""}<div><dt>Sticker</dt><dd>${esc(device.code)}</dd></div></dl>
 ${next ? `<p class="next">${esc(next.task)}</p>` : ""}</article>`;
+    })
+    .join("\n");
+
+  // The owner can read every answer their family may get without a model having a say in it.
+  const prepared = devices.filter((device) => device.cards?.[HOME_LANGUAGE]?.length);
+  const readyRows = prepared
+    .map((device) => {
+      const cards = device.cards![HOME_LANGUAGE];
+      const others = Object.keys(device.cards!).filter((language) => language !== HOME_LANGUAGE).map(languageName);
+      const rows = cards.map((card) => `<div class="card"><span class="key">${esc(card.see)}</span><div>${esc(card.means)}${card.steps.length ? `<ol>${card.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>` : `<small>Not one to fix at home, so you are called.</small>`}</div><span>${card.page ? `page ${card.page}` : ""}</span></div>`);
+      return `<details id="ready-${esc(device.code)}"><summary>${drawing(device)}<b>${esc(device.nickname)}</b><span class="dim">${count(cards.length, "answer")}${others.length ? `, also in ${esc(others.join(", "))}` : ""}</span></summary><div class="cards">${rows.join("")}</div></details>`;
     })
     .join("\n");
 
@@ -331,6 +363,7 @@ ${next ? `<p class="next">${esc(next.task)}</p>` : ""}</article>`;
     : `${needRows ? `<section><div class="grid">${needRows}</div></section>` : ""}
 ${section("Last 7 days", `<div class="grid week">${week}</div>`, rounds)}
 ${section("Devices", devices.length ? `<div class="grid devices">${deviceCells}</div>` : `<div class="grid empty">No devices. Send your agent a photo of a device label to add one.</div>`)}
+${readyRows ? section("Ready answers", `<div class="grid ready">${readyRows}</div>`, "Written from the manual and checked against it. Something wrong? Tell your agent, and they are written again.") : ""}
 ${section("Cases", caseRows ? `<div class="grid log">${caseRows}</div>` : `<div class="grid empty">Nobody has needed help yet.</div>`)}
 ${section("Safety log", safetyRows ? `<div class="grid log safety">${safetyRows}</div>` : `<div class="grid empty">Nothing flagged or refused yet.</div>`)}`;
 
@@ -343,10 +376,18 @@ ${body}
 <footer>All of this stays on this machine.</footer>
 <script>
 // Keeps the page current without losing the reader's place.
+var shown = [];
 setInterval(function () {
   fetch(location.href).then(function (response) { return response.ok ? response.text() : ""; }).then(function (html) {
     var next = html && new DOMParser().parseFromString(html, "text/html").querySelectorAll("[data-live]");
-    if (next) document.querySelectorAll("[data-live]").forEach(function (part, index) { if (next[index] && next[index].innerHTML !== part.innerHTML) part.innerHTML = next[index].innerHTML; });
+    if (next) document.querySelectorAll("[data-live]").forEach(function (part, index) {
+      var fresh = next[index] && next[index].innerHTML;
+      if (!fresh || fresh === (shown[index] || part.innerHTML)) return;
+      shown[index] = fresh;
+      var open = [].map.call(part.querySelectorAll("details[open]"), function (entry) { return entry.id; });
+      part.innerHTML = fresh;
+      open.forEach(function (id) { var entry = document.getElementById(id); if (entry) entry.open = true; });
+    });
   }).catch(function () {});
 }, 5000);
 </script>
