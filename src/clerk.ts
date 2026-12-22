@@ -129,7 +129,8 @@ export function applyClerk(store: Store, binding: Binding, heard: ClerkUpdate): 
   const open = openCase(store, binding);
   // "I did that, it works!" after "don't press Reset" once went into the log, and to the owner, as "pressing Reset fixed it".
   const update = heard.unexplained && !open?.steps.length ? { ...heard, step: undefined, resolution: CAUSE_UNKNOWN } : heard;
-  if (update.name && !store.read().people[binding.personKey]?.name) {
+  const known = store.read().people[binding.personKey];
+  if (update.name && (!known?.name || known.nameFromApp)) {
     store.setPersonName(binding.personKey, update.name);
     done.push(`remembered their name: ${update.name}`);
   }

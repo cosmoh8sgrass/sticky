@@ -868,15 +868,14 @@ var Store = class {
     }
   }
   // People and bindings
-  touchPerson(key, name) {
+  touchPerson(key) {
     return this.update((db) => {
       const existing = db.people[key];
       if (existing) {
         existing.lastSeen = nowIso();
-        if (name && !existing.name) existing.name = name;
         return existing;
       }
-      const person = { key, name, firstSeen: nowIso(), lastSeen: nowIso() };
+      const person = { key, firstSeen: nowIso(), lastSeen: nowIso() };
       db.people[key] = person;
       return person;
     });
@@ -884,8 +883,16 @@ var Store = class {
   setPersonName(key, name) {
     this.update((db) => {
       const person = db.people[key];
-      if (person) person.name = name;
+      if (!person) return;
+      person.name = name;
+      delete person.nameFromApp;
     });
+  }
+  /** The name on their chat account, until they give one themselves. Anybody can put anything there, so only its letters are kept. */
+  setAppName(key, raw) {
+    const name = String(raw ?? "").replace(/[^\p{L}\p{M}\p{N}'’.-]+/gu, " ").trim().slice(0, 40).trim();
+    if (!new RegExp("\\p{L}.*\\p{L}", "u").test(name) || !this.load().people[key] || this.load().people[key].name) return;
+    this.update((db) => void Object.assign(db.people[key], { name, nameFromApp: true }));
   }
   getBinding(sessionKey) {
     if (!sessionKey) return void 0;
@@ -1993,7 +2000,8 @@ function applyClerk(store, binding, heard) {
   const done = [];
   const open = openCase(store, binding);
   const update = heard.unexplained && !open?.steps.length ? { ...heard, step: void 0, resolution: NOT_SAID } : heard;
-  if (update.name && !store.read().people[binding.personKey]?.name) {
+  const known = store.read().people[binding.personKey];
+  if (update.name && (!known?.name || known.nameFromApp)) {
     store.setPersonName(binding.personKey, update.name);
     done.push(`remembered their name: ${update.name}`);
   }
@@ -2886,7 +2894,9 @@ function registerHooks(api, deps) {
     else withPhoto.delete(sessionKey);
     const binding = store.getBinding(sessionKey);
     const said = String(event.content ?? "").trim();
-    if (!binding || isScan(said)) return;
+    if (!binding) return;
+    store.setAppName(binding.personKey, event.metadata?.senderName);
+    if (isScan(said)) return;
     const button = hasMedia ? void 0 : taps.standsFor(binding, said);
     landed.set(sessionKey, [...(landed.get(sessionKey) ?? []).slice(-4), { said, button }]);
     if (button) return;

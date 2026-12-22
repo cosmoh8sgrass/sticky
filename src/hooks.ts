@@ -192,7 +192,9 @@ export function registerHooks(api: any, deps: Deps): void {
     else withPhoto.delete(sessionKey);
     const binding = store.getBinding(sessionKey);
     const said = String(event.content ?? "").trim();
-    if (!binding || isScan(said)) return;
+    if (!binding) return;
+    store.setAppName(binding.personKey, event.metadata?.senderName);
+    if (isScan(said)) return;
     const button = hasMedia ? undefined : taps.standsFor(binding, said);
     landed.set(sessionKey, [...(landed.get(sessionKey) ?? []).slice(-4), { said, button }]);
     if (button) return;

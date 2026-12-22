@@ -169,15 +169,14 @@ export class Store {
 
   // People and bindings
 
-  touchPerson(key: string, name?: string): Person {
+  touchPerson(key: string): Person {
     return this.update((db) => {
       const existing = db.people[key];
       if (existing) {
         existing.lastSeen = nowIso();
-        if (name && !existing.name) existing.name = name;
         return existing;
       }
-      const person: Person = { key, name, firstSeen: nowIso(), lastSeen: nowIso() };
+      const person: Person = { key, firstSeen: nowIso(), lastSeen: nowIso() };
       db.people[key] = person;
       return person;
     });
@@ -186,8 +185,17 @@ export class Store {
   setPersonName(key: string, name: string): void {
     this.update((db) => {
       const person = db.people[key];
-      if (person) person.name = name;
+      if (!person) return;
+      person.name = name;
+      delete person.nameFromApp;
     });
+  }
+
+  /** The name on their chat account, until they give one themselves. Anybody can put anything there, so only its letters are kept. */
+  setAppName(key: string, raw: unknown): void {
+    const name = String(raw ?? "").replace(/[^\p{L}\p{M}\p{N}'’.-]+/gu, " ").trim().slice(0, 40).trim();
+    if (!/\p{L}.*\p{L}/u.test(name) || !this.load().people[key] || this.load().people[key].name) return;
+    this.update((db) => void Object.assign(db.people[key], { name, nameFromApp: true }));
   }
 
   getBinding(sessionKey: string | undefined): Binding | undefined {

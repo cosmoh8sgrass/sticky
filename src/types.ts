@@ -61,6 +61,8 @@ export type Person = {
   /** channel:senderId, or the session key when the channel gives no sender id. */
   key: string;
   name?: string;
+  /** Set while the name is only the one on their chat account, which may be a nickname or somebody else's phone. */
+  nameFromApp?: boolean;
   /** What they write in, e.g. "hindi in latin letters". */
   language?: string;
   firstSeen: string;

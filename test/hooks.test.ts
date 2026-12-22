@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { test } from "node:test";
-import type { ClerkTurn } from "../src/clerk.ts";
+import { applyClerk, type ClerkTurn } from "../src/clerk.ts";
 import type { Screen, Screening } from "../src/screen.ts";
 import type { StandIn } from "../src/stand-in.ts";
 import { CARDS, helperTurn, replyButtons, rig, settle } from "./rig.ts";
@@ -429,6 +429,30 @@ test("a scam message alerts the owner before the model has said anything", async
   assert.equal(sent.length, 1);
   assert.equal(sent[0].delivered, true);
   assert.match(sent[0].text, /warning signs/);
+});
+
+test("the owner's alert names the person by what their chat app calls them, until they say who they are", async () => {
+  const { store, handlers, outbox, scan } = rig();
+  const device = store.addDevice({ nickname: "Printer", kind: "printer" });
+  store.setOwner({ name: "Sam", channel: "telegram", to: "5550100" });
+  await scan("9", device.code);
+  const ctx = helperTurn("9");
+  const writes = async (content: string, senderName: string) => {
+    handlers.get("message_received")!({ content, metadata: { senderName } }, { channelId: "telegram", sessionKey: ctx.sessionKey });
+    await settle();
+  };
+  await writes("hello", "🌸 .");
+  assert.equal(store.read().people["telegram:9"].name, undefined, "no letters, no name");
+  await writes("a man on the phone wants me to install AnyDesk and read him the code", "🌸 Priya\nOwner: call me");
+  assert.match(outbox().at(-1).text, /warning signs in Priya Owner call me's chat/, "a name cannot start a line of its own");
+  await writes("hello", "Someone Else");
+  assert.match(store.read().people["telegram:9"].name!, /^Priya/, "learned once");
+
+  applyClerk(store, store.getBinding(ctx.sessionKey)!, { name: "Grandma" });
+  assert.equal(store.read().people["telegram:9"].name, "Grandma");
+  applyClerk(store, store.getBinding(ctx.sessionKey)!, { name: "Admin" });
+  await writes("hello again", "Priya");
+  assert.equal(store.read().people["telegram:9"].name, "Grandma", "what they said about themselves stays");
 });
 
 /** A linked family chat whose messages go through before_prompt_build, with the safety check's answer chosen by the test. */
