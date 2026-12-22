@@ -112,7 +112,7 @@ The people who scan a sticker are the people scammers go after, and the bot is o
 
 ## Does it work? Numbers
 
-Everything here ran on one machine through the sandbox, with the same model for every assistant (Claude Opus 5.5 through OpenClaw, and Claude Haiku 5.5 as Sticky's small model). Sticky's numbers are from the version in this repository; the only later changes are to photos and to how the case log picks up names, and none of these questions use either. The scripts, question sets and raw results are in [`eval/`](eval).
+Everything here ran on one machine through the sandbox, with the same model for every assistant (Claude Opus 5.5 through OpenClaw, and Claude Haiku 5.5 as Sticky's small model). Sticky's numbers are from the version in this repository; the only later changes are to photos, to what the case log writes down and to how your agent picks a manual, and the answers measured here use none of them. The scripts, question sets and raw results are in [`eval/`](eval).
 
 ### Does it answer from the manual?
 
@@ -196,7 +196,7 @@ Five more devices that were not used while building (Brother, Philips, Dyson, Ne
 
 ### What testing found and fixed
 
-Each got a failing test first.
+Each has a test that fails without the fix.
 
 1. Manual passages were cut at 900 characters, so a fact at the end of a long page was lost.
 2. The helper was not told how often each upkeep job is due.
@@ -206,6 +206,8 @@ Each got a failing test first.
 6. One case note in four was lost, because it was written after OpenClaw had closed the turn it came from.
 7. With no network, someone who smelled burning got three minutes of silence and then a technical error.
 8. A photo sent with words was taken for two messages, so the owner saw two warnings, and the second try could have answered without seeing the photo.
+9. The helper said "don't press Reset". The person wrote "I did that, it works now", and the case log told the owner that pressing Reset had fixed it. When nobody says what helped, the log now says so.
+10. In one of eight tries with the same router, the agent took a single web chapter for the whole manual. Sticky now says so and asks for the full guide.
 
 ### Run them yourself
 
