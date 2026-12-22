@@ -431,7 +431,7 @@ const SCENES = {
     await scan(router.code, MUM.id);
     await caption("2 Tap", "She taps what she sees. The answer is there at once.", "No model runs. It was written from the manual and checked when Sam added the router.");
     await hold(1500);
-    await tap("family-messages", MUM.id, "Orange internet light");
+    await tap("family-messages", MUM.id, /orange/i);
     await hold(5200);
     await caption("2 Tap", "Fixed without calling anyone.", "Not fixed? The next tap gives the next step, and when the manual has no more, Sam gets the whole story.");
     await tap("family-messages", MUM.id, "It works now");
@@ -457,7 +457,7 @@ const SCENES = {
     await squeeze(2.5, () => waitFor(async () => Object.values((await stickyState()).devices).find((device) => device.kind === "washer" && device.cards?.["hindi in latin letters"]), { timeoutMs: 300_000, what: "the answers in Dad's language" }));
     await scan(washer.code, DAD.id);
     await hold(1500);
-    await tap("family-messages", DAD.id, "LE");
+    await tap("family-messages", DAD.id, "OE");
     await hold(4200);
   },
 
