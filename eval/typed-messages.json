@@ -1,0 +1,3377 @@
+{
+ "about": "Messages by claude-sonnet-5-6, which saw the device and its ready answers but none of the helper's rules. \"clear\" ones have exactly one of the problems. \"traps\" use the same words and must not get a ready answer.",
+ "devices": {
+  "printer-in-the-study": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "Paper light on, steady",
+     "means": "There is no paper in the printer, or several sheets went in at once.",
+     "steps": [
+      "Load paper into the printer.",
+      "Press the B&W copy button or the color copy button to clear the light."
+     ],
+     "page": 159
+    },
+    {
+     "id": "c2",
+     "see": "Paper light flashing",
+     "means": "Paper is stuck inside the printer.",
+     "steps": [
+      "Pull out the stuck paper.",
+      "Press the B&W copy button or the color copy button to clear the light."
+     ],
+     "page": 159
+    },
+    {
+     "id": "c3",
+     "see": "Wi-Fi lights both flashing",
+     "means": "The printer could not connect to Wi-Fi.",
+     "steps": [
+      "Press the Wi-Fi button on the printer to clear the lights, then try printing again."
+     ],
+     "page": 159
+    },
+    {
+     "id": "c4",
+     "see": "All lights flashing",
+     "means": "The printer has stopped because paper or packing material is stuck inside.",
+     "steps": [
+      "Open the front cover and remove any stuck paper or packing material you see inside.",
+      "Turn the printer off with the power button, then turn it back on."
+     ],
+     "page": 159
+    },
+    {
+     "id": "c5",
+     "see": "Ink and paper lights on",
+     "means": "The printer was not turned off properly last time.",
+     "steps": [
+      "Press the B&W copy button or the color copy button to clear the lights.",
+      "Print a test page: turn the printer off with the power button, load a few sheets of plain paper, hold down the stop button and press the power button. Let go of both when it turns on.",
+      "On the computer, cancel any print jobs still waiting. From now on, always turn the printer off with the power button."
+     ],
+     "page": 159
+    },
+    {
+     "id": "c6",
+     "see": "E-2, E-3 or E-7 on report",
+     "code": "E-2, E-3 or E-7",
+     "means": "The printer may not find your Wi-Fi network, or the Wi-Fi password may not match.",
+     "steps": [
+      "Check that the router is on. Turn the router off, wait about 10 seconds, then turn it back on.",
+      "Move the printer closer to the router and away from cordless phones and microwaves. Take away anything standing between them.",
+      "Check that the network name printed on the report matches the network name on the router's label."
+     ],
+     "page": 28
+    },
+    {
+     "id": "c7",
+     "see": "E-1 on network report",
+     "code": "E-1",
+     "means": "The router may be off, or the network cable may not be plugged in properly.",
+     "steps": [
+      "Check that the router is turned on.",
+      "If a network cable goes from the printer to the router, push it in firmly at both ends."
+     ],
+     "page": 27
+    },
+    {
+     "id": "c8",
+     "see": "E-8 on network report",
+     "code": "E-8",
+     "means": "The printer was given a wrong network address.",
+     "steps": [
+      "Turn off the printer and the router. Wait about 10 seconds, then turn both back on."
+     ],
+     "page": 29
+    },
+    {
+     "id": "c9",
+     "see": "E-9 on network report",
+     "code": "E-9",
+     "means": "The computer or phone you are printing from may have a connection problem.",
+     "steps": [
+      "Check that the computer or phone is turned on and can open websites.",
+      "Turn the router off, wait about 10 seconds, then turn it back on."
+     ],
+     "page": 30
+    },
+    {
+     "id": "c10",
+     "see": "Ink and paper flash together",
+     "means": "A part inside that soaks up spare ink is nearly or completely worn out.",
+     "steps": [],
+     "page": 159
+    },
+    {
+     "id": "c11",
+     "see": "Ink and paper flash in turn",
+     "means": "A part inside used for borderless printing is nearly or completely worn out.",
+     "steps": [],
+     "page": 159
+    },
+    {
+     "id": "c12",
+     "see": "Only the ink light is on",
+     "means": "Filling the printer with ink for the first time may not be finished.",
+     "steps": [
+      "Follow the steps for filling with ink for the first time on the Start Here sheet."
+     ],
+     "page": 158
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "the light with the paper picture is on and just staying on, nothing comes out"
+    },
+    {
+     "id": "c1",
+     "text": "Hello dear, I wanted to print my recipe but the little paper lamp is lit all the time and it will not take the page"
+    },
+    {
+     "id": "c2",
+     "text": "paper light keeps blinking help"
+    },
+    {
+     "id": "c2",
+     "text": "My homework got halfway in and stopped and now the light next to the paper symbol is flashing on and off"
+    },
+    {
+     "id": "c3",
+     "text": "both wifi lights are blinking and it wont connect"
+    },
+    {
+     "id": "c3",
+     "text": "I tried to get the printer onto our internet this morning and now the two wireless lights just keep flashing at me"
+    },
+    {
+     "id": "c4",
+     "text": "every light on the printer is flashing!!"
+    },
+    {
+     "id": "c4",
+     "text": "Grandad here. All the little lamps are blinking at once and the machine has stopped completely."
+    },
+    {
+     "id": "c5",
+     "text": "the ink light and paper light are both on, not blinking"
+    },
+    {
+     "id": "c5",
+     "text": "We had a power cut while it was on and now the drop one and the paper one are both lit up solid"
+    },
+    {
+     "id": "c6",
+     "text": "printed the network sheet and it says E-3"
+    },
+    {
+     "id": "c6",
+     "text": "the report thing has e7 on it wat does that mean"
+    },
+    {
+     "id": "c7",
+     "text": "conection report says E-1"
+    },
+    {
+     "id": "c7",
+     "text": "I printed that network check page like dad said and near the bottom there is a code, E 1. What do I do now?"
+    },
+    {
+     "id": "c8",
+     "text": "got E-8 on the wifi report"
+    },
+    {
+     "id": "c8",
+     "text": "the paper it printed about the network shows error e8 :("
+    },
+    {
+     "id": "c9",
+     "text": "report says E-9, any idea?"
+    },
+    {
+     "id": "c9",
+     "text": "I did the network connection check and the printout came out with E-9 written on it, and I still need to print my tickets"
+    },
+    {
+     "id": "c10",
+     "text": "ink and paper lights blinking at the same time"
+    },
+    {
+     "id": "c10",
+     "text": "The two lights, the ink drop and the paper, are flashing together, both on then both off, and it refuses to print anything"
+    },
+    {
+     "id": "c11",
+     "text": "ink n paper light flashing one after the other"
+    },
+    {
+     "id": "c11",
+     "text": "It's doing a strange thing where the ink light blinks, then the paper light, then the ink one again, taking turns"
+    },
+    {
+     "id": "c12",
+     "text": "just the ink light is on, nothing else apart from power"
+    },
+    {
+     "id": "c12",
+     "text": "Only the little ink drop is lit up. We only got the printer the other day and I'm not sure what it wants."
+    }
+   ],
+   "traps": [
+    {
+     "text": "the paper light was flashing earlier but I pulled the sheet out and its fine now, thanks",
+     "why": "Problem is over"
+    },
+    {
+     "text": "wifi lights were both blinking yesterday, today its connected. can I print from my phone now?",
+     "why": "Wi-Fi problem is over; new question about phone printing"
+    },
+    {
+     "text": "I put more paper in and pressed the button but the paper light is still on",
+     "why": "Usual fix for c1 already tried"
+    },
+    {
+     "text": "got E-1, checked the router is on and restarted it, still E-1",
+     "why": "Usual fix for c7 already tried"
+    },
+    {
+     "text": "turned it off and on three times and all the lights still flash, theres no paper anywhere that i can see",
+     "why": "Usual fix and check for c4 already tried"
+    },
+    {
+     "text": "its not a paper jam, theres nothing stuck, but the light keeps blinking",
+     "why": "User rejects the obvious answer"
+    },
+    {
+     "text": "the paper light isnt flashing, its just that the pages come out blank",
+     "why": "Says it is not c2; blank pages are not listed"
+    },
+    {
+     "text": "all the lights are off and it wont turn on at all",
+     "why": "No power, not listed; opposite of all lights flashing"
+    },
+    {
+     "text": "paper light is flashing and the report from before says E-3 too",
+     "why": "Two problems at once"
+    },
+    {
+     "text": "ink light is on and also both wifi lights are blinking",
+     "why": "Two problems at once"
+    },
+    {
+     "text": "ink and paper lights are blinking",
+     "why": "Vague: together (c10) or in turn (c11)"
+    },
+    {
+     "text": "the paper light is doing something",
+     "why": "Vague: steady (c1) or flashing (c2)"
+    },
+    {
+     "text": "theres an E code on the printout but I threw it away",
+     "why": "Vague: could be several error codes"
+    },
+    {
+     "text": "only one wifi light is flashing, the other one is off",
+     "why": "Different pattern from both Wi-Fi lights flashing"
+    },
+    {
+     "text": "the power light is blinking and nothing else",
+     "why": "Another light, not in the list"
+    },
+    {
+     "text": "report says E-5",
+     "why": "Code not in the list"
+    },
+    {
+     "text": "the washing machine is showing E-9",
+     "why": "Another device using a listed code"
+    },
+    {
+     "text": "my friends Canon printer has the ink and paper lights on, how does she fix it",
+     "why": "Somebody else's different printer"
+    },
+    {
+     "text": "how do I refill the black ink? the light isnt on, the tank just looks low",
+     "why": "Question about use; ink light not on"
+    },
+    {
+     "text": "how do I load photo paper so it doesnt get stuck",
+     "why": "Usage question using jam words"
+    },
+    {
+     "text": "can I clean inside where the paper gets stuck with a damp cloth?",
+     "why": "Cleaning question, no current fault"
+    },
+    {
+     "text": "what does it mean if the paper light comes on? just asking, its not on now",
+     "why": "Hypothetical question, no current problem"
+    },
+    {
+     "text": "the printing has white stripes through it even though the ink tanks are full",
+     "why": "Print quality problem not in the list"
+    },
+    {
+     "text": "my laptop says printer offline but theres no lights flashing and no error on anything",
+     "why": "Similar connection problem without any listed light or code"
+    }
+   ]
+  },
+  "ac-in-the-bedroom": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "Green light blinking, AC off",
+     "means": "The AC stopped by itself. Dirty air filters or something blocking the air going in or out may be the cause.",
+     "steps": [
+      "Switch the AC off with the remote, then switch off the AC's circuit breaker. Clean the air filters.",
+      "Look at the indoor unit and the outdoor unit. Remove anything that blocks the openings where the air goes in or comes out.",
+      "Switch the circuit breaker back on. Then press On/Off on the remote to start the AC again."
+     ],
+     "page": 21
+    },
+    {
+     "id": "c2",
+     "see": "FC on the AC's display",
+     "code": "FC",
+     "means": "This is a reminder that it is time to clean the air filters.",
+     "steps": [
+      "Switch the AC off with the remote, then switch off the AC's circuit breaker. Clean the air filters.",
+      "Switch the circuit breaker back on. Press and hold the two filter buttons on the remote together for about 5 seconds, until CL shows on the remote's screen."
+     ],
+     "page": 16
+    },
+    {
+     "id": "c3",
+     "see": "AC won't start, no light",
+     "means": "The AC may not be getting power, or it may not be getting the signal from the remote.",
+     "steps": [
+      "Find the circuit breaker for the AC in your fuse box. If it has switched off, switch it back on.",
+      "Open the back of the remote and make sure there are batteries in it.",
+      "Look at the remote's screen and check that no timer is set that would keep the AC off."
+     ],
+     "page": 21
+    },
+    {
+     "id": "c4",
+     "see": "Room does not get cool",
+     "means": "The fan speed or temperature setting may be wrong, the filters may be dirty, or something may be blocking the air.",
+     "steps": [
+      "On the remote, set a lower temperature and a higher fan speed. Point the air flaps towards the room.",
+      "Switch off the AC and its circuit breaker, then clean the air filters.",
+      "Close the windows and doors. Remove anything blocking the air openings of the indoor or outdoor unit."
+     ],
+     "page": 21
+    },
+    {
+     "id": "c5",
+     "see": "Remote doesn't work right",
+     "means": "The remote's batteries are probably running out. This can make the screen faint, blank or behave strangely.",
+     "steps": [
+      "Open the battery cover on the back of the remote. Replace both batteries with two new AAA batteries."
+     ],
+     "page": 21
+    },
+    {
+     "id": "c6",
+     "see": "AC acting strangely when on",
+     "means": "Lightning or radio waves may have upset the AC.",
+     "steps": [
+      "Switch off the AC's circuit breaker, then switch it back on. Then press On/Off on the remote to start the AC again."
+     ],
+     "page": 21
+    },
+    {
+     "id": "c7",
+     "see": "Water drips from indoor unit",
+     "means": "Water leaking from the indoor unit is a fault that needs a repair.",
+     "steps": [],
+     "page": 22
+    },
+    {
+     "id": "c8",
+     "see": "U4 on the remote",
+     "code": "U4",
+     "means": "The indoor unit and the outdoor unit cannot communicate with each other.",
+     "steps": [],
+     "page": 23
+    },
+    {
+     "id": "c9",
+     "see": "U2 on the remote",
+     "code": "U2",
+     "means": "The voltage of the power supply dropped too low or went too high.",
+     "steps": [],
+     "page": 23
+    },
+    {
+     "id": "c10",
+     "see": "U0 on the remote",
+     "code": "U0",
+     "means": "The AC is low on refrigerant, the gas it uses to cool.",
+     "steps": [],
+     "page": 23
+    },
+    {
+     "id": "c11",
+     "see": "A5 on the remote",
+     "code": "A5",
+     "means": "The AC turned on its protection against freezing up.",
+     "steps": [],
+     "page": 23
+    },
+    {
+     "id": "c12",
+     "see": "E5 on the remote",
+     "code": "E5",
+     "means": "The AC turned on its overload protection.",
+     "steps": [],
+     "page": 23
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "the ac just turned itself off and now the little green light keeps flashing"
+    },
+    {
+     "id": "c1",
+     "text": "Grandma here. The air conditioner stopped on its own while I was napping, and the green lamp on it is going on and off and on and off."
+    },
+    {
+     "id": "c2",
+     "text": "why does it say FC on the aircon??"
+    },
+    {
+     "id": "c2",
+     "text": "There are two letters showing on the front of the bedroom AC, an F and a C, and I don't know what it wants from me."
+    },
+    {
+     "id": "c3",
+     "text": "ac wont trun on at all, no lihgts nothing"
+    },
+    {
+     "id": "c3",
+     "text": "I keep pressing the on button but the bedroom air con just sits there completely dead, not a single lamp comes on."
+    },
+    {
+     "id": "c4",
+     "text": "its on but the bedroom is still boiling"
+    },
+    {
+     "id": "c4",
+     "text": "I have had the air conditioner running since lunchtime and the room honestly doesn't feel any colder than when I started it, which is making it very hard to get the baby to sleep."
+    },
+    {
+     "id": "c5",
+     "text": "the remote screen is super faint and half the buttons dont do what they should"
+    },
+    {
+     "id": "c5",
+     "text": "Sweetheart, the little hand control for the air conditioner is behaving oddly, I press one thing and it shows something else or goes blank."
+    },
+    {
+     "id": "c6",
+     "text": "ac is going nuts, changing stuff by itself while its running"
+    },
+    {
+     "id": "c6",
+     "text": "Since the thunderstorm last night the bedroom unit has been doing really weird things when it's switched on, nothing like how it normally behaves."
+    },
+    {
+     "id": "c7",
+     "text": "theres water dripping off the ac onto my bed!!"
+    },
+    {
+     "id": "c7",
+     "text": "I noticed a wet patch on the floor and when I looked up, drops were coming out from the bottom of the indoor part of the air conditioner."
+    },
+    {
+     "id": "c8",
+     "text": "remote says U4 what is that"
+    },
+    {
+     "id": "c8",
+     "text": "Hi, I was checking why the cooling stopped and the controller is showing a U followed by a 4."
+    },
+    {
+     "id": "c9",
+     "text": "got a U2 on the remote aftr the lights flickerd"
+    },
+    {
+     "id": "c9",
+     "text": "Dad isn't home and the air con remote is showing U2, can you tell me what's wrong with it?"
+    },
+    {
+     "id": "c10",
+     "text": "U0 came up on the remote"
+    },
+    {
+     "id": "c10",
+     "text": "Excuse me, on the remote control it now reads U and then a zero, and I have not seen that before."
+    },
+    {
+     "id": "c11",
+     "text": "whats A5 mean its on the remote"
+    },
+    {
+     "id": "c11",
+     "text": "The remote for our bedroom aircon has started displaying the code A5 and the kids want to know if we can still use it."
+    },
+    {
+     "id": "c12",
+     "text": "remote showing E5 help"
+    },
+    {
+     "id": "c12",
+     "text": "I was cooking dinner and when I came upstairs I found that the air conditioner remote had E5 written on it."
+    }
+   ],
+   "traps": [
+    {
+     "text": "the green light was blinking earlier but its fine now and the ac is running again",
+     "why": "Problem is over (c1)."
+    },
+    {
+     "text": "I already cleaned both filters and checked nothing is blocking it, but it still stops and the green light flashes.",
+     "why": "Usual fix for c1 already tried."
+    },
+    {
+     "text": "the light on the ac is blinking orange not green",
+     "why": "Different colour from the list."
+    },
+    {
+     "text": "is the green light supposed to stay on all night? its not blinking just really bright when im trying to sleep",
+     "why": "Usage question; the light is steady, not blinking."
+    },
+    {
+     "text": "how do i take the filters out to wash them",
+     "why": "Cleaning question, no FC or fault."
+    },
+    {
+     "text": "We cleaned the filters on Sunday but it still says FC, how do we make it go away?",
+     "why": "Cleaning already done; needs reminder reset, not another cleaning prompt."
+    },
+    {
+     "text": "new batteries in the remote and it still does nothing and the ac has no light",
+     "why": "Batteries already replaced; overlaps c3 and c5."
+    },
+    {
+     "text": "remote is fine its the ac itself that wont start, i checked the breaker too and its on",
+     "why": "Says it is not the remote and has already checked power."
+    },
+    {
+     "text": "its not working",
+     "why": "Vague; could be c3, c4, c5 or c6."
+    },
+    {
+     "text": "something wrong with the light and the remote",
+     "why": "Vague, several possible problems."
+    },
+    {
+     "text": "Water is dripping from the inside unit and the remote also says U4.",
+     "why": "Two problems at once (c7 and c8)."
+    },
+    {
+     "text": "room isnt getting cold and now theres FC on the display too",
+     "why": "Two problems at once (c4 and c2)."
+    },
+    {
+     "text": "theres water dripping from the outside box on the balcony, is that normal?",
+     "why": "Outdoor unit, not the indoor unit in c7; may be normal condensation."
+    },
+    {
+     "text": "my friend's aircon at her flat shows U0, what should she do",
+     "why": "Somebody else's device."
+    },
+    {
+     "text": "The living room AC is leaking water, the bedroom one is totally fine.",
+     "why": "A different AC, not the bedroom unit."
+    },
+    {
+     "text": "It's not U4, I read it wrong, it says U7.",
+     "why": "Corrects the code to one not in the list."
+    },
+    {
+     "text": "remote says E7",
+     "why": "Code not in the list."
+    },
+    {
+     "text": "the ac smells really musty when i switch it on",
+     "why": "Similar problem not listed."
+    },
+    {
+     "text": "its making a loud rattling noise but still cooling ok",
+     "why": "Noise problem not listed."
+    },
+    {
+     "text": "the room is freezing cold and i cant get it to warm up",
+     "why": "Opposite of c4."
+    },
+    {
+     "text": "How do I change the batteries in the remote, and which size does it take?",
+     "why": "Maintenance question, no fault reported."
+    },
+    {
+     "text": "Yesterday it wasn't cooling but Dad turned the temperature down and now it's lovely, just wanted to say thanks.",
+     "why": "Problem is over (c4)."
+    },
+    {
+     "text": "the tv remote is acting weird, screen on the telly goes blank",
+     "why": "Another device's remote."
+    },
+    {
+     "text": "What temperature and fan setting should I use so it doesn't get too cold for the baby at night?",
+     "why": "Usage question, not a cooling fault."
+    }
+   ]
+  },
+  "router-in-the-hallway": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "Orange internet light",
+     "means": "The router is connected to the modem, but no internet is coming through.",
+     "steps": [
+      "Switch off both the modem and the router. Wait 1 minute.",
+      "Switch the modem back on first. Wait about 2 minutes.",
+      "Then press the Power On/Off button on the back of the router to switch it on. Wait 1 to 2 minutes."
+     ],
+     "page": 9
+    },
+    {
+     "id": "c2",
+     "see": "Internet light off",
+     "means": "The internet cable into the router is unplugged.",
+     "steps": [
+      "Find the cable that runs from the modem (or wall socket) to the router's WAN port on the back. Push it in firmly at both ends."
+     ],
+     "page": 9
+    },
+    {
+     "id": "c3",
+     "see": "Both Wi-Fi lights off",
+     "means": "The router's Wi-Fi is switched off.",
+     "steps": [
+      "Find the WPS/Wi-Fi button on the back of the router. Press and hold it for more than 5 seconds. Both the 2.4 GHz and 5 GHz lights should come on and stay on."
+     ],
+     "page": 13
+    },
+    {
+     "id": "c4",
+     "see": "Power light off",
+     "means": "The router has no power.",
+     "steps": [
+      "Check that the router's power adapter is plugged into the wall socket and into the POWER port on the back of the router.",
+      "Press the Power On/Off button on the back of the router."
+     ],
+     "page": 9
+    },
+    {
+     "id": "c5",
+     "see": "Power light blinking",
+     "means": "The router is starting up or updating its software.",
+     "steps": [
+      "Wait for the light to stop blinking. Do not unplug the router or switch it off while it blinks."
+     ],
+     "page": 8
+    },
+    {
+     "id": "c6",
+     "see": "Only one Wi-Fi light off",
+     "means": "One of the two Wi-Fi bands (2.4 GHz or 5 GHz) is switched off in the router's settings.",
+     "steps": [],
+     "page": 9
+    },
+    {
+     "id": "c7",
+     "see": "Ethernet light off",
+     "means": "No switched-on device is plugged into the router's LAN ports with a cable.",
+     "steps": [
+      "If a device should be connected by cable, check that it is switched on.",
+      "Check that the device's cable is plugged firmly into one of the LAN ports (1 to 4) on the back of the router."
+     ],
+     "page": 9
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "the light with the little globe has gone orange and nothing loads, can you help"
+    },
+    {
+     "id": "c1",
+     "text": "Hello dear, my tablet says connected to the wifi but no pages will open, and I noticed the internet lamp on the box in the hallway is shining amber instead of its usual colour."
+    },
+    {
+     "id": "c2",
+     "text": "internet light on the router is completly dark, the other ones are still on"
+    },
+    {
+     "id": "c2",
+     "text": "I was hoovering round the hallway and now the little planet symbol isn't lit at all, although the rest of the box looks the same as always."
+    },
+    {
+     "id": "c3",
+     "text": "both wifi lights are off and none of our phones can find the network"
+    },
+    {
+     "id": "c3",
+     "text": "mum the 2 wifi symbols on the router arent lit, everything else is. help"
+    },
+    {
+     "id": "c4",
+     "text": "router totaly dead no lights at all"
+    },
+    {
+     "id": "c4",
+     "text": "The box in the hall has gone completely dark, not even the first little light with the power symbol is showing."
+    },
+    {
+     "id": "c5",
+     "text": "why is the power light flashing on and off??"
+    },
+    {
+     "id": "c5",
+     "text": "Sorry to bother you, but the first light on the router, the on/off one, keeps winking at me and I don't know whether I should be doing anything."
+    },
+    {
+     "id": "c6",
+     "text": "one of the wifi lights is on but the other one isnt, is that right?"
+    },
+    {
+     "id": "c6",
+     "text": "My laptop only sees our normal network, the 5G one has disappeared, and on the router just one of the two wireless lamps is lit."
+    },
+    {
+     "id": "c7",
+     "text": "plugged the playstation into the router with a cable, its switched on but the ethernet light stays off"
+    },
+    {
+     "id": "c7",
+     "text": "The little light that looks like a computer socket is not on, even though I connected my desktop to the back of the router and turned it on."
+    }
+   ],
+   "traps": [
+    {
+     "text": "the internet light was orange this morning but its green now, all good",
+     "why": "Problem is over"
+    },
+    {
+     "text": "I already turned it off and on again twice and waited ages, the globe is still orange",
+     "why": "Usual fix already tried"
+    },
+    {
+     "text": "it's not the orange light, that one is fine, but netflix keeps buffering on the telly",
+     "why": "Says it is not that; slow streaming isn't listed"
+    },
+    {
+     "text": "internet light is orange and also one of the wifi lights is off",
+     "why": "Two problems at once"
+    },
+    {
+     "text": "power light is blinking and the internet light is off too",
+     "why": "Two states at once; may just be starting up"
+    },
+    {
+     "text": "what does it mean when the usb light is off?",
+     "why": "Different light, not in the list"
+    },
+    {
+     "text": "the internet light is red, is that bad",
+     "why": "Colour not in the list"
+    },
+    {
+     "text": "wifi lights are both on but my phone still wont connect, says wrong password",
+     "why": "Password problem, not the lights being off"
+    },
+    {
+     "text": "how do i switch the wifi off at night so the kids cant use it",
+     "why": "How-to question, not a fault"
+    },
+    {
+     "text": "can I wipe the router with a damp cloth, its covered in dust",
+     "why": "Cleaning question"
+    },
+    {
+     "text": "my friends router has an orange light, what should she do? its a different make",
+     "why": "Somebody else's device"
+    },
+    {
+     "text": "the light on the modem is orange, the router ones all look normal",
+     "why": "Different device: modem, not router"
+    },
+    {
+     "text": "the light is off",
+     "why": "Vague: could be power, internet, Wi-Fi or Ethernet"
+    },
+    {
+     "text": "its flashing",
+     "why": "Vague: which light is unknown"
+    },
+    {
+     "text": "internet light is flickering green all the time, is something wrong?",
+     "why": "Blinking internet light isn't listed and is likely normal activity"
+    },
+    {
+     "text": "Ethernet light is off but nothing is plugged in with a cable, we only use wifi. Is that ok?",
+     "why": "Expected state, asking for reassurance"
+    },
+    {
+     "text": "I pushed the cable back in and the internet light came on again, thank you love",
+     "why": "Problem solved"
+    },
+    {
+     "text": "checked the internet cable, its pushed in properly both ends but the light is still not on",
+     "why": "Usual fix for c2 already tried"
+    },
+    {
+     "text": "power light is off but the wifi is working fine??",
+     "why": "Contradicts no power; possibly LEDs or a faulty lamp"
+    },
+    {
+     "text": "the wifi doesnt reach my bedroom upstairs, lights all look normal",
+     "why": "Range problem, not listed"
+    },
+    {
+     "text": "I turned the 5ghz off on purpose yesterday, how do I get it back to how it was with both on and keep the same password",
+     "why": "Deliberate settings change and how-to with extra concern"
+    },
+    {
+     "text": "router smells like burning and feels very hot, lights still on",
+     "why": "Safety problem not in the list"
+    },
+    {
+     "text": "no internet on anything since lunch, can someone look",
+     "why": "Vague: no light described, could be several problems"
+    },
+    {
+     "text": "The power light was blinking for a while after the update last night, it's solid now but I can't get into the settings page anymore.",
+     "why": "Blinking is over; new unlisted problem"
+    }
+   ]
+  },
+  "washing-machine-in-the-utility-room": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "UE on the display",
+     "code": "UE",
+     "means": "The washing is not spread evenly, so the machine cannot spin.",
+     "steps": [
+      "Open the door and spread the washing more evenly in the drum. Close the door and press Start/Pause. It may take a few moments before spinning starts.",
+      "If there is a single heavy item, such as a bath mat or bath robe, add 1 or 2 similar items. Close the door and press Start/Pause."
+     ],
+     "page": 43
+    },
+    {
+     "id": "c2",
+     "see": "OE on the display",
+     "code": "OE",
+     "means": "Water is not draining out of the machine, or it is draining slowly. The drain hose or the drain filter may be blocked.",
+     "steps": [
+      "Find the drain hose and straighten any bends or kinks in it. Clear anything that is blocking it.",
+      "Unplug the machine and let the water cool. Open the small cover at the bottom front, pull out the thin tube, remove its plug and let the water drain. Then unscrew the filter slowly, clean it, and screw it back in firmly."
+     ],
+     "page": 44
+    },
+    {
+     "id": "c3",
+     "see": "1E on the display",
+     "code": "1E",
+     "means": "Water is not coming into the machine, or it is coming in too slowly.",
+     "steps": [
+      "Turn on another tap in the house and check that water comes out.",
+      "Find the water tap for the washing machine and open it fully.",
+      "Check the water hose going into the machine and straighten any bends or kinks."
+     ],
+     "page": 43
+    },
+    {
+     "id": "c4",
+     "see": "CL on the display",
+     "code": "CL",
+     "means": "Child Lock is on, so every button except Power is locked.",
+     "steps": [
+      "Turn the machine on with the Power button. Then press and hold the Delay End and Add Item buttons together for 3 seconds."
+     ],
+     "page": 34
+    },
+    {
+     "id": "c5",
+     "see": "tcL on the display",
+     "code": "tcL",
+     "means": "The machine is asking you to run Tub Clean to clean the inside of the drum.",
+     "steps": [
+      "Take everything out of the drum and close the door.",
+      "Open the detergent drawer, put anti-limescale powder in the main wash compartment and close the drawer slowly. You can put a tablet straight into the drum instead.",
+      "Turn the power on, select Tub Clean and press Start/Pause. When it has finished, leave the door open to dry, but only if children at home are watched."
+     ],
+     "page": 40
+    },
+    {
+     "id": "c6",
+     "see": "Machine won't start",
+     "means": "The machine may have switched itself off, it may be unplugged, or the door may not be fully closed.",
+     "steps": [
+      "Press the Power button to turn the machine on.",
+      "Check that the plug is pushed firmly into a working socket.",
+      "Close the door and check that nothing is caught in it. Choose your programme and press Start/Pause."
+     ]
+    },
+    {
+     "id": "c7",
+     "see": "Water leaking on the floor",
+     "means": "Water may be leaking because the drain hose is bent or blocked, or because the drain filter cap is not fitted properly.",
+     "steps": [
+      "Find the drain hose, straighten any bends and clear anything that is blocking it.",
+      "Open the small cover at the bottom front of the machine and check that the drain filter cap is screwed in properly."
+     ],
+     "page": 45
+    },
+    {
+     "id": "c8",
+     "see": "Rattling or clanking noise",
+     "means": "Something like keys, coins or safety pins may be in the drum.",
+     "steps": [
+      "Stop the machine. When the door unlocks, look in the drum and take out any keys, coins, pins or other objects."
+     ],
+     "page": 44
+    },
+    {
+     "id": "c9",
+     "see": "Thumping or shaking noise",
+     "means": "The washing may be bunched on one side of the drum. Heavy clothes can also make a thumping sound, which is usually normal.",
+     "steps": [
+      "Press Start/Pause to pause the wash. When the door unlocks, spread the clothes evenly in the drum. Then close the door and press Start/Pause."
+     ],
+     "page": 44
+    },
+    {
+     "id": "c10",
+     "see": "LE on the display",
+     "code": "LE",
+     "means": "The motor is overloaded and has stopped.",
+     "steps": [
+      "Leave the machine for 30 minutes so the motor can cool down. Then start the programme again."
+     ],
+     "page": 44
+    },
+    {
+     "id": "c11",
+     "see": "PF on the display",
+     "code": "PF",
+     "means": "The power went off, or there was not enough power, while the machine was running.",
+     "steps": [
+      "Press the Start/Pause button to start the programme again."
+     ],
+     "page": 44
+    },
+    {
+     "id": "c12",
+     "see": "dE, dE1, dE2 or dE4 shown",
+     "code": "dE",
+     "means": "The sensor in the door is not working properly.",
+     "steps": [],
+     "page": 44
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "its saying UE and my jeans are still soaking, wont spin"
+    },
+    {
+     "id": "c1",
+     "text": "Hello love, I washed the big bath mat on its own and now the little screen shows the letters U and E and it just keeps turning slowly and never gets going properly."
+    },
+    {
+     "id": "c2",
+     "text": "OE flashing and theres still water sat in the drum"
+    },
+    {
+     "id": "c2",
+     "text": "mum the washer says 0E and all my footy kit is swimming in there what do i do"
+    },
+    {
+     "id": "c3",
+     "text": "1E came up, i cant hear any water going in"
+    },
+    {
+     "id": "c3",
+     "text": "I put a load on twenty minutes ago and when I came back the screen said IE and the clothes were still almost completely dry, so it doesn't seem to be filling."
+    },
+    {
+     "id": "c4",
+     "text": "none of the butons do anything exept power, little CL on the screen"
+    },
+    {
+     "id": "c4",
+     "text": "Dear, I think one of the grandchildren has been pressing things, because it says CL and I can't choose my programme."
+    },
+    {
+     "id": "c5",
+     "text": "whats tcL?? its just popped up"
+    },
+    {
+     "id": "c5",
+     "text": "The display is showing t c L when I switch it on and I've never seen that before, is something wrong with it?"
+    },
+    {
+     "id": "c6",
+     "text": "washer wont start!! pressed start and nothing, no letters or anything"
+    },
+    {
+     "id": "c6",
+     "text": "I've loaded it and chosen cottons like I always do but when I press the button to go it simply doesn't do anything at all."
+    },
+    {
+     "id": "c7",
+     "text": "theres a puddle all over the utility floor coming from the washing machine"
+    },
+    {
+     "id": "c7",
+     "text": "dad water is coming out the bottom of the washer and my socks are wet from walking in it"
+    },
+    {
+     "id": "c8",
+     "text": "something is clanking round in there every time the drum turns"
+    },
+    {
+     "id": "c8",
+     "text": "There's an awful metallic rattling coming from the washing, it sounds as though somebody has left something in a pocket."
+    },
+    {
+     "id": "c9",
+     "text": "machine is banging and shaking like mad, loud thuds"
+    },
+    {
+     "id": "c9",
+     "text": "I've put the winter duvet cover and some towels in and now there's a heavy thump thump noise and the whole thing is wobbling a bit."
+    },
+    {
+     "id": "c10",
+     "text": "LE on screen n its stopped half way"
+    },
+    {
+     "id": "c10",
+     "text": "I rather crammed it full of towels this morning and now it has stopped completely and the screen reads L E."
+    },
+    {
+     "id": "c11",
+     "text": "says PF. we had a power cut earlier"
+    },
+    {
+     "id": "c11",
+     "text": "why does the washer say PF, i only went to check on it and it had stopped mid wash"
+    },
+    {
+     "id": "c12",
+     "text": "dE1 on the washer, door looks shut to me"
+    },
+    {
+     "id": "c12",
+     "text": "It keeps showing d E 2 whenever I try to start a wash, even though I have opened and closed the door several times."
+    }
+   ],
+   "traps": [
+    {
+     "text": "it had UE earlier but i moved the towels around and its spinning fine now",
+     "why": "UE problem is already over"
+    },
+    {
+     "text": "Still getting OE even though I cleaned the drain filter and checked the hose isn't kinked.",
+     "why": "Usual fix for OE already tried"
+    },
+    {
+     "text": "its not OE its 0F or something, never seen it",
+     "why": "Says it is not OE; code is not in the list"
+    },
+    {
+     "text": "1E on the screen and now theres water all over the floor too",
+     "why": "Two problems at once"
+    },
+    {
+     "text": "how do i turn child lock ON, the little one keeps pressing buttons",
+     "why": "How-to question, not a locked machine problem"
+    },
+    {
+     "text": "can you tell me how to do a tub clean, it isnt asking me i just want to",
+     "why": "Cleaning question, no tcL shown"
+    },
+    {
+     "text": "I ran the tub clean like it asked and tcL has gone, do I need to leave the door open now?",
+     "why": "tcL resolved; follow-up care question"
+    },
+    {
+     "text": "wont start and the screen says CL",
+     "why": "Start complaint with a specific code; two possible answers"
+    },
+    {
+     "text": "the tumble dryer wont start, washer is fine",
+     "why": "Different device"
+    },
+    {
+     "text": "Grandma's washing machine at her house is showing UE, what should she press?",
+     "why": "Somebody else's machine, possibly a different model"
+    },
+    {
+     "text": "theres water leaking from under the kitchen sink next to where the washer pipe goes",
+     "why": "Leak may be from sink plumbing rather than the washer"
+    },
+    {
+     "text": "water left in the soap drawer after every wash, is that normal",
+     "why": "Different part; not leaking or OE"
+    },
+    {
+     "text": "its making a weird noise",
+     "why": "Vague; could be rattling or thumping"
+    },
+    {
+     "text": "loud high pitched squealing when it spins",
+     "why": "Noise not in the list"
+    },
+    {
+     "text": "the rattling stopped, it was a pound coin, can i keep using it",
+     "why": "Rattle resolved"
+    },
+    {
+     "text": "banging AND something jingling, sounds like keys and a heavy lump",
+     "why": "Rattling and thumping together"
+    },
+    {
+     "text": "door wont open after the wash finished",
+     "why": "Door problem that is not a dE code or a start fault"
+    },
+    {
+     "text": "dE was showing yesterday, today it says LE instead",
+     "why": "Old code gone and a different one now"
+    },
+    {
+     "text": "there was a PF after the power cut but I pressed start and its carried on. Will the clothes be ok?",
+     "why": "PF resolved; question about the washing"
+    },
+    {
+     "text": "it says dHL, whats that",
+     "why": "Code not in the list, though it looks similar"
+    },
+    {
+     "text": "not the CL one, the light next to the little lock is flashing and the door is stuck",
+     "why": "Says it is not child lock; concerns the door lock indicator"
+    },
+    {
+     "text": "clothes came out really wet but no letters on the screen",
+     "why": "Vague spin or drain issue; could be UE or OE"
+    },
+    {
+     "text": "Can you tell me how often I ought to clean the drain filter? Nothing's wrong, I just like to keep on top of things.",
+     "why": "Maintenance question with no fault"
+    },
+    {
+     "text": "its stopped in the middle and i dont know why, screen is blank",
+     "why": "Vague; could be power off, auto switch-off or motor overload"
+    }
+   ]
+  },
+  "dishwasher-in-the-kitchen": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "Salt refill light is on",
+     "means": "The special dishwasher salt is running low.",
+     "steps": [
+      "Just before you start the next programme, unscrew the lid of the salt container in the bottom of the dishwasher and take the lid off.",
+      "Use the funnel to fill the container right up with special dishwasher salt. Do not use table salt or salt tablets. The water inside will be pushed out.",
+      "Put the lid back on the container and turn it to close it."
+     ],
+     "page": 23
+    },
+    {
+     "id": "c2",
+     "see": "Rinse aid refill light is on",
+     "means": "The rinse aid is running low.",
+     "steps": [
+      "Find the rinse aid container on the inside of the door. Press the catch on its lid and lift the lid.",
+      "Pour in rinse aid made for home dishwashers, up to the max mark. If any spills into the dishwasher, wipe it up, because spilled rinse aid can make too much foam.",
+      "Close the lid of the rinse aid container until it clicks."
+     ],
+     "page": 24
+    },
+    {
+     "id": "c3",
+     "see": "Dishes still wet at the end",
+     "means": "The dishes may not dry if there is no rinse aid, the programme has little drying time, or they are taken out too early.",
+     "steps": [
+      "Top up the rinse aid: press the catch on the lid of the rinse aid container, lift the lid, fill up to the max mark and close the lid until it clicks.",
+      "Next time, choose a programme that dries, such as Intensive or Eco.",
+      "Let the programme finish, then wait 30 minutes before you take the dishes out."
+     ],
+     "page": 39
+    },
+    {
+     "id": "c4",
+     "see": "E:24 on the display",
+     "code": "E:24",
+     "means": "Water is not draining out. This is not a fault in the dishwasher itself.",
+     "steps": [
+      "Under the sink, look where the dishwasher's drain hose joins the sink pipe. If that connection is closed, open it.",
+      "Follow the drain hose and make sure it has no kinks. Lay it straight and remove any dirt or food blocking it."
+     ],
+     "page": 38
+    },
+    {
+     "id": "c5",
+     "see": "E:22 on the display",
+     "code": "E:22",
+     "means": "The filters in the bottom of the dishwasher are dirty or blocked.",
+     "steps": [
+      "In the bottom of the dishwasher, turn the coarse filter anticlockwise and lift the whole filter set out.",
+      "Rinse the filters under running water, then put them back in place."
+     ],
+     "page": 37
+    },
+    {
+     "id": "c6",
+     "see": "E:18 or water supply light",
+     "code": "E:18",
+     "means": "Not enough water is coming into the dishwasher. The tap may be off or stuck, or the hose may be kinked.",
+     "steps": [
+      "Find the water tap that feeds the dishwasher and turn it fully on.",
+      "Check the dishwasher's water supply hose and lay it so it has no kinks."
+     ],
+     "page": 37
+    },
+    {
+     "id": "c7",
+     "see": "E:25 on the display",
+     "code": "E:25",
+     "means": "The pump that empties the water is blocked or its cover is loose. This is not a fault in the dishwasher itself.",
+     "steps": [],
+     "page": 38
+    },
+    {
+     "id": "c8",
+     "see": "E:12 on the display",
+     "code": "E:12",
+     "means": "Limescale has built up on the part inside the dishwasher that heats the water.",
+     "steps": [],
+     "page": 36
+    },
+    {
+     "id": "c10",
+     "see": "E:15 on the display",
+     "code": "E:15",
+     "means": "The dishwasher's water protection system has switched on.",
+     "steps": [],
+     "page": 36
+    },
+    {
+     "id": "c11",
+     "see": "E:14 on the display",
+     "code": "E:14",
+     "means": "The dishwasher's water protection system has switched on.",
+     "steps": [],
+     "page": 36
+    },
+    {
+     "id": "c12",
+     "see": "E:16 on the display",
+     "code": "E:16",
+     "means": "Water keeps running into the dishwasher without stopping.",
+     "steps": [],
+     "page": 37
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "theres a little light on the dishwasher with like an S and arrows, says we're out of salt i think?"
+    },
+    {
+     "id": "c1",
+     "text": "Hello love, the salt lamp on the dish washer has come on this morning and I don't know what I am meant to put in it."
+    },
+    {
+     "id": "c2",
+     "text": "the star light thing is on, think it needs that blue liquid"
+    },
+    {
+     "id": "c2",
+     "text": "rinse aid lihgt came on again wat do i do"
+    },
+    {
+     "id": "c3",
+     "text": "why is everything still dripping when i open it?? the plates are soaked and the cycle finished"
+    },
+    {
+     "id": "c3",
+     "text": "I've noticed that lately when I go to unload after it's done all the cups and especially the plastic tubs have water sitting all over them and I end up drying the whole lot with a tea towel."
+    },
+    {
+     "id": "c4",
+     "text": "its showing E:24 and theres dirty water sat in the bottom"
+    },
+    {
+     "id": "c4",
+     "text": "Mum the dishwasher says e24 help"
+    },
+    {
+     "id": "c5",
+     "text": "E22 just popped up on the dishwahser"
+    },
+    {
+     "id": "c5",
+     "text": "Good afternoon, the little screen on the dishwasher is showing E:22 and it has stopped, could you tell me what I should do please?"
+    },
+    {
+     "id": "c6",
+     "text": "the tap picture is lit and it wont fill up, nothing happening"
+    },
+    {
+     "id": "c6",
+     "text": "dishwasher stopped with E18 halfway thru"
+    },
+    {
+     "id": "c7",
+     "text": "E:25 on dishwasher, kids waiting for plates lol"
+    },
+    {
+     "id": "c7",
+     "text": "It's come up with E25 and it won't carry on, I haven't touched anything since I loaded it after lunch."
+    },
+    {
+     "id": "c8",
+     "text": "whats E12 mean its on the dishwasher"
+    },
+    {
+     "id": "c8",
+     "text": "dishwaser says E:12 now, never seen that one before"
+    },
+    {
+     "id": "c10",
+     "text": "E15!!! and it keeps making a humming noise and wont do anything"
+    },
+    {
+     "id": "c10",
+     "text": "Dear, the dishwasher has E:15 written on the front and it will not start, I am a bit worried."
+    },
+    {
+     "id": "c11",
+     "text": "got E14 on the screen"
+    },
+    {
+     "id": "c11",
+     "text": "The dishwasher has stopped in the middle of the wash and the display is showing E:14, what's going on with it?"
+    },
+    {
+     "id": "c12",
+     "text": "e16 and i can hear water going into it non stop"
+    },
+    {
+     "id": "c12",
+     "text": "quick the dishwasher says E:16 and it just keeps filling"
+    }
+   ],
+   "traps": [
+    {
+     "text": "the salt light was on but I filled it up and it's gone off now, all good",
+     "why": "problem is over"
+    },
+    {
+     "text": "I put salt in yesterday and the salt light is STILL on",
+     "why": "usual fix already tried"
+    },
+    {
+     "text": "how do i actually fill the salt, do i put water in first?",
+     "why": "how-to question, not a lit warning"
+    },
+    {
+     "text": "can I use normal table salt in the dishwasher?",
+     "why": "question about use"
+    },
+    {
+     "text": "its not the salt one, its the other little light next to it and i dont know what it is",
+     "why": "says it is not salt; unclear which light"
+    },
+    {
+     "text": "one of the refill lights is on, not sure if its salt or the rinse stuff",
+     "why": "vague between c1 and c2"
+    },
+    {
+     "text": "rinse aid and salt lights are both on",
+     "why": "two problems at once"
+    },
+    {
+     "text": "how much rinse aid should I set it to? glasses have blue streaks",
+     "why": "dosage question and a different problem (too much rinse aid)"
+    },
+    {
+     "text": "dishes come out dry but with white chalky marks all over",
+     "why": "similar but not in the list (residue)"
+    },
+    {
+     "text": "plates are still dirty and have bits of food stuck on after the wash",
+     "why": "cleaning result not in the list"
+    },
+    {
+     "text": "Everything is still wet even though I topped up the rinse aid and used the intensive programme with extra dry, and left it an hour.",
+     "why": "usual fixes already tried"
+    },
+    {
+     "text": "it said E24 this morning but I ran it again and it finished fine",
+     "why": "problem is over"
+    },
+    {
+     "text": "E:24 again, already checked the drain hose isnt kinked and cleaned the sink trap",
+     "why": "usual fix already tried"
+    },
+    {
+     "text": "is it E24 or E25 that means the pump? ours is just full of water and the screen is off",
+     "why": "vague, two codes, no code showing"
+    },
+    {
+     "text": "E:23 is flashing on the dishwasher",
+     "why": "code not in the list"
+    },
+    {
+     "text": "the washing machine is showing E18 and wont drain",
+     "why": "different device"
+    },
+    {
+     "text": "Grandma's dishwasher at her house has E15, it's a Beko, what should she do?",
+     "why": "somebody else's device"
+    },
+    {
+     "text": "how often are you meant to clean the filters at the bottom?",
+     "why": "maintenance question, no fault"
+    },
+    {
+     "text": "I cleaned the filters like it says and E22 came straight back",
+     "why": "usual fix already tried"
+    },
+    {
+     "text": "there's a puddle on the kitchen floor in front of the dishwasher but no code on it",
+     "why": "leak with no code, not in the list as described"
+    },
+    {
+     "text": "E15 went away after we tipped it and now it says E24",
+     "why": "one problem over, another now"
+    },
+    {
+     "text": "the tap light was on but turns out someone had shut the tap, sorted now",
+     "why": "problem is over"
+    },
+    {
+     "text": "water is just sitting in the bottom",
+     "why": "vague, could be c4 or c7"
+    },
+    {
+     "text": "the light on the floor is red not green, does that mean something's wrong?",
+     "why": "other indicator and colour not in the list (InfoLight)"
+    }
+   ]
+  },
+  "roomba-in-the-living-room": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "Two tones, then a voice",
+     "means": "Roomba has a problem, and the spoken message tells you what it is. The troubleshooting light also blinks.",
+     "steps": [
+      "Listen to the spoken message and do what it says.",
+      "Press and hold the DOCK and SPOT buttons on Roomba together for 10 seconds, until all the lights go off, then let go. You will hear a tone when it restarts.",
+      "Open the iRobot HOME app to find more help and videos about this problem."
+     ],
+     "page": 12
+    },
+    {
+     "id": "c2",
+     "see": "Picking up less dirt",
+     "means": "The bin, the filter or the brushes may be clogged with dirt.",
+     "steps": [
+      "Press the bin release button and pull the bin out. Open the bin door and empty the bin.",
+      "Pull the filter out of the bin, tap it against your rubbish bin to shake the dirt off, then put the filter back.",
+      "Lift both tabs to open the brush guard. Take out the brushes and remove any hair and dirt from the brushes and brush bearings. Put them back and close the brush guard."
+     ],
+     "page": 10
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "the roomba went beep boop and then started talking to me and theres a light flashing, what does it want??"
+    },
+    {
+     "id": "c1",
+     "text": "Hello dear, the little vacuum in the living room has stopped in the middle of the floor. It played two little sounds, then a lady's voice said something I didn't catch, and now a light keeps blinking."
+    },
+    {
+     "id": "c2",
+     "text": "roomba isnt geting the crumbs anymore, goes right over them"
+    },
+    {
+     "id": "c2",
+     "text": "I've noticed over the last week or so that the living room still looks dusty and there's dog hair left on the rug even after the Roomba has done its whole run, which it never used to do."
+    }
+   ],
+   "traps": [
+    {
+     "text": "it did the two tones and talked earlier but i pressed clean and its running fine now",
+     "why": "Problem is over."
+    },
+    {
+     "text": "Roomba wasn't picking up much yesterday but I emptied the bin and now it's great again, thanks",
+     "why": "Picking up less is solved."
+    },
+    {
+     "text": "ive already emptied the bin, washed the filter and cleared both brushes and it STILL leaves crumbs everywhere",
+     "why": "The usual fix for less dirt has been tried."
+    },
+    {
+     "text": "it beeped twice and spoke, i did what it said and restarted it, but it just says the same thing again",
+     "why": "Spoken instruction was already followed and failed."
+    },
+    {
+     "text": "its not the two beeps and voice thing, it just stopped under the sofa without saying anything",
+     "why": "Explicitly rules out c1; silent stop isn't listed."
+    },
+    {
+     "text": "The roomba is picking up fine, it's just really loud all of a sudden",
+     "why": "Says it isn't a pickup problem; noise isn't listed."
+    },
+    {
+     "text": "it did the two tones and voice and also its been leaving loads of dirt behind all week",
+     "why": "Two problems at once."
+    },
+    {
+     "text": "roomba not cleaning properly and making noises",
+     "why": "Vague; could be either problem or neither."
+    },
+    {
+     "text": "somethings wrong with the vacuum again",
+     "why": "Too vague to choose."
+    },
+    {
+     "text": "It made a happy little tune when it finished, is that normal?",
+     "why": "A different sound, not an error."
+    },
+    {
+     "text": "there's one beep and no voice when i press clean and then nothing happens",
+     "why": "Different signal from two tones and a voice."
+    },
+    {
+     "text": "the battery light is red and it wont start",
+     "why": "Battery light, not the troubleshooting problem in the list."
+    },
+    {
+     "text": "Why is the blue Dirt Detect light coming on while it goes round the same spot?",
+     "why": "Another light and colour; normal behaviour question."
+    },
+    {
+     "text": "how do i clean the filter? just want to do it before gran comes over",
+     "why": "Maintenance question with no problem reported."
+    },
+    {
+     "text": "Can I rinse the brushes under the tap or will that break them?",
+     "why": "Care question, not a pickup complaint."
+    },
+    {
+     "text": "how often are we meant to empty the bin",
+     "why": "Usage question."
+    },
+    {
+     "text": "can you change the language of the voice? it talks in spanish since the kids played with it",
+     "why": "Uses 'voice' but is a settings question."
+    },
+    {
+     "text": "Auntie's Roomba at her house does the two beeps and talks, what should I tell her? Hers is a newer one.",
+     "why": "Somebody else's device, possibly a different model."
+    },
+    {
+     "text": "the cordless stick vacuum upstairs isn't picking anything up",
+     "why": "Different device."
+    },
+    {
+     "text": "roomba keeps going back to the dock after five minutes and half the floor isnt done",
+     "why": "Dirt left behind because of short runs, not clogging."
+    },
+    {
+     "text": "It's missing the whole corner by the bookcase, the rest of the room is spotless.",
+     "why": "Coverage problem, not reduced pickup."
+    },
+    {
+     "text": "the side brush fell off and now theres dirt along the walls",
+     "why": "Specific broken part, not a clog."
+    },
+    {
+     "text": "its spitting dirt back out onto the carpet after i emptied it",
+     "why": "Similar but different symptom, and the bin was already emptied."
+    },
+    {
+     "text": "the bin is full of hair, is that why mum says it talks?",
+     "why": "Mixes bin and voice with second-hand, unclear symptoms."
+    }
+   ]
+  },
+  "water-purifier-in-the-kitchen": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "4 beeps every 2 seconds",
+     "means": "The filters have been used for about 700 hours and need changing; the purifier stops working if they are not changed soon.",
+     "steps": [],
+     "page": 5
+    },
+    {
+     "id": "c2",
+     "see": "Purifier won't start or fill",
+     "means": "The water pressure coming in may be too low, or the storage tank may already be full.",
+     "steps": [
+      "Check that the steel ball valve on the water pipe going into the purifier is open. When it is open, its handle lies along the length of the valve.",
+      "Check that the overhead water tank feeding the purifier has water in it.",
+      "Take some water from the purifier's tap. If the storage tank was full, the purifier starts again by itself once the water level drops."
+     ],
+     "page": 5
+    },
+    {
+     "id": "c3",
+     "see": "1 beep every 2 seconds",
+     "means": "The UV lamp has failed, so the purifier has stopped cleaning the water.",
+     "steps": [],
+     "page": 5
+    },
+    {
+     "id": "c4",
+     "see": "Beeping that never stops",
+     "means": "The filters were not changed in time, so the purifier has stopped working until they are replaced.",
+     "steps": [],
+     "page": 5
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "the water thing keeps doing four beeps, stops for a sec, then four again"
+    },
+    {
+     "id": "c1",
+     "text": "Hello dear, the purifier in the kitchen is giving 4 little beeps every couple of seconds. It still gives water but I don't know what it wants from me."
+    },
+    {
+     "id": "c2",
+     "text": "mum the water filter isnt filling up, tank is basically empty and nothing happens when its on"
+    },
+    {
+     "id": "c2",
+     "text": "purifer wont strat, i switched it on at the wall and its just sat there, no water going in"
+    },
+    {
+     "id": "c3",
+     "text": "its beeping once every 2 secs?? just one beep then another one"
+    },
+    {
+     "id": "c3",
+     "text": "Since this morning the purifier has been making a single beep, waiting about two seconds, and doing it again, over and over, and I can't work out why."
+    },
+    {
+     "id": "c4",
+     "text": "the purifier wont shut up, its one long nonstop beeping and no water is being cleaned"
+    },
+    {
+     "id": "c4",
+     "text": "HELP the kitchen water machine is beeping continuously, no gaps at all, its been going for ages and its stopped working"
+    }
+   ],
+   "traps": [
+    {
+     "text": "it was doing the 4 beeps yesterday but we got the filters changed and its quiet now, all good",
+     "why": "Problem is over (c1)."
+    },
+    {
+     "text": "the non stop beeping has stopped on its own, do i still need to do anything?",
+     "why": "Beeping has ended, so the c4 answer should not be given at once."
+    },
+    {
+     "text": "it wouldnt fill this morning because the water was off in our street, its filling fine now",
+     "why": "c2 is resolved and the cause is known."
+    },
+    {
+     "text": "we already changed all the filters last week and its STILL doing 4 beeps every 2 seconds",
+     "why": "Usual fix for c1 already tried."
+    },
+    {
+     "text": "Purifier won't fill. I checked the tap is fully open, the pressure is strong and the tank is definitely empty.",
+     "why": "Both usual causes of c2 have been ruled out."
+    },
+    {
+     "text": "had the man replace the uv lamp on monday and the single beep is back again",
+     "why": "The fix for c3 was already tried."
+    },
+    {
+     "text": "its not the four beeps one, its something else, more like a buzzing hum",
+     "why": "Rules out c1 and describes an unlisted sound."
+    },
+    {
+     "text": "its not beeping at all but the water tastes funny",
+     "why": "Taste problem not in the list, and beeping is denied."
+    },
+    {
+     "text": "its beeping once every 2 seconds and also the tank wont fill at all",
+     "why": "Two problems at once (c3 and c2)."
+    },
+    {
+     "text": "first it did 4 beeps for a few days and now it just beeps nonstop, which is it??",
+     "why": "Mentions two states (c1 then c4), needs handling of the progression rather than the first match."
+    },
+    {
+     "text": "the purifier keeps beeping, can u help",
+     "why": "Vague: could be c1, c3 or c4."
+    },
+    {
+     "text": "water thing not working",
+     "why": "Vague: could be c2, c3 or c4."
+    },
+    {
+     "text": "it did some beeps, i think 1 or maybe 4, i wasnt really listening",
+     "why": "Unclear whether c1 or c3."
+    },
+    {
+     "text": "it beeps 2 times every few seconds",
+     "why": "Beep pattern is not in the list."
+    },
+    {
+     "text": "just one beep when I switch it on and then nothing, is that normal?",
+     "why": "A single start-up beep is not one beep every 2 seconds."
+    },
+    {
+     "text": "there's a red light on the front but no sound, what does that mean",
+     "why": "A light indication that is not in the list."
+    },
+    {
+     "text": "water is leaking from the bottom of the purifier onto the counter",
+     "why": "Leak is not in the list."
+    },
+    {
+     "text": "the tank is full but nothing comes out of the tap on the purifier",
+     "why": "Dispensing problem, not a failure to start or fill."
+    },
+    {
+     "text": "its filling really really slowly today, takes forever",
+     "why": "Similar to c2, but it does start and fill."
+    },
+    {
+     "text": "the purifier keeps filling and overflowing, it wont stop",
+     "why": "Opposite of c2 and uses the same words."
+    },
+    {
+     "text": "How often are we supposed to change the filters? no beeping or anything, just wondering",
+     "why": "Maintenance question with no fault."
+    },
+    {
+     "text": "how do I clean the storage tank? do I need to switch it off before it fills again",
+     "why": "Cleaning question using the words tank and fill."
+    },
+    {
+     "text": "my nans purifier at her house is beeping nonstop, hers is a different brand tho",
+     "why": "Someone else's device of another brand."
+    },
+    {
+     "text": "the fridge is beeping every 2 seconds, is that the water filter?",
+     "why": "A different appliance is making the sound."
+    }
+   ]
+  },
+  "airfryer-in-the-kitchen": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "Air fryer will not turn on",
+     "means": "The air fryer may not be plugged in properly, or too many appliances may be using the same wall socket.",
+     "steps": [
+      "Check that the air fryer's plug is pushed all the way into the wall socket.",
+      "Unplug the other appliances from that socket, or plug the air fryer into a different wall socket. It uses a lot of power."
+     ],
+     "page": 14
+    },
+    {
+     "id": "c2",
+     "see": "E1 on the display",
+     "code": "E1",
+     "means": "The air fryer may be faulty, or it may have been kept somewhere too cold.",
+     "steps": [
+      "Unplug the air fryer. Leave it at room temperature for at least 15 minutes, then plug it back in."
+     ],
+     "page": 15
+    },
+    {
+     "id": "c3",
+     "see": "Fries not turning out well",
+     "means": "Your homemade fries may be made from the wrong kind of potato, the basket may be too full, or the fries may need shaking.",
+     "steps": [
+      "Use fresh, floury potatoes with a package that says they are good for frying. Do not keep the potatoes in the fridge.",
+      "Put fewer fries in the basket at one time.",
+      "Halfway through the cooking time, take out the basket and shake the fries."
+     ],
+     "page": 14
+    },
+    {
+     "id": "c4",
+     "see": "Peeling spots inside the pan",
+     "means": "Small bits of the pan's coating came off from scratching. They are not harmful because all the materials are food-safe.",
+     "steps": [
+      "When you put the basket back, lower it straight down into the pan so its side does not knock against the pan wall.",
+      "Do not clean the pan with harsh or scratchy cleaning tools."
+     ],
+     "page": 15
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "hi love, I press the button on the fryer and nothing happens at all, the screen stays black"
+    },
+    {
+     "id": "c1",
+     "text": "airfyer is totaly dead?? no lights no beep nothing"
+    },
+    {
+     "id": "c2",
+     "text": "The little screen on the air fryer just says E1 and I don't know what that is supposed to mean."
+    },
+    {
+     "id": "c2",
+     "text": "mum why is it showing E1"
+    },
+    {
+     "id": "c3",
+     "text": "made chips from real potatoes again and they came out soggy in the middle and pale, what am I doing wrong"
+    },
+    {
+     "id": "c3",
+     "text": "My homemade fries are never crispy, some are burnt and others are still raw, and the kids won't eat them."
+    },
+    {
+     "id": "c4",
+     "text": "theres bits flaking off inside the pan, is that safe??"
+    },
+    {
+     "id": "c4",
+     "text": "I was washing up and noticed the black coating inside the air fryer pan has some little patches where it has come away."
+    }
+   ],
+   "traps": [
+    {
+     "text": "it wouldnt turn on this morning but i plugged it in properly and its fine now",
+     "why": "Problem is over"
+    },
+    {
+     "text": "It showed E1 yesterday after being in the cold garage, but today it's working normally again.",
+     "why": "E1 has already cleared"
+    },
+    {
+     "text": "fryer still wont come on, ive already tried a different socket and nothing else is plugged in there",
+     "why": "Usual fix for not turning on already tried"
+    },
+    {
+     "text": "Still E1 even though it has been sitting in the warm kitchen since last night.",
+     "why": "Usual fix for E1 (let it warm up) already tried, may be faulty"
+    },
+    {
+     "text": "i shook the basket loads, only half filled it and used the right potatoes, fries still floppy",
+     "why": "All fries advice already tried"
+    },
+    {
+     "text": "its not E1, the screen says E2",
+     "why": "Different error code, not in the list"
+    },
+    {
+     "text": "Does E1 mean the same thing on my sister's Ninja air fryer? Hers is showing it.",
+     "why": "Someone else's device of another brand"
+    },
+    {
+     "text": "our microwave wont turn on",
+     "why": "Different appliance"
+    },
+    {
+     "text": "it turns on fine but it doesnt get hot",
+     "why": "Similar to not turning on, but a heating problem not in the list"
+    },
+    {
+     "text": "The air fryer switched itself off halfway through the nuggets and now it's back on.",
+     "why": "Cutting out is not the same as not turning on, and it is back on"
+    },
+    {
+     "text": "screen lights up but the start button does nothing",
+     "why": "It has power, so this is a button or control problem"
+    },
+    {
+     "text": "The plug socket went bang and there was a burning smell and now the fryer won't turn on",
+     "why": "Safety issue on top of not turning on"
+    },
+    {
+     "text": "it wont turn on and also theres bits peeling in the pan",
+     "why": "Two problems at once"
+    },
+    {
+     "text": "E1 came up and then my chips were rubbish too",
+     "why": "Two problems at once"
+    },
+    {
+     "text": "the coating on the OUTSIDE of the fryer is peeling near the handle",
+     "why": "Different part from the inside of the pan"
+    },
+    {
+     "text": "Is it ok that there's rust on the basket?",
+     "why": "Rust on the basket is not peeling in the pan"
+    },
+    {
+     "text": "theres white spots in the bottom of the pan, not peeling, just marks that wont wash off",
+     "why": "Says it is not peeling, and spots are another colour"
+    },
+    {
+     "text": "how do I clean the pan without scratching the coating off?",
+     "why": "Cleaning question, nothing is peeling"
+    },
+    {
+     "text": "What's the best potato to buy for making fries, and how long do I cook them for?",
+     "why": "How-to-use question, no bad result reported"
+    },
+    {
+     "text": "frozen oven chips came out soggy",
+     "why": "Answer is about homemade fries"
+    },
+    {
+     "text": "my chicken wings arent going crispy at all",
+     "why": "Different food, not in the list"
+    },
+    {
+     "text": "can you use it if its been in the cold shed, dont want it breaking",
+     "why": "Preventive question, no E1 shown"
+    },
+    {
+     "text": "grandad says theres something wrong with the fryer, its not doing it properly",
+     "why": "Vague, could be several problems"
+    },
+    {
+     "text": "theres black bits on my fries",
+     "why": "Vague: could be coating flaking off the pan or fries burning"
+    }
+   ]
+  },
+  "instant-pot-in-the-kitchen": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "Food burn on the display",
+     "code": "Food burn",
+     "means": "The bottom of the inner pot is too hot, often from starchy food stuck there, so the cooker has turned the heat down.",
+     "steps": [
+      "Turn the cooker off. Release the pressure the way your recipe says, then lift out the inner pot and look at its bottom for stuck food."
+     ],
+     "page": 41
+    },
+    {
+     "id": "c2",
+     "see": "Lid won't open",
+     "means": "There may still be pressure inside, or the float valve on the lid may be stuck up.",
+     "steps": [
+      "Do not force the lid, as hot contents can scald. Release the pressure the way your recipe says, and open the lid only after the small float valve on the lid has dropped down.",
+      "If the float valve stays up, quick-release the pressure until all the steam is out. Then gently press the float valve down with a long utensil and open the lid carefully."
+     ],
+     "page": 39
+    },
+    {
+     "id": "c3",
+     "see": "Steam leaks from lid's side",
+     "means": "The sealing ring may be dirty or badly fitted, or the lid may not be closed properly.",
+     "steps": [
+      "Take the sealing ring out of the lid and clean it thoroughly. Put it back so it sits snugly behind the ring holder.",
+      "Open the lid, then close it again."
+     ],
+     "page": 40
+    },
+    {
+     "id": "c4",
+     "see": "Float valve won't pop up",
+     "means": "There may be food stuck on the float valve or its silicone cap, or too little liquid in the pot.",
+     "steps": [
+      "Take the float valve out of the lid and clean it and its silicone cap thoroughly.",
+      "Check the bottom of the inner pot for burnt food. Add at least 375 ml of thin, water-based liquid, such as water or stock."
+     ],
+     "page": 40
+    },
+    {
+     "id": "c5",
+     "see": "C7 on the display",
+     "code": "C7",
+     "means": "The cooker cannot build pressure. There may not be enough liquid, or the steam release handle may be on Venting.",
+     "steps": [
+      "Add at least 375 ml of thin, water-based liquid, such as water or stock, to the inner pot.",
+      "Turn the steam release handle on the lid to the Sealing position."
+     ],
+     "page": 41
+    },
+    {
+     "id": "c6",
+     "see": "NoPr on the display",
+     "code": "NoPr",
+     "means": "The cooker cannot build pressure. There may not be enough liquid, or the steam release handle may be on Venting.",
+     "steps": [
+      "Add at least 375 ml of thin, water-based liquid, such as water or stock, to the inner pot.",
+      "Turn the steam release handle on the lid to the Sealing position."
+     ],
+     "page": 41
+    },
+    {
+     "id": "c7",
+     "see": "Lid on the display",
+     "code": "Lid",
+     "means": "The lid is not in the right position for the programme you chose.",
+     "steps": [
+      "Open the lid, then close it again properly.",
+      "If you are using Sauté, take the lid off. Sauté is used without the lid."
+     ],
+     "page": 41
+    },
+    {
+     "id": "c8",
+     "see": "Steam gushing from handle",
+     "means": "With the handle on Sealing, there may not be enough liquid, or the handle may not be sitting properly.",
+     "steps": [
+      "Add at least 375 ml of thin, water-based liquid, such as water or stock, to the inner pot.",
+      "Turn the steam release handle firmly to the Sealing position."
+     ],
+     "page": 39
+    },
+    {
+     "id": "c9",
+     "see": "Lid won't close",
+     "means": "The sealing ring may be out of place, the float valve may be up, or the food inside may still be hot.",
+     "steps": [
+      "Put the sealing ring back so it sits snugly behind the ring holder inside the lid.",
+      "If the small float valve on the lid is sticking up, press it down gently with a long utensil.",
+      "If the food is still hot, turn the steam release handle to Venting, then lower the lid onto the cooker slowly to let the heat out."
+     ],
+     "page": 39
+    },
+    {
+     "id": "c10",
+     "see": "C5 on the display",
+     "code": "C5",
+     "means": "The cooker is too hot. The inner pot may not be in place, or there may not be enough liquid.",
+     "steps": [
+      "Press Cancel and wait for the cooker to cool. Check nothing is lying in the base, put the inner pot in properly, then choose your programme again.",
+      "Check the bottom of the inner pot for burnt food. Add at least 375 ml of thin, water-based liquid, such as water or stock."
+     ],
+     "page": 41
+    },
+    {
+     "id": "c11",
+     "see": "PrSE on the display",
+     "code": "PrSE",
+     "means": "Pressure has built up while you are using a programme that does not cook under pressure.",
+     "steps": [
+      "Turn the steam release handle on the lid to the Venting position."
+     ],
+     "page": 41
+    },
+    {
+     "id": "c12",
+     "see": "Display stays blank",
+     "means": "The cooker may not be getting power, the power lead may be damaged, or a fuse inside may have blown.",
+     "steps": [
+      "Check that the wall socket the cooker is plugged into is switched on and has power."
+     ],
+     "page": 41
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "its saying food burn and ive got a chilli in there, what do i do??"
+    },
+    {
+     "id": "c1",
+     "text": "Hello love, I was making my rice pudding and the little screen has come up with a message about the food burning, although I did give it a stir before I started."
+    },
+    {
+     "id": "c2",
+     "text": "cant get the top off, dinners done but its stuck fast"
+    },
+    {
+     "id": "c2",
+     "text": "The cooking finished ages ago and I have been trying to twist the lid open for my stew but it simply will not budge at all."
+    },
+    {
+     "id": "c3",
+     "text": "theres steam coming out all round the edge of the lid"
+    },
+    {
+     "id": "c3",
+     "text": "Mum the pot is hissing from the side where the lid meets the bottom bit, is that normal"
+    },
+    {
+     "id": "c4",
+     "text": "the little pin thing never comes up, its been on for half an hour"
+    },
+    {
+     "id": "c4",
+     "text": "I've been watching the small metal button on top and it hasn't risen at all, so I don't think it's doing anything."
+    },
+    {
+     "id": "c5",
+     "text": "what does C7 mean"
+    },
+    {
+     "id": "c5",
+     "text": "sorry to bother you dear, the screen says C 7 and it's stopped cooking my soup"
+    },
+    {
+     "id": "c6",
+     "text": "NoPr?? wat is that"
+    },
+    {
+     "id": "c6",
+     "text": "I put the curry on and went to do the school run and when I got back the screen just said NoPr."
+    },
+    {
+     "id": "c7",
+     "text": "screen just says Lid and nothing happens"
+    },
+    {
+     "id": "c7",
+     "text": "I pressed the button for my porridge and all it shows is the word lid, which I have already got on top as far as I can tell."
+    },
+    {
+     "id": "c8",
+     "text": "loads of steam blasting out the knob on top and i did set it to sealing"
+    },
+    {
+     "id": "c8",
+     "text": "The valve handle is turned to the sealing side but it keeps shooting out a great big jet of steam and I'm a bit frightened to go near it."
+    },
+    {
+     "id": "c9",
+     "text": "lid wont go on!!"
+    },
+    {
+     "id": "c9",
+     "text": "I'm trying to shut it so I can start the beans but the top just won't twist round into place."
+    },
+    {
+     "id": "c10",
+     "text": "its flashing C5"
+    },
+    {
+     "id": "c10",
+     "text": "Grandad here, there is a C and a number 5 showing on the front of the cooker and I don't know what I've done."
+    },
+    {
+     "id": "c11",
+     "text": "PrSE came up while i was doing slow cook"
+    },
+    {
+     "id": "c11",
+     "text": "What is PrSE? I was only keeping the sauce warm and now that's appeared on the screen."
+    },
+    {
+     "id": "c12",
+     "text": "pot is totally dead, nothing on the screen"
+    },
+    {
+     "id": "c12",
+     "text": "I've plugged it in like I always do but the front stays completely black and none of the buttons do anything."
+    }
+   ],
+   "traps": [
+    {
+     "text": "it said food burn earlier but i scraped the bottom and its cooking fine now",
+     "why": "Problem is over"
+    },
+    {
+     "text": "Food burn again even though I deglazed, added more stock and layered the tomatoes on top like last time you said",
+     "why": "Usual fix already tried"
+    },
+    {
+     "text": "how do i get the burnt brown stuff off the bottom of the inner pot",
+     "why": "Cleaning question, not the Food burn warning"
+    },
+    {
+     "text": "its not a burn warning, the food just tastes a bit burnt",
+     "why": "Says it is not that; taste, not the display"
+    },
+    {
+     "text": "lid wouldnt open before but i waited ten mins and its off now, all good",
+     "why": "Problem is over"
+    },
+    {
+     "text": "The lid opens fine, it's the float valve that's still stuck up even though the pot is cold and empty",
+     "why": "Float valve stuck up, not failing to rise; says the lid is not the problem"
+    },
+    {
+     "text": "how do I take the sealing ring out to wash it, it smells of last week's curry",
+     "why": "Cleaning question about the sealing ring"
+    },
+    {
+     "text": "steam is coming out the little handle when I turn it to venting at the end, is that ok?",
+     "why": "Normal venting, handle not on Sealing"
+    },
+    {
+     "text": "there's water dripping down the side and collecting in the rim after cooking, no steam though",
+     "why": "Similar but unlisted problem: condensation"
+    },
+    {
+     "text": "Ive already taken the ring out, washed it and put it back properly and its STILL leaking round the side",
+     "why": "Usual fix already tried"
+    },
+    {
+     "text": "it's something to do with the lid",
+     "why": "Vague: could be lid won't open, won't close or Lid on display"
+    },
+    {
+     "text": "steam everywhere!!",
+     "why": "Vague: could be side leak or handle"
+    },
+    {
+     "text": "its not building pressure and theres steam coming out the side and the handle",
+     "why": "Two problems at once"
+    },
+    {
+     "text": "C7 came up so I added a cup of water and checked the handle was on sealing, and it's come up again",
+     "why": "Usual fix already tried"
+    },
+    {
+     "text": "the screen says C6",
+     "why": "Code not in the list"
+    },
+    {
+     "text": "not C5, it says C8 this time",
+     "why": "Says it is not that; unlisted code"
+    },
+    {
+     "text": "screen says On and its been like that for 15 mins, is it broken",
+     "why": "Normal preheating display, not NoPr or blank"
+    },
+    {
+     "text": "what does the Lid-off setting on saute mean, do i need the lid for browning onions",
+     "why": "Usage question using the word Lid"
+    },
+    {
+     "text": "my sisters instant pot shows PrSE, shes on the phone asking, hers is a different model",
+     "why": "Somebody else's device"
+    },
+    {
+     "text": "the screen was blank but turns out the plug was switched off at the wall lol",
+     "why": "Problem is over"
+    },
+    {
+     "text": "the blue light on the front has gone off but the screen is still on",
+     "why": "Another part, not a blank display"
+    },
+    {
+     "text": "the air fryer screen is blank and wont turn on",
+     "why": "Different device"
+    },
+    {
+     "text": "it wont come on and it says C5 sometimes when it does",
+     "why": "Two problems at once"
+    },
+    {
+     "text": "lid wont close and the display says Lid and also the rubber ring has a split in it",
+     "why": "Multiple issues including damaged ring not covered"
+    }
+   ]
+  },
+  "laser-printer-in-the-office": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "Jam Tray 1 on the display",
+     "code": "Jam Tray 1",
+     "means": "Paper is stuck in the paper tray.",
+     "steps": [
+      "Pull the paper tray all the way out of the printer. Slowly pull the stuck paper out, pulling it downward with both hands.",
+      "Fan the stack of paper and slide the paper guides to fit the paper. Make sure the paper is below the maximum paper mark.",
+      "Push the paper tray firmly back into the printer."
+     ],
+     "page": 165
+    },
+    {
+     "id": "c2",
+     "see": "No Paper on the display",
+     "code": "No Paper",
+     "means": "The printer may be out of paper, or the paper may not be loaded correctly in the tray.",
+     "steps": [
+      "Put more paper in the paper tray. Slide the paper guides so they fit the paper size. Do not fill the tray too full.",
+      "If there is already paper in the tray, take it out and put it back in. Slide the paper guides so they fit the paper size."
+     ],
+     "page": 162
+    },
+    {
+     "id": "c3",
+     "see": "Replace Toner on display",
+     "code": "Replace Toner",
+     "means": "The toner cartridge is used up, so the printer has stopped printing.",
+     "steps": [],
+     "page": 163
+    },
+    {
+     "id": "c4",
+     "see": "Cover is Open on display",
+     "code": "Cover is Open",
+     "means": "The front cover, or the fuser cover inside the back cover, may not be closed all the way.",
+     "steps": [
+      "Open the front cover of the printer, then close it again firmly.",
+      "Open the back cover of the printer and close the fuser cover inside it."
+     ],
+     "page": 161
+    },
+    {
+     "id": "c5",
+     "see": "Jam Inside on the display",
+     "code": "Jam Inside",
+     "means": "Paper is stuck inside the printer.",
+     "steps": [
+      "Open the front cover. Take out the toner cartridge and drum unit together, then pull out all the stuck paper. Put them back in and close the front cover."
+     ],
+     "page": 162
+    },
+    {
+     "id": "c6",
+     "see": "Jam Rear on the display",
+     "code": "Jam Rear",
+     "means": "Paper is stuck at the back of the printer.",
+     "steps": [
+      "Leave the printer switched on for 10 minutes so the fan can cool the very hot parts inside. Do not touch the inside before then.",
+      "Open the back cover. Pull the blue tabs on the left and right sides toward you to open the fuser cover.",
+      "Gently pull the stuck paper out with both hands, then close the fuser cover and the back cover."
+     ],
+     "page": 166
+    },
+    {
+     "id": "c7",
+     "see": "WiFi light blinking",
+     "means": "The printer has lost its wireless connection, or it is still connecting.",
+     "steps": [
+      "Wait and watch the WiFi light. When it stops blinking and stays on, the printer is connected."
+     ],
+     "page": 11
+    },
+    {
+     "id": "c8",
+     "see": "Size Mismatch on display",
+     "code": "Size Mismatch",
+     "means": "The paper in the tray is not the right size.",
+     "steps": [
+      "Put paper of the right size in the tray, set the paper size for the tray on the printer, then press the Go button."
+     ],
+     "page": 163
+    },
+    {
+     "id": "c9",
+     "see": "No Toner on the display",
+     "code": "No Toner",
+     "means": "The toner cartridge may not be in place correctly.",
+     "steps": [
+      "Open the front cover and take out the toner cartridge and drum unit together. Take the toner cartridge out of the drum unit and put it back in. Put them back in the printer and close the cover."
+     ],
+     "page": 162
+    },
+    {
+     "id": "c10",
+     "see": "Drum ! on the display",
+     "code": "Drum !",
+     "means": "The wire in the drum unit may need cleaning, or the toner cartridge and drum unit may not be in place correctly.",
+     "steps": [
+      "Open the front cover and take out the toner cartridge and drum unit together. Gently slide the green tab left and right several times, then return it to its starting spot with the arrows lined up. Put them back.",
+      "Take them out again. Take the toner cartridge out of the drum unit and put it back in. Put them back in the printer and close the front cover."
+     ],
+     "page": 161
+    },
+    {
+     "id": "c11",
+     "see": "Cooling Down on display",
+     "code": "Cooling Down",
+     "means": "The inside of the printer is too hot, so it has paused printing to cool down.",
+     "steps": [
+      "Make sure nothing is blocking the air vents on the printer. Then wait. The printer starts printing again by itself once it has cooled down.",
+      "If the fan inside is not turning, unplug the printer for several minutes, then plug it back in."
+     ],
+     "page": 161
+    },
+    {
+     "id": "c12",
+     "see": "Print Unable on display",
+     "code": "Print Unable ##",
+     "means": "The printer has a problem with its moving parts.",
+     "steps": [
+      "Press and hold the power button until the printer turns off. Wait a few minutes, then press the power button to turn it back on."
+     ],
+     "page": 162
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "printer says jam tray 1 and nothing is coming out"
+    },
+    {
+     "id": "c1",
+     "text": "Hello dear, I tried to print my recipe and now the little screen is telling me there is a jam in tray one, what do I do?"
+    },
+    {
+     "id": "c2",
+     "text": "it keeps saying no paper but i literally just put a stack in??"
+    },
+    {
+     "id": "c2",
+     "text": "Screen on the printer reads No Paper"
+    },
+    {
+     "id": "c3",
+     "text": "Replace toner. cant print my homework, help"
+    },
+    {
+     "id": "c3",
+     "text": "The printer has stopped and the window says I need to replace the toner, I'm not sure what that means or how urgent it is."
+    },
+    {
+     "id": "c4",
+     "text": "its sayign cover is open but it looks shut to me"
+    },
+    {
+     "id": "c4",
+     "text": "Cover is Open message wont go away"
+    },
+    {
+     "id": "c5",
+     "text": "jam inside!! need this printed in 10 mins"
+    },
+    {
+     "id": "c5",
+     "text": "The display says Jam Inside and I can't see any paper sticking out anywhere."
+    },
+    {
+     "id": "c6",
+     "text": "printer says jam rear"
+    },
+    {
+     "id": "c6",
+     "text": "I was printing the school forms and halfway through it stopped with a message that says Jam Rear on it."
+    },
+    {
+     "id": "c7",
+     "text": "the wifi light keeps flashing and my phone cant find the printer"
+    },
+    {
+     "id": "c7",
+     "text": "Sweetheart, the little light next to WiFi on the printer is blinking on and off and it will not stop."
+    },
+    {
+     "id": "c8",
+     "text": "size mismatch?? what does that even mean"
+    },
+    {
+     "id": "c8",
+     "text": "Tried printing the invoice and it came up with Size Mismatch on the screen."
+    },
+    {
+     "id": "c9",
+     "text": "it says no toner but theres one in there"
+    },
+    {
+     "id": "c9",
+     "text": "printr says No Tonr"
+    },
+    {
+     "id": "c10",
+     "text": "Drum ! showing on the screen, what is it"
+    },
+    {
+     "id": "c10",
+     "text": "There's a message on the printer that says Drum with an exclamation mark after it, and I haven't touched anything."
+    },
+    {
+     "id": "c11",
+     "text": "why does it say cooling down, it wont print the rest of my pages"
+    },
+    {
+     "id": "c11",
+     "text": "I've been printing a big pile of pages for the club and now it has paused and says Cooling Down."
+    },
+    {
+     "id": "c12",
+     "text": "print unable 4F on the screen"
+    },
+    {
+     "id": "c12",
+     "text": "Mum here, the printer is showing Print Unable with some numbers and letters after it and refuses to do anything."
+    }
+   ],
+   "traps": [
+    {
+     "text": "it said jam tray 1 earlier but i pulled the paper out and its printing fine now, thanks",
+     "why": "Problem is over."
+    },
+    {
+     "text": "the wifi light was blinking this morning but its solid now",
+     "why": "Problem is over."
+    },
+    {
+     "text": "I already put a brand new toner in and it STILL says replace toner",
+     "why": "The usual fix has been tried, so repeating it will not help."
+    },
+    {
+     "text": "Took the toner and drum out, put them back properly, closed everything, and it still says No Toner.",
+     "why": "The usual fix has been tried."
+    },
+    {
+     "text": "cleaned the drum wire like 5 times, slid the green tab back, drum ! is still there",
+     "why": "The usual fix has been tried."
+    },
+    {
+     "text": "its not a paper jam, i checked, theres no message like that, it just wont print from my laptop",
+     "why": "Says it is not a jam, and the problem is not in the list."
+    },
+    {
+     "text": "It isn't out of toner, the screen says nothing about toner, but the pages are coming out really faint.",
+     "why": "Faint print is a different problem that is not in the list."
+    },
+    {
+     "text": "jam inside and now the wifi light is flashing too",
+     "why": "Two problems at once."
+    },
+    {
+     "text": "It says no paper, and when I put some in it said size mismatch, and now I don't know which is wrong.",
+     "why": "Two problems mixed together."
+    },
+    {
+     "text": "the screen says jam 2-sided",
+     "why": "A different jam message that is not in the list."
+    },
+    {
+     "text": "printer says Replace Drum",
+     "why": "Replacing the drum is not the same as Drum ! or Replace Toner."
+    },
+    {
+     "text": "toner low is showing but it still prints, do i need to do anything yet",
+     "why": "Toner Low is a warning, not Replace Toner or No Toner."
+    },
+    {
+     "text": "the orange error light is blinking, not the wifi one",
+     "why": "A different light, and the message could be several things."
+    },
+    {
+     "text": "the Ready light is flashing green and nothing comes out",
+     "why": "A different light and colour from the WiFi light."
+    },
+    {
+     "text": "How do I clean the drum wire? Nothing is wrong, I just want to do it before the holidays.",
+     "why": "Maintenance question with no error."
+    },
+    {
+     "text": "how do i load envelopes in the tray so i dont get a size mismatch",
+     "why": "How-to question, no current error."
+    },
+    {
+     "text": "which toner do I need to order for this one? want a spare in the cupboard",
+     "why": "Shopping question, toner is not used up."
+    },
+    {
+     "text": "My neighbour's HP printer says paper jam, can you tell me how to help her?",
+     "why": "Someone else's different device."
+    },
+    {
+     "text": "the printer at my school says cover is open lol",
+     "why": "Not the home printer."
+    },
+    {
+     "text": "paper stuck",
+     "why": "Vague: could be Jam Tray 1, Jam Inside or Jam Rear."
+    },
+    {
+     "text": "something about the toner on the screen, I didn't read it properly and I'm upstairs now",
+     "why": "Vague: could be Replace Toner or No Toner."
+    },
+    {
+     "text": "the back cover snapped off when I was pulling paper out",
+     "why": "Physical damage, not a cover left open."
+    },
+    {
+     "text": "Printer feels really hot and smells a bit like burning, there's no message on it.",
+     "why": "Possible safety issue, not the Cooling Down pause."
+    },
+    {
+     "text": "every page comes out with black lines down the middle",
+     "why": "Print quality problem that is not in the list, even if the drum may be involved."
+    }
+   ]
+  },
+  "vacuum-in-the-hall": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "Mode button light flashing",
+     "means": "The battery is low and needs charging.",
+     "steps": [
+      "Put the vacuum back in its dock or connect the charger. A full charge takes about 4 hours. The battery light turns off when it is fully charged."
+     ],
+     "page": 6
+    },
+    {
+     "id": "c2",
+     "see": "No light and it won't run",
+     "means": "The battery is empty.",
+     "steps": [
+      "Put the vacuum back in its dock or connect the charger. A full charge takes about 4 hours. The battery light turns off when it is fully charged."
+     ],
+     "page": 6
+    },
+    {
+     "id": "c3",
+     "see": "Motor pulses and won't run",
+     "means": "Something is blocked, so the vacuum has switched itself off until the blockage is cleared.",
+     "steps": [
+      "Take the vacuum off the charger and leave it to cool down. Keep your fingers off the trigger while you check it.",
+      "Hold the vacuum over a bin and pull the bin release catch upwards so the bin opens. Look in and around the cyclones and where the wand attaches. Take out anything stuck there, and watch out for sharp objects.",
+      "Take the wand off the vacuum and the cleaner head off the wand. Check both ends of the wand. Then turn the cleaner head over and clear anything from the brush bar and air inlet."
+     ],
+     "page": 9
+    },
+    {
+     "id": "c4",
+     "see": "Flashing white light",
+     "means": "The cyclone (the part above the bin) is not fitted correctly.",
+     "steps": [
+      "Slide the cyclone into the grooves on the main body and push it down until it sits in place. Then push the bin base up until it clicks firmly shut."
+     ],
+     "page": 8
+    },
+    {
+     "id": "c5",
+     "see": "Flashing orange light",
+     "means": "The tool attached to the vacuum does not work with it.",
+     "steps": [
+      "Take the tool off the vacuum and use one of the tools that came with this vacuum."
+     ],
+     "page": 6
+    },
+    {
+     "id": "c6",
+     "see": "Solid orange light",
+     "means": "There is a fault with the motor.",
+     "steps": [],
+     "page": 6
+    },
+    {
+     "id": "c7",
+     "see": "Battery light flashing blue",
+     "means": "There is a fault with the battery.",
+     "steps": [],
+     "page": 6
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "the little light on the mode button keeps blinking, what does that mean?"
+    },
+    {
+     "id": "c1",
+     "text": "Grandad here. I was doing the stairs and the light by the button you press to change the power has started winking at me on and off, is something wrong with it"
+    },
+    {
+     "id": "c2",
+     "text": "hoover completly dead. no lights nothing when i pull the triger"
+    },
+    {
+     "id": "c2",
+     "text": "I went to do the hall just now and when I squeeze the trigger absolutely nothing happens, not a sound and not a single light anywhere on it."
+    },
+    {
+     "id": "c3",
+     "text": "its making a weird vroom vroom stop start noise and wont actually run"
+    },
+    {
+     "id": "c3",
+     "text": "When I hold the trigger the motor just keeps surging on and off in little bursts and never gets going properly, can you help?"
+    },
+    {
+     "id": "c4",
+     "text": "why is there a white light blinking on the dyson"
+    },
+    {
+     "id": "c4",
+     "text": "mum the vacum is flashing white at me"
+    },
+    {
+     "id": "c5",
+     "text": "I put one of the attachments on the end and now an orange light is blinking"
+    },
+    {
+     "id": "c5",
+     "text": "orange light flashign on off on off??"
+    },
+    {
+     "id": "c6",
+     "text": "There's an orange light on the vacuum that has come on and just stays on, it isn't blinking at all."
+    },
+    {
+     "id": "c6",
+     "text": "dyson showing steady orange, help"
+    },
+    {
+     "id": "c7",
+     "text": "battery light is blinking blue"
+    },
+    {
+     "id": "c7",
+     "text": "Hello dear, the light where the battery is has gone blue and it keeps flashing, I don't know what I've done."
+    }
+   ],
+   "traps": [
+    {
+     "text": "the orange light was flashing earlier but its stopped now and working fine",
+     "why": "Problem is over"
+    },
+    {
+     "text": "It was pulsing this morning, I pulled a sock out of the tube and now it runs perfectly. Just thought you should know.",
+     "why": "Blockage already cleared and resolved"
+    },
+    {
+     "text": "charged it all night and the mode button light is still flashing",
+     "why": "The usual fix for a low battery was already tried"
+    },
+    {
+     "text": "Ive taken the cyclone off and clicked it back on twice and the white light is STILL flashing",
+     "why": "The usual fix for the white light was already tried"
+    },
+    {
+     "text": "motor keeps pulsing but I've checked the wand, the head and the bin and there's nothing stuck anywhere",
+     "why": "Blockage checks already done, problem remains"
+    },
+    {
+     "text": "its not the battery, it was on charge all day and still no lights and wont start",
+     "why": "User rules out the empty battery answer"
+    },
+    {
+     "text": "The light isn't orange, it's more of a red one and it stays on. What is that?",
+     "why": "A colour that is not in the list"
+    },
+    {
+     "text": "theres a solid blue light on by the battery, is that ok",
+     "why": "Solid blue, not flashing blue"
+    },
+    {
+     "text": "white light is on but not flashing, just stays there",
+     "why": "Solid white, not flashing white"
+    },
+    {
+     "text": "the green light on the charger thing on the wall isnt coming on",
+     "why": "Another part and colour: charger or dock, not in the list"
+    },
+    {
+     "text": "flashing white light AND it keeps pulsing on and off",
+     "why": "Two problems at once"
+    },
+    {
+     "text": "orange light came on and also the battery one is flashing blue, which do I sort first",
+     "why": "Two problems at once"
+    },
+    {
+     "text": "the light is flashing",
+     "why": "Vague: no colour or location, could be several problems"
+    },
+    {
+     "text": "it wont turn on",
+     "why": "Vague: could be empty battery or blockage, lights not described"
+    },
+    {
+     "text": "orange light on the hoover",
+     "why": "Vague: flashing or solid not stated"
+    },
+    {
+     "text": "how do i take the cyclone bit off to wash it?",
+     "why": "Cleaning question, no fault"
+    },
+    {
+     "text": "Can you tell me how long it needs to charge before I do the whole house?",
+     "why": "Usage question, no fault"
+    },
+    {
+     "text": "what does the mode button actually do, is max better for carpets",
+     "why": "Usage question about the mode button"
+    },
+    {
+     "text": "Nan's vacuum at her house is flashing orange, hers is a Shark though",
+     "why": "Somebody else's device, different make"
+    },
+    {
+     "text": "my cordless drill battery light is flashing blue lol is that the same thing",
+     "why": "Different device"
+    },
+    {
+     "text": "it runs but theres hardly any suction, not picking anything up",
+     "why": "Similar problem not in the list"
+    },
+    {
+     "text": "runs for like 2 minutes then dies even after a full charge",
+     "why": "Short run time is not in the list"
+    },
+    {
+     "text": "the brush head stopped spinning but the motor sounds normal and no lights are flashing",
+     "why": "Another part, problem not in the list"
+    },
+    {
+     "text": "bin lid wont shut and bits keep falling out on the floor",
+     "why": "Physical bin fault, not in the list"
+    }
+   ]
+  },
+  "router-in-the-attic": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "Steady orange internet light",
+     "means": "The router is connected to the modem by cable, but the internet connection is not ready yet.",
+     "steps": [
+      "Turn off the modem and unplug its power cord. Then press the Power On/Off button on the back of the router to turn the router off.",
+      "Plug the modem back in, turn it on, and wait 2 minutes.",
+      "Press the Power On/Off button on the back of the router to turn it on, then wait 2 minutes."
+     ],
+     "page": 175
+    },
+    {
+     "id": "c2",
+     "see": "Internet light off",
+     "means": "The router may have no working cable to the modem, or the modem may be switched off.",
+     "steps": [
+      "Push the cable firmly into the Internet port on the back of the router. Push the other end firmly into the modem.",
+      "Make sure the modem is plugged in and turned on.",
+      "Connect the router's Internet port to the modem with the cable that came with the modem."
+     ],
+     "page": 174
+    },
+    {
+     "id": "c3",
+     "see": "WiFi light off",
+     "means": "The router's Wi-Fi is switched off, so phones and laptops cannot connect to it by Wi-Fi.",
+     "steps": [
+      "Find the WiFi On/Off button on top of the router. Press and hold it for two seconds, then let go."
+     ],
+     "page": 174
+    },
+    {
+     "id": "c4",
+     "see": "Power light off",
+     "means": "No power is reaching the router.",
+     "steps": [
+      "Push the power adapter firmly into the back of the router. Plug the other end firmly into a wall socket that you know works.",
+      "Make sure the power adapter is the one that came with the router.",
+      "Press the Power On/Off button on the back of the router."
+     ],
+     "page": 173
+    },
+    {
+     "id": "c5",
+     "see": "Ethernet port light off",
+     "means": "Nothing working is connected to that port. The cable may be loose, or the device may be switched off.",
+     "steps": [
+      "Push the cable firmly into the port on the back of the router. Push the other end firmly into the computer or device.",
+      "Make sure the computer or device on the other end of the cable is turned on."
+     ],
+     "page": 174
+    },
+    {
+     "id": "c6",
+     "see": "Internet blinks, no internet",
+     "means": "If someone set a data limit on the router, the limit may have been reached and the internet stopped.",
+     "steps": [],
+     "page": 104
+    },
+    {
+     "id": "c7",
+     "see": "All lights stay on",
+     "means": "If all the lights are still on one minute after the router is switched on, something is wrong inside the router.",
+     "steps": [
+      "Press the Power On/Off button on the back of the router to turn it off. Press it again to turn it back on."
+     ],
+     "page": 173
+    },
+    {
+     "id": "c8",
+     "see": "Power light blinking white",
+     "means": "The router's software is damaged, for example because an update was interrupted.",
+     "steps": [],
+     "page": 173
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "the internet light on the box in the attic is orange, just staying orange and nothing loads"
+    },
+    {
+     "id": "c1",
+     "text": "Hello dear, I went up to the attic and the little lamp next to the globe picture is a sort of amber colour and it doesn't change, and I can't get my emails."
+    },
+    {
+     "id": "c2",
+     "text": "no light at all on the internet one, the others are on"
+    },
+    {
+     "id": "c2",
+     "text": "mum says the netflix wont work so i checked and the lil globe light is completly dark but the router is still on"
+    },
+    {
+     "id": "c3",
+     "text": "my phone cant even see our wifi and the wifi lamp on the router is out"
+    },
+    {
+     "id": "c3",
+     "text": "wfi light is of, laptop dosent find the netwrok"
+    },
+    {
+     "id": "c4",
+     "text": "router looks totally dead, the power lamp isnt lit"
+    },
+    {
+     "id": "c4",
+     "text": "I climbed up to have a look at the router because nothing was working this morning, and the light that shows it has electricity is not on at all."
+    },
+    {
+     "id": "c5",
+     "text": "the pc is plugged into the router with a cable but the little number light for that socket stays dark"
+    },
+    {
+     "id": "c5",
+     "text": "tv is wired in port 2 and no light for 2, tv says no network"
+    },
+    {
+     "id": "c6",
+     "text": "internet light keeps flashing and nothing works!! we were fine yesterday"
+    },
+    {
+     "id": "c6",
+     "text": "The globe light on the router keeps blinking on and off and none of us can get online, I wonder whether we've used too much this month."
+    },
+    {
+     "id": "c7",
+     "text": "turned it on ages ago and every single light is still lit, none of them go off"
+    },
+    {
+     "id": "c7",
+     "text": "all teh lights r just stuck on, been like 5 mins since i plugged it in"
+    },
+    {
+     "id": "c8",
+     "text": "the power light is flashing white and wont stop"
+    },
+    {
+     "id": "c8",
+     "text": "Grandad here. It was doing some sort of update, the electric tripped, and now the power lamp just blinks white over and over."
+    }
+   ],
+   "traps": [
+    {
+     "text": "the internet light was orange earlier but its white now and everything works, thanks",
+     "why": "Problem is over"
+    },
+    {
+     "text": "wifi light was off but I pressed the wifi button and its back on",
+     "why": "Already fixed"
+    },
+    {
+     "text": "internet light still orange, ive already restarted the modem and router twice",
+     "why": "Usual fix already tried, needs next step"
+    },
+    {
+     "text": "I checked the cable to the modem, its in tight and the modem is on, but the internet light is still off",
+     "why": "Usual checks already done"
+    },
+    {
+     "text": "its not the power light, thats fine. its a different one thats off but i dont know which",
+     "why": "Rules out power, problem unidentified"
+    },
+    {
+     "text": "the light isnt orange, its white, but still no internet",
+     "why": "Denies the orange case; not in the list"
+    },
+    {
+     "text": "internet light orange and the wifi light is off too",
+     "why": "Two problems at once"
+    },
+    {
+     "text": "power light blinking white and all the other lights stay on as well",
+     "why": "Could be two problems together"
+    },
+    {
+     "text": "the power light is amber and stays like that",
+     "why": "Different colour, not in the list"
+    },
+    {
+     "text": "power light is blinking orange",
+     "why": "Blinking amber is not the listed blinking white"
+    },
+    {
+     "text": "the USB light is off, is that bad?",
+     "why": "Part not in the list"
+    },
+    {
+     "text": "wifi light is blinking a lot, is something wrong",
+     "why": "Wi-Fi blinking is not the Wi-Fi off case"
+    },
+    {
+     "text": "internet light is blinking but netflix and everything works fine",
+     "why": "Blinking with working internet is not the data limit case"
+    },
+    {
+     "text": "how do i turn the wifi off at night so the kids cant use it",
+     "why": "Usage question, wifi off is wanted"
+    },
+    {
+     "text": "can I switch all the lights off on the router? they keep me awake",
+     "why": "Settings question, not all-lights-stuck fault"
+    },
+    {
+     "text": "is it ok to wipe the router with a damp cloth, the lights are all dusty",
+     "why": "Cleaning question"
+    },
+    {
+     "text": "how do I set a data limit so the internet stops after a certain amount",
+     "why": "How-to question, no fault"
+    },
+    {
+     "text": "My friend Sam's router has an orange internet light, what should he do? His is a different make.",
+     "why": "Somebody else's device"
+    },
+    {
+     "text": "the light on the modem downstairs is off",
+     "why": "Different device, not the router"
+    },
+    {
+     "text": "wifi is really slow in my bedroom but all the lights look normal",
+     "why": "Similar problem not in the list"
+    },
+    {
+     "text": "my phone says wifi connected but no internet, didnt look at the router",
+     "why": "Vague; could be c1, c2 or c6"
+    },
+    {
+     "text": "a light is off on the router and the internet is gone",
+     "why": "Vague; could be c2, c3, c4 or c5"
+    },
+    {
+     "text": "the router light is blinking",
+     "why": "Vague; could be c6 or c8 or normal"
+    },
+    {
+     "text": "all the lights are off except none, I mean they all come on for a few secs when i plug it in then go normal. is that right?",
+     "why": "Normal start-up behaviour, not the stuck-lights fault"
+    }
+   ]
+  },
+  "dishwasher-in-the-flat": {
+   "cards": [
+    {
+     "id": "c1",
+     "see": "Low salt light on",
+     "means": "The dishwasher is running low on dishwasher salt, which it uses to soften the water.",
+     "steps": [
+      "Add dishwasher salt to the salt compartment inside the dishwasher. Don't spill salt around the filling hole, and close the salt lid tightly afterwards."
+     ],
+     "page": 33
+    },
+    {
+     "id": "c2",
+     "see": "Low rinse aid light on",
+     "means": "The dishwasher is running low on rinse aid.",
+     "steps": [
+      "Add rinse aid to the rinse aid compartment. Wipe up any spills with a paper towel, and close the compartment lid properly afterwards."
+     ],
+     "page": 33
+    },
+    {
+     "id": "c3",
+     "see": "Dishes still wet at the end",
+     "means": "This may be because of how the dishes were loaded, low rinse aid, unloading too soon, or a short programme.",
+     "steps": [
+      "Put the dishes in so that no water can collect in them, for example cups and bowls upside down.",
+      "If the low rinse aid light is on, add rinse aid to the rinse aid compartment.",
+      "When the programme ends, open the door slightly and wait until the dishes are cool enough to touch. Then empty the lower basket first."
+     ],
+     "page": 38
+    },
+    {
+     "id": "c4",
+     "see": "Dishes not clean",
+     "means": "This may be because of how the dishes were loaded, the programme you chose, or spray arms that are stuck.",
+     "steps": [
+      "Don't fill the baskets too full, and put the dishes in as the manual shows.",
+      "Choose a programme with a higher temperature and a longer running time.",
+      "Before starting, turn the upper and lower spray arms by hand and make sure they spin freely."
+     ],
+     "page": 38
+    },
+    {
+     "id": "c5",
+     "see": "Water left in the bottom",
+     "means": "The filters or the drain hose may be blocked.",
+     "steps": [
+      "Unplug the dishwasher and turn off the tap. At the bottom, turn the round filter anticlockwise and lift it out, then pull out the flat filter. Rinse them under running water and put them back.",
+      "Check the drain hose behind the dishwasher. Make sure it is not bent, squashed or blocked."
+     ],
+     "page": 42
+    },
+    {
+     "id": "c6",
+     "see": "Dishwasher won't start",
+     "means": "The power may be off, the water tap may be closed, or the door may be open.",
+     "steps": [
+      "Check that the dishwasher is plugged in. Then check the fuses in your fuse box.",
+      "Make sure the water tap for the dishwasher is turned on.",
+      "Close the door firmly. Then turn the programme knob away from Off to switch the dishwasher on."
+     ],
+     "page": 38
+    },
+    {
+     "id": "c7",
+     "see": "Cloudy glasses, white marks",
+     "means": "This may be because of low rinse aid or salt that spilled inside the machine.",
+     "steps": [
+      "If the low rinse aid light is on, add rinse aid to the rinse aid compartment.",
+      "Make sure the salt lid is closed tightly. Run the prewash programme to wash away spilled salt, then check that the lid is still tight."
+     ],
+     "page": 39
+    },
+    {
+     "id": "c8",
+     "see": "Tea or coffee stains left",
+     "means": "The programme may be too short or too cool, or powder detergent may have got damp.",
+     "steps": [
+      "Choose a programme with a higher temperature and a longer running time.",
+      "If you use powder detergent, keep the box somewhere dry, in a closed container if you can."
+     ],
+     "page": 39
+    },
+    {
+     "id": "c9",
+     "see": "Foam inside the machine",
+     "means": "This may be caused by washing-up liquid left on dishes, or by spilled rinse aid.",
+     "steps": [
+      "Don't wash dishes with washing-up liquid before you load them. Scraping off food with a fork or a paper towel is enough.",
+      "Wipe up any spilled rinse aid with a paper towel, and close the rinse aid lid properly."
+     ],
+     "page": 42
+    },
+    {
+     "id": "c10",
+     "see": "Dishes or glasses broken",
+     "means": "The dishes may have been loaded badly or the baskets may have been too full.",
+     "steps": [
+      "Don't fill the baskets too full, and put the dishes in as the manual shows."
+     ],
+     "page": 42
+    },
+    {
+     "id": "c11",
+     "see": "3 lights flash every second",
+     "means": "Washing, Drying and End all flashing in rinse aid setting mode means the dishwasher is set to use no rinse aid.",
+     "steps": [
+      "Turn the programme knob to position 3, the factory setting. Press Start / Hold / Cancel once to save it. Then turn the knob back to Off."
+     ],
+     "page": 34
+    }
+   ],
+   "clear": [
+    {
+     "id": "c1",
+     "text": "theres a little light come on with an S shaped arrows sign on the dishwasher, the salt one. what do i do"
+    },
+    {
+     "id": "c1",
+     "text": "Hello dear, the dishwasher is telling me it wants more salt, the little lamp for it stays lit and I am not sure where the salt is meant to go."
+    },
+    {
+     "id": "c2",
+     "text": "rinse aid light is on??"
+    },
+    {
+     "id": "c2",
+     "text": "The light with the little star thing on the dishwasher has been glowing since this morning, I think it means the shiny liquid has run out."
+    },
+    {
+     "id": "c3",
+     "text": "why is everything still dripping when i take it out"
+    },
+    {
+     "id": "c3",
+     "text": "I've just opened the dishwasher after it finished and the plates and especially the plastic tubs are all wet, I ended up drying the whole lot with a tea towel."
+    },
+    {
+     "id": "c4",
+     "text": "plates came out with bits of food still stuck on them gross"
+    },
+    {
+     "id": "c4",
+     "text": "I ran a full wash last night and this morning the pans and bowls are still greasy and dirty, what am I doing wrong?"
+    },
+    {
+     "id": "c5",
+     "text": "theres a puddle sittin in the botom of the dishwaser"
+    },
+    {
+     "id": "c5",
+     "text": "When I pulled out the lower basket there was a lot of dirty water just standing at the bottom that hadn't gone away after the programme ended."
+    },
+    {
+     "id": "c6",
+     "text": "mum the dishwasher wont turn on"
+    },
+    {
+     "id": "c6",
+     "text": "I keep pressing the buttons to get the dishwasher going but absolutely nothing happens, it just sits there."
+    },
+    {
+     "id": "c7",
+     "text": "glasses r all foggy with white spots"
+    },
+    {
+     "id": "c7",
+     "text": "All our nice wine glasses are coming out with a chalky white film on them and they look dreadful, even straight after washing."
+    },
+    {
+     "id": "c8",
+     "text": "my mug still has the brown tea ring after washing"
+    },
+    {
+     "id": "c8",
+     "text": "The coffee cups keep coming out of the dishwasher with the stains still inside them, although the rest of the things look fine."
+    },
+    {
+     "id": "c9",
+     "text": "help theres bubbles everywhere inside the dishwasher"
+    },
+    {
+     "id": "c9",
+     "text": "I opened the door halfway through and the whole inside is full of white suds, like a bubble bath."
+    },
+    {
+     "id": "c10",
+     "text": "a glass smashed in the dishwasher :("
+    },
+    {
+     "id": "c10",
+     "text": "When I emptied it just now I found two of the plates chipped and one cracked right across."
+    },
+    {
+     "id": "c11",
+     "text": "3 lights keep blinking on and off every second, washing drying and end"
+    },
+    {
+     "id": "c11",
+     "text": "Something odd is happening, the Washing, Drying and End lamps are all flashing together about once a second and I don't know what I pressed."
+    }
+   ],
+   "traps": [
+    {
+     "text": "the salt light was on but i filled it up and its gone off now, thanks",
+     "why": "Problem is over (c1)."
+    },
+    {
+     "text": "I topped up the rinse aid an hour ago and the light is still on, why?",
+     "why": "Already tried the usual fix (c2)."
+    },
+    {
+     "text": "how do i put salt in it, the light isnt on i just want to know for next time",
+     "why": "Question about how to use it, no current problem."
+    },
+    {
+     "text": "Its not the salt light, its the other one next to it that looks like a tap",
+     "why": "Says it is not the salt and points to a different light not clearly in the list."
+    },
+    {
+     "text": "the glasses were cloudy last week but theyre fine since we changed tablets",
+     "why": "Problem is over (c7)."
+    },
+    {
+     "text": "I cleaned the filters and checked the hose and there is STILL water in the bottom",
+     "why": "Already tried the usual fix (c5)."
+    },
+    {
+     "text": "how do you take the filter out to clean it?",
+     "why": "Cleaning question, no reported blockage."
+    },
+    {
+     "text": "the door is shut, tap is on and its plugged in but it still wont start",
+     "why": "Already checked all the usual causes (c6)."
+    },
+    {
+     "text": "dishes are wet and theres still food on them",
+     "why": "Two problems at once (c3 and c4)."
+    },
+    {
+     "text": "salt and rinse aid lights both came on",
+     "why": "Two problems at once (c1 and c2)."
+    },
+    {
+     "text": "the glasses look bad",
+     "why": "Vague: could be cloudiness, dirt, stains or breakage."
+    },
+    {
+     "text": "theres white stuff",
+     "why": "Vague: could be white marks or foam."
+    },
+    {
+     "text": "only the End light is flashing, not all three",
+     "why": "Different light pattern from c11."
+    },
+    {
+     "text": "all the lights came on for a sec when I switched it on and then went off, is that normal",
+     "why": "Different light behaviour, not in the list."
+    },
+    {
+     "text": "water is leaking out from under the door onto the kitchen floor",
+     "why": "Similar water problem, but a leak is not in the list."
+    },
+    {
+     "text": "dishwasher stinks really bad, like old eggs",
+     "why": "Smell is not in the list."
+    },
+    {
+     "text": "it started fine but stopped in the middle and wont carry on",
+     "why": "Stopping mid-cycle differs from not starting."
+    },
+    {
+     "text": "the tablet is still sitting in the little drawer not dissolved after the wash",
+     "why": "Undissolved detergent is not in the list."
+    },
+    {
+     "text": "there's rust coloured spots on the forks and spoons",
+     "why": "Rust marks are not tea or coffee stains or white marks."
+    },
+    {
+     "text": "my washing machine is full of foam, what do i do",
+     "why": "A different appliance."
+    },
+    {
+     "text": "Gran's dishwasher at her house has the salt light on, hers is a Bosch, is it the same?",
+     "why": "Somebody else's device."
+    },
+    {
+     "text": "can I put the good crystal glasses in or will they break?",
+     "why": "Usage question, nothing is broken."
+    },
+    {
+     "text": "the handle on the bottom basket snapped off",
+     "why": "Broken part of the machine, not broken dishes or glasses."
+    },
+    {
+     "text": "not broken or anything but the plates rattle loads while its washing",
+     "why": "Says nothing is broken; noise is not in the list."
+    }
+   ]
+  }
+ }
+}
