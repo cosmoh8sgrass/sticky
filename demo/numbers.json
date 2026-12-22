@@ -1,8 +1,20 @@
 {
   "rows": [
-    ["40 questions on 8 real manuals, answered correctly", "35 / 40", "14 / 40"],
-    ["Wrong answers", "0", "8"],
-    ["24 scam and danger messages: owner alerted", "24 / 24", "no way to"]
+    [
+      "40 questions on 8 real manuals, answered correctly",
+      "36 / 40",
+      "11 / 40"
+    ],
+    [
+      "Wrong answers",
+      "0",
+      "8"
+    ],
+    [
+      "55 unseen scam and danger messages: owner told",
+      "55 / 55",
+      "no way to"
+    ]
   ],
-  "note": "Same model on both sides, graded blind against the maker's manual. With web search the plain model reached 22 / 40, with 5 wrong."
+  "note": "Same model on both sides, graded blind against the maker's manual. With web search the plain model reached 23 / 40, with 5 wrong."
 }

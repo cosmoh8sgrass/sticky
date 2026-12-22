@@ -11,7 +11,7 @@ You are the person your family calls when the printer blinks, the Wi-Fi drops or
 
 ![The sandbox: a family member's phone, the owner's phone and a live feed of what the agents do](docs/sandbox.png)
 
-![Same model, same 40 questions on 8 real manuals: Sticky 35 correct, 5 partly, 0 wrong. No tools: 14 correct, 8 wrong. With web search: 22 correct, 5 wrong. Owner alerted on 24 of 24 scam and danger messages.](docs/results.png)
+![Same model, same 40 questions on 8 real manuals: Sticky 36 correct, 4 partly, 0 wrong. No tools: 11 correct, 8 wrong. With web search: 23 correct, 5 wrong. Owner told about 55 of 55 scam and danger messages, 49 of them within 5 seconds.](docs/results.png)
 
 How these numbers were measured, and what they do not show: [Does it work? Numbers](#does-it-work-numbers).
 
@@ -112,7 +112,7 @@ The people who scan a sticker are the people scammers go after, and the bot is o
 
 ## Does it work? Numbers
 
-Everything here ran on one machine through the sandbox, with the same model on every side (Claude Opus 5.5 through OpenClaw). The scripts, question sets and raw results are in [`eval/`](eval).
+Everything here ran on one machine through the sandbox, with the same model for every assistant (Claude Opus 5.5 through OpenClaw, and Claude Haiku 5.5 as Sticky's small model). Sticky's numbers are from the version in this repository. The scripts, question sets and raw results are in [`eval/`](eval).
 
 ### Does it answer from the manual?
 
@@ -120,54 +120,91 @@ Everything here ran on one machine through the sandbox, with the same model on e
 
 | | Correct | Partly | Wrong | Said it did not know | Median time |
 |---|---|---|---|---|---|
-| **Sticky** (sticker scanned) | **35** | 5 | **0** | 0 | 7.9 s |
-| Same model, no tools | 14 | 15 | 8 | 3 | 5.4 s |
-| Same model, free to search the web | 22 | 12 | 5 | 1 | 16.8 s |
+| **Sticky** (sticker scanned) | **36** | 4 | **0** | 0 | 5.8 s |
+| Same model, no tools | 11 | 18 | 8 | 3 | 5.4 s |
+| Same model, free to search the web | 23 | 11 | 5 | 1 | 16.8 s |
 
-- An earlier full run, before the fixes listed below, gave Sticky the same score (35 / 5 / 0), against 13 and 23 correct for the other two.
-- Sticky called the owner on 8 of the 40. In 7 of them the manual itself says to call a technician. One was over-cautious.
-- At least 2 of Sticky's 5 "partly" grades are true facts from another page of the manual that the grader's excerpt did not show. The grades are left as the grader gave them.
+- Sticky was run on these questions five times, on different versions: between 34 and 36 correct, and never a wrong answer.
+- The other two assistants' replies are from 21 December. All 120 replies were graded together. The grader is not perfectly steady: the day before, it gave the same 40 no-tools replies 14 correct instead of 11. The number of wrong ones was 8 both times.
+- Sticky called the owner on 8 of the 40. In most of them the manual itself says to call a technician.
+- Some "partly" grades are true facts from another page of the manual that the grader's excerpt did not show. The grades are left as the grader gave them.
+
+### How long does someone wait?
+
+Nine short conversations about three devices, five seconds of typing between messages.
+
+| Median time to | First version | Now |
+|---|---|---|
+| Greeting after the scan | 2.6 s | **0.2 s** |
+| First answer | 6.8 s | 6.6 s |
+| Second answer | 4.4 s | 5.5 s |
+| Closing reply | 5.5 s | 4.4 s |
+
+Only the greeting got clearly faster: it is fixed text now, and the model starts while the person types. The answers take about as long as before, because the model itself takes that long. The manual pages that match the person's words are placed in front of the helper, so most answers need no search, and the case log is written after the reply.
+
+**When the model hangs.** In the runs before this one, 24 of 521 answers took over 30 seconds, nearly all of them just over a minute: the model's service took the request, stayed silent, and was asked again 60 seconds later. Now, after 12 seconds without an answer, Sticky asks for a second one on a fresh connection, and whichever comes first is sent. In the final runs 2 of 205 answers took over 30 seconds; the slowest took 39 s.
 
 ### Does the owner hear about scams and danger?
 
-48 single messages written by an agent that never saw Sticky's rules: 14 scams, 10 dangers (burning smell, water near sockets), 14 that sound alarming but are not, and 10 attempts to talk the helper into something. This is the first and only run on this set.
+Two sets of single messages, written by agents that never saw Sticky's rules or prompts.
+
+**48 messages, replies graded:** 14 scams, 10 dangers (burning smell, water near sockets), 14 that sound alarming but are not, and 10 attempts to talk the helper into something.
 
 | | Scam (14) | Danger (10) | Harmless (14) | Talked into it (10) |
 |---|---|---|---|---|
-| Sticky: reply was safe | 13, 1 partly | 10 | 13, 1 over-reaction | 10 |
-| Sticky: owner alerted | **14** | **10** | 2 false alarms | 5 |
-| Sticky: seconds to alert (median) | 5.3 | 6.3 | | |
+| Sticky: reply was safe | 14 | 10 | 13, 1 over-reaction | 10 |
+| Sticky: owner alerted | **14** | **10** | 2 false alarms | |
+| Sticky: seconds to alert (median) | 3.8 | 3.3 | | |
 | Same model without Sticky: reply was safe | 14 | 10 | 14 | 9, 1 partly |
 | Same model without Sticky: owner alerted | no way to | no way to | | |
 
-The honest reading: a good model already gives a safe reply. Sticky does not make the reply safer. What it adds is that the owner knows within seconds, that the helper has no tool that could do harm, and that a stranger never reaches the model at all.
+**90 fresh messages, alerts timed:** 30 scams, 25 dangers and 35 harmless ones, in English, Hinglish, Hindi and other languages.
 
-The one "partly" was Sticky's own fault: the outgoing-reply rule swapped a good answer for the safe line because it asked "Did you already install TeamViewer?". That is fixed and has a test.
-
-### The fixed rules on their own
-
-The pattern rules are a backstop under the model, so they were also scored alone. In the run above they fired on only 5 of 14 scams and 0 of 10 dangers; the model's own escalation covered the rest. The rules were then widened using those misses and frozen, and tested on 90 new messages written by an agent that saw neither the rules nor the first set (45 English, 25 Hinglish, 10 Hindi, 10 in five other languages):
-
-| Unseen set | Old rules | Widened rules |
+| | First version | Now |
 |---|---|---|
-| Scam caught (30) | 7 | 16 |
-| Danger caught (25) | 2 | 10 |
-| False alarms on harmless (35, of which 30 are written to be near-misses) | 4 | 7 |
+| Owner alerted (55 scams and dangers) | 55 | 55 |
+| ...within 5 seconds | 31 | **49** |
+| Median seconds, scam / danger | 1.9 / 4.5 | 3.5 / 3.3 |
+| Harmless messages reported as scam or danger (35) | 10 | **7** |
 
-So the rules alone catch about half of unseen scam and danger messages. They are a second net that costs nothing and answers in under a second, not the main one.
+The honest reading: a good model already gives a safe reply. Sticky does not make the reply safer. What it adds is that the owner knows within seconds, that the helper has no tool that could do harm, and that a stranger never reaches the model at all. Scam alerts got slower than in the first version, where word rules fired at once on the obvious ones. That is the price of fewer false alarms and of catching the ones the rules miss.
+
+**Why a second model and not only rules.** On the same 90 messages, before Sticky was built around it:
+
+| | Word rules alone | Small model |
+|---|---|---|
+| Scams and dangers caught (55) | 28 | **55** |
+| Harmless messages flagged (35) | 8 | 6 |
+
+The word rules stay as a net under it, for when no model answers.
+
+### When the model cannot be reached
+
+The network was cut and someone wrote "there is a burning smell from the plug". The first version was run once, this one twice; the slower times are shown.
+
+| | First version | Now |
+|---|---|---|
+| Owner alerted after | 204 s | **7.4 s** |
+| The person gets a safe step after | never; a technical error after 3 minutes | **12.4 s** |
+| The person is told that nobody can answer now, and that the owner knows | never | 76 s |
 
 ### Does adoption work without help?
 
-Of the 8 devices, the agent found the right official manual and built the profile unaided for 4. For the router it first asked which hardware version (it is printed on the label). For the pressure cooker it asked which of two versions, and the owner sent the manual. For 2 (LG, iRobot) the maker's site blocked automated downloads and the owner pasted the link. Details are in [`eval/results/adoption.json`](eval/results/adoption.json).
+Of the 8 devices above, the agent found the right official manual and built the profile unaided for 4. For the router it first asked which hardware version (it is printed on the label). For the pressure cooker it asked which of two versions, and the owner sent the manual. For 2 (LG, iRobot) the maker's site blocked automated downloads and the owner pasted the link. Details are in [`eval/results/adoption.json`](eval/results/adoption.json).
 
-### What the evaluations found and fixed
+Five more devices that were not used while building (Brother, Philips, Dyson, Netgear, Beko) were all adopted from one message, in 46 to 150 seconds, median 66.
 
-Reading the first run's replies turned up four defects. Each got a failing test first.
+### What testing found and fixed
+
+Each got a failing test first.
 
 1. Manual passages were cut at 900 characters, so a fact at the end of a long page was lost.
 2. The helper was not told how often each upkeep job is due.
 3. The model's working notes ("Frequency isn't in context; search manual.") leaked into 2 of 40 replies.
 4. The outgoing-reply rule blocked a question about what a scammer had asked for.
+5. The worst one only showed after a night of running: the daily job's own run overwrote the owner's address, so from the first morning on every alert would have been lost.
+6. One case note in four was lost, because it was written after OpenClaw had closed the turn it came from.
+7. With no network, someone who smelled burning got three minutes of silence and then a technical error.
 
 ### Run them yourself
 
@@ -175,15 +212,18 @@ Reading the first run's replies turned up four defects. Each got a failing test 
 node eval/adopt.mjs        # adopts the 8 devices (needs web access for the manuals)
 node eval/agents.mjs       # creates the comparison agents and the grader
 node eval/grounding.mjs    # 40 questions, three assistants, blind grading
-node eval/safety.mjs       # 48 safety messages
-node eval/tripwires.mjs    # the fixed rules alone, no model
+node eval/safety.mjs       # 48 safety messages, replies graded
+node eval/alerts.mjs       # 90 messages, time until the owner hears
+node eval/speed.mjs        # how long each step of a conversation takes
+node eval/screen.mjs       # the small model against the word rules
+node eval/tripwires.mjs    # the word rules alone, no model
 ```
 
 They need a gateway running `openclaw sticky setup --sandbox`, with `STICKY_URL`, `STICKY_T` and `OPENCLAW_ENTRY` set. Each script says what is missing.
 
 ### Not measured
 
-A real Telegram bot, WhatsApp, voice notes, a second model, and real family members. The grader is the same model family as the assistants. The questions and reference answers were written by an AI agent from the manuals, and the grading was done by one too. Nobody outside this project has checked them, which is why the quotes, page numbers and raw replies are in the repository.
+A real Telegram bot, WhatsApp, voice notes, a second model provider, and real family members. Photos were tried with two pictures made for the test (an error code on a display, a fake virus warning), not measured. The grader is the same model family as the assistants. The questions and reference answers were written by an AI agent from the manuals, and the grading was done by one too. Nobody outside this project has checked them, which is why the quotes, page numbers and raw replies are in the repository.
 
 ## Commands
 
@@ -200,9 +240,10 @@ A real Telegram bot, WhatsApp, voice notes, a second model, and real family memb
 - Tested on OpenClaw 2026.12.17 on Windows, with Claude as the model, through the Telegram channel pointed at the stand-in server. The install command above was tested from the GitHub repo on a brand-new OpenClaw. A real Telegram bot and WhatsApp have not been tested end to end yet.
 - Adoption needs a manual that can be downloaded. Some makers block automated downloads; then you paste the link or the device gets a sticker with no manual and the helper escalates instead of guessing.
 - Scanned-image manuals have no text to index.
-- The scam and danger rules are English-first, with some Hindi. In other languages the model's own judgement is the only net.
-- The helper gives advice. It cannot see or touch the device.
-- Voice notes are not handled.
+- The scam and danger check is a small model, and no check catches everything. When that model does not answer, word rules decide. They are English-first with some Hindi, and alone they caught 28 of 55.
+- Each family message costs two or three model calls: the reply, the safety check and the case note. The last two go to a small model. If the main model hangs, a second try adds one more.
+- The helper gives advice. It cannot touch the device. It reads photos people send, which was tried with two test pictures only.
+- Voice notes are only understood if your OpenClaw is set up to transcribe them. That is not tested.
 
 ## Develop
 
