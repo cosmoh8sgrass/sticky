@@ -81,11 +81,11 @@ async function pdfToPages(bytes: Uint8Array): Promise<ManualPage[]> {
 }
 
 /** `paged` is false when the pages are only pieces of one long text, so that nobody is sent to "page 4" of a web page. */
-export type Manual = { pages: ManualPage[]; paged: boolean };
+export type Manual = { pages: ManualPage[]; paged: boolean; pdf?: Uint8Array };
 
 export async function bytesToPages(bytes: Uint8Array, hint: string): Promise<Manual> {
   const head = Buffer.from(bytes.subarray(0, 5)).toString("latin1");
-  if (head.startsWith("%PDF")) return { pages: await pdfToPages(bytes), paged: true };
+  if (head.startsWith("%PDF")) return { pages: await pdfToPages(bytes.slice()), paged: true, pdf: bytes };
   const text = Buffer.from(bytes).toString("utf8");
   const start = text.slice(0, 4000);
   // A photo, a ZIP or a Word file read as text is noise, and would be searched like a manual.

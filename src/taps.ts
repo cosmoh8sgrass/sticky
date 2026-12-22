@@ -3,12 +3,15 @@
  * the device was added (cards.ts), so a tap is answered as fast as a message can be sent, and is
  * still answered when no model can be reached.
  */
+import fs from "node:fs";
+import path from "node:path";
 import { clip, type Activity } from "./activity.ts";
 import type { Background } from "./background.ts";
 import { HOME_LANGUAGE, cardFor, type Packs } from "./cards.ts";
 import type { Ready } from "./context.ts";
 import { callOwner, isOwnersToClose, ownerButtons, tellSolved } from "./escalate.ts";
 import { TAP_NAMESPACE, type Button, type Buttons, type Notifier } from "./notify.ts";
+import { pagePicture } from "./page-picture.ts";
 import type { Exchange } from "./stand-in.ts";
 import { addDays, nowIso, type Store } from "./store.ts";
 import { describeDue, dueWork, markUpkeepDone, ownerAnswered, waitingCases, weekStats, type StickySettings } from "./tools.ts";
@@ -159,10 +162,31 @@ export function createTaps(deps: Deps) {
     return { text: lines.join("\n\n"), buttons: [...alarmButtons(device, words), [askButton(device, words)], ...others] };
   };
 
-  const stepButtons = (binding: Binding, words: Words, c: Case, step: number): Buttons => {
+  const stepButtons = (binding: Binding, words: Words, c: Case, step: number, shown = false): Buttons => {
     const [yes, no] = [`works:${c.id}:${step}`, `still:${c.id}:${step}`];
     asks(binding, { yes, no });
-    return [[{ text: words.works, tap: yes }, { text: words.still, tap: no }], [{ text: say(words.askOwner, { owner: settings().ownerName }), tap: `owner:${c.id}:${step}` }]];
+    const page = !shown && store.manualPdf(c.deviceId) && englishCard(store.getDevice(c.deviceId), c.card)?.page;
+    return [[{ text: words.works, tap: yes }, { text: words.still, tap: no }], ...(page ? [[{ text: words.seePage, tap: `page:${c.id}:${step}` }]] : []), [{ text: say(words.askOwner, { owner: settings().ownerName }), tap: `owner:${c.id}:${step}` }]];
+  };
+
+  /** The page of the manual behind an answer. It shows the symbol next to the light and the code the way the display writes it. */
+  const showPage = async (binding: Binding, words: Words, c: Case, card: Card, step: number): Promise<Answer> => {
+    const pdf = store.manualPdf(c.deviceId);
+    const buttons = stepButtons(binding, words, c, step, true);
+    try {
+      const { png, marked } = await pagePicture(pdf!, card.page!, card);
+      const file = path.join(store.dir, "pages", `${c.deviceId}-${card.id}.png`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, png);
+      if (await notifier.sendPicture(binding, file, `${words.fromManual}${marked ? ` ${words.yellow}` : ""}`, buttons)) {
+        log(binding, `showed page ${card.page} of the manual${marked ? ", with the right part marked" : ""}`);
+        return { also: () => tellHelper(binding, "showed them", `a picture of page ${card.page} of the manual`) };
+      }
+    } catch (error) {
+      log(binding, `could not draw page ${card.page} of the manual: ${clip(String(error), 80)}`);
+    }
+    // The helper has the same page as text.
+    return { submit: words.seePage };
   };
 
   const log = (binding: Binding, title: string): void => activity.add({ kind: "tool", agent: settings().helperAgentId, session: binding.sessionKey, title });
@@ -436,7 +460,7 @@ export function createTaps(deps: Deps) {
     if (!c || c.sessionKey !== binding.sessionKey) return undefined;
     const device = store.getDevice(c.deviceId);
     // A button under an older message is about the device of that message, and so is what they write next.
-    const here = device && device.id !== binding.deviceId && (verb === "still" || verb === "owner" || (verb === "held" && rest[1] === "no")) ? store.bind(binding.sessionKey, device.id, binding.personKey, binding) : binding;
+    const here = device && device.id !== binding.deviceId && (verb === "still" || verb === "owner" || verb === "page" || (verb === "held" && rest[1] === "no")) ? store.bind(binding.sessionKey, device.id, binding.personKey, binding) : binding;
     const { words, cards } = speakTo(here, device);
     const english = englishCard(device, c.card);
     const step = Number(rest[1]);
@@ -472,6 +496,7 @@ export function createTaps(deps: Deps) {
       const { delivered } = await callOwner(caller, here, { reason: "stuck", urgency: "today", summary: `${english.see}. ${english.means} Everything the manual offers was tried and it still does not work.`, about: c });
       return { text: told(here, words, delivered) };
     }
+    if (verb === "page") return english?.page && Number.isInteger(step) ? showPage(here, words, c, english, step) : undefined;
     if (verb === "owner") {
       const { delivered } = await callOwner(caller, here, { reason: "asked for you", urgency: "today", summary: c.problem, about: c });
       // Waiting for the owner is no reason to stop trying.
@@ -676,7 +701,7 @@ export function createTaps(deps: Deps) {
     if (verb === "lang") return LANGUAGES[rest.join(":")] ?? "Language";
     if (verb === "home") return store.getDevice(rest[0])?.nickname ?? "an old button";
     const words = speakTo(binding!, store.getDevice(binding!.deviceId)).words;
-    const key = ({ more: "other", list: "other", which: "anotherDevice", ask: "askOwner", oops: "byMistake", danger: "dangerButton", scam: "scamButton", works: "works", still: "still", owner: "askOwner", "held:yes": "fine", "held:no": "back", "gave:code": "gaveCode", "gave:money": "gaveMoney", "gave:access": "gaveAccess", "gave:nothing": "gaveNothing", "job:done": "jobDone", "job:how": "jobHow", "job:later": "jobLater" } as Record<string, keyof Words>)[["held", "gave", "job"].includes(verb) ? `${verb}:${rest.at(-1)}` : verb];
+    const key = ({ more: "other", list: "other", which: "anotherDevice", ask: "askOwner", oops: "byMistake", danger: "dangerButton", scam: "scamButton", works: "works", still: "still", owner: "askOwner", page: "seePage", "held:yes": "fine", "held:no": "back", "gave:code": "gaveCode", "gave:money": "gaveMoney", "gave:access": "gaveAccess", "gave:nothing": "gaveNothing", "job:done": "jobDone", "job:how": "jobHow", "job:later": "jobLater" } as Record<string, keyof Words>)[["held", "gave", "job"].includes(verb) ? `${verb}:${rest.at(-1)}` : verb];
     return key ? say(words[key], { owner: settings().ownerName }) : "an old button";
   };
 

@@ -21,9 +21,9 @@ var Activity = class {
 function clip(text3, max) {
   const flat2 = String(text3).trim();
   if (flat2.length <= max) return flat2;
-  const cut = flat2.slice(0, max - 1);
-  const atWord = cut.lastIndexOf(" ");
-  return `${(atWord > max * 0.6 ? cut.slice(0, atWord) : cut).replace(/[\s.,;:]+$/, "")}\u2026`;
+  const cut2 = flat2.slice(0, max - 1);
+  const atWord = cut2.lastIndexOf(" ");
+  return `${(atWord > max * 0.6 ? cut2.slice(0, atWord) : cut2).replace(/[\s.,;:]+$/, "")}\u2026`;
 }
 function describeToolCall(name, params) {
   const p = params ?? {};
@@ -381,7 +381,7 @@ async function pdfToPages(bytes) {
 }
 async function bytesToPages(bytes, hint) {
   const head2 = Buffer.from(bytes.subarray(0, 5)).toString("latin1");
-  if (head2.startsWith("%PDF")) return { pages: await pdfToPages(bytes), paged: true };
+  if (head2.startsWith("%PDF")) return { pages: await pdfToPages(bytes.slice()), paged: true, pdf: bytes };
   const text3 = Buffer.from(bytes).toString("utf8");
   const start = text3.slice(0, 4e3);
   if (start.includes("\0") || (start.match(/\ufffd/g) ?? []).length > start.length / 50) throw new Error("That file is not a PDF and not text. If it is a Word file or a photo, save it as a PDF first.");
@@ -587,6 +587,9 @@ var ENGLISH = {
   notFixed: "Not fixed after all",
   tryNext: "Try the next step",
   askOwner: "Ask {owner}",
+  seePage: "Show me in the manual",
+  fromManual: "This is the page from the manual.",
+  yellow: "The yellow part is about this.",
   next: "Then let's try this.",
   fixed: "Wonderful! I have noted what worked, so next time is quicker.",
   notYours: "This is not one to fix yourself.",
@@ -649,7 +652,7 @@ var ENGLISH = {
   stickerSay: "Write in any language, or send a photo.",
   stickerOffline: "No internet? Turn off Wi-Fi on your phone, then scan."
 };
-var LABELS = ["other", "works", "still", "notFixed", "tryNext", "askOwner", "byMistake", "anotherDevice", "dangerButton", "scamButton", "gaveCode", "gaveMoney", "gaveAccess", "gaveNothing", "fine", "back", "jobDone", "jobHow", "jobLater"];
+var LABELS = ["other", "works", "still", "notFixed", "tryNext", "askOwner", "seePage", "byMistake", "anotherDevice", "dangerButton", "scamButton", "gaveCode", "gaveMoney", "gaveAccess", "gaveNothing", "fine", "back", "jobDone", "jobHow", "jobLater"];
 var LANGUAGES = {
   english: "English",
   hindi: "\u0939\u093F\u0928\u094D\u0926\u0940",
@@ -1187,9 +1190,17 @@ var Store = class {
   manualFile(deviceId) {
     return path2.join(this.dir, "manuals", `${deviceId}.json`);
   }
-  saveManual(deviceId, pages) {
-    fs3.mkdirSync(path2.dirname(this.manualFile(deviceId)), { recursive: true });
-    fs3.writeFileSync(this.manualFile(deviceId), JSON.stringify(pages));
+  /** The PDF is kept to show a page as it is printed. Undefined for a web page or pasted text. */
+  manualPdf(deviceId) {
+    const file = this.manualFile(deviceId).replace(/json$/, "pdf");
+    return fs3.existsSync(file) ? file : void 0;
+  }
+  saveManual(deviceId, pages, pdf) {
+    const file = this.manualFile(deviceId);
+    fs3.mkdirSync(path2.dirname(file), { recursive: true });
+    fs3.writeFileSync(file, JSON.stringify(pages));
+    if (pdf) fs3.writeFileSync(file.replace(/json$/, "pdf"), pdf);
+    else fs3.rmSync(file.replace(/json$/, "pdf"), { force: true });
   }
   /** The last few stay in memory: a manual can be a megabyte, and every message looks into one. */
   manuals = /* @__PURE__ */ new Map();
@@ -1397,6 +1408,10 @@ var Store = class {
   }
 };
 
+// src/taps.ts
+import fs9 from "node:fs";
+import path7 from "node:path";
+
 // src/escalate.ts
 var CALLS_AN_HOUR = 5;
 var isOwnersToClose = (c) => c?.escalation?.reason === "scam" || c?.escalation?.reason === "danger";
@@ -1537,12 +1552,14 @@ function createNotifier(api, store, activity, background, { retryMs = RETRY_MS, 
       return false;
     }
   };
-  const sendPicture = async (route, file, caption) => {
+  const sendPicture = async (route, file, caption, buttons) => {
     if (!route?.channel || !route.to || route.channel === "webchat") return false;
     try {
       const adapter = await api.runtime.channel.outbound.loadAdapter(route.channel);
       if (!adapter?.sendMedia) return false;
-      await adapter.sendMedia({ cfg: api.runtime.config.current(), to: route.to, text: caption, mediaUrl: file, mediaLocalRoots: [path3.dirname(file)], accountId: route.accountId ?? void 0 });
+      const message = { cfg: api.runtime.config.current(), to: route.to, text: caption, mediaUrl: file, mediaLocalRoots: [path3.dirname(file)], accountId: route.accountId ?? void 0 };
+      if (buttons?.length && route.channel === "telegram" && adapter.sendPayload) await adapter.sendPayload({ ...message, payload: { text: caption, mediaUrl: file, ...withButtons(buttons) } });
+      else await adapter.sendMedia(message);
       return true;
     } catch (error) {
       api.logger.warn(`[sticky] could not send a picture to ${route.channel}: ${String(error)}`);
@@ -1615,29 +1632,183 @@ function createNotifier(api, store, activity, background, { retryMs = RETRY_MS, 
   return notifier;
 }
 
+// src/page-picture.ts
+import fs5 from "node:fs";
+var LONGEST_SIDE = 1600;
+var MARGIN = 24;
+var TOO_TALL = 0.45;
+var COMMON = new Set("the a an is are on in of to it its and or not for with no from your this that be when if at by".split(" "));
+var isInk = ({ rgba }, at) => rgba[at] + rgba[at + 1] + rgba[at + 2] < 690;
+function printed(picture) {
+  const { width, height } = picture;
+  let [left, right, top, bottom] = [width, -1, height, -1];
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      if (isInk(picture, (y * width + x) * 4)) {
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        bottom = y;
+      }
+  return right < 0 ? { left: 0, right: width - 1, top: 0, bottom: height - 1 } : { left: Math.max(0, left - MARGIN), right: Math.min(width - 1, right + MARGIN), top: Math.max(0, top - MARGIN), bottom: Math.min(height - 1, bottom + MARGIN) };
+}
+function rulers(picture, left, right) {
+  const found = [];
+  for (let y = 0; y < picture.height; y++) {
+    let [from, best] = [left, { y, left: 0, right: 0 }];
+    for (let x = left; x <= right + 1; x++) {
+      if (x <= right && isInk(picture, (y * picture.width + x) * 4)) continue;
+      if (x - from > best.right - best.left) best = { y, left: from, right: x };
+      from = x + 1;
+    }
+    if (best.right - best.left > (right - left) * 0.8) found.push(best);
+  }
+  return found;
+}
+var stem2 = (word) => word.replace(/^flash/, "blink").replace(/(?:ing|ed|es|s)$/, "").replace(/^(?:not|wont|cannot|cant|doesnt|does)$/, "");
+var wordsOf = (text3) => plainKey(text3).split(" ").filter((word) => word.length > 1 && !COMMON.has(word)).map(stem2).filter(Boolean);
+function partsFor(card, parts2) {
+  const codes = (card.code ?? "").split(/[/,]/).map(plainKey).filter(Boolean);
+  const exact = parts2.filter((part2) => codes.some((code) => ` ${plainKey(part2.text)} `.includes(` ${code} `)));
+  if (exact.length && exact.length <= codes.length) return exact;
+  const words = parts2.map((part2) => new Set(wordsOf(part2.text)));
+  const weight = (word) => 1 / words.filter((here) => here.has(word)).length;
+  const asked = new Set([card.see, card.means, ...card.steps].flatMap(wordsOf));
+  const seen = new Set(wordsOf(card.see));
+  const scored = parts2.map((part2, at) => {
+    const found = [...asked].filter((word) => words[at].has(word));
+    const clear = found.length >= asked.size * 0.27 || found.filter((word) => seen.has(word)).length >= seen.size * 0.6;
+    return { part: part2, clear: clear && found.length >= 3, score: found.reduce((sum, word) => sum + weight(word) * (seen.has(word) ? 2 : 1), 0) / Math.sqrt(8 + words[at].size) };
+  }).sort((a, b) => b.score - a.score);
+  const [best, second] = scored;
+  return best?.clear && best.score > (second?.score ?? 0) * 1.3 ? [best.part] : [];
+}
+var STARTS = /^\s*(?:[•●▪■◆*–-]|\d{1,2}[.)]?\s|note\b)/i;
+function partsOf(lines, picture, area) {
+  const across = rulers(picture, area.left, area.right);
+  const rows2 = /* @__PURE__ */ new Map();
+  const paragraphs = [];
+  for (const line of [...lines].sort((a, b) => a.top - b.top || a.left - b.left)) {
+    const middle = (line.top + line.bottom) / 2;
+    const above = across.findLast(({ y }) => y < middle);
+    const below = across.find(({ y }) => y > middle);
+    if (above && below && below.y - above.y < picture.height * TOO_TALL) {
+      const row = rows2.get(above.y) ?? { left: above.left, right: above.right, top: above.y + 1, bottom: below.y - 1, text: "" };
+      rows2.set(above.y, Object.assign(row, { text: `${row.text} ${line.text}` }));
+      continue;
+    }
+    const tall = line.bottom - line.top;
+    const goesOn = STARTS.test(line.text) ? void 0 : paragraphs.findLast(({ last }) => line.top - last.bottom < tall * 0.5 && Math.min(line.right, last.right) - Math.max(line.left, last.left) > Math.min(line.right - line.left, last.right - last.left) * 0.5);
+    if (goesOn) Object.assign(goesOn, { left: Math.min(goesOn.left, line.left - 8), right: Math.max(goesOn.right, line.right + 8), bottom: Math.max(goesOn.bottom, line.bottom + 5), text: `${goesOn.text} ${line.text}`, last: line });
+    else paragraphs.push({ left: line.left - 8, right: line.right + 8, top: line.top - 5, bottom: line.bottom + 5, text: line.text, last: line });
+  }
+  return [...rows2.values(), ...withSteps(paragraphs)];
+}
+function withSteps(paragraphs) {
+  const parts2 = [];
+  for (const part2 of paragraphs) {
+    const step = Number(/^\s*(\d{1,2})[.)]?\s/.exec(part2.text)?.[1]) || void 0;
+    const before = step && parts2.findLast((entry) => entry.step === step - 1 && Math.abs(entry.left - part2.left) < 8);
+    if (before) Object.assign(before, { right: Math.max(before.right, part2.right), bottom: part2.bottom, text: `${before.text} ${part2.text}`, step });
+    else parts2.push({ ...part2, step });
+  }
+  return parts2;
+}
+function mark(picture, { left, right, top, bottom }) {
+  for (let y = Math.max(0, Math.round(top)); y <= Math.min(bottom, picture.height - 1); y++)
+    for (let x = Math.max(0, Math.round(left)); x <= Math.min(right, picture.width - 1); x++) {
+      const at = (y * picture.width + x) * 4;
+      picture.rgba[at + 1] = Math.round(picture.rgba[at + 1] * 0.93);
+      picture.rgba[at + 2] = Math.round(picture.rgba[at + 2] * 0.45);
+    }
+}
+function cut(picture, { left, right, top, bottom }) {
+  const [width, height] = [right - left + 1, bottom - top + 1];
+  const rgba = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    const from = ((top + y) * picture.width + left) * 4;
+    rgba.set(picture.rgba.subarray(from, from + width * 4), y * width * 4);
+  }
+  return { width, height, rgba };
+}
+async function linesOf(bytes, page, picture) {
+  const { getDocumentProxy } = await import("unpdf");
+  const pdf = await getDocumentProxy(bytes);
+  try {
+    const sheet = await pdf.getPage(page);
+    const size = sheet.getViewport({ scale: 1 });
+    const view = sheet.getViewport({ scale: picture.width / size.width });
+    const { items } = await sheet.getTextContent();
+    const pieces = items.filter((item) => item.str?.trim()).map((item) => {
+      const tall = item.height || Math.hypot(item.transform[2], item.transform[3]);
+      const [x1, y1] = view.convertToViewportPoint(item.transform[4], item.transform[5] - tall * 0.2);
+      const [x2, y2] = view.convertToViewportPoint(item.transform[4] + item.width, item.transform[5] + tall * 0.9);
+      return { left: Math.min(x1, x2), right: Math.max(x1, x2), top: Math.min(y1, y2), bottom: Math.max(y1, y2), text: item.str };
+    });
+    const heights = [];
+    for (const piece of pieces.sort((a, b) => a.bottom - b.bottom)) {
+      const same = heights.at(-1);
+      if (same && piece.bottom - same[0].bottom < 6) same.push(piece);
+      else heights.push([piece]);
+    }
+    const lines = [];
+    for (const same of heights) {
+      let before;
+      for (const piece of same.sort((a, b) => a.left - b.left)) {
+        const gap = (piece.bottom - piece.top) * (/^\W*\d{0,2}\W*$/.test(before?.text ?? "") ? 4 : 2);
+        if (before && piece.left - before.right < gap) Object.assign(before, { right: Math.max(before.right, piece.right), top: Math.min(before.top, piece.top), bottom: Math.max(before.bottom, piece.bottom), text: `${before.text} ${piece.text}` });
+        else lines.push(before = piece);
+      }
+    }
+    return lines;
+  } finally {
+    await pdf.destroy();
+  }
+}
+async function pagePicture(file, page, card) {
+  const { openPdf, encodePng } = await import("clawpdf");
+  const bytes = new Uint8Array(fs5.readFileSync(file));
+  const pdf = await openPdf(bytes.slice());
+  let picture;
+  try {
+    const sheet = pdf.page(page);
+    picture = sheet.render({ dpi: 72 * LONGEST_SIDE / Math.max(sheet.width, sheet.height) });
+  } finally {
+    pdf.destroy();
+  }
+  const lines = await linesOf(bytes, page, picture).catch(() => []);
+  const footer = lines.filter((line) => line.top > picture.height * 0.85 && /^\W*\d+\W*$/.test(line.text));
+  for (const { left, right, top, bottom } of footer) for (let y = Math.max(0, Math.floor(top)); y <= Math.min(bottom + 1, picture.height - 1); y++) picture.rgba.fill(255, (y * picture.width + Math.max(0, Math.floor(left))) * 4, (y * picture.width + Math.min(picture.width, Math.ceil(right) + 1)) * 4);
+  const area = printed(picture);
+  const found = partsFor(card, partsOf(lines, picture, area)).filter((part2) => part2.bottom - part2.top < picture.height * TOO_TALL);
+  for (const part2 of found) mark(picture, part2);
+  const { width, height, rgba } = cut(picture, area);
+  return { png: await encodePng(rgba, { width, height }), marked: found.length > 0 };
+}
+
 // src/tools.ts
-import fs7 from "node:fs";
+import fs8 from "node:fs";
 import path6 from "node:path";
 
 // src/sticker-image.ts
-import fs6 from "node:fs";
+import fs7 from "node:fs";
 import path5 from "node:path";
 import { crc32, deflateSync, inflateSync } from "node:zlib";
 import qrcode from "qrcode-generator";
 
 // src/helper-files.ts
 import crypto2 from "node:crypto";
-import fs5 from "node:fs";
+import fs6 from "node:fs";
 import path4 from "node:path";
 import { fileURLToPath } from "node:url";
 var PLUGIN_ROOT = path4.resolve(path4.dirname(fileURLToPath(import.meta.url)), "..");
 var FILES = ["AGENTS.md", "SOUL.md", "IDENTITY.md"];
 var NOT_FOR_THE_HELPER = ["BOOTSTRAP.md", "USER.md", "HEARTBEAT.md", "TOOLS.md"];
 var hash = (text3) => crypto2.createHash("sha256").update(text3.replace(/\r\n/g, "\n")).digest("hex").slice(0, 16);
-var shipped = (name) => fs5.readFileSync(path4.join(PLUGIN_ROOT, "templates", "helper", name), "utf8");
+var shipped = (name) => fs6.readFileSync(path4.join(PLUGIN_ROOT, "templates", "helper", name), "utf8");
 var written = (workspace, name) => {
   try {
-    return fs5.readFileSync(path4.join(workspace, name), "utf8");
+    return fs6.readFileSync(path4.join(workspace, name), "utf8");
   } catch {
     return void 0;
   }
@@ -1653,9 +1824,9 @@ function helperFiles(workspace, store) {
 }
 function writeHelperFiles(workspace, store, all = false) {
   const done = helperFiles(workspace, store).filter(({ state }) => state === "outdated" || all && state !== "current").map(({ name }) => name);
-  if (done.length) fs5.mkdirSync(workspace, { recursive: true });
-  for (const name of done) fs5.writeFileSync(path4.join(workspace, name), shipped(name));
-  if (all) for (const name of NOT_FOR_THE_HELPER) fs5.rmSync(path4.join(workspace, name), { force: true });
+  if (done.length) fs6.mkdirSync(workspace, { recursive: true });
+  for (const name of done) fs6.writeFileSync(path4.join(workspace, name), shipped(name));
+  if (all) for (const name of NOT_FOR_THE_HELPER) fs6.rmSync(path4.join(workspace, name), { force: true });
   const marks = Object.fromEntries(helperFiles(workspace, store).filter(({ state }) => state === "current").map(({ name }) => [name, hash(shipped(name))]));
   if (JSON.stringify({ ...store.read().helperFiles, ...marks }) !== JSON.stringify(store.read().helperFiles)) store.update((db) => void (db.helperFiles = { ...db.helperFiles, ...marks }));
   return done;
@@ -1667,7 +1838,7 @@ var [WIDTH, HEIGHT] = [Math.round(60 * MM), Math.round(78 * MM)];
 var BLUE = [36, 73, 232];
 var [WHITE, BLACK] = [15, 16];
 var parts;
-var part = (name) => (parts ??= JSON.parse(fs6.readFileSync(path5.join(PLUGIN_ROOT, "assets", "sticker.json"), "utf8")))[name];
+var part = (name) => (parts ??= JSON.parse(fs7.readFileSync(path5.join(PLUGIN_ROOT, "assets", "sticker.json"), "utf8")))[name];
 var Picture = class {
   pixels = new Uint8Array(WIDTH * HEIGHT);
   set(x, y, colour) {
@@ -1735,8 +1906,8 @@ function stickerPng(device, link) {
   const from = (panel - square * count2) / 2;
   for (let row = 0; row < count2; row++) for (let at = 0; at < count2; at++) if (qr.isDark(row, at)) picture.box(Math.round(left + from) + at * square, Math.round(top + from) + row * square, square, square, BLACK);
   picture.write("code ", device.code, side + 2.7 * MM, top, true);
-  const mark = part("wordmark");
-  picture.put(mark, side, top + panel - (mark?.h ?? 0));
+  const mark2 = part("wordmark");
+  picture.put(mark2, side, top + panel - (mark2?.h ?? 0));
   const name = [...device.nickname];
   if (name.every((letter) => part(`name ${letter}`))) {
     const room = WIDTH - 2 * left;
@@ -1846,8 +2017,8 @@ function registerTools(api, deps) {
   const sendSticker = async (device) => {
     if (!isLiveLink(settings())) return false;
     const file = path6.join(store.dir, "stickers", `${device.code}.png`);
-    fs7.mkdirSync(path6.dirname(file), { recursive: true });
-    fs7.writeFileSync(file, stickerPng(device, stickerLink(device, settings())));
+    fs8.mkdirSync(path6.dirname(file), { recursive: true });
+    fs8.writeFileSync(file, stickerPng(device, stickerLink(device, settings())));
     return notifier.sendPicture(store.getOwner(), file, `The sticker for "${device.nickname}". ${settings().sandbox ? "It is made for the sandbox: click it on the family's phone there. With a real bot, a phone's camera opens it." : "Print it 6 cm wide, cut it out and stick it on."}`);
   };
   const sheet = (device) => `[Sticker sheet](${settings().sheetUrl}&only=${device.code}), which opens on the computer that runs OpenClaw (send it as a link, never as a bare address)`;
@@ -1977,8 +2148,8 @@ ${passage.text}`);
         const device = store.getDevice(params.device);
         if (!device) return fail("Unknown device. Call sticky_adopt first.");
         try {
-          const { pages, paged } = await fetchManual({ url: params.url, filePath: params.file_path, text: params.text }, { keepOut: path6.dirname(store.dir) });
-          store.saveManual(device.id, pages);
+          const { pages, paged, pdf } = await fetchManual({ url: params.url, filePath: params.file_path, text: params.text }, { keepOut: path6.dirname(store.dir) });
+          store.saveManual(device.id, pages, pdf);
           const chars = pages.reduce((sum, page) => sum + page.text.length, 0);
           store.patchDevice(device.id, (d) => {
             d.manual = { url: params.url, title: params.title, pages: pages.length, chars, fetchedAt: nowIso(), paged };
@@ -2587,10 +2758,28 @@ function createTaps(deps) {
     if (!nameOf(binding)) lines.push(words.askName);
     return { text: lines.join("\n\n"), buttons: [...alarmButtons(device, words), [askButton(device, words)], ...others] };
   };
-  const stepButtons = (binding, words, c, step) => {
+  const stepButtons = (binding, words, c, step, shown = false) => {
     const [yes, no] = [`works:${c.id}:${step}`, `still:${c.id}:${step}`];
     asks(binding, { yes, no });
-    return [[{ text: words.works, tap: yes }, { text: words.still, tap: no }], [{ text: say(words.askOwner, { owner: settings().ownerName }), tap: `owner:${c.id}:${step}` }]];
+    const page = !shown && store.manualPdf(c.deviceId) && englishCard(store.getDevice(c.deviceId), c.card)?.page;
+    return [[{ text: words.works, tap: yes }, { text: words.still, tap: no }], ...page ? [[{ text: words.seePage, tap: `page:${c.id}:${step}` }]] : [], [{ text: say(words.askOwner, { owner: settings().ownerName }), tap: `owner:${c.id}:${step}` }]];
+  };
+  const showPage = async (binding, words, c, card, step) => {
+    const pdf = store.manualPdf(c.deviceId);
+    const buttons = stepButtons(binding, words, c, step, true);
+    try {
+      const { png, marked } = await pagePicture(pdf, card.page, card);
+      const file = path7.join(store.dir, "pages", `${c.deviceId}-${card.id}.png`);
+      fs9.mkdirSync(path7.dirname(file), { recursive: true });
+      fs9.writeFileSync(file, png);
+      if (await notifier.sendPicture(binding, file, `${words.fromManual}${marked ? ` ${words.yellow}` : ""}`, buttons)) {
+        log(binding, `showed page ${card.page} of the manual${marked ? ", with the right part marked" : ""}`);
+        return { also: () => tellHelper(binding, "showed them", `a picture of page ${card.page} of the manual`) };
+      }
+    } catch (error) {
+      log(binding, `could not draw page ${card.page} of the manual: ${clip(String(error), 80)}`);
+    }
+    return { submit: words.seePage };
   };
   const log = (binding, title) => activity.add({ kind: "tool", agent: settings().helperAgentId, session: binding.sessionKey, title });
   const told = (binding, words, delivered) => {
@@ -2835,7 +3024,7 @@ ${mine.scamAsk}`, buttons: scamButtons(mine, c2) };
     const c = store.read().cases.find((entry) => entry.id === rest[0]);
     if (!c || c.sessionKey !== binding.sessionKey) return void 0;
     const device = store.getDevice(c.deviceId);
-    const here = device && device.id !== binding.deviceId && (verb === "still" || verb === "owner" || verb === "held" && rest[1] === "no") ? store.bind(binding.sessionKey, device.id, binding.personKey, binding) : binding;
+    const here = device && device.id !== binding.deviceId && (verb === "still" || verb === "owner" || verb === "page" || verb === "held" && rest[1] === "no") ? store.bind(binding.sessionKey, device.id, binding.personKey, binding) : binding;
     const { words, cards } = speakTo(here, device);
     const english = englishCard(device, c.card);
     const step = Number(rest[1]);
@@ -2875,6 +3064,7 @@ ${words.didHelp}`, buttons: stepButtons(here, words, c, next), also: correct };
       const { delivered } = await callOwner(caller, here, { reason: "stuck", urgency: "today", summary: `${english.see}. ${english.means} Everything the manual offers was tried and it still does not work.`, about: c });
       return { text: told(here, words, delivered) };
     }
+    if (verb === "page") return english?.page && Number.isInteger(step) ? showPage(here, words, c, english, step) : void 0;
     if (verb === "owner") {
       const { delivered } = await callOwner(caller, here, { reason: "asked for you", urgency: "today", summary: c.problem, about: c });
       const more = Number.isInteger(step) && english && nextStep({ ...c, steps: [...c.steps, logged(english.steps[step] ?? "")] }, english.steps) >= 0;
@@ -3059,7 +3249,7 @@ ${now.text}` };
     if (verb === "lang") return LANGUAGES[rest.join(":")] ?? "Language";
     if (verb === "home") return store.getDevice(rest[0])?.nickname ?? "an old button";
     const words = speakTo(binding, store.getDevice(binding.deviceId)).words;
-    const key = { more: "other", list: "other", which: "anotherDevice", ask: "askOwner", oops: "byMistake", danger: "dangerButton", scam: "scamButton", works: "works", still: "still", owner: "askOwner", "held:yes": "fine", "held:no": "back", "gave:code": "gaveCode", "gave:money": "gaveMoney", "gave:access": "gaveAccess", "gave:nothing": "gaveNothing", "job:done": "jobDone", "job:how": "jobHow", "job:later": "jobLater" }[["held", "gave", "job"].includes(verb) ? `${verb}:${rest.at(-1)}` : verb];
+    const key = { more: "other", list: "other", which: "anotherDevice", ask: "askOwner", oops: "byMistake", danger: "dangerButton", scam: "scamButton", works: "works", still: "still", owner: "askOwner", page: "seePage", "held:yes": "fine", "held:no": "back", "gave:code": "gaveCode", "gave:money": "gaveMoney", "gave:access": "gaveAccess", "gave:nothing": "gaveNothing", "job:done": "jobDone", "job:how": "jobHow", "job:later": "jobLater" }[["held", "gave", "job"].includes(verb) ? `${verb}:${rest.at(-1)}` : verb];
     return key ? say(words[key], { owner: settings().ownerName }) : "an old button";
   };
   const toTelegram = (buttons) => buttons?.map((row) => row.map((button) => ({ text: button.text, callback_data: `${TAP_NAMESPACE}:${button.tap}` })));
@@ -3245,22 +3435,22 @@ function createClerk(api) {
 
 // src/cli.ts
 import { spawnSync } from "node:child_process";
-import fs9 from "node:fs";
-import path8 from "node:path";
+import fs11 from "node:fs";
+import path9 from "node:path";
 
 // src/sample.ts
-import fs8 from "node:fs";
-import path7 from "node:path";
+import fs10 from "node:fs";
+import path8 from "node:path";
 var MODEL = "2100 (made up)";
 var isSample = (device) => device.make === "BrightJet" && device.model === MODEL;
 async function addSample(store) {
-  const read = (file) => fs8.readFileSync(path7.join(PLUGIN_ROOT, "demo", file), "utf8");
+  const read = (file) => fs10.readFileSync(path8.join(PLUGIN_ROOT, "demo", file), "utf8");
   const profile = JSON.parse(read("brightjet-2100-profile.json"));
   const device = store.listDevices().find(isSample) ?? store.addDevice({ nickname: "Sample printer", kind: profile.kind, make: profile.make, model: MODEL, notes: profile.notes });
-  const { pages } = await fetchManual({ text: read("brightjet-2100-manual.md") });
-  store.saveManual(device.id, pages);
+  const { pages, pdf } = await fetchManual({ filePath: path8.join(PLUGIN_ROOT, "demo", "brightjet-2100-manual.pdf") });
+  store.saveManual(device.id, pages, pdf);
   return store.patchDevice(device.id, (d) => {
-    d.manual = { title: "BrightJet 2100 user guide (made up)", pages: pages.length, chars: pages.reduce((sum, page) => sum + page.text.length, 0), fetchedAt: nowIso() };
+    d.manual = { title: "BrightJet 2100 user guide (made up)", pages: pages.length, chars: pages.reduce((sum, page) => sum + page.text.length, 0), fetchedAt: nowIso(), paged: true };
     d.profile = { summary: profile.summary, quickFacts: profile.quickFacts, errorCodes: profile.errorCodes };
     d.cards = { [HOME_LANGUAGE]: profile.cards };
     d.maintenance = profile.maintenance.map((entry, index) => ({ id: `m${index + 1}`, task: entry.task, everyDays: entry.everyDays, page: entry.page, remind: entry.remind, nextDue: addDays(nowIso(), entry.everyDays) }));
@@ -3546,8 +3736,8 @@ var TelegramSim = class {
     this.files.set(id, { path: `photos/${id}.${mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg"}`, bytes, mime });
     return id;
   }
-  file(path10) {
-    for (const file of this.files.values()) if (file.path === path10) return file;
+  file(path11) {
+    for (const file of this.files.values()) if (file.path === path11) return file;
     return void 0;
   }
   fileById(id) {
@@ -3783,7 +3973,7 @@ function registerCli(api, deps) {
 ${applied.out}`);
         log(applied.ok ? `\u2713 Config: ${applied.out.trim()}` : "\u2713 Config saved. The gateway applies it when its current work finishes.");
       };
-      const helperWorkspace = () => config?.agents?.entries?.[helperIdOf({}, config)]?.workspace ?? path8.join(path8.dirname(store.dir), "workspace-helper");
+      const helperWorkspace = () => config?.agents?.entries?.[helperIdOf({}, config)]?.workspace ?? path9.join(path9.dirname(store.dir), "workspace-helper");
       const page = async (route, method = "GET") => {
         const [base, query] = settings().dashboardUrl.split("?");
         try {
@@ -3798,7 +3988,7 @@ ${applied.out}`);
         if (problem) give(`${problem}`);
         const helper = helperIdOf(options, config);
         const account = options.telegramAccount ?? config?.plugins?.entries?.sticky?.config?.telegramAccount ?? "default";
-        const workspace = config?.agents?.entries?.[helper]?.workspace ?? path8.join(path8.dirname(store.dir), `workspace-${helper}`);
+        const workspace = config?.agents?.entries?.[helper]?.workspace ?? path9.join(path9.dirname(store.dir), `workspace-${helper}`);
         const firstTime = !config?.plugins?.entries?.sticky?.config?.helperAgentId;
         if (firstTime) store.update((db) => void (db.before ??= rememberBefore(config, account)));
         if (!config?.agents?.entries?.[helper]) {
@@ -3956,7 +4146,7 @@ Stickers:  ${settings().sheetUrl}`);
         log(gone.ok ? `\u2713 Agent ${helper} deleted` : `\u2022 Could not delete the agent ${helper}:
 ${gone.out}`);
         if (options.deleteData) {
-          fs9.rmSync(store.dir, { recursive: true, force: true });
+          fs11.rmSync(store.dir, { recursive: true, force: true });
           log(`\u2713 Deleted ${store.dir}`);
         }
         log("\nTo remove the plugin itself: openclaw plugins uninstall sticky");
@@ -4630,8 +4820,8 @@ ${words[urgent === "hurt" ? "ifHurt" : "ifDanger"].replace("{owner}", settings()
 
 // src/http.ts
 import crypto4 from "node:crypto";
-import fs10 from "node:fs";
-import path9 from "node:path";
+import fs12 from "node:fs";
+import path10 from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
 // src/pages.ts
@@ -5047,7 +5237,7 @@ var LOOPBACK = /* @__PURE__ */ new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"])
 var HERE = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/i;
 var FORWARDED = ["x-forwarded-for", "forwarded", "x-real-ip", "x-forwarded-host", "cf-connecting-ip", "tailscale-user-login"];
 var isLocal = (req) => LOOPBACK.has(String(req.socket?.remoteAddress)) && HERE.test(String(req.headers?.host ?? "")) && !FORWARDED.some((name) => req.headers?.[name]);
-var ASSETS = path9.join(path9.dirname(fileURLToPath2(import.meta.url)), "..", "assets");
+var ASSETS = path10.join(path10.dirname(fileURLToPath2(import.meta.url)), "..", "assets");
 var ASSET_TYPES = { ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".jpg": "image/jpeg" };
 var SANDBOX_IDS = { min: 555e4, max: 5559999 };
 function httpToken(store) {
@@ -5084,13 +5274,13 @@ function registerHttp(api, deps) {
       }
       const asset2 = /^\/sticky\/assets\/((?:fonts\/|samples\/)?[A-Za-z0-9-]+(\.[a-z0-9]+))$/.exec(url.pathname);
       if (asset2) {
-        const file = path9.join(ASSETS, asset2[1]);
-        if (!ASSET_TYPES[asset2[2]] || !fs10.existsSync(file)) return send(404, "text/plain; charset=utf-8", "Not found.");
+        const file = path10.join(ASSETS, asset2[1]);
+        if (!ASSET_TYPES[asset2[2]] || !fs12.existsSync(file)) return send(404, "text/plain; charset=utf-8", "Not found.");
         res.statusCode = 200;
         res.setHeader("Content-Type", ASSET_TYPES[asset2[2]]);
         res.setHeader("Cache-Control", asset2[2] === ".woff2" ? "private, max-age=86400" : "no-cache");
         res.setHeader("X-Content-Type-Options", "nosniff");
-        res.end(fs10.readFileSync(file));
+        res.end(fs12.readFileSync(file));
         return true;
       }
       const token = httpToken(store);
@@ -5099,7 +5289,7 @@ function registerHttp(api, deps) {
       const current = settings();
       if (route === "/sticky/try" || route.startsWith("/sticky/sim/")) {
         if (!current.sandbox) return send(404, "text/plain; charset=utf-8", "Sandbox mode is off. Turn it on with: openclaw sticky setup --sandbox");
-        if (route === "/sticky/try") return send(200, "text/html; charset=utf-8", fs10.readFileSync(path9.join(ASSETS, "try.html"), "utf8"));
+        if (route === "/sticky/try") return send(200, "text/html; charset=utf-8", fs12.readFileSync(path10.join(ASSETS, "try.html"), "utf8"));
         if (route === "/sticky/sim/state") {
           const devices = store.listDevices().map((device) => ({ code: device.code, nickname: device.nickname, kind: device.kind, forPerson: device.forPerson, sample: isSample(device) }));
           return send(200, "application/json; charset=utf-8", JSON.stringify({ ownerName: current.ownerName, devices, activity: activity.recent(80), ...sim.snapshot() }));
@@ -5216,7 +5406,7 @@ function createScreen(api) {
 }
 
 // src/stand-in.ts
-import fs11 from "node:fs";
+import fs13 from "node:fs";
 function standInPrompt(helperRules, owner) {
   return `${helperRules.trim()}
 
@@ -5241,7 +5431,7 @@ var readReply = (text3) => {
   return reply && !/^\W*NO_REPLY\W*$/i.test(reply) ? reply : void 0;
 };
 function createStandIn(api) {
-  const helperRules = fs11.readFileSync(new URL("../templates/helper/AGENTS.md", import.meta.url), "utf8");
+  const helperRules = fs13.readFileSync(new URL("../templates/helper/AGENTS.md", import.meta.url), "utf8");
   return (question) => askModel(api, { name: "stand-in", size: "main", systemPrompt: standInPrompt(helperRules, question.owner), input: standInInput(question), read: readReply, triesMs: [2e4, 25e3] });
 }
 

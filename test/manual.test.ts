@@ -7,34 +7,34 @@ import { fileURLToPath } from "node:url";
 import { fetchManual, htmlToText, keyPages, pageNumbers, passagesFor, searchManual } from "../src/manual.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const sample = fs.readFileSync(path.join(here, "..", "demo", "brightjet-2100-manual.md"), "utf8");
+const sample = path.join(here, "..", "demo", "brightjet-2100-manual.pdf");
 
 test("the sample manual is split into searchable pages", async () => {
-  const { pages } = await fetchManual({ text: sample });
+  const { pages } = await fetchManual({ filePath: sample });
   assert.ok(pages.length >= 2);
   assert.ok(pages.every((page) => page.text.length > 0));
 });
 
 test("an error code finds the passage that explains it", async () => {
-  const { pages } = await fetchManual({ text: sample });
+  const { pages } = await fetchManual({ filePath: sample });
   const [best] = searchManual(pages, "E21");
   assert.ok(best, "expected a hit for E21");
-  assert.match(best.text, /E21: Ink system needs attention/);
+  assert.match(best.text, /E21\s+Ink system needs attention/);
 });
 
 test("a plain-language symptom finds the right section", async () => {
-  const { pages } = await fetchManual({ text: sample });
+  const { pages } = await fetchManual({ filePath: sample });
   const hits = searchManual(pages, "paper jam rear door");
   assert.match(hits.map((hit) => hit.text).join("\n"), /rear access door/);
 });
 
 test("a query with no matching words returns nothing rather than a guess", async () => {
-  const { pages } = await fetchManual({ text: sample });
+  const { pages } = await fetchManual({ filePath: sample });
   assert.deepEqual(searchManual(pages, "zxqv helicopter"), []);
 });
 
 test("what a person types brings up matching passages, but a short yes brings up none", async () => {
-  const { pages } = await fetchManual({ text: sample });
+  const { pages } = await fetchManual({ filePath: sample });
   assert.match(passagesFor(pages, "the paper is jammed at the rear and i cant get it out").map((hit) => hit.text).join("\n"), /rear access door/);
   assert.deepEqual(passagesFor(pages, "yes, printing now"), []);
 });
@@ -105,5 +105,6 @@ test("a broken web page cannot hold up everything else, and a normal one reads a
 });
 
 test("pages that are only pieces of a text are not called pages", async () => {
-  assert.equal((await fetchManual({ text: sample })).paged, false);
+  assert.equal((await fetchManual({ text: "The orange light means a paper jam. ".repeat(200) })).paged, false);
+  assert.equal((await fetchManual({ filePath: sample })).paged, true);
 });

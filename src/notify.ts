@@ -21,8 +21,8 @@ export function withButtons(buttons: Buttons | undefined): { channelData?: { tel
 export type Notifier = {
   /** Sends plain text to a chat. Resolves false when there is no channel to send through. */
   send(route: Route | undefined, text: string, buttons?: Buttons): Promise<boolean>;
-  /** Sends a picture file with a line under it. Resolves false when that chat cannot show one. */
-  sendPicture(route: Route | undefined, file: string, caption: string): Promise<boolean>;
+  /** Sends a picture file with a line and buttons under it. Resolves false when that chat cannot show one. */
+  sendPicture(route: Route | undefined, file: string, caption: string, buttons?: Buttons): Promise<boolean>;
   /** Tells the owner. Always recorded in the outbox. What does not go through is tried again, and `caseId` is the case that then counts as told. */
   tellOwner(text: string, aboutSession?: string, buttons?: Buttons, caseId?: string): Promise<boolean>;
   /** Tells whoever stands in for the owner, if there is somebody. */
@@ -84,12 +84,14 @@ export function createNotifier(api: any, store: Store, activity?: Activity, back
     }
   };
 
-  const sendPicture = async (route: Route | undefined, file: string, caption: string): Promise<boolean> => {
+  const sendPicture = async (route: Route | undefined, file: string, caption: string, buttons?: Buttons): Promise<boolean> => {
     if (!route?.channel || !route.to || route.channel === "webchat") return false;
     try {
       const adapter = await api.runtime.channel.outbound.loadAdapter(route.channel);
       if (!adapter?.sendMedia) return false;
-      await adapter.sendMedia({ cfg: api.runtime.config.current(), to: route.to, text: caption, mediaUrl: file, mediaLocalRoots: [path.dirname(file)], accountId: route.accountId ?? undefined });
+      const message = { cfg: api.runtime.config.current(), to: route.to, text: caption, mediaUrl: file, mediaLocalRoots: [path.dirname(file)], accountId: route.accountId ?? undefined };
+      if (buttons?.length && route.channel === "telegram" && adapter.sendPayload) await adapter.sendPayload({ ...message, payload: { text: caption, mediaUrl: file, ...withButtons(buttons) } });
+      else await adapter.sendMedia(message);
       return true;
     } catch (error) {
       api.logger.warn(`[sticky] could not send a picture to ${route.channel}: ${String(error)}`);

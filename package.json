@@ -54,6 +54,7 @@
     "openclaw": ">=2026.12.1"
   },
   "dependencies": {
+    "clawpdf": "0.3.4",
     "qrcode-generator": "2.0.4",
     "unpdf": "1.4.0"
   },

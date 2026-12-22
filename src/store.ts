@@ -225,9 +225,19 @@ export class Store {
     return path.join(this.dir, "manuals", `${deviceId}.json`);
   }
 
-  saveManual(deviceId: string, pages: ManualPage[]): void {
-    fs.mkdirSync(path.dirname(this.manualFile(deviceId)), { recursive: true });
-    fs.writeFileSync(this.manualFile(deviceId), JSON.stringify(pages));
+  /** The PDF is kept to show a page as it is printed. Undefined for a web page or pasted text. */
+  manualPdf(deviceId: string): string | undefined {
+    const file = this.manualFile(deviceId).replace(/json$/, "pdf");
+    return fs.existsSync(file) ? file : undefined;
+  }
+
+  saveManual(deviceId: string, pages: ManualPage[], pdf?: Uint8Array): void {
+    const file = this.manualFile(deviceId);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(pages));
+    // The old one is of another manual.
+    if (pdf) fs.writeFileSync(file.replace(/json$/, "pdf"), pdf);
+    else fs.rmSync(file.replace(/json$/, "pdf"), { force: true });
   }
 
   /** The last few stay in memory: a manual can be a megabyte, and every message looks into one. */

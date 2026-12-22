@@ -329,8 +329,8 @@ export function registerTools(api: any, deps: ToolDeps): void {
         const device = store.getDevice(params.device);
         if (!device) return fail("Unknown device. Call sticky_adopt first.");
         try {
-          const { pages, paged } = await fetchManual({ url: params.url, filePath: params.file_path, text: params.text }, { keepOut: path.dirname(store.dir) });
-          store.saveManual(device.id, pages);
+          const { pages, paged, pdf } = await fetchManual({ url: params.url, filePath: params.file_path, text: params.text }, { keepOut: path.dirname(store.dir) });
+          store.saveManual(device.id, pages, pdf);
           const chars = pages.reduce((sum, page) => sum + page.text.length, 0);
           store.patchDevice(device.id, (d) => {
             d.manual = { url: params.url, title: params.title, pages: pages.length, chars, fetchedAt: nowIso(), paged };
