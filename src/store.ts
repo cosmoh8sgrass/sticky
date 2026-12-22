@@ -327,7 +327,7 @@ export class Store {
         to: route.to ?? previous?.to,
         accountId: route.accountId ?? previous?.accountId,
         at: nowIso(),
-        photos: previous?.photos,
+        media: previous?.media,
         kept: previous?.kept,
         // The helper reads these at its next turn, by which time the chat is about another device.
         tapped: other ? previous?.tapped?.map((line) => (line.startsWith("(about ") ? line : `(about "${other}") ${line}`)) : previous?.tapped,
@@ -444,6 +444,8 @@ export class Store {
 
   /** Everything that says who this was. Returns how many cases went with them. */
   forget(personKey: string): number {
+    // What was read aloud to them may have their name in it. The rest is recorded again when it is needed.
+    fs.rmSync(path.join(this.dir, "voice"), { recursive: true, force: true });
     return this.update((db) => {
       const sessions = new Set([...Object.values(db.bindings).filter((one) => one.personKey === personKey).map((one) => one.sessionKey), ...db.cases.filter((c) => c.personKey === personKey).map((c) => c.sessionKey)]);
       const before = db.cases.length;

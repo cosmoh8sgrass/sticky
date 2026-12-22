@@ -1,3 +1,4 @@
+import path from "node:path";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { Activity } from "./src/activity.ts";
 import { createBackground } from "./src/background.ts";
@@ -84,7 +85,7 @@ export default definePluginEntry({
     const packs = createPacks(api, { store, activity, onFailed: (device) => void notifier.tellOwner(`Sticky: I could not write the ready answers for "${device.nickname}", because no model answered. The sticker works and the helper answers. I try again tomorrow.`) });
     const talks = new Map<string, Exchange[]>();
     const remember = (sessionKey: string, exchange: Exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []).slice(-5), exchange]);
-    const taps = createTaps({ store, notifier, settings, activity, packs, background, remember, voice: createVoice(api) });
+    const taps = createTaps({ store, notifier, settings, activity, packs, background, remember, voice: createVoice(api, path.join(store.dir, "voice")) });
     registerTools(api, { store, notifier, settings, taps, packs, background, activity });
     const hooks = registerHooks(api, { store, notifier, settings, activity, taps, packs, talks, screen: createScreen(api), clerk: createClerk(api), standIn: createStandIn(api) });
     registerHttp(api, { store, settings, sim: new TelegramSim(), activity, notifier, packs });

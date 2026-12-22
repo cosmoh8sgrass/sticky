@@ -36,7 +36,7 @@ export type Notifier = {
   tellOwner(text: string, aboutSession?: string, buttons?: Buttons, caseId?: string): Promise<boolean>;
   /** Tells whoever stands in for the owner, if there is somebody. */
   tellBackup(text: string, aboutSession?: string, buttons?: Buttons): Promise<boolean>;
-  /** A photo from a family chat for the owner, and with `backup` for whoever stands in too. `silent` when an alert has just rung. */
+  /** A photo, voice note or video from a family chat for the owner, and with `backup` for whoever stands in too. `silent` when an alert has just rung. */
   showOwner(file: string, caption: string, about: { session: string; backup: boolean; silent: boolean }): Promise<boolean>;
   /** Tries what did not go through once more, now and then later. */
   retry(): Promise<void>;
@@ -50,6 +50,9 @@ const OUTBOX_LINES = 500;
 const RETRY_MS = [10_000, 60_000, 5 * 60_000, 15 * 60_000, 3_600_000];
 /** After a day an alert is history, and the dashboard still shows its case. */
 const GIVE_UP_MS = 86_400_000;
+
+/** A recording has no caption of its own. */
+export const isSound = (file: string): boolean => /\.(?:ogg|oga|opus|mp3|m4a|wav|aac)$/i.test(file);
 
 /** What can't wait, and trouble with Sticky itself. */
 const LOUD = /^(?:🔴|⚠️)/u;
@@ -174,9 +177,10 @@ export function createNotifier(api: any, store: Store, activity?: Activity, back
 
     async showOwner(file, caption, { session, backup, silent }) {
       const second = backup ? backupRoute(session) : undefined;
-      const [delivered] = await Promise.all([sendPicture(store.getOwner(), file, caption, undefined, silent || isQuiet(quietHours())), second && sendPicture(second, file, caption, undefined, silent)]);
+      const pass = async (route: Route | undefined, quiet: boolean) => (isSound(file) ? (await send(route, caption, undefined, quiet)) && sendVoice(route, { file, asVoice: true }) : sendPicture(route, file, caption, undefined, quiet));
+      const [delivered] = await Promise.all([pass(store.getOwner(), silent || isQuiet(quietHours())), second && pass(second, silent)]);
       record({ to: "owner", delivered, text: caption, picture: path.basename(file) });
-      activity?.add({ kind: "alert", session, title: delivered ? "their photo went to the owner's chat" : "their photo did NOT reach the owner's chat" });
+      activity?.add({ kind: "alert", session, title: `their ${isSound(file) ? "voice note" : "photo"} ${delivered ? "went to" : "did NOT reach"} the owner's chat` });
       return delivered;
     },
 

@@ -177,7 +177,7 @@ async function deliver(update: any): Promise<void> {
   if (photo && binding) {
     const file = photo[0].file_id;
     files.writeFileSync(file, "");
-    store.update((db) => void (db.bindings[sessionKey].photos = { files: [file], at: new Date().toISOString() }));
+    store.update((db) => void (db.bindings[sessionKey].media = { files: [file], at: new Date().toISOString() }));
   }
   if (recording && binding) return play(chat.id, binding, recording);
   note(chat.id, "Free text needs a model, and this page has none. Tap a button, type a code from the display, or play one of the recorded chats.");

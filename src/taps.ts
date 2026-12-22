@@ -10,7 +10,7 @@ import type { Background } from "./background.ts";
 import { HOME_LANGUAGE, cardFor, plainKey, type Packs } from "./cards.ts";
 import { pageWith, readCitation } from "./cite.ts";
 import type { Ready } from "./context.ts";
-import { callOwner, isOwnersToClose, OWNER_SAYS, ownerButtons, showPhotos, tellSolved } from "./escalate.ts";
+import { callOwner, isOwnersToClose, OWNER_SAYS, ownerButtons, showMedia, tellSolved } from "./escalate.ts";
 import { TAP_NAMESPACE, type Button, type Buttons, type Notifier } from "./notify.ts";
 import { pagePicture, type Problem } from "./page-picture.ts";
 import type { Exchange } from "./stand-in.ts";
@@ -275,7 +275,7 @@ export function createTaps(deps: Deps) {
     if (!c?.escalation || c.status !== "escalated" || c.escalation.delivered) return;
     store.patchCase(c.id, (found) => (found.escalation!.delivered = true));
     if (c.escalation.urgency === "now") chase(c);
-    background.run(() => showPhotos({ store, notifier }, c, true));
+    background.run(() => showMedia({ store, notifier }, c, true));
     const binding = store.getBinding(c.sessionKey);
     // They were told that nobody could be reached.
     if (binding) background.run(async () => void ((await notifier.send(binding, told(binding, wordsFor(binding), true))) && tellHelper(binding, "told them", ENGLISH.ownerTold)));

@@ -2,6 +2,9 @@
  * Reads a message aloud. OpenClaw makes the sound, by default with Microsoft's voices, which need no
  * key and no account. Nothing goes there before somebody presses 🔊.
  */
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { languageIn } from "./words.ts";
 
 export type Clip = { file: string; asVoice: boolean };
@@ -34,15 +37,38 @@ export const spoken = (text: string): string =>
     .map((line) => (/[.!?:,;।。！？]$/.test(line) ? line : `${line}.`))
     .join("\n");
 
-export function createVoice(api: any): Voice | undefined {
+/** Ready answers are the same for everybody, so a recording is worth keeping. About 200 KB each. */
+const KEPT = 100;
+function keepClip(folder: string, name: string, from: string): string {
+  const file = path.join(folder, `${name}${path.extname(from)}`);
+  fs.mkdirSync(folder, { recursive: true });
+  fs.copyFileSync(from, file);
+  const old = fs.readdirSync(folder).map((one) => path.join(folder, one)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+  for (const one of old.slice(KEPT)) fs.rmSync(one, { force: true });
+  return file;
+}
+const keptClip = (folder: string, name: string): Clip | undefined => {
+  const file = [".ogg", ".opus", ".mp3"].map((ending) => path.join(folder, `${name}${ending}`)).find((one) => fs.existsSync(one));
+  return file ? { file, asVoice: true } : undefined;
+};
+
+/** `folder` is where recordings are kept. */
+export function createVoice(api: any, folder: string): Voice | undefined {
   if (typeof api.runtime?.tts?.textToSpeech !== "function") return undefined;
   return async (text, language) => {
     const cfg = api.runtime.config.current();
     const voice = voiceFor(text, language);
+    const own = cfg?.tts?.provider;
+    const name = crypto.createHash("sha256").update(JSON.stringify([own ? cfg.tts : voice, spoken(text)])).digest("hex").slice(0, 24);
+    const before = keptClip(folder, name);
+    if (before) return before;
     try {
       // An owner who has set up a voice of their own hears that one.
-      const clip = await api.runtime.tts.textToSpeech({ text: spoken(text), cfg, channel: "telegram", timeoutMs: 20_000, ...(cfg?.tts?.provider ? {} : { overrides: { provider: "microsoft", providerOverrides: { microsoft: { voice } } } }) });
-      if (clip?.success && clip.audioPath) return { file: clip.audioPath, asVoice: clip.audioAsVoice ?? clip.voiceCompatible ?? false };
+      const clip = await api.runtime.tts.textToSpeech({ text: spoken(text), cfg, channel: "telegram", timeoutMs: 20_000, ...(own ? {} : { overrides: { provider: "microsoft", providerOverrides: { microsoft: { voice } } } }) });
+      if (clip?.success && clip.audioPath) {
+        const asVoice = clip.audioAsVoice ?? clip.voiceCompatible ?? false;
+        return { file: asVoice ? keepClip(folder, name, clip.audioPath) : clip.audioPath, asVoice };
+      }
       api.logger.warn(`[sticky] could not read aloud: ${String(clip?.error ?? "no sound came back")}`);
     } catch (error) {
       api.logger.warn(`[sticky] could not read aloud: ${String(error)}`);

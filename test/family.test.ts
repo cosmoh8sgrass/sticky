@@ -1,11 +1,14 @@
 /** What somebody at home sees: the greeting, the buttons, and what happens when things go wrong. */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import { addDays, nowIso } from "../src/store.ts";
 import { dueWork } from "../src/tools.ts";
-import { spoken, voiceFor } from "../src/voice.ts";
+import { createVoice, spoken, voiceFor } from "../src/voice.ts";
 import { ENGLISH, LANGUAGE_BUTTON, type Words } from "../src/words.ts";
 import { button, CARDS, replyButtons, scanned, settle } from "./rig.ts";
+import { tempStore } from "./temp.ts";
 
 const labels = (message: { buttons: { text: string }[] }) => message.buttons.map((entry) => entry.text);
 const spanish = { ...ENGLISH, hello: 'Hola{name}, "{device}".', danger: "Olor a gas: salga ahora.", whatNow: "¿Qué hace?", ownerTold: "Se lo he dicho a {owner}." } as Words;
@@ -247,4 +250,23 @@ test("a text is read by a voice of its own language, without its little pictures
   assert.equal(voiceFor("OE", "german"), "de-DE-KatjaNeural");
   assert.match(voiceFor("ஒரு நிமிடம்", "tamil"), /Multilingual/);
   assert.equal(spoken("⏳ One moment\n\n\u2068Printer\u2069: ready."), "One moment.\nPrinter: ready.");
+});
+
+test("the same answer is recorded once, for everybody who hears it", async () => {
+  const { dir } = tempStore();
+  const made: any[] = [];
+  const textToSpeech = async (request: any) => {
+    made.push(request);
+    const audioPath = path.join(dir, `made-${made.length}.mp3`);
+    fs.writeFileSync(audioPath, `sound ${made.length}`);
+    return { success: true, audioPath, voiceCompatible: true };
+  };
+  const voice = createVoice({ runtime: { tts: { textToSpeech }, config: { current: () => ({}) } }, logger: { warn() {} } }, path.join(dir, "voice"))!;
+  const first = (await voice("Straighten the hose.", "english"))!;
+  fs.rmSync(path.join(dir, "made-1.mp3"));
+  const second = (await voice("Straighten the hose.", "english"))!;
+  assert.deepEqual([made.length, second.file, fs.readFileSync(second.file, "utf8")], [1, first.file, "sound 1"]);
+  await voice("Straighten the hose.", "german");
+  assert.deepEqual(made.map((one) => one.overrides.providerOverrides.microsoft.voice), ["en-GB-SoniaNeural", "de-DE-KatjaNeural"]);
+  assert.equal(createVoice({ runtime: {} }, dir), undefined);
 });

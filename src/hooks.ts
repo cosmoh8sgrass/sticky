@@ -4,7 +4,7 @@ import { applyClerk, clerkTurn, type Clerk } from "./clerk.ts";
 import type { Packs } from "./cards.ts";
 import { readCitation } from "./cite.ts";
 import { buildHelperContext } from "./context.ts";
-import { showPhotos, tellSolved, warnOwner } from "./escalate.ts";
+import { callOwner, showMedia, tellSolved, warnOwner } from "./escalate.ts";
 import { inspectInbound, inspectOutbound, quote, stripSelfNotes, type InboundSignal } from "./guard.ts";
 import { TAP_NAMESPACE, type Notifier } from "./notify.ts";
 import type { Screen } from "./screen.ts";
@@ -259,11 +259,11 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     if (!binding || isBlocked(sessionKey)) return;
     store.setAppName(binding.personKey, event.metadata?.senderName);
     // Paths from OpenClaw itself. One that somebody typed is never opened.
-    const files = (event.media ?? []).filter((file: any) => file.path && (file.kind === "image" || /^image\//.test(file.contentType ?? ""))).map((file: any) => String(file.path));
+    const files = (event.media ?? []).filter((file: any) => file.path && (/^(?:image|audio|video)$/.test(file.kind ?? "") || /^(?:image|audio|video)\//.test(file.contentType ?? ""))).map((file: any) => String(file.path));
     if (files.length) {
-      store.update((db) => void (db.bindings[sessionKey].photos = { files: files.slice(0, 4), at: nowIso() }));
+      store.update((db) => void (db.bindings[sessionKey].media = { files: files.slice(0, 4), at: nowIso() }));
       const open = store.openCaseFor(sessionKey, binding.deviceId);
-      if (open?.escalation?.delivered) background.run(() => showPhotos({ store, notifier }, open));
+      if (open?.escalation?.delivered) background.run(() => showMedia({ store, notifier }, open));
     }
     if (isScan(said)) return;
     const button = hasMedia ? undefined : taps.standsFor(binding, said);
@@ -408,6 +408,21 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     }
   });
 
+  /** Nobody here can listen to it, but the owner can. */
+  const passRecording = async (binding: Binding, words: Words): Promise<string | undefined> => {
+    const { media } = store.getBinding(binding.sessionKey) ?? {};
+    if (!media || Date.now() - new Date(media.at).getTime() > 60_000) return undefined;
+    // For a case the owner knows about it is on its way already.
+    if (store.openCaseFor(binding.sessionKey, binding.deviceId)?.escalation?.delivered) return taps.told(binding, words, true);
+    const first = !store.read().audit.some((event) => event.kind === "escalation" && event.detail.startsWith("voice note/"));
+    const { delivered } = await callOwner({ store, notifier, background, chase: taps.chase }, binding, {
+      reason: "voice note",
+      urgency: "today",
+      summary: `They sent a voice note or a video, and I can't listen to it. It comes with this message.${first ? " If you want me to understand voice notes, OpenClaw can turn them into words, also for free on this computer: docs.openclaw.ai/nodes/audio" : ""}`,
+    });
+    return taps.told(binding, words, delivered);
+  };
+
   // The same for chats that do not come through a channel.
   api.on(
     "before_agent_reply",
@@ -419,7 +434,8 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
         waiting.answered(ctx.sessionKey);
         const words = taps.wordsFor(binding);
         const { emergencyNumber } = settings();
-        return { handled: true, reply: { text: `${words.cantHear}\n\n${words.ifDanger}${dial(emergencyNumber)}` } };
+        const text = [words.cantHear, await passRecording(binding, words), `${words.ifDanger}${dial(emergencyNumber)}`].filter(Boolean).join("\n\n");
+        return { handled: true, reply: notifier.asReply(channelOf(ctx), binding, { text }) };
       }
       const answer = await answerAtOnce(said, hasMedia, { sessionKey: ctx.sessionKey, senderId: ctx.senderId, route: { channel: channelOf(ctx), to: ctx.chatId ?? ctx.senderId, accountId: ctx.accountId } });
       return answer && { handled: true, reply: notifier.asReply(channelOf(ctx), store.getBinding(ctx.sessionKey), answer.text ? answer : { text: ENGLISH.turnAway }) };

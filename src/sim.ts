@@ -86,7 +86,7 @@ function multipart(body: Buffer, contentType: string): { fields: Record<string, 
 
 /** What OpenClaw sends as a voice note or a song. */
 const soundType = (bytes: Uint8Array): string | undefined => {
-  const start = Buffer.from(bytes.subarray(0, 4)).toString("latin1");
+  const start = String.fromCharCode(...bytes.subarray(0, 4));
   return start === "OggS" ? "audio/ogg" : start.startsWith("ID3") || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0) ? "audio/mpeg" : undefined;
 };
 

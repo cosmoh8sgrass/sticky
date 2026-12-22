@@ -115,8 +115,8 @@ export type Binding = Route & {
   asking?: Asking;
   /** What went on through buttons since the helper's last turn. It was not there, so it is told. */
   tapped?: string[];
-  /** The last photos from this chat. `shown` once the owner has them. */
-  photos?: { files: string[]; at: string; shown?: true };
+  /** The last photos, voice notes or videos from this chat. `shown` once the owner has them. */
+  media?: { files: string[]; at: string; shown?: true };
   /** Newest last. */
   kept?: Kept[];
   /** A message nobody has answered yet. A restart of the gateway would lose it. */

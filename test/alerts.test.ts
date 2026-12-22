@@ -255,3 +255,22 @@ test("an owner without buttons reads what can be answered, and the stand-in answ
   assert.match(toAsha().at(-1)!.text, /Message from Priya: "I'll call you in 10 minutes/);
   assert.match(delivered.filter((message) => message.to === "+15550100").at(-1)!.text, /Priya answered for you: "Tell Asha: I'll call/);
 });
+
+test("a voice note that nobody can turn into words goes to the owner, who can listen to it", async () => {
+  const { handlers, store, sessionKey, toOwner, only } = await scanned();
+  const file = path.join(store.dir, "note.ogg");
+  fs.writeFileSync(file, "sound");
+  const sends = async () => {
+    handlers.get("message_received")!({ content: "", media: [{ kind: "audio", path: file }] }, { sessionKey, channelId: "telegram" });
+    const { reply } = await handlers.get("before_agent_reply")!({ cleanedBody: `[media attached: ${file} (audio/ogg)] <media:audio>` }, helperTurn("7"));
+    await settle();
+    return reply.text as string;
+  };
+  assert.match(await sends(), /can't listen to voice messages[^]*I have told Sam[^]*smell gas/);
+  assert.match(toOwner()[0].text, /Asha needs you[^]*voice note[^]*can't listen[^]*docs\.openclaw\.ai/);
+  assert.match(toOwner()[1].text, /Asha sent this/);
+  assert.equal(toOwner()[2].picture, file);
+  assert.equal(only().escalation!.reason, "voice note");
+  await sends();
+  assert.deepEqual(toOwner().slice(3).map(({ picture }) => picture), [undefined, file], "the next one only comes along, without a second alarm");
+});

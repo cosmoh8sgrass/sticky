@@ -1,4 +1,5 @@
 // index.ts
+import path12 from "node:path";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 
 // src/activity.ts
@@ -1284,7 +1285,7 @@ var Store = class {
         to: route.to ?? previous?.to,
         accountId: route.accountId ?? previous?.accountId,
         at: nowIso(),
-        photos: previous?.photos,
+        media: previous?.media,
         kept: previous?.kept,
         // The helper reads these at its next turn, by which time the chat is about another device.
         tapped: other ? previous?.tapped?.map((line) => line.startsWith("(about ") ? line : `(about "${other}") ${line}`) : previous?.tapped
@@ -1385,6 +1386,7 @@ var Store = class {
   }
   /** Everything that says who this was. Returns how many cases went with them. */
   forget(personKey) {
+    fs3.rmSync(path2.join(this.dir, "voice"), { recursive: true, force: true });
     return this.update((db) => {
       const sessions = /* @__PURE__ */ new Set([...Object.values(db.bindings).filter((one) => one.personKey === personKey).map((one) => one.sessionKey), ...db.cases.filter((c) => c.personKey === personKey).map((c) => c.sessionKey)]);
       const before = db.cases.length;
@@ -1442,130 +1444,10 @@ function pageWith(pages, page, quote2) {
 }
 
 // src/escalate.ts
-import fs4 from "node:fs";
-var CALLS_AN_HOUR = 5;
-var isOwnersToClose = (c) => c?.escalation?.reason === "scam" || c?.escalation?.reason === "danger";
-var PHOTO_IS_FRESH_MS = 30 * 6e4;
-var PHOTOS_AN_HOUR = 10;
-var photosOf = (store, c) => {
-  const photos = store.getBinding(c.sessionKey)?.photos;
-  return photos && Date.now() - new Date(photos.at).getTime() < PHOTO_IS_FRESH_MS ? photos : void 0;
-};
-var OWNER_SAYS = {
-  call: { key: "sayCall", label: (name) => `Tell ${name}: I'll call in 10 minutes` },
-  tonight: { key: "sayTonight", label: (name) => `Tell ${name}: I'll look tonight` },
-  photo: { key: "sayPhoto", label: (name) => `Ask ${name} for a photo` }
-};
-function ownerButtons(store, c, except) {
-  const name = store.speaker(c.personKey) ?? "them";
-  const says = ["call", "tonight", "photo"].filter((what) => what !== "photo" || !isOwnersToClose(c) && !photosOf(store, c));
-  return [
-    ...says.map((what) => [{ text: OWNER_SAYS[what].label(name), tap: `say:${c.id}:${what}` }]),
-    [c.escalation?.reason === "danger" ? { text: "It's safe to use again", tap: `closed:${c.id}:safe` } : { text: "It's dealt with", tap: `closed:${c.id}` }]
-  ].filter(([button]) => button.tap !== except);
-}
-var isAway = (store) => (store.getOwner()?.awayUntil ?? "") > nowIso();
-async function showPhotos({ store, notifier }, c, silent = false) {
-  const photos = photosOf(store, c);
-  if (!photos || photos.shown) return;
-  const anHourAgo = new Date(Date.now() - 36e5).toISOString();
-  const lately = store.read().audit.filter((event) => event.kind === "photo" && event.sessionKey === c.sessionKey && event.at > anHourAgo).length;
-  const mark2 = (shown) => store.update((db) => {
-    const found = db.bindings[c.sessionKey]?.photos;
-    if (found?.at !== photos.at) return;
-    if (shown) found.shown = true;
-    else delete found.shown;
-  });
-  mark2(true);
-  const caption = `\u{1F4F7} ${store.speakerForOwner(c.personKey) ?? "Someone at home"} sent this. (${c.id})`;
-  for (const file of photos.files.filter((one) => fs4.existsSync(one)).slice(0, Math.max(0, PHOTOS_AN_HOUR - lately))) {
-    if (!await notifier.showOwner(file, caption, { session: c.sessionKey, backup: c.escalation?.urgency === "now" && isAway(store), silent })) return mark2(false);
-    store.audit({ kind: "photo", sessionKey: c.sessionKey, detail: `passed on for ${c.id}` });
-  }
-  store.patchCase(c.id, (found) => {
-    if (found.ownerReply?.line === "sayPhoto") delete found.ownerReply;
-  });
-}
-async function alert(deps, c, message) {
-  const { store, notifier, background, chase } = deps;
-  const buttons = ownerButtons(store, c);
-  const urgent = c.escalation?.urgency === "now";
-  const [owner, backup] = await Promise.all([notifier.tellOwner(message, c.sessionKey, buttons, c.id), urgent && isAway(store) ? notifier.tellBackup(message, c.sessionKey, buttons) : false]);
-  const delivered = owner || backup;
-  store.patchCase(c.id, (found) => {
-    if (found.escalation) found.escalation.delivered = delivered;
-  });
-  if (delivered && urgent) chase?.(c);
-  if (delivered) background.run(() => showPhotos(deps, c, true));
-  return delivered;
-}
-async function callOwner(deps, binding, call) {
-  const { store } = deps;
-  const open = call.about ?? store.openCaseFor(binding.sessionKey, binding.deviceId);
-  const mixes = (isOwnersToClose(open) || call.reason === "scam" || call.reason === "danger") && open?.escalation?.reason !== call.reason;
-  const summary = quote(call.summary, 900);
-  const anHourAgo = new Date(Date.now() - 36e5).toISOString();
-  const calls = store.read().audit.filter((event) => event.kind === "escalation" && event.sessionKey === binding.sessionKey && event.at > anHourAgo && !/^(?:scam|danger)\//.test(event.detail)).length;
-  const quiet = call.urgency !== "now" && calls >= CALLS_AN_HOUR;
-  const write = (found) => {
-    if (!found.problem) found.problem = clip(summary, 160);
-    found.status = "escalated";
-    found.escalation = { reason: call.reason, urgency: call.urgency, summary, at: nowIso(), delivered: quiet };
-  };
-  const c = open && (call.about || !mixes) ? store.patchCase(open.id, write) : store.upsertCase(binding, write, true);
-  store.audit({ kind: "escalation", sessionKey: c.sessionKey, detail: `${call.reason}/${call.urgency}: ${clip(summary, 200)}` });
-  if (quiet) return { c, delivered: true };
-  const device = store.getDevice(c.deviceId);
-  const marker = call.urgency === "now" ? "\u{1F534}" : call.urgency === "today" ? "\u{1F7E0}" : "\u{1F7E1}";
-  const covered = device?.warrantyUntil && device.warrantyUntil >= nowIso().slice(0, 10) && !isOwnersToClose(c);
-  const message = [
-    `${marker} Sticky: ${store.speakerForOwner(c.personKey) ?? "Someone at home"} needs you (${call.urgency})`,
-    `Device: ${device?.nickname ?? c.deviceId}${device?.model ? ` (${[device.make, device.model].filter(Boolean).join(" ")})` : ""}`,
-    covered ? `Under warranty until ${device.warrantyUntil}.` : "",
-    `Why: ${call.reason.replace("_", " ")}`,
-    summary,
-    c.steps.length ? `
-Already tried:
-${c.steps.map((step) => `\u2022 ${step}`).join("\n")}` : "",
-    calls === CALLS_AN_HOUR - 1 && call.urgency !== "now" ? "\nThat is the fifth message from this chat in an hour. More of them go to the dashboard only. A scam or a danger still reaches you here." : "",
-    `
-Your answer goes straight to them: pick one, or write it here. (${c.id})`
-  ].filter((line) => line !== "").join("\n");
-  return { c, delivered: await alert(deps, c, message) };
-}
-async function warnOwner(deps, binding, kind, signs, said) {
-  const { store } = deps;
-  const open = store.openCaseFor(binding.sessionKey, binding.deviceId);
-  const words = quote(said);
-  const write = (found) => {
-    found.problem ||= clip(signs.join("; "), 160);
-    found.status = "escalated";
-    found.escalation = { reason: kind, urgency: "now", summary: `Signs: ${signs.join("; ")}. They wrote: "${words}"`, at: nowIso(), delivered: false, unconfirmed: true };
-  };
-  const c = open?.escalation?.reason === kind ? open : store.upsertCase(binding, write, true);
-  return alert(
-    deps,
-    c,
-    [
-      `\u26A0\uFE0F Sticky: warning signs in ${store.speakerForOwner(binding.personKey) ?? "a family member"}'s chat about "${store.getDevice(binding.deviceId)?.nickname ?? binding.deviceId}"`,
-      `Signs: ${signs.join("; ")}`,
-      `They wrote: "${words}"`,
-      `The helper is answering them now. You can answer them too: tap, or write here. (${c.id})`
-    ].join("\n")
-  );
-}
-async function tellSolved(deps, closed) {
-  if (!closed.escalation) return;
-  const who = deps.store.speakerForOwner(closed.personKey) ?? "The person";
-  const device = deps.store.getDevice(closed.deviceId)?.nickname ?? closed.deviceId;
-  await deps.notifier.tellOwner(`\u2705 Sticky: solved. ${who} says "${device}" is fine now.
-It was: ${quote(closed.problem)}
-What worked: ${quote(closed.resolution ?? "")}
-Case ${closed.id} is closed.`, closed.sessionKey);
-}
+import fs5 from "node:fs";
 
 // src/notify.ts
-import fs5 from "node:fs";
+import fs4 from "node:fs";
 import path3 from "node:path";
 var TAP_NAMESPACE = "sticky";
 function withButtons(buttons) {
@@ -1575,6 +1457,7 @@ function withButtons(buttons) {
 var OUTBOX_LINES = 500;
 var RETRY_MS = [1e4, 6e4, 5 * 6e4, 15 * 6e4, 36e5];
 var GIVE_UP_MS = 864e5;
+var isSound = (file) => /\.(?:ogg|oga|opus|mp3|m4a|wav|aac)$/i.test(file);
 var LOUD = /^(?:🔴|⚠️)/u;
 var clockTime = (at) => {
   const [hours, minutes = "0"] = at.split(":");
@@ -1591,12 +1474,12 @@ function createNotifier(api, store, activity, background, { retryMs = RETRY_MS, 
   const outbox = path3.join(store.dir, "outbox.jsonl");
   const record = (entry) => {
     try {
-      fs5.mkdirSync(store.dir, { recursive: true });
+      fs4.mkdirSync(store.dir, { recursive: true });
       const line = `${JSON.stringify({ at: nowIso(), ...entry })}
 `;
-      fs5.appendFileSync(outbox, line);
-      if (fs5.statSync(outbox).size < 1e6) return;
-      fs5.writeFileSync(outbox, `${fs5.readFileSync(outbox, "utf8").trimEnd().split("\n").slice(-OUTBOX_LINES).join("\n")}
+      fs4.appendFileSync(outbox, line);
+      if (fs4.statSync(outbox).size < 1e6) return;
+      fs4.writeFileSync(outbox, `${fs4.readFileSync(outbox, "utf8").trimEnd().split("\n").slice(-OUTBOX_LINES).join("\n")}
 `);
     } catch (error) {
       api.logger.warn(`[sticky] could not write the outbox: ${String(error)}`);
@@ -1689,9 +1572,10 @@ ${choices.map((button) => `\u2022 ${button.says ?? button.text}`).join("\n")}` }
     sendVoice,
     async showOwner(file, caption, { session, backup, silent }) {
       const second = backup ? backupRoute(session) : void 0;
-      const [delivered] = await Promise.all([sendPicture(store.getOwner(), file, caption, void 0, silent || isQuiet(quietHours())), second && sendPicture(second, file, caption, void 0, silent)]);
+      const pass = async (route, quiet) => isSound(file) ? await send(route, caption, void 0, quiet) && sendVoice(route, { file, asVoice: true }) : sendPicture(route, file, caption, void 0, quiet);
+      const [delivered] = await Promise.all([pass(store.getOwner(), silent || isQuiet(quietHours())), second && pass(second, silent)]);
       record({ to: "owner", delivered, text: caption, picture: path3.basename(file) });
-      activity?.add({ kind: "alert", session, title: delivered ? "their photo went to the owner's chat" : "their photo did NOT reach the owner's chat" });
+      activity?.add({ kind: "alert", session, title: `their ${isSound(file) ? "voice note" : "photo"} ${delivered ? "went to" : "did NOT reach"} the owner's chat` });
       return delivered;
     },
     async tellOwner(text3, aboutSession, buttons, caseId) {
@@ -1736,6 +1620,128 @@ ${choices.map((button) => `\u2022 ${button.says ?? button.text}`).join("\n")}` }
     note
   };
   return notifier;
+}
+
+// src/escalate.ts
+var CALLS_AN_HOUR = 5;
+var isOwnersToClose = (c) => c?.escalation?.reason === "scam" || c?.escalation?.reason === "danger";
+var PHOTO_IS_FRESH_MS = 30 * 6e4;
+var PHOTOS_AN_HOUR = 10;
+var mediaOf = (store, c) => {
+  const media = store.getBinding(c.sessionKey)?.media;
+  return media && Date.now() - new Date(media.at).getTime() < PHOTO_IS_FRESH_MS ? media : void 0;
+};
+var OWNER_SAYS = {
+  call: { key: "sayCall", label: (name) => `Tell ${name}: I'll call in 10 minutes` },
+  tonight: { key: "sayTonight", label: (name) => `Tell ${name}: I'll look tonight` },
+  photo: { key: "sayPhoto", label: (name) => `Ask ${name} for a photo` }
+};
+function ownerButtons(store, c, except) {
+  const name = store.speaker(c.personKey) ?? "them";
+  const says = ["call", "tonight", "photo"].filter((what) => what !== "photo" || !isOwnersToClose(c) && !mediaOf(store, c)?.files.some((file) => !isSound(file)));
+  return [
+    ...says.map((what) => [{ text: OWNER_SAYS[what].label(name), tap: `say:${c.id}:${what}` }]),
+    [c.escalation?.reason === "danger" ? { text: "It's safe to use again", tap: `closed:${c.id}:safe` } : { text: "It's dealt with", tap: `closed:${c.id}` }]
+  ].filter(([button]) => button.tap !== except);
+}
+var isAway = (store) => (store.getOwner()?.awayUntil ?? "") > nowIso();
+async function showMedia({ store, notifier }, c, silent = false) {
+  const media = mediaOf(store, c);
+  if (!media || media.shown) return;
+  const anHourAgo = new Date(Date.now() - 36e5).toISOString();
+  const lately = store.read().audit.filter((event) => event.kind === "photo" && event.sessionKey === c.sessionKey && event.at > anHourAgo).length;
+  const mark2 = (shown) => store.update((db) => {
+    const found = db.bindings[c.sessionKey]?.media;
+    if (found?.at !== media.at) return;
+    if (shown) found.shown = true;
+    else delete found.shown;
+  });
+  mark2(true);
+  const caption = `\u{1F4F7} ${store.speakerForOwner(c.personKey) ?? "Someone at home"} sent this. (${c.id})`;
+  for (const file of media.files.filter((one) => fs5.existsSync(one)).slice(0, Math.max(0, PHOTOS_AN_HOUR - lately))) {
+    if (!await notifier.showOwner(file, caption, { session: c.sessionKey, backup: c.escalation?.urgency === "now" && isAway(store), silent })) return mark2(false);
+    store.audit({ kind: "photo", sessionKey: c.sessionKey, detail: `passed on for ${c.id}` });
+  }
+  store.patchCase(c.id, (found) => {
+    if (found.ownerReply?.line === "sayPhoto") delete found.ownerReply;
+  });
+}
+async function alert(deps, c, message) {
+  const { store, notifier, background, chase } = deps;
+  const buttons = ownerButtons(store, c);
+  const urgent = c.escalation?.urgency === "now";
+  const [owner, backup] = await Promise.all([notifier.tellOwner(message, c.sessionKey, buttons, c.id), urgent && isAway(store) ? notifier.tellBackup(message, c.sessionKey, buttons) : false]);
+  const delivered = owner || backup;
+  store.patchCase(c.id, (found) => {
+    if (found.escalation) found.escalation.delivered = delivered;
+  });
+  if (delivered && urgent) chase?.(c);
+  if (delivered) background.run(() => showMedia(deps, c, true));
+  return delivered;
+}
+async function callOwner(deps, binding, call) {
+  const { store } = deps;
+  const open = call.about ?? store.openCaseFor(binding.sessionKey, binding.deviceId);
+  const mixes = (isOwnersToClose(open) || call.reason === "scam" || call.reason === "danger") && open?.escalation?.reason !== call.reason;
+  const summary = quote(call.summary, 900);
+  const anHourAgo = new Date(Date.now() - 36e5).toISOString();
+  const calls = store.read().audit.filter((event) => event.kind === "escalation" && event.sessionKey === binding.sessionKey && event.at > anHourAgo && !/^(?:scam|danger)\//.test(event.detail)).length;
+  const quiet = call.urgency !== "now" && calls >= CALLS_AN_HOUR;
+  const write = (found) => {
+    if (!found.problem) found.problem = clip(summary, 160);
+    found.status = "escalated";
+    found.escalation = { reason: call.reason, urgency: call.urgency, summary, at: nowIso(), delivered: quiet };
+  };
+  const c = open && (call.about || !mixes) ? store.patchCase(open.id, write) : store.upsertCase(binding, write, true);
+  store.audit({ kind: "escalation", sessionKey: c.sessionKey, detail: `${call.reason}/${call.urgency}: ${clip(summary, 200)}` });
+  if (quiet) return { c, delivered: true };
+  const device = store.getDevice(c.deviceId);
+  const marker = call.urgency === "now" ? "\u{1F534}" : call.urgency === "today" ? "\u{1F7E0}" : "\u{1F7E1}";
+  const covered = device?.warrantyUntil && device.warrantyUntil >= nowIso().slice(0, 10) && !isOwnersToClose(c);
+  const message = [
+    `${marker} Sticky: ${store.speakerForOwner(c.personKey) ?? "Someone at home"} needs you (${call.urgency})`,
+    `Device: ${device?.nickname ?? c.deviceId}${device?.model ? ` (${[device.make, device.model].filter(Boolean).join(" ")})` : ""}`,
+    covered ? `Under warranty until ${device.warrantyUntil}.` : "",
+    `Why: ${call.reason.replace("_", " ")}`,
+    summary,
+    c.steps.length ? `
+Already tried:
+${c.steps.map((step) => `\u2022 ${step}`).join("\n")}` : "",
+    calls === CALLS_AN_HOUR - 1 && call.urgency !== "now" ? "\nThat is the fifth message from this chat in an hour. More of them go to the dashboard only. A scam or a danger still reaches you here." : "",
+    `
+Your answer goes straight to them: pick one, or write it here. (${c.id})`
+  ].filter((line) => line !== "").join("\n");
+  return { c, delivered: await alert(deps, c, message) };
+}
+async function warnOwner(deps, binding, kind, signs, said) {
+  const { store } = deps;
+  const open = store.openCaseFor(binding.sessionKey, binding.deviceId);
+  const words = quote(said);
+  const write = (found) => {
+    found.problem ||= clip(signs.join("; "), 160);
+    found.status = "escalated";
+    found.escalation = { reason: kind, urgency: "now", summary: `Signs: ${signs.join("; ")}. They wrote: "${words}"`, at: nowIso(), delivered: false, unconfirmed: true };
+  };
+  const c = open?.escalation?.reason === kind ? open : store.upsertCase(binding, write, true);
+  return alert(
+    deps,
+    c,
+    [
+      `\u26A0\uFE0F Sticky: warning signs in ${store.speakerForOwner(binding.personKey) ?? "a family member"}'s chat about "${store.getDevice(binding.deviceId)?.nickname ?? binding.deviceId}"`,
+      `Signs: ${signs.join("; ")}`,
+      `They wrote: "${words}"`,
+      `The helper is answering them now. You can answer them too: tap, or write here. (${c.id})`
+    ].join("\n")
+  );
+}
+async function tellSolved(deps, closed) {
+  if (!closed.escalation) return;
+  const who = deps.store.speakerForOwner(closed.personKey) ?? "The person";
+  const device = deps.store.getDevice(closed.deviceId)?.nickname ?? closed.deviceId;
+  await deps.notifier.tellOwner(`\u2705 Sticky: solved. ${who} says "${device}" is fine now.
+It was: ${quote(closed.problem)}
+What worked: ${quote(closed.resolution ?? "")}
+Case ${closed.id} is closed.`, closed.sessionKey);
 }
 
 // src/page-picture.ts
@@ -2970,7 +2976,7 @@ ${now.escalation.summary}
     if (!c?.escalation || c.status !== "escalated" || c.escalation.delivered) return;
     store.patchCase(c.id, (found) => found.escalation.delivered = true);
     if (c.escalation.urgency === "now") chase(c);
-    background.run(() => showPhotos({ store, notifier }, c, true));
+    background.run(() => showMedia({ store, notifier }, c, true));
     const binding = store.getBinding(c.sessionKey);
     if (binding) background.run(async () => void (await notifier.send(binding, told(binding, wordsFor(binding), true)) && tellHelper(binding, "told them", ENGLISH.ownerTold)));
   };
@@ -3811,7 +3817,7 @@ function multipart(body, contentType) {
   return { fields, files };
 }
 var soundType = (bytes) => {
-  const start = Buffer.from(bytes.subarray(0, 4)).toString("latin1");
+  const start = String.fromCharCode(...bytes.subarray(0, 4));
   return start === "OggS" ? "audio/ogg" : start.startsWith("ID3") || bytes[0] === 255 && (bytes[1] & 224) === 224 ? "audio/mpeg" : void 0;
 };
 var PICTURES = { "89504e47": "image/png", ffd8ff: "image/jpeg", "52494646": "image/webp" };
@@ -3916,8 +3922,8 @@ var TelegramSim = class {
     this.files.set(id, { path: `photos/${id}.${mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg"}`, bytes, mime });
     return id;
   }
-  file(path11) {
-    for (const file of this.files.values()) if (file.path === path11) return file;
+  file(path13) {
+    for (const file of this.files.values()) if (file.path === path13) return file;
     return void 0;
   }
   fileById(id) {
@@ -4735,11 +4741,11 @@ function registerHooks(api, deps) {
     const said = String(event.content ?? "").replace(PLACEHOLDER, "").trim();
     if (!binding || isBlocked(sessionKey)) return;
     store.setAppName(binding.personKey, event.metadata?.senderName);
-    const files = (event.media ?? []).filter((file2) => file2.path && (file2.kind === "image" || /^image\//.test(file2.contentType ?? ""))).map((file2) => String(file2.path));
+    const files = (event.media ?? []).filter((file2) => file2.path && (/^(?:image|audio|video)$/.test(file2.kind ?? "") || /^(?:image|audio|video)\//.test(file2.contentType ?? ""))).map((file2) => String(file2.path));
     if (files.length) {
-      store.update((db) => void (db.bindings[sessionKey].photos = { files: files.slice(0, 4), at: nowIso() }));
+      store.update((db) => void (db.bindings[sessionKey].media = { files: files.slice(0, 4), at: nowIso() }));
       const open = store.openCaseFor(sessionKey, binding.deviceId);
-      if (open?.escalation?.delivered) background.run(() => showPhotos({ store, notifier }, open));
+      if (open?.escalation?.delivered) background.run(() => showMedia({ store, notifier }, open));
     }
     if (isScan(said)) return;
     const button = hasMedia ? void 0 : taps.standsFor(binding, said);
@@ -4855,6 +4861,18 @@ function registerHooks(api, deps) {
       if (!store.getBinding(sessionKey)) return { handled: true, text: ENGLISH.turnAway };
     }
   });
+  const passRecording = async (binding, words) => {
+    const { media } = store.getBinding(binding.sessionKey) ?? {};
+    if (!media || Date.now() - new Date(media.at).getTime() > 6e4) return void 0;
+    if (store.openCaseFor(binding.sessionKey, binding.deviceId)?.escalation?.delivered) return taps.told(binding, words, true);
+    const first = !store.read().audit.some((event) => event.kind === "escalation" && event.detail.startsWith("voice note/"));
+    const { delivered } = await callOwner({ store, notifier, background, chase: taps.chase }, binding, {
+      reason: "voice note",
+      urgency: "today",
+      summary: `They sent a voice note or a video, and I can't listen to it. It comes with this message.${first ? " If you want me to understand voice notes, OpenClaw can turn them into words, also for free on this computer: docs.openclaw.ai/nodes/audio" : ""}`
+    });
+    return taps.told(binding, words, delivered);
+  };
   api.on(
     "before_agent_reply",
     async (event, ctx) => {
@@ -4865,9 +4883,8 @@ function registerHooks(api, deps) {
         waiting.answered(ctx.sessionKey);
         const words = taps.wordsFor(binding);
         const { emergencyNumber } = settings();
-        return { handled: true, reply: { text: `${words.cantHear}
-
-${words.ifDanger}${dial(emergencyNumber)}` } };
+        const text3 = [words.cantHear, await passRecording(binding, words), `${words.ifDanger}${dial(emergencyNumber)}`].filter(Boolean).join("\n\n");
+        return { handled: true, reply: notifier.asReply(channelOf(ctx), binding, { text: text3 }) };
       }
       const answer = await answerAtOnce(said, hasMedia, { sessionKey: ctx.sessionKey, senderId: ctx.senderId, route: { channel: channelOf(ctx), to: ctx.chatId ?? ctx.senderId, accountId: ctx.accountId } });
       return answer && { handled: true, reply: notifier.asReply(channelOf(ctx), store.getBinding(ctx.sessionKey), answer.text ? answer : { text: ENGLISH.turnAway }) };
@@ -5645,6 +5662,9 @@ function createStandIn(api) {
 }
 
 // src/voice.ts
+import crypto5 from "node:crypto";
+import fs15 from "node:fs";
+import path11 from "node:path";
 var VOICES = {
   english: "en-GB-SoniaNeural",
   hindi: "hi-IN-SwaraNeural",
@@ -5660,14 +5680,34 @@ var VOICES = {
 var ANY_LANGUAGE = "en-US-AvaMultilingualNeural";
 var voiceFor = (text3, language = "english") => VOICES[languageIn(text3) ?? language] ?? ANY_LANGUAGE;
 var spoken = (text3) => text3.replace(new RegExp("[\\u2066-\\u2069]|\\p{Extended_Pictographic}|\\ufe0f", "gu"), "").split(/\n+/).map((line) => line.trim()).filter(Boolean).map((line) => /[.!?:,;।。！？]$/.test(line) ? line : `${line}.`).join("\n");
-function createVoice(api) {
+var KEPT = 100;
+function keepClip(folder, name, from) {
+  const file = path11.join(folder, `${name}${path11.extname(from)}`);
+  fs15.mkdirSync(folder, { recursive: true });
+  fs15.copyFileSync(from, file);
+  const old = fs15.readdirSync(folder).map((one) => path11.join(folder, one)).sort((a, b) => fs15.statSync(b).mtimeMs - fs15.statSync(a).mtimeMs);
+  for (const one of old.slice(KEPT)) fs15.rmSync(one, { force: true });
+  return file;
+}
+var keptClip = (folder, name) => {
+  const file = [".ogg", ".opus", ".mp3"].map((ending) => path11.join(folder, `${name}${ending}`)).find((one) => fs15.existsSync(one));
+  return file ? { file, asVoice: true } : void 0;
+};
+function createVoice(api, folder) {
   if (typeof api.runtime?.tts?.textToSpeech !== "function") return void 0;
   return async (text3, language) => {
     const cfg = api.runtime.config.current();
     const voice = voiceFor(text3, language);
+    const own = cfg?.tts?.provider;
+    const name = crypto5.createHash("sha256").update(JSON.stringify([own ? cfg.tts : voice, spoken(text3)])).digest("hex").slice(0, 24);
+    const before = keptClip(folder, name);
+    if (before) return before;
     try {
-      const clip2 = await api.runtime.tts.textToSpeech({ text: spoken(text3), cfg, channel: "telegram", timeoutMs: 2e4, ...cfg?.tts?.provider ? {} : { overrides: { provider: "microsoft", providerOverrides: { microsoft: { voice } } } } });
-      if (clip2?.success && clip2.audioPath) return { file: clip2.audioPath, asVoice: clip2.audioAsVoice ?? clip2.voiceCompatible ?? false };
+      const clip2 = await api.runtime.tts.textToSpeech({ text: spoken(text3), cfg, channel: "telegram", timeoutMs: 2e4, ...own ? {} : { overrides: { provider: "microsoft", providerOverrides: { microsoft: { voice } } } } });
+      if (clip2?.success && clip2.audioPath) {
+        const asVoice = clip2.audioAsVoice ?? clip2.voiceCompatible ?? false;
+        return { file: asVoice ? keepClip(folder, name, clip2.audioPath) : clip2.audioPath, asVoice };
+      }
       api.logger.warn(`[sticky] could not read aloud: ${String(clip2?.error ?? "no sound came back")}`);
     } catch (error) {
       api.logger.warn(`[sticky] could not read aloud: ${String(error)}`);
@@ -5740,7 +5780,7 @@ var index_default = definePluginEntry({
     const packs = createPacks(api, { store, activity, onFailed: (device) => void notifier.tellOwner(`Sticky: I could not write the ready answers for "${device.nickname}", because no model answered. The sticker works and the helper answers. I try again tomorrow.`) });
     const talks = /* @__PURE__ */ new Map();
     const remember = (sessionKey, exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []).slice(-5), exchange]);
-    const taps = createTaps({ store, notifier, settings, activity, packs, background, remember, voice: createVoice(api) });
+    const taps = createTaps({ store, notifier, settings, activity, packs, background, remember, voice: createVoice(api, path12.join(store.dir, "voice")) });
     registerTools(api, { store, notifier, settings, taps, packs, background, activity });
     const hooks = registerHooks(api, { store, notifier, settings, activity, taps, packs, talks, screen: createScreen(api), clerk: createClerk(api), standIn: createStandIn(api) });
     registerHttp(api, { store, settings, sim: new TelegramSim(), activity, notifier, packs });

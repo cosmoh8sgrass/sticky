@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { clip } from "./activity.ts";
 import type { Background } from "./background.ts";
 import { quote } from "./guard.ts";
-import type { Buttons, Notifier } from "./notify.ts";
+import { isSound, type Buttons, type Notifier } from "./notify.ts";
 import { nowIso, type Store } from "./store.ts";
 import type { Binding, Case } from "./types.ts";
 
@@ -32,9 +32,9 @@ export const isOwnersToClose = (c: Case | undefined): boolean => c?.escalation?.
 /** A photo from before that is about something else. */
 const PHOTO_IS_FRESH_MS = 30 * 60_000;
 const PHOTOS_AN_HOUR = 10;
-const photosOf = (store: Store, c: Case) => {
-  const photos = store.getBinding(c.sessionKey)?.photos;
-  return photos && Date.now() - new Date(photos.at).getTime() < PHOTO_IS_FRESH_MS ? photos : undefined;
+const mediaOf = (store: Store, c: Case) => {
+  const media = store.getBinding(c.sessionKey)?.media;
+  return media && Date.now() - new Date(media.at).getTime() < PHOTO_IS_FRESH_MS ? media : undefined;
 };
 
 /** What the owner can have said to them, by the last part of the button. */
@@ -48,7 +48,7 @@ export const OWNER_SAYS = {
 export function ownerButtons(store: Store, c: Case, except?: string): Buttons {
   const name = store.speaker(c.personKey) ?? "them";
   // Nobody goes back to a burning socket to photograph it, and a caller has nothing to photograph.
-  const says = (["call", "tonight", "photo"] as const).filter((what) => what !== "photo" || (!isOwnersToClose(c) && !photosOf(store, c)));
+  const says = (["call", "tonight", "photo"] as const).filter((what) => what !== "photo" || (!isOwnersToClose(c) && !mediaOf(store, c)?.files.some((file) => !isSound(file))));
   return [
     ...says.map((what) => [{ text: OWNER_SAYS[what].label(name), tap: `say:${c.id}:${what}` }]),
     [c.escalation?.reason === "danger" ? { text: "It's safe to use again", tap: `closed:${c.id}:safe` } : { text: "It's dealt with", tap: `closed:${c.id}` }],
@@ -57,21 +57,21 @@ export function ownerButtons(store: Store, c: Case, except?: string): Buttons {
 
 const isAway = (store: Store): boolean => (store.getOwner()?.awayUntil ?? "") > nowIso();
 
-/** The owner gets what they photographed. A picture of the display says more than "it shows an error". */
-export async function showPhotos({ store, notifier }: Pick<Caller, "store" | "notifier">, c: Case, silent = false): Promise<void> {
-  const photos = photosOf(store, c);
-  if (!photos || photos.shown) return;
+/** The owner gets what they photographed or said. A picture of the display says more than "it shows an error". */
+export async function showMedia({ store, notifier }: Pick<Caller, "store" | "notifier">, c: Case, silent = false): Promise<void> {
+  const media = mediaOf(store, c);
+  if (!media || media.shown) return;
   const anHourAgo = new Date(Date.now() - 3_600_000).toISOString();
   const lately = store.read().audit.filter((event) => event.kind === "photo" && event.sessionKey === c.sessionKey && event.at > anHourAgo).length;
   const mark = (shown: boolean) => store.update((db) => {
-    const found = db.bindings[c.sessionKey]?.photos;
-    if (found?.at !== photos.at) return;
+    const found = db.bindings[c.sessionKey]?.media;
+    if (found?.at !== media.at) return;
     if (shown) found.shown = true;
     else delete found.shown;
   });
   mark(true);
   const caption = `📷 ${store.speakerForOwner(c.personKey) ?? "Someone at home"} sent this. (${c.id})`;
-  for (const file of photos.files.filter((one) => fs.existsSync(one)).slice(0, Math.max(0, PHOTOS_AN_HOUR - lately))) {
+  for (const file of media.files.filter((one) => fs.existsSync(one)).slice(0, Math.max(0, PHOTOS_AN_HOUR - lately))) {
     if (!(await notifier.showOwner(file, caption, { session: c.sessionKey, backup: c.escalation?.urgency === "now" && isAway(store), silent }))) return mark(false);
     store.audit({ kind: "photo", sessionKey: c.sessionKey, detail: `passed on for ${c.id}` });
   }
@@ -93,7 +93,7 @@ async function alert(deps: Caller, c: Case, message: string): Promise<boolean> {
   });
   if (delivered && urgent) chase?.(c);
   // The person waits for their answer, not for a picture to upload.
-  if (delivered) background.run(() => showPhotos(deps, c, true));
+  if (delivered) background.run(() => showMedia(deps, c, true));
   return delivered;
 }
 
