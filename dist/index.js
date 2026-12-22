@@ -497,8 +497,10 @@ Fields of a card:
 
 What makes a step complete:
 - Every cause the manual lists for this that a person can deal with by hand has a step. Leaving one out sends them to the tech person for nothing.
-- When the manual warns about something for this job (hot parts, steam or pressure, a sharp edge, unplug it first), the warning stands at the start of the step.
-- When something is taken out, opened or switched off, the step says how it goes back, the way the manual says it: which way to turn it, until it clicks, plug it in again.
+- A step that opens the device, reaches into it or cleans it starts with what the manual demands before that, wherever on the pages it stands: unplug it, release the pressure and wait for the valve, let hot parts cool. This holds for every such step, also when it was said in the step before.
+- Each step ends with the device whole and ready to try, because the chat then asks whether it helped. When something is taken out, opened or switched off, the same step says how it goes back, the way the manual says it: which way to turn it, until it clicks, plug it in again.
+- Every number, waiting time, direction, button and part name in it stands on the pages, for this very job. If the manual gives no waiting time, give none. Call a part by the manual's name for it, with a few words on where it is.
+- It does not need more than three presses or turns on a control panel. A setting that does is for the tech person: leave that fix out.
 - If the manual names a part but you cannot say where it is or what it looks like from the pages, leave the card out.
 
 Leave "steps" empty when the manual's only answer is to call service, or when every fix takes a factory reset, opening the casing, tools, buying a part, deleting something or changing a password. If only some of the fixes are like that, give the others and leave those out.
@@ -510,10 +512,11 @@ Reply with this JSON object and nothing else:
 var CHECK_PROMPT = `You check the ready answers of a help chat for one home device against its manual. They are sent to older people word for word, one step at a time, so an answer that is wrong or leaves them stuck must not go out. After the last step the chat itself calls the family's own tech person, so a card never has to mention service.
 
 Compare "see", "means" and every step of each card with the notes and the manual pages. Report a card when:
-- it says something the notes and pages do not say or contradict: another meaning, a button or place that is not there, another order or waiting time, a step the manual gives for a different code or light
+- it says something the notes and pages do not say or contradict: another meaning, a button or place that is not there, another order, a step the manual gives for a different code or light
+- a number, waiting time, direction, button or part name in a step is not on the pages for this job. Go through them one by one. A waiting time the manual does not give is made up, however sensible
 - what is on the button ("see") can also mean something else in the manual, in another colour or pattern
 - a cause the manual lists for this, which a person can deal with by hand, has no step
-- a warning the manual gives for this job is missing (hot parts, pressure, unplug first)
+- a step opens the device, reaches into it or cleans it, and does not start with what the manual demands before that (unplug, release the pressure, let hot parts cool), wherever on the pages that stands
 - a step takes something out, opens it or switches it off, and never says how it goes back
 - it has no steps although the manual gives a simple fix, or a step needs tools, a factory reset, an opened casing, a new part or a password
 
@@ -586,10 +589,11 @@ ${device.notes.map((note) => `- ${note}`).join("\n")}`);
   lines.push(`Codes and lights:
 ${codes.map((entry) => `- ${entry.code}: ${entry.meaning}. Fix: ${entry.fix}${entry.page ? ` (p.${entry.page})` : ""}`).join("\n")}`);
   const cited = codes.flatMap((entry) => entry.page ? [entry.page, entry.page + 1] : []);
+  const safety = searchManual(pages, "warning caution before cleaning opening lid cover unplug hot pressure cool injury", 4).map((passage) => passage.page);
   const related = codes.flatMap((entry) => searchManual(pages, entry.fix, 2).map((passage) => passage.page));
   let room = MAX_PAGES_CHARS;
   const parts = /* @__PURE__ */ new Map();
-  for (const number of /* @__PURE__ */ new Set([...cited, ...related])) {
+  for (const number of /* @__PURE__ */ new Set([...cited, ...safety, ...related])) {
     const text3 = pages.find((entry) => entry.page === number)?.text.slice(0, Math.min(6e3, room));
     if (!text3) continue;
     room -= text3.length;
@@ -2668,13 +2672,14 @@ ${say(words[SAFETY_LINE[wait.urgent]], { owner })}` : sorry);
   const overtake = (wait) => wait.standIn ??= (async () => {
     const { sessionKey } = wait.binding;
     const asked = wait.said;
-    const reply = wait.canStandIn ? await deps.standIn?.(wait.binding, asked) : void 0;
-    if (!reply) return false;
+    const deliver = wait.canStandIn ? await deps.standIn?.(wait.binding, asked) : void 0;
+    if (!deliver) return false;
     if (!stillWaiting(wait)) return true;
     end(sessionKey);
-    instead.set(sessionKey, reply);
-    await notifier.send(wait.binding, reply);
-    deps.stoodIn?.(sessionKey, reply);
+    instead.set(sessionKey, "");
+    const reply = await deliver() ?? "";
+    if (instead.has(sessionKey)) instead.set(sessionKey, reply);
+    if (reply) deps.stoodIn?.(sessionKey, reply);
     const more = wait.said.slice(asked.length + SEPARATOR.length).split(SEPARATOR).filter((line) => plainKey(line) && plainKey(line) !== plainKey(asked));
     if (more.length) arrived(wait.binding, more.join(SEPARATOR), { urgent: wait.urgent, canStandIn: wait.canStandIn });
     return true;
@@ -2829,9 +2834,12 @@ function registerHooks(api, deps) {
   };
   const answerInstead = async (binding, said) => {
     const { sessionKey } = binding;
-    const context = buildHelperContext(store, binding, inspectInbound(said), said);
+    const ready = taps.readyFor(binding);
+    const context = buildHelperContext(store, binding, inspectInbound(said), said, { ready });
     const reply = stripSelfNotes(await standIn({ owner: settings().ownerName, context, talk: talks.get(sessionKey) ?? [], said }) ?? "");
-    return reply && inspectOutbound(reply).ok ? reply : void 0;
+    const chosen = READY.exec(reply)?.[1].toLowerCase();
+    if (chosen) return ready?.cards.some((card) => card.id === chosen) ? () => taps.sendReady(binding, chosen) : void 0;
+    return reply && inspectOutbound(reply).ok ? async () => await notifier.send(binding, reply) ? reply : void 0 : void 0;
   };
   const stoodIn = (sessionKey, reply) => {
     activity.add({ kind: "nudge", agent: settings().helperAgentId, session: sessionKey, title: "the model was slow, so a second try answered" });
@@ -3568,7 +3576,7 @@ You are writing this one reply without your tools. You cannot search the manual 
 
 - Answer only from \`<sticky_context>\`. If the answer is not there, say you are not sure, and ask them to call ${owner}.
 - If this is one for the owner (see "When to call the owner"), give the one safe thing to do and ask them to call ${owner} themselves. Say that ${owner} has been told only if \`<sticky_context>\` shows an escalated case.
-- Write the message to the person and nothing else.`;
+- Write the message to the person, or the READY line of a ready answer that fits, and nothing else.`;
 }
 function standInInput({ context, talk, said }) {
   const before = talk.flatMap((exchange) => [`They wrote: ${exchange.said}`, `You answered: ${exchange.reply}`]);

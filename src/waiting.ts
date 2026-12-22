@@ -45,8 +45,8 @@ type Deps = {
   ownerName: () => string;
   /** The fixed lines, in the language this person writes in. */
   wordsFor: (binding: Binding) => Words;
-  /** Asks for an answer outside the helper's turn. */
-  standIn?: (binding: Binding, said: string) => Promise<string | undefined>;
+  /** Asks for an answer outside the helper's turn. What comes back sends it and returns its text. */
+  standIn?: (binding: Binding, said: string) => Promise<(() => Promise<string | undefined>) | undefined>;
   /** A stand-in's answer went out. */
   stoodIn?: (sessionKey: string, reply: string) => void;
   slowMs?: number;
@@ -86,13 +86,15 @@ export function createWaiting(deps: Deps): Waiting {
     (wait.standIn ??= (async () => {
       const { sessionKey } = wait.binding;
       const asked = wait.said;
-      const reply = wait.canStandIn ? await deps.standIn?.(wait.binding, asked) : undefined;
-      if (!reply) return false;
+      const deliver = wait.canStandIn ? await deps.standIn?.(wait.binding, asked) : undefined;
+      if (!deliver) return false;
       if (!stillWaiting(wait)) return true;
       end(sessionKey);
-      instead.set(sessionKey, reply);
-      await notifier.send(wait.binding, reply);
-      deps.stoodIn?.(sessionKey, reply);
+      // Set before it is out: the helper's own answer may come in this very moment.
+      instead.set(sessionKey, "");
+      const reply = (await deliver()) ?? "";
+      if (instead.has(sessionKey)) instead.set(sessionKey, reply);
+      if (reply) deps.stoodIn?.(sessionKey, reply);
       // What they wrote in the meantime is still unanswered, unless they only said it again.
       const more = wait.said.slice(asked.length + SEPARATOR.length).split(SEPARATOR).filter((line) => plainKey(line) && plainKey(line) !== plainKey(asked));
       if (more.length) arrived(wait.binding, more.join(SEPARATOR), { urgent: wait.urgent, canStandIn: wait.canStandIn });

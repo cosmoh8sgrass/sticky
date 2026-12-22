@@ -272,6 +272,18 @@ test("the helper can have a ready answer sent instead of writing one, and a name
   assert.equal(got().at(-1), "Which light is it?");
 });
 
+test("a stand-in can choose a ready answer too, and the helper choosing the same one late sends nothing twice", async () => {
+  const { writes, helperSays, delivered, store } = hanging(async ({ context }) => (/READY c1: OE/.test(context) ? "READY c1" : undefined));
+  store.patchDevice(store.listDevices()[0].id, (device) => void (device.cards = { english: CARDS }));
+  writes("it stopped and shows OE");
+  await settle();
+  const answers = () => delivered.filter((message) => /Straighten the hose/.test(message.text));
+  assert.deepEqual(answers().map((message) => message.buttons.length), [3]);
+  assert.equal(helperSays("READY c1").cancel, true);
+  await settle();
+  assert.equal(answers().length, 1);
+});
+
 test("words written right after a scan can get a stand-in too, although the scan itself cannot", async () => {
   const { writes, scan, store, got } = hanging(async () => "Press the paper button once.");
   const { code } = store.listDevices()[0];

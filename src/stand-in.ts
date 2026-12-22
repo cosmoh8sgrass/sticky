@@ -21,7 +21,7 @@ You are writing this one reply without your tools. You cannot search the manual 
 
 - Answer only from \`<sticky_context>\`. If the answer is not there, say you are not sure, and ask them to call ${owner}.
 - If this is one for the owner (see "When to call the owner"), give the one safe thing to do and ask them to call ${owner} themselves. Say that ${owner} has been told only if \`<sticky_context>\` shows an escalated case.
-- Write the message to the person and nothing else.`;
+- Write the message to the person, or the READY line of a ready answer that fits, and nothing else.`;
 }
 
 export function standInInput({ context, talk, said }: StandInQuestion): string {

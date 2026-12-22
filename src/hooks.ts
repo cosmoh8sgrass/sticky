@@ -152,11 +152,14 @@ export function registerHooks(api: any, deps: Deps): void {
     await taps.askAboutScam(binding);
   };
 
-  const answerInstead = async (binding: Binding, said: string): Promise<string | undefined> => {
+  const answerInstead = async (binding: Binding, said: string): Promise<(() => Promise<string | undefined>) | undefined> => {
     const { sessionKey } = binding;
-    const context = buildHelperContext(store, binding, inspectInbound(said), said);
+    const ready = taps.readyFor(binding);
+    const context = buildHelperContext(store, binding, inspectInbound(said), said, { ready });
     const reply = stripSelfNotes((await standIn!({ owner: settings().ownerName, context, talk: talks.get(sessionKey) ?? [], said })) ?? "");
-    return reply && inspectOutbound(reply).ok ? reply : undefined;
+    const chosen = READY.exec(reply)?.[1].toLowerCase();
+    if (chosen) return ready?.cards.some((card) => card.id === chosen) ? () => taps.sendReady(binding, chosen) : undefined;
+    return reply && inspectOutbound(reply).ok ? async () => ((await notifier.send(binding, reply)) ? reply : undefined) : undefined;
   };
   const stoodIn = (sessionKey: string, reply: string): void => {
     activity.add({ kind: "nudge", agent: settings().helperAgentId, session: sessionKey, title: "the model was slow, so a second try answered" });
