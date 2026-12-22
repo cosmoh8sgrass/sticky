@@ -71,9 +71,12 @@ export async function say(id, name, text, { photoPath, timeoutMs = 240_000, sett
   let changedAt = Date.now();
   let state = before;
   let replies = [];
+  // The sandbox shows its newest events only, and other phones push them out, so they are collected on the way.
+  const events = new Map();
   while (Date.now() - startedAt < timeoutMs) {
     await sleep(700);
     state = await simState();
+    for (const event of state.activity) if (event.id > lastActivity) events.set(event.id, event);
     const chat = state.chats.find((entry) => entry.id === id);
     replies = (chat?.messages ?? []).filter((message) => message.id > sent.id && message.from === "bot");
     // Only this chat is watched, so several phones can be driven at once.
@@ -97,7 +100,7 @@ export async function say(id, name, text, { photoPath, timeoutMs = 240_000, sett
     // Time until the last reply landed, not until we stopped watching.
     ms: replies.length ? replies[replies.length - 1].at - startedAt : null,
     timedOut: replies.length === 0,
-    activity: state.activity.filter((event) => event.id > lastActivity),
+    activity: [...events.values()],
     elsewhere,
   };
 }

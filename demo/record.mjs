@@ -453,7 +453,7 @@ const SCENES = {
     await typeInto("#family-form", "Kar diya, ab chal rahi hai! Shukriya.");
     said = await waitReply(DAD.id, count);
     await readReply("family-messages", said);
-    await caption("3 Or just say it", "From now on every scan greets him in his language, buttons included.", "Nine languages ship with it. Any other is made the first time someone writes in it.");
+    await caption("3 Or just say it", "From now on every scan greets him in his language, buttons included.", "English and nine more ship with it. Any other is made the first time someone writes in it.");
     await squeeze(2.5, () => waitFor(async () => Object.values((await stickyState()).devices).find((device) => device.kind === "washer" && device.cards?.["hindi in latin letters"]), { timeoutMs: 300_000, what: "the answers in Dad's language" }));
     await scan(washer.code, DAD.id);
     await hold(1500);

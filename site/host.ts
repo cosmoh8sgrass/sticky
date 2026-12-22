@@ -26,6 +26,8 @@ import SAMPLE from "./sample.json";
 type Step =
   | { at: number; does: "activity"; kind: any; title: string }
   | { at: number; does: "reply"; text: string; html: boolean }
+  /** The helper chose this ready answer, by the words on its button. */
+  | { at: number; does: "ready"; see: string }
   | { at: number; does: "case"; problem: string; step?: string; resolution?: string }
   | { at: number; does: "escalate"; reason: string; urgency: "now" | "today" | "whenever"; summary: string };
 type Recording = { persona: "mum" | "dad"; kind: string; text: string; photo?: string; steps: Step[] };
@@ -92,6 +94,10 @@ async function play(chat: number, binding: Binding, recording: Recording): Promi
     await later(started + step.at - Date.now());
     if (step.does === "activity") activity.add({ kind: step.kind, session: binding.sessionKey, title: step.title });
     if (step.does === "reply") await sim.call("sendMessage", { chat_id: chat, text: step.text, parse_mode: step.html ? "HTML" : "" }, {});
+    if (step.does === "ready") {
+      const card = store.getDevice(binding.deviceId)?.cards?.english.find((entry) => entry.see === step.see);
+      if (card) await taps.sendReady(binding, card.id);
+    }
     if (step.does === "case") store.upsertCase(binding, (c) => {
       c.problem ||= step.problem;
       if (step.step) c.steps.push(step.step);
