@@ -1,0 +1,175 @@
+/**
+ * Sticky in a browser tab, with nothing to install.
+ *
+ * This is the plugin's own code: its hooks, taps, store, words and dashboard, on the stand-in Bot
+ * API the sandbox uses. Only OpenClaw and the model are missing. What a tap can answer is answered
+ * here for real. What needs a model is played back from recordings of the real thing.
+ */
+import { Activity } from "../src/activity.ts";
+import { createBackground } from "../src/background.ts";
+import { createPacks } from "../src/cards.ts";
+import { callOwner } from "../src/escalate.ts";
+import { registerHooks } from "../src/hooks.ts";
+import { createNotifier } from "../src/notify.ts";
+import { dashboardHtml, qrSvg, sheetHtml } from "../src/pages.ts";
+import type { Exchange } from "../src/stand-in.ts";
+import { TelegramSim } from "../src/sim.ts";
+import { Store } from "../src/store.ts";
+import { createTaps } from "../src/taps.ts";
+import { registerTools, stickerLink, type StickySettings } from "../src/tools.ts";
+import type { Binding, Db, Device } from "../src/types.ts";
+import WORDS from "../assets/words.json";
+import SAMPLE from "./sample.json";
+
+/** What happened after a message in the real sandbox. Times are in milliseconds after it was sent. */
+type Step =
+  | { at: number; does: "activity"; kind: any; title: string }
+  | { at: number; does: "reply"; text: string; html: boolean }
+  | { at: number; does: "case"; problem: string; step?: string; resolution?: string }
+  | { at: number; does: "escalate"; reason: string; urgency: "now" | "today" | "whenever"; summary: string };
+type Recording = { persona: "mum" | "dad"; kind: string; text: string; photo?: string; steps: Step[] };
+
+const OWNER = 5_550_100;
+const PEOPLE = { 5550001: { name: "Meena", language: "english" }, 5550002: { name: "Ravi", language: "hindi in latin letters" } } as const;
+const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", telegramBot: "sticky_sandbox_bot", dashboardUrl: "#dashboard", sheetUrl: "#stickers", sandbox: true };
+const recordings = SAMPLE.recordings as Recording[];
+
+const store = new Store("/sticky");
+store.update((db: Db) => {
+  db.owner = { name: SETTINGS.ownerName, channel: "telegram", to: String(OWNER), sessionKey: `agent:main:telegram:direct:${OWNER}` };
+  for (const device of SAMPLE.devices as unknown as Device[]) db.devices[device.id] = device;
+  const now = new Date().toISOString();
+  for (const [id, person] of Object.entries(PEOPLE)) db.people[`telegram:${id}`] = { key: `telegram:${id}`, ...person, firstSeen: now, lastSeen: now };
+});
+
+const sim = new TelegramSim({ fresh: true });
+const handlers = new Map<string, (event: any, ctx: any) => any>();
+const commands = new Map<string, (ctx: any) => any>();
+let onTap: (ctx: any) => Promise<any>;
+const send = async (message: any) => {
+  const buttons = message.payload?.channelData?.telegram?.buttons;
+  await sim.call("sendMessage", { chat_id: message.to, text: message.text, reply_markup: buttons && { inline_keyboard: buttons } }, {});
+};
+const api = {
+  on: (name: string, handler: any) => handlers.set(name, handler),
+  registerCommand: (command: any) => commands.set(command.name, command.handler),
+  registerInteractiveHandler: (entry: any) => (onTap = entry.handler),
+  registerTool: () => {},
+  logger: { info() {}, warn: (line: string) => console.warn(line) },
+  runtime: {
+    config: { current: () => ({}) },
+    channel: { outbound: { loadAdapter: async () => ({ sendText: send, sendPayload: send }) } },
+    system: { enqueueSystemEvent() {} },
+  },
+};
+const activity = new Activity();
+const notifier = createNotifier(api, store, activity);
+const background = createBackground(api);
+const settings = () => SETTINGS;
+const packs = createPacks(api, { store, shipped: WORDS as any });
+const talks = new Map<string, Exchange[]>();
+const taps = createTaps({ store, notifier, settings, activity, packs, background, remember: (key, exchange) => void talks.set(key, [exchange]) });
+registerTools(api, { store, notifier, settings, taps, packs, background });
+registerHooks(api, { store, notifier, settings, activity, taps, packs, talks });
+store.onAudit = (event) => {
+  const kind = ({ scan: "scan", unbound_turned_away: "turned_away", escalation: "escalation" } as const)[event.kind as "scan"];
+  if (kind) activity.add({ kind, session: event.sessionKey, title: event.detail });
+};
+
+const sessionOf = (id: number): string => (id === OWNER ? `agent:main:telegram:direct:${id}` : `agent:helper:telegram:direct:${id}`);
+const later = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Lines this page puts in a chat itself, where the real helper or the owner's agent would answer. */
+const notes = new Map<number, { id: number; from: "page"; text: string; html: false; at: number }[]>();
+const note = (chat: number, text: string): void => void notes.set(chat, [...(notes.get(chat) ?? []), { id: -Date.now(), from: "page", text, html: false, at: Date.now() }]);
+
+const playing = new Set<number>();
+async function play(chat: number, binding: Binding, recording: Recording): Promise<void> {
+  const started = Date.now();
+  playing.add(chat);
+  for (const step of recording.steps) {
+    await later(started + step.at - Date.now());
+    if (step.does === "activity") activity.add({ kind: step.kind, session: binding.sessionKey, title: step.title });
+    if (step.does === "reply") await sim.call("sendMessage", { chat_id: chat, text: step.text, parse_mode: step.html ? "HTML" : "" }, {});
+    if (step.does === "case") store.upsertCase(binding, (c) => {
+      c.problem ||= step.problem;
+      if (step.step) c.steps.push(step.step);
+    });
+    if (step.does === "escalate") await callOwner({ store, notifier }, binding, step);
+  }
+  playing.delete(chat);
+  await taps.askAboutScam(binding);
+}
+
+async function deliver(update: any): Promise<void> {
+  const tap = update.callback_query;
+  if (tap) {
+    const chat = tap.from.id;
+    const [namespace, ...payload] = String(tap.data).split(":");
+    const result = await onTap({
+      channel: "telegram",
+      callback: { data: tap.data, namespace, payload: payload.join(":"), messageId: tap.message.message_id, chatId: String(chat) },
+      respond: {
+        reply: ({ text, buttons }: any) => sim.call("sendMessage", { chat_id: chat, text, reply_markup: buttons && { inline_keyboard: buttons } }, {}),
+        editButtons: ({ buttons }: any) => sim.call("editMessageReplyMarkup", { chat_id: chat, message_id: tap.message.message_id, reply_markup: { inline_keyboard: buttons } }, {}),
+      },
+    });
+    if (result.submitText) note(chat, "Here the helper would look it up in the manual. That takes a model, which this page does not have.");
+    return;
+  }
+  const { chat, text = "", caption, photo } = update.message;
+  const said: string = caption ?? text;
+  const sessionKey = sessionOf(chat.id);
+  if (chat.id === OWNER) return note(chat.id, "Your own OpenClaw agent answers here. This page has no model, but the buttons under an alert work.");
+  const ctx = { sessionKey, channelId: "telegram", conversationId: String(chat.id), senderId: String(chat.id) };
+  const code = /^\/start\s+(\S+)/.exec(said)?.[1];
+  if (code) {
+    const reply = await commands.get("start")!({ agentId: "helper", sessionKey, channel: "telegram", senderId: String(chat.id), from: `telegram:${chat.id}`, args: code });
+    return send({ to: chat.id, text: reply.text, payload: reply });
+  }
+  if (!photo && (await handlers.get("before_dispatch")!({ content: said, channel: "telegram" }, ctx))?.handled) return;
+  const recording = recordings.find((entry) => entry.text === said);
+  const binding = store.getBinding(sessionKey);
+  if (recording && binding) return play(chat.id, binding, recording);
+  note(chat.id, "Free text needs a model, and this page has none. Tap a button, type a code from the display, or play one of the recorded chats.");
+}
+
+let offset = 0;
+async function drain(): Promise<void> {
+  for (const update of (await sim.call("getUpdates", { offset, timeout: 0 }, {})) as any[]) {
+    offset = update.update_id + 1;
+    await deliver(update);
+  }
+}
+
+const photos = new Map<string, string>();
+const own = (html: string): string => html.replaceAll("/sticky/assets/", "assets/");
+
+(window as any).stickyDemo = {
+  async state() {
+    const snapshot = sim.snapshot();
+    const chats = snapshot.chats.map((chat) => ({ ...chat, typing: playing.has(chat.id), messages: [...chat.messages, ...(notes.get(chat.id) ?? [])].sort((a, b) => a.at - b.at) }));
+    const devices = store.listDevices().map(({ code, nickname, kind, forPerson }) => ({ code, nickname, kind, forPerson }));
+    // The page keeps what it is given, so it gets a copy.
+    return structuredClone({ ownerName: SETTINGS.ownerName, devices, activity: activity.recent(80), ...snapshot, chats });
+  },
+  async send(body: { id: number; name: string; text: string; photo?: { mime: string; base64: string } }) {
+    const message = sim.personSays({ id: body.id, name: body.name, text: body.text, photo: body.photo && { bytes: new Uint8Array() as any, mime: body.photo.mime } });
+    if (message.photo) photos.set(message.photo, `data:${body.photo!.mime};base64,${body.photo!.base64}`);
+    void drain();
+  },
+  async tap(body: { id: number; messageId: number; data: string }) {
+    if (sim.personTaps(body)) void drain();
+  },
+  photo: (id: string) => photos.get(id),
+  qr: (code: string) => `data:image/svg+xml,${encodeURIComponent(qrSvg(stickerLink(store.getDevice(code)!, SETTINGS)))}`,
+  /** What to offer in a chat about this kind of device: only what was recorded. */
+  suggest: (persona: string, kind: string) => recordings.filter((entry) => entry.persona === persona && (entry.kind === kind || entry.kind === "any")).map(({ text, photo }) => (photo ? { text, photo } : text)),
+  languages: ["english", ...Object.keys(WORDS)],
+  languageOf: (id: number) => store.read().people[`telegram:${id}`]?.language,
+  speak(id: number, language: string) {
+    store.update((db) => void (db.people[`telegram:${id}`].language = language));
+  },
+  dashboard: () => own(dashboardHtml(store, SETTINGS)),
+  stickers: () => own(sheetHtml(store.listDevices(), SETTINGS)),
+};

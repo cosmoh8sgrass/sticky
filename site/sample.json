@@ -1,0 +1,1435 @@
+{
+ "devices": [
+  {
+   "nickname": "Printer in the study",
+   "kind": "printer",
+   "make": "Epson",
+   "model": "EcoTank L3250",
+   "location": "Study",
+   "forPerson": "Mum",
+   "notes": [],
+   "id": "printer-in-the-study",
+   "code": "PRN-CXW2HV",
+   "maintenance": [],
+   "addedAt": "2026-12-22T10:15:48.202Z",
+   "manual": {
+    "url": "https://files.support.epson.com/docid/cpd6/cpd60185.pdf",
+    "title": "Epson L3250/L3251 User's Guide",
+    "pages": 220,
+    "chars": 259485,
+    "fetchedAt": "2026-12-22T10:15:59.739Z"
+   },
+   "profile": {
+    "summary": "Epson EcoTank L3250: a Wi-Fi colour ink-tank printer, copier and scanner. Ink is refilled from bottles, not cartridges.",
+    "quickFacts": [
+     "Refill ink from bottles into the tanks at the front-right. Each bottle only fits its own colour. Don't squeeze the bottle; filling stops by itself at the upper line (p.130-131).",
+     "Load paper printable side up in the rear paper feed at the top-back, then slide the edge guide against it (p.172-173).",
+     "To copy, press the B&W copy button or the colour copy button. The same buttons also clear most paper errors (p.159).",
+     "Hold Stop for 5 seconds to clean the print head. Load plain paper first and never switch off during cleaning (p.139).",
+     "Always switch off with the power button, and wait until the power light stops flashing (p.158-159).",
+     "Pressing the network status button prints a Wi-Fi connection report. Holding it for 7 seconds prints a network status sheet (p.26).",
+     "It only connects to 2.4 GHz Wi-Fi (p.164).",
+     "Don't tilt the printer or turn it on its side, because ink can leak (p.153, p.177)."
+    ],
+    "errorCodes": [
+     {
+      "code": "Power light flashing",
+      "meaning": "The printer is busy.",
+      "fix": "Wait for the power light to stop flashing before turning the printer off.",
+      "page": 158
+     },
+     {
+      "code": "Ink light on",
+      "meaning": "First-time ink charging may not be finished.",
+      "fix": "Follow the Start Here sheet. Wait for charging to finish before turning it off. If charging hasn't finished after about 20 minutes, turn it off and on again; if it's still charging, contact Epson.",
+      "page": 158
+     },
+     {
+      "code": "Paper light on",
+      "meaning": "No paper is loaded, or several sheets fed at once.",
+      "fix": "Load paper, then press the B&W copy button or the colour copy button to clear the error.",
+      "page": 159
+     },
+     {
+      "code": "Paper light flashing",
+      "meaning": "Paper is jammed.",
+      "fix": "Remove the jammed paper without tilting the printer, then press the B&W copy button or the colour copy button.",
+      "page": 159
+     },
+     {
+      "code": "Ink and paper lights flashing together",
+      "meaning": "An ink pad is nearly or completely worn out.",
+      "fix": "Contact Epson for support. If the computer offers to continue printing, press a copy button to continue. The pads aren't user-replaceable.",
+      "page": 159
+     },
+     {
+      "code": "Ink and paper lights flashing alternately",
+      "meaning": "The borderless-printing ink pad is nearly or completely worn out.",
+      "fix": "Contact Epson for support. Press a copy button to keep printing if the computer offers to. Borderless printing won't work until the pad is replaced.",
+      "page": 159
+     },
+     {
+      "code": "All lights flashing",
+      "meaning": "Printer error: paper or packing material is stuck inside.",
+      "fix": "Open the front cover and remove any jammed paper or packing material. Turn the printer off and on. If the error stays, contact Epson.",
+      "page": 159
+     },
+     {
+      "code": "Wi-Fi and Wi-Fi Direct lights flashing",
+      "meaning": "Wi-Fi connection error.",
+      "fix": "Press the Wi-Fi button to clear the error and try again.",
+      "page": 159
+     },
+     {
+      "code": "Ink, paper, Wi-Fi and Wi-Fi Direct lights all on",
+      "meaning": "A firmware update failed.",
+      "fix": "Connect the printer with a USB cable and try the firmware update again. If it still fails, contact Epson.",
+      "page": 159
+     },
+     {
+      "code": "Ink and paper lights on (Wi-Fi lights off)",
+      "meaning": "The printer wasn't turned off properly.",
+      "fix": "Press a copy button to clear it, run a nozzle check and cancel any waiting print jobs. Always switch off with the power button.",
+      "page": 159
+     },
+     {
+      "code": "E-1 (network report)",
+      "meaning": "Network cable or network devices problem.",
+      "fix": "Make sure the router is on and the cable is secure. For Wi-Fi, unplug the network cable and set up Wi-Fi again.",
+      "page": 27
+     },
+     {
+      "code": "E-2 / E-3 / E-7 (network report)",
+      "meaning": "The Wi-Fi name wasn't found, or the password is wrong.",
+      "fix": "Check the router is on, then restart it (off for 10 seconds). Move the printer closer to the router. Check the Wi-Fi name and password on the router's label.",
+      "page": 28
+     },
+     {
+      "code": "E-5 (network report)",
+      "meaning": "The router's security type doesn't match.",
+      "fix": "The router needs a supported security type such as WPA2 Personal or WPA3-SAE. Change it, then reset the printer's network settings. Ask the owner.",
+      "page": 29
+     },
+     {
+      "code": "E-6 (network report)",
+      "meaning": "The router may be blocking the printer (MAC filtering or a device limit).",
+      "fix": "Register the printer's MAC address in the router or raise the device limit. Ask the owner.",
+      "page": 29
+     },
+     {
+      "code": "E-8 (network report)",
+      "meaning": "The printer has the wrong IP address.",
+      "fix": "Turn the printer and router off, wait 10 seconds and turn them back on. Otherwise, DHCP must be enabled on the router. Ask the owner.",
+      "page": 29
+     },
+     {
+      "code": "E-9 (network report)",
+      "meaning": "The connection or network setup of the computer is wrong.",
+      "fix": "Check the computer is on and online. Restart the router (off for 10 seconds). Then reinstall the printer software.",
+      "page": 30
+     },
+     {
+      "code": "E-10 (network report)",
+      "meaning": "IP address, subnet mask or gateway setup is wrong.",
+      "fix": "Restart the router (off for 10 seconds). Otherwise the IP settings need fixing. Ask the owner.",
+      "page": 30
+     },
+     {
+      "code": "E-11 (network report)",
+      "meaning": "Setup incomplete: default gateway problem.",
+      "fix": "Make sure the router is on. Ask the owner to check the gateway address.",
+      "page": 30
+     },
+     {
+      "code": "E-12 / E-13 (network report)",
+      "meaning": "The password or network settings are wrong.",
+      "fix": "Make sure the other network devices are on. Restart the router (off for 10 seconds) and reinstall the printer software.",
+      "page": 31
+     },
+     {
+      "code": "'The Wi-Fi environment needs to be improved' (network report)",
+      "meaning": "The Wi-Fi signal is weak.",
+      "fix": "Move the printer closer to the router and remove obstacles. Restart the router (off for 10 seconds).",
+      "page": 32
+     },
+     {
+      "code": "'No more devices can be connected' (network report)",
+      "meaning": "8 devices are already on Wi-Fi Direct.",
+      "fix": "Disconnect one device before adding another.",
+      "page": 32
+     },
+     {
+      "code": "Faint or gappy printing",
+      "meaning": "The print head nozzles are clogged.",
+      "fix": "Run a nozzle check, then clean the head (hold Stop for 5 seconds). If 3 cleanings don't help, turn it off, wait at least 12 hours and try again. If that still fails, contact Epson.",
+      "page": 139
+     }
+    ]
+   },
+   "cards": {
+    "english": [
+     {
+      "id": "c1",
+      "see": "Paper light on, not blinking",
+      "means": "There is no paper in the printer, or several sheets went in at once.",
+      "steps": [
+       "Load paper in the printer, then press the B&W copy button or the colour copy button to clear the light."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c2",
+      "see": "Paper light blinking",
+      "means": "Paper is stuck in the printer.",
+      "steps": [
+       "Remove the stuck paper from the printer.",
+       "Press the B&W copy button or the colour copy button to clear the light."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c3",
+      "see": "Faint or gappy printing",
+      "means": "The tiny ink holes in the print head may be blocked.",
+      "steps": [
+       "Load a few sheets of plain paper. Turn the printer off with the power button. Hold down the stop button and press the power button, then let go of both when it turns on. It prints a test pattern.",
+       "If the pattern is faint or has gaps, hold down the stop button for 5 seconds to clean the print head. The power light blinks while it cleans. Do not turn the printer off or open the front cover until it stays on.",
+       "If 3 cleanings do not help, turn the printer off and leave it off for at least 12 hours. Then print the test pattern again and clean the print head again."
+      ],
+      "page": 139
+     },
+     {
+      "id": "c4",
+      "see": "All lights blinking",
+      "means": "Paper or packing material is stuck inside the printer.",
+      "steps": [
+       "Open the front cover and remove any stuck paper or packing material.",
+       "Turn the printer off with the power button, then turn it on again."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c5",
+      "see": "Both Wi-Fi lights blinking",
+      "means": "The printer could not connect to Wi-Fi.",
+      "steps": [
+       "Press the Wi-Fi button on the printer to clear the lights, then try again."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c6",
+      "see": "Ink and paper lights on",
+      "means": "The printer was not switched off with its power button last time.",
+      "steps": [
+       "Press the B&W copy button or the colour copy button to clear the lights.",
+       "Load a few sheets of plain paper. Turn the printer off with the power button. Hold down the stop button and press the power button, then let go of both when it turns on. It prints a test pattern.",
+       "Cancel any print jobs still waiting on the computer. From now on, always turn the printer off with its power button."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c7",
+      "see": "Ink & paper blink together",
+      "means": "An ink pad inside the printer is nearly or completely worn out.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c8",
+      "see": "Ink & paper blink in turn",
+      "means": "The ink pad used for borderless printing is nearly or completely worn out.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c9",
+      "see": "E-2, E-3 or E-7 on report",
+      "code": "E-2 / E-3 / E-7",
+      "means": "The printer may not find your Wi-Fi network, or the Wi-Fi password may be wrong.",
+      "steps": [
+       "Check the router is switched on. Switch the router off, wait about 10 seconds, and switch it on again.",
+       "Move the printer closer to the router and remove anything between them. Keep it away from cordless phones and microwaves.",
+       "Check that the Wi-Fi name on the report matches the name on the router's label, and that the password used is the one on that label."
+      ],
+      "page": 28
+     },
+     {
+      "id": "c10",
+      "see": "Report: Wi-Fi to be improved",
+      "means": "The Wi-Fi signal reaching the printer is weak.",
+      "steps": [
+       "Move the printer closer to the router and remove anything between them.",
+       "Switch the router off, wait about 10 seconds, and switch it on again."
+      ],
+      "page": 32
+     },
+     {
+      "id": "c11",
+      "see": "E-1 on network report",
+      "code": "E-1",
+      "means": "A network cable may be loose, or the router may be switched off.",
+      "steps": [
+       "Make sure the router is switched on and the network cable is firmly plugged into both the printer and the router."
+      ],
+      "page": 27
+     },
+     {
+      "id": "c12",
+      "see": "E-8 on network report",
+      "code": "E-8",
+      "means": "The printer got a wrong network address from the router.",
+      "steps": [
+       "Switch off the printer and the router, wait about 10 seconds, then switch both on again."
+      ],
+      "page": 29
+     }
+    ],
+    "chinese": [
+     {
+      "id": "c1",
+      "see": "纸张灯亮着,不闪",
+      "means": "打印机里没有纸了,或者一次进了好几张纸。",
+      "steps": [
+       "在打印机里放好纸,然后按一下黑白复印按钮或彩色复印按钮,灯就会灭。"
+      ],
+      "page": 159
+     },
+     {
+      "id": "c2",
+      "see": "纸张灯在闪",
+      "means": "打印机卡纸了。",
+      "steps": [
+       "把卡住的纸从打印机里取出来。",
+       "按一下黑白复印按钮或彩色复印按钮,灯就会灭。"
+      ],
+      "page": 159
+     },
+     {
+      "id": "c3",
+      "see": "打印颜色淡或有断线",
+      "means": "打印头上细小的出墨孔可能堵住了。",
+      "steps": [
+       "放几张普通纸。用电源按钮关掉打印机。按住停止按钮不放,再按电源按钮,等打印机开机后两个按钮一起松开。它会打印出一张测试图案。",
+       "如果图案颜色淡或有断线,请按住停止按钮5秒,清洗打印头。清洗时电源灯会闪。在电源灯停止闪烁、一直亮着之前,请不要关打印机,也不要打开前盖。",
+       "如果清洗3次还是不行,请关掉打印机,至少放12小时不要开。然后再打印一次测试图案,并再清洗一次打印头。"
+      ],
+      "page": 139
+     },
+     {
+      "id": "c4",
+      "see": "所有的灯都在闪",
+      "means": "打印机里面卡了纸或包装材料。",
+      "steps": [
+       "打开前盖,把卡住的纸或包装材料取出来。",
+       "用电源按钮关掉打印机,然后再打开。"
+      ],
+      "page": 159
+     },
+     {
+      "id": "c5",
+      "see": "两个Wi-Fi灯都在闪",
+      "means": "打印机没能连上Wi-Fi。",
+      "steps": [
+       "按一下打印机上的Wi-Fi按钮,让灯灭掉,然后再试一次。"
+      ],
+      "page": 159
+     },
+     {
+      "id": "c6",
+      "see": "墨水灯和纸张灯都亮着",
+      "means": "上次关打印机时,没有用它的电源按钮来关。",
+      "steps": [
+       "按一下黑白复印按钮或彩色复印按钮,灯就会灭。",
+       "放几张普通纸。用电源按钮关掉打印机。按住停止按钮不放,再按电源按钮,等打印机开机后两个按钮一起松开。它会打印出一张测试图案。",
+       "把电脑上还在等待的打印任务都取消。以后关打印机,请每次都用它的电源按钮。"
+      ],
+      "page": 159
+     },
+     {
+      "id": "c7",
+      "see": "墨水灯和纸张灯同时闪",
+      "means": "打印机里面的一块墨水垫快用到头了,或者已经用到头了。",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c8",
+      "see": "墨水灯和纸张灯轮流闪",
+      "means": "无边距打印用的墨水垫快用到头了,或者已经用到头了。",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c9",
+      "see": "报告上有E-2、E-3或E-7",
+      "code": "E-2 / E-3 / E-7",
+      "means": "打印机可能找不到您家的Wi-Fi网络,或者Wi-Fi密码可能不对。",
+      "steps": [
+       "看看路由器有没有开。把路由器关掉,等大约10秒,再打开。",
+       "把打印机挪到离路由器近一点的地方,拿开它们中间的东西。让打印机离无绳电话和微波炉远一点。",
+       "核对一下报告上的Wi-Fi名称和路由器标签上的名称是不是一样,用的密码是不是标签上的那个。"
+      ],
+      "page": 28
+     },
+     {
+      "id": "c10",
+      "see": "报告提示Wi-Fi需要改善",
+      "means": "打印机收到的Wi-Fi信号比较弱。",
+      "steps": [
+       "把打印机挪到离路由器近一点的地方,拿开它们中间的东西。",
+       "把路由器关掉,等大约10秒,再打开。"
+      ],
+      "page": 32
+     },
+     {
+      "id": "c11",
+      "see": "网络报告上有E-1",
+      "code": "E-1",
+      "means": "可能是网线松了,或者路由器没有开。",
+      "steps": [
+       "请确认路由器已经打开,网线两头都牢牢插好,一头插在打印机上,一头插在路由器上。"
+      ],
+      "page": 27
+     },
+     {
+      "id": "c12",
+      "see": "网络报告上有E-8",
+      "code": "E-8",
+      "means": "打印机从路由器那里得到的网络地址不对。",
+      "steps": [
+       "把打印机和路由器都关掉,等大约10秒,然后把两个都重新打开。"
+      ],
+      "page": 29
+     }
+    ],
+    "french": [
+     {
+      "id": "c1",
+      "see": "Voyant papier allumé fixe",
+      "means": "Il n'y a pas de papier dans l'imprimante, ou plusieurs feuilles sont entrées en même temps.",
+      "steps": [
+       "Mettez du papier dans l'imprimante, puis appuyez sur le bouton de copie noir et blanc ou sur le bouton de copie couleur pour éteindre le voyant."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c2",
+      "see": "Voyant papier qui clignote",
+      "means": "Du papier est coincé dans l'imprimante.",
+      "steps": [
+       "Retirez le papier coincé de l'imprimante.",
+       "Appuyez sur le bouton de copie noir et blanc ou sur le bouton de copie couleur pour éteindre le voyant."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c3",
+      "see": "Impression pâle ou avec des trous",
+      "means": "Les tout petits trous par où passe l'encre, dans la tête d'impression, sont peut-être bouchés.",
+      "steps": [
+       "Mettez quelques feuilles de papier ordinaire. Éteignez l'imprimante avec le bouton marche/arrêt. Gardez le bouton stop appuyé et appuyez sur le bouton marche/arrêt, puis relâchez les deux quand elle s'allume. Elle imprime un motif de test.",
+       "Si le motif est pâle ou s'il y a des trous, gardez le bouton stop appuyé pendant 5 secondes pour nettoyer la tête d'impression. Le voyant marche/arrêt clignote pendant le nettoyage. N'éteignez pas l'imprimante et n'ouvrez pas le capot avant tant qu'il ne reste pas allumé sans clignoter.",
+       "Si 3 nettoyages ne suffisent pas, éteignez l'imprimante et laissez-la éteinte pendant au moins 12 heures. Ensuite, imprimez de nouveau le motif de test et nettoyez encore une fois la tête d'impression."
+      ],
+      "page": 139
+     },
+     {
+      "id": "c4",
+      "see": "Tous les voyants clignotent",
+      "means": "Du papier ou un morceau d'emballage est coincé dans l'imprimante.",
+      "steps": [
+       "Ouvrez le capot avant et retirez le papier ou les morceaux d'emballage coincés.",
+       "Éteignez l'imprimante avec le bouton marche/arrêt, puis rallumez-la."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c5",
+      "see": "Les 2 voyants Wi-Fi clignotent",
+      "means": "L'imprimante n'a pas réussi à se connecter au Wi-Fi.",
+      "steps": [
+       "Appuyez sur le bouton Wi-Fi de l'imprimante pour éteindre les voyants, puis réessayez."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c6",
+      "see": "Voyants encre et papier allumés",
+      "means": "La dernière fois, l'imprimante n'a pas été éteinte avec son bouton marche/arrêt.",
+      "steps": [
+       "Appuyez sur le bouton de copie noir et blanc ou sur le bouton de copie couleur pour éteindre les voyants.",
+       "Mettez quelques feuilles de papier ordinaire. Éteignez l'imprimante avec le bouton marche/arrêt. Gardez le bouton stop appuyé et appuyez sur le bouton marche/arrêt, puis relâchez les deux quand elle s'allume. Elle imprime un motif de test.",
+       "Annulez les impressions encore en attente sur l'ordinateur. À partir de maintenant, éteignez toujours l'imprimante avec son bouton marche/arrêt."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c7",
+      "see": "Encre et papier clignotent ensemble",
+      "means": "Un tampon encreur à l'intérieur de l'imprimante est presque ou complètement usé.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c8",
+      "see": "Encre, papier clignotent en alterné",
+      "means": "Le tampon encreur utilisé pour l'impression sans marges est presque ou complètement usé.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c9",
+      "see": "E-2, E-3 ou E-7 sur le rapport",
+      "code": "E-2 / E-3 / E-7",
+      "means": "L'imprimante ne trouve peut-être pas votre réseau Wi-Fi, ou le mot de passe Wi-Fi n'est peut-être pas le bon.",
+      "steps": [
+       "Vérifiez que la box est allumée. Éteignez la box, attendez environ 10 secondes, puis rallumez-la.",
+       "Rapprochez l'imprimante de la box et enlevez ce qu'il y a entre les deux. Gardez-la loin des téléphones sans fil et des micro-ondes.",
+       "Vérifiez que le nom du Wi-Fi sur le rapport est le même que sur l'étiquette de la box, et que le mot de passe utilisé est bien celui de cette étiquette."
+      ],
+      "page": 28
+     },
+     {
+      "id": "c10",
+      "see": "Rapport : Wi-Fi à améliorer",
+      "means": "Le signal Wi-Fi qui arrive à l'imprimante est faible.",
+      "steps": [
+       "Rapprochez l'imprimante de la box et enlevez ce qu'il y a entre les deux.",
+       "Éteignez la box, attendez environ 10 secondes, puis rallumez-la."
+      ],
+      "page": 32
+     },
+     {
+      "id": "c11",
+      "see": "E-1 sur le rapport réseau",
+      "code": "E-1",
+      "means": "Un câble réseau est peut-être mal branché, ou la box est peut-être éteinte.",
+      "steps": [
+       "Vérifiez que la box est allumée et que le câble réseau est bien enfoncé dans l'imprimante et dans la box."
+      ],
+      "page": 27
+     },
+     {
+      "id": "c12",
+      "see": "E-8 sur le rapport réseau",
+      "code": "E-8",
+      "means": "L'imprimante a reçu une mauvaise adresse réseau de la box.",
+      "steps": [
+       "Éteignez l'imprimante et la box, attendez environ 10 secondes, puis rallumez les deux."
+      ],
+      "page": 29
+     }
+    ],
+    "arabic": [
+     {
+      "id": "c1",
+      "see": "ضوء الورق ثابت لا يومض",
+      "means": "لا يوجد ورق في الطابعة، أو دخلت عدة أوراق معًا.",
+      "steps": [
+       "ضع ورقًا في الطابعة، ثم اضغط زر النسخ B&W أو زر النسخ الملوّن لينطفئ الضوء."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c2",
+      "see": "ضوء الورق يومض",
+      "means": "هناك ورق عالق في الطابعة.",
+      "steps": [
+       "أخرج الورق العالق من الطابعة.",
+       "اضغط زر النسخ B&W أو زر النسخ الملوّن لينطفئ الضوء."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c3",
+      "see": "الطباعة باهتة أو فيها فراغات",
+      "means": "قد تكون فتحات الحبر الصغيرة في رأس الطباعة مسدودة.",
+      "steps": [
+       "ضع بضع أوراق عادية. أطفئ الطابعة من زر التشغيل. اضغط زر الإيقاف باستمرار واضغط معه زر التشغيل، ثم اترك الزرين عندما تشتغل الطابعة. ستطبع نموذج اختبار.",
+       "إذا كان النموذج باهتًا أو فيه فراغات، فاضغط زر الإيقاف باستمرار لمدة 5 ثوانٍ لتنظيف رأس الطباعة. يومض ضوء التشغيل أثناء التنظيف. لا تطفئ الطابعة ولا تفتح الغطاء الأمامي حتى يثبت الضوء.",
+       "إذا لم ينفع التنظيف 3 مرات، فأطفئ الطابعة واتركها مطفأة 12 ساعة على الأقل. ثم اطبع نموذج الاختبار مرة أخرى ونظّف رأس الطباعة من جديد."
+      ],
+      "page": 139
+     },
+     {
+      "id": "c4",
+      "see": "كل الأضواء تومض",
+      "means": "هناك ورق أو مواد تغليف عالقة داخل الطابعة.",
+      "steps": [
+       "افتح الغطاء الأمامي وأخرج أي ورق عالق أو مواد تغليف.",
+       "أطفئ الطابعة من زر التشغيل، ثم شغّلها من جديد."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c5",
+      "see": "ضوءا Wi-Fi يومضان",
+      "means": "لم تتمكن الطابعة من الاتصال بشبكة Wi-Fi.",
+      "steps": [
+       "اضغط زر Wi-Fi على الطابعة لتنطفئ الأضواء، ثم حاول مرة أخرى."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c6",
+      "see": "ضوءا الحبر والورق ثابتان",
+      "means": "لم يتم إطفاء الطابعة من زر التشغيل في المرة الماضية.",
+      "steps": [
+       "اضغط زر النسخ B&W أو زر النسخ الملوّن لتنطفئ الأضواء.",
+       "ضع بضع أوراق عادية. أطفئ الطابعة من زر التشغيل. اضغط زر الإيقاف باستمرار واضغط معه زر التشغيل، ثم اترك الزرين عندما تشتغل الطابعة. ستطبع نموذج اختبار.",
+       "ألغِ أي مهام طباعة ما زالت تنتظر على الكمبيوتر. ومن الآن فصاعدًا، أطفئ الطابعة دائمًا من زر التشغيل."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c7",
+      "see": "الحبر والورق يومضان معًا",
+      "means": "إسفنجة الحبر داخل الطابعة أوشكت على الانتهاء أو انتهت تمامًا.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c8",
+      "see": "الحبر والورق يومضان بالتناوب",
+      "means": "إسفنجة الحبر المستخدمة للطباعة بلا هوامش أوشكت على الانتهاء أو انتهت تمامًا.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c9",
+      "see": "E-2 أو E-3 أو E-7 في التقرير",
+      "code": "E-2 / E-3 / E-7",
+      "means": "ربما لا تجد الطابعة شبكة Wi-Fi لديك، أو قد تكون كلمة مرور Wi-Fi غير صحيحة.",
+      "steps": [
+       "تأكد من أن الراوتر يعمل. أطفئ الراوتر، وانتظر حوالي 10 ثوانٍ، ثم شغّله من جديد.",
+       "قرّب الطابعة من الراوتر وأزل أي شيء بينهما. وأبعدها عن الهواتف اللاسلكية وأفران الميكروويف.",
+       "تأكد من أن اسم شبكة Wi-Fi في التقرير هو نفسه المكتوب على ملصق الراوتر، وأن كلمة المرور المستخدمة هي المكتوبة على ذلك الملصق."
+      ],
+      "page": 28
+     },
+     {
+      "id": "c10",
+      "see": "التقرير: Wi-Fi يحتاج إلى تحسين",
+      "means": "إشارة Wi-Fi التي تصل إلى الطابعة ضعيفة.",
+      "steps": [
+       "قرّب الطابعة من الراوتر وأزل أي شيء بينهما.",
+       "أطفئ الراوتر، وانتظر حوالي 10 ثوانٍ، ثم شغّله من جديد."
+      ],
+      "page": 32
+     },
+     {
+      "id": "c11",
+      "see": "E-1 في تقرير الشبكة",
+      "code": "E-1",
+      "means": "قد يكون كابل الشبكة غير مثبت جيدًا، أو قد يكون الراوتر مطفأً.",
+      "steps": [
+       "تأكد من أن الراوتر يعمل وأن كابل الشبكة مثبت جيدًا في الطابعة وفي الراوتر."
+      ],
+      "page": 27
+     },
+     {
+      "id": "c12",
+      "see": "E-8 في تقرير الشبكة",
+      "code": "E-8",
+      "means": "حصلت الطابعة على عنوان شبكة خاطئ من الراوتر.",
+      "steps": [
+       "أطفئ الطابعة والراوتر، وانتظر حوالي 10 ثوانٍ، ثم شغّلهما من جديد."
+      ],
+      "page": 29
+     }
+    ],
+    "german": [
+     {
+      "id": "c1",
+      "see": "Papierlampe an, blinkt nicht",
+      "means": "Im Drucker ist kein Papier, oder es wurden mehrere Blätter auf einmal eingezogen.",
+      "steps": [
+       "Leg Papier in den Drucker und drück dann die Taste für Schwarzweiß-Kopie oder die Taste für Farbkopie, damit die Lampe ausgeht."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c2",
+      "see": "Papierlampe blinkt",
+      "means": "Im Drucker steckt Papier fest.",
+      "steps": [
+       "Nimm das festsitzende Papier aus dem Drucker.",
+       "Drück die Taste für Schwarzweiß-Kopie oder die Taste für Farbkopie, damit die Lampe ausgeht."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c3",
+      "see": "Druck blass oder mit Lücken",
+      "means": "Die winzigen Tintenlöcher im Druckkopf sind vielleicht verstopft.",
+      "steps": [
+       "Leg ein paar Blätter normales Papier ein. Schalte den Drucker mit der Ein/Aus-Taste aus. Halte die Stopp-Taste gedrückt und drück die Ein/Aus-Taste. Lass beide los, wenn der Drucker angeht. Er druckt dann ein Testmuster.",
+       "Wenn das Muster blass ist oder Lücken hat, halte die Stopp-Taste 5 Sekunden lang gedrückt, um den Druckkopf zu reinigen. Während der Reinigung blinkt die Betriebslampe. Schalte den Drucker nicht aus und öffne die vordere Abdeckung nicht, bis die Lampe dauerhaft leuchtet.",
+       "Wenn 3 Reinigungen nicht helfen, schalte den Drucker aus und lass ihn mindestens 12 Stunden aus. Druck danach das Testmuster noch einmal und reinige den Druckkopf noch einmal."
+      ],
+      "page": 139
+     },
+     {
+      "id": "c4",
+      "see": "Alle Lampen blinken",
+      "means": "Im Drucker steckt Papier oder Verpackungsmaterial fest.",
+      "steps": [
+       "Öffne die vordere Abdeckung und nimm festsitzendes Papier oder Verpackungsmaterial heraus.",
+       "Schalte den Drucker mit der Ein/Aus-Taste aus und dann wieder ein."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c5",
+      "see": "Beide WLAN-Lampen blinken",
+      "means": "Der Drucker konnte sich nicht mit dem WLAN verbinden.",
+      "steps": [
+       "Drück die WLAN-Taste am Drucker, damit die Lampen ausgehen, und versuch es dann noch einmal."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c6",
+      "see": "Tinten- und Papierlampe an",
+      "means": "Der Drucker wurde beim letzten Mal nicht mit seiner Ein/Aus-Taste ausgeschaltet.",
+      "steps": [
+       "Drück die Taste für Schwarzweiß-Kopie oder die Taste für Farbkopie, damit die Lampen ausgehen.",
+       "Leg ein paar Blätter normales Papier ein. Schalte den Drucker mit der Ein/Aus-Taste aus. Halte die Stopp-Taste gedrückt und drück die Ein/Aus-Taste. Lass beide los, wenn der Drucker angeht. Er druckt dann ein Testmuster.",
+       "Brich alle Druckaufträge ab, die am Computer noch warten. Schalte den Drucker ab jetzt immer mit seiner Ein/Aus-Taste aus."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c7",
+      "see": "Tinte & Papier blinken zugleich",
+      "means": "Ein Tintenkissen im Drucker ist fast oder ganz verbraucht.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c8",
+      "see": "Tinte & Papier blinken im Wechsel",
+      "means": "Das Tintenkissen für den randlosen Druck ist fast oder ganz verbraucht.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c9",
+      "see": "E-2, E-3 oder E-7 im Bericht",
+      "code": "E-2 / E-3 / E-7",
+      "means": "Der Drucker findet vielleicht dein WLAN nicht, oder das WLAN-Passwort ist vielleicht falsch.",
+      "steps": [
+       "Schau nach, ob der Router eingeschaltet ist. Schalte den Router aus, warte etwa 10 Sekunden und schalte ihn wieder ein.",
+       "Stell den Drucker näher an den Router und räum alles weg, was dazwischen steht. Halte ihn von schnurlosen Telefonen und Mikrowellen fern.",
+       "Schau nach, ob der WLAN-Name im Bericht mit dem Namen auf dem Aufkleber des Routers übereinstimmt und ob das verwendete Passwort das vom Aufkleber ist."
+      ],
+      "page": 28
+     },
+     {
+      "id": "c10",
+      "see": "Bericht: WLAN verbesserungswürdig",
+      "means": "Das WLAN-Signal kommt nur schwach beim Drucker an.",
+      "steps": [
+       "Stell den Drucker näher an den Router und räum alles weg, was dazwischen steht.",
+       "Schalte den Router aus, warte etwa 10 Sekunden und schalte ihn wieder ein."
+      ],
+      "page": 32
+     },
+     {
+      "id": "c11",
+      "see": "E-1 im Netzwerkbericht",
+      "code": "E-1",
+      "means": "Vielleicht sitzt ein Netzwerkkabel locker, oder der Router ist ausgeschaltet.",
+      "steps": [
+       "Achte darauf, dass der Router eingeschaltet ist und das Netzwerkkabel am Drucker und am Router fest eingesteckt ist."
+      ],
+      "page": 27
+     },
+     {
+      "id": "c12",
+      "see": "E-8 im Netzwerkbericht",
+      "code": "E-8",
+      "means": "Der Drucker hat vom Router eine falsche Netzwerkadresse bekommen.",
+      "steps": [
+       "Schalte den Drucker und den Router aus, warte etwa 10 Sekunden und schalte dann beide wieder ein."
+      ],
+      "page": 29
+     }
+    ],
+    "hindi in latin letters": [
+     {
+      "id": "c1",
+      "see": "Paper light on hai, blink nahi",
+      "means": "Printer mein paper nahi hai, ya ek saath kai sheets andar chali gayi hain.",
+      "steps": [
+       "Printer mein paper daaliye, phir light hatane ke liye B&W copy button ya colour copy button dabaiye."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c2",
+      "see": "Paper light blink kar rahi hai",
+      "means": "Printer mein paper phas gaya hai.",
+      "steps": [
+       "Phasa hua paper printer se nikaal dijiye.",
+       "Light hatane ke liye B&W copy button ya colour copy button dabaiye."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c3",
+      "see": "Print halka ya beech mein khali",
+      "means": "Print head ke chhote-chhote ink ke chhed shayad band ho gaye hain.",
+      "steps": [
+       "Plain paper ki kuch sheets daaliye. Power button se printer band kijiye. Stop button dabaye rakhiye aur power button dabaiye, phir printer on hote hi dono chhod dijiye. Printer ek test pattern print karega.",
+       "Agar pattern halka hai ya beech mein khali jagah hai, to print head saaf karne ke liye stop button 5 second tak dabaye rakhiye. Safai ke dauraan power light blink karti hai. Jab tak power light bina blink kiye on na rahe, printer band mat kijiye aur saamne ka cover mat kholiye.",
+       "Agar 3 baar safai se bhi fark na pade, to printer band kar dijiye aur kam se kam 12 ghante band rehne dijiye. Phir test pattern dobara print kijiye aur print head dobara saaf kijiye."
+      ],
+      "page": 139
+     },
+     {
+      "id": "c4",
+      "see": "Saari lights blink kar rahi hain",
+      "means": "Printer ke andar paper ya packing ka saamaan phas gaya hai.",
+      "steps": [
+       "Saamne ka cover kholiye aur phasa hua paper ya packing ka saamaan nikaal dijiye.",
+       "Power button se printer band kijiye, phir dobara on kijiye."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c5",
+      "see": "Dono Wi-Fi lights blink karti hain",
+      "means": "Printer Wi-Fi se connect nahi ho paya.",
+      "steps": [
+       "Lights hatane ke liye printer ka Wi-Fi button dabaiye, phir dobara koshish kijiye."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c6",
+      "see": "Ink aur paper lights on hain",
+      "means": "Pichhli baar printer apne power button se band nahi kiya gaya tha.",
+      "steps": [
+       "Lights hatane ke liye B&W copy button ya colour copy button dabaiye.",
+       "Plain paper ki kuch sheets daaliye. Power button se printer band kijiye. Stop button dabaye rakhiye aur power button dabaiye, phir printer on hote hi dono chhod dijiye. Printer ek test pattern print karega.",
+       "Computer par jo print abhi bhi ruke hue hain, unhe cancel kar dijiye. Ab se printer ko hamesha uske power button se hi band kijiye."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c7",
+      "see": "Ink aur paper saath mein blink",
+      "means": "Printer ke andar ka ek ink pad lagbhag ya poori tarah khatam ho chuka hai.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c8",
+      "see": "Ink aur paper baari-baari blink",
+      "means": "Borderless printing (bina kinare ki printing) mein kaam aane wala ink pad lagbhag ya poori tarah khatam ho chuka hai.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c9",
+      "see": "Report par E-2, E-3 ya E-7",
+      "code": "E-2 / E-3 / E-7",
+      "means": "Shayad printer ko aapka Wi-Fi network nahi mil raha, ya Wi-Fi password galat hai.",
+      "steps": [
+       "Dekh lijiye ki router on hai. Router band kijiye, lagbhag 10 second rukiye, aur phir dobara on kijiye.",
+       "Printer ko router ke paas rakhiye aur dono ke beech se cheezein hata dijiye. Ise cordless phone aur microwave se door rakhiye.",
+       "Dekh lijiye ki report par likha Wi-Fi ka naam router ke label par likhe naam se milta hai, aur password wahi daala gaya hai jo us label par hai."
+      ],
+      "page": 28
+     },
+     {
+      "id": "c10",
+      "see": "Report: Wi-Fi behtar karna hai",
+      "means": "Printer tak Wi-Fi ka signal kamzor aa raha hai.",
+      "steps": [
+       "Printer ko router ke paas rakhiye aur dono ke beech se cheezein hata dijiye.",
+       "Router band kijiye, lagbhag 10 second rukiye, aur phir dobara on kijiye."
+      ],
+      "page": 32
+     },
+     {
+      "id": "c11",
+      "see": "Network report par E-1",
+      "code": "E-1",
+      "means": "Shayad network cable dheeli hai, ya router band hai.",
+      "steps": [
+       "Dekh lijiye ki router on hai aur network cable printer aur router dono mein achhi tarah lagi hui hai."
+      ],
+      "page": 27
+     },
+     {
+      "id": "c12",
+      "see": "Network report par E-8",
+      "code": "E-8",
+      "means": "Printer ko router se galat network address mila hai.",
+      "steps": [
+       "Printer aur router dono band kijiye, lagbhag 10 second rukiye, phir dono ko dobara on kijiye."
+      ],
+      "page": 29
+     }
+    ]
+   }
+  },
+  {
+   "nickname": "Washing machine in the utility room",
+   "kind": "washer",
+   "make": "LG",
+   "model": "FHP1209Z5M",
+   "location": "Utility room",
+   "forPerson": "Dad",
+   "notes": [],
+   "id": "washing-machine-in-the-utility-room",
+   "code": "WSH-S3RBXZ",
+   "maintenance": [
+    {
+     "id": "m1",
+     "task": "Run the Tub Clean programme with anti-limescale powder and an empty drum, then leave the door open to dry.",
+     "everyDays": 30,
+     "page": 40,
+     "remind": "person",
+     "nextDue": "2026-12-22T10:20:31.393Z",
+     "says": {
+      "hindi in latin letters": "Khaali drum mein anti-limescale powder ke saath Tub Clean programme chalaiye, phir sookhne ke liye darwaza khula chhod dijiye."
+     }
+    },
+    {
+     "id": "m2",
+     "task": "Take out the detergent drawer and rinse off the build-up with warm water only.",
+     "everyDays": 30,
+     "page": 42,
+     "remind": "person",
+     "nextDue": "2027-01-21T10:17:04.409Z",
+     "says": {
+      "hindi in latin letters": "Detergent drawer bahar nikaaliye aur jami hui gandagi sirf garam paani se dho dijiye."
+     }
+    },
+    {
+     "id": "m3",
+     "task": "Clean the drain pump filter behind the front cover cap. Unplug first and put a tray down because water comes out.",
+     "everyDays": 180,
+     "page": 40,
+     "remind": "person",
+     "nextDue": "2027-06-20T10:17:04.409Z",
+     "says": {
+      "hindi in latin letters": "Aage ke chhote dhakkan ke peeche wala drain pump filter saaf kijiye. Pehle plug nikaaliye aur neeche ek tray rakhiye, kyunki paani niklega."
+     }
+    },
+    {
+     "id": "m4",
+     "task": "Clean the water inlet filter: tap off, unscrew the inlet hose, pull the filter out with small pliers and brush it clean.",
+     "everyDays": 180,
+     "page": 40,
+     "remind": "owner",
+     "nextDue": "2027-06-20T10:17:04.409Z",
+     "says": {
+      "hindi in latin letters": "Paani aane wala filter saaf kijiye: nal band kijiye, paani aane wala pipe kholiye, chhote pliers se filter bahar kheenchiye aur brush se saaf kijiye."
+     }
+    }
+   ],
+   "addedAt": "2026-12-22T10:16:42.065Z",
+   "manual": {
+    "url": "https://gscs-b2c.lge.com/open/downloadFile?fileId=Uo8XltTTCYgIJiSWdnFm2g",
+    "title": "LG FHP1209Z5M Owner's Manual",
+    "pages": 51,
+    "chars": 68211,
+    "fetchedAt": "2026-12-22T10:16:45.381Z"
+   },
+   "profile": {
+    "summary": "LG FHP1209Z5M: a front-loading washing machine with Wi-Fi that works with the LG ThinQ app.",
+    "quickFacts": [
+     "To wash: press Power, choose a programme with the knob, set Temp./Spin if needed, then press Start/Pause. If Start isn't pressed soon after, it switches itself off (p.20).",
+     "Detergent drawer: main wash, pre-wash, and liquid softener up to the max line. Detergent tablets go in the drum, not the drawer (p.26-27).",
+     "The door stays locked while there's water in the drum or the lock symbol is lit. This is normal (p.20, p.46).",
+     "If CL shows and the buttons don't work, Child Lock is on. Hold Delay End and Add Item together for 3 seconds to unlock (p.33-34).",
+     "The drain pump filter and emergency drain hose are behind the small cover cap at the front. Unplug the machine first, and be careful because the water may be hot (p.40-41).",
+     "Uses the LG ThinQ app. Hold Delay End for 3 seconds to connect to Wi-Fi. It only works on 2.4 GHz Wi-Fi (p.22, p.36).",
+     "Turn off the water taps before going away for a while (p.40)."
+    ],
+    "errorCodes": [
+     {
+      "code": "1E",
+      "meaning": "Inlet error: water isn't coming in, or comes in slowly.",
+      "fix": "Open the tap fully and check another tap in the house has water. Straighten any kinked hose. If it still happens, the inlet filter needs cleaning (taps off, hose off).",
+      "page": 43
+     },
+     {
+      "code": "UE",
+      "meaning": "The load is unbalanced.",
+      "fix": "Rearrange the load, or add 1 or 2 similar items if it's one heavy item like a bath mat. Close the door and press Start/Pause.",
+      "page": 43
+     },
+     {
+      "code": "OE",
+      "meaning": "Drain error: water isn't draining.",
+      "fix": "Straighten and clear the drain hose. Clean the drain pump filter behind the front cover cap (unplug first, water may be hot).",
+      "page": 43
+     },
+     {
+      "code": "dE / dE1 / dE4 (door error)",
+      "meaning": "The door sensor isn't working.",
+      "fix": "Call the LG service centre. The phone number is on the warranty card.",
+      "page": 44
+     },
+     {
+      "code": "tE",
+      "meaning": "Control error.",
+      "fix": "Unplug the machine and call for service.",
+      "page": 44
+     },
+     {
+      "code": "LE",
+      "meaning": "The motor is overloaded.",
+      "fix": "Wait 30 minutes for the motor to cool, then restart the cycle.",
+      "page": 44
+     },
+     {
+      "code": "FE",
+      "meaning": "Overflow: too much water, possibly a faulty water valve.",
+      "fix": "Close the water tap, unplug the machine and call for service.",
+      "page": 44
+     },
+     {
+      "code": "PE",
+      "meaning": "The water level sensor isn't working.",
+      "fix": "Close the water tap, unplug the machine and call for service.",
+      "page": 44
+     },
+     {
+      "code": "FF",
+      "meaning": "A hose or the drain pump may be frozen.",
+      "fix": "Put warm water into the drum and wrap the supply hose in a warm, wet towel.",
+      "page": 44
+     },
+     {
+      "code": "AE",
+      "meaning": "Water leak.",
+      "fix": "Call for service.",
+      "page": 44
+     },
+     {
+      "code": "PF",
+      "meaning": "The power cut out or was too weak during the wash.",
+      "fix": "Press Start/Pause to restart the cycle.",
+      "page": 44
+     },
+     {
+      "code": "tcL",
+      "meaning": "Reminder that the drum needs a Tub Clean.",
+      "fix": "Empty the drum, add anti-limescale powder to the main wash compartment, select Tub Clean and press Start/Pause. Leave the door open afterwards to dry.",
+      "page": 40
+     },
+     {
+      "code": "CL",
+      "meaning": "Child Lock is on and the buttons are locked.",
+      "fix": "Hold Delay End and Add Item together for 3 seconds.",
+      "page": 33
+     }
+    ]
+   },
+   "cards": {
+    "english": [
+     {
+      "id": "c1",
+      "see": "1E on the display",
+      "code": "1E",
+      "means": "Water is not coming into the machine, or it comes in too slowly.",
+      "steps": [
+       "Turn on another tap in the house and check that water comes out.",
+       "Turn the water tap for the washing machine fully open.",
+       "Look along the water hose at the back of the machine and straighten it if it is bent or kinked."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c2",
+      "see": "OE on the display",
+      "code": "OE",
+      "means": "Water is not draining out of the machine. The drain hose or the drain filter may be blocked.",
+      "steps": [
+       "Look along the drain hose at the back of the machine. Straighten it if it is bent and clear anything blocking it.",
+       "Let the water cool and unplug the machine. Open the small cover cap at the bottom front, drain the water with the small tube, then unscrew the filter slowly and clean it.",
+       "Screw the filter back in clockwise carefully, put the plug back in the small tube, put the tube in its holder and close the cover cap."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c3",
+      "see": "UE on the display",
+      "code": "UE",
+      "means": "The clothes are unevenly spread in the drum, so the machine cannot spin properly.",
+      "steps": [
+       "Open the door, spread the clothes out evenly in the drum, close the door and press Start/Pause. It may take a few moments before spinning starts.",
+       "If there is only one heavy item, like a bath mat or bath robe, add 1 or 2 similar items. Close the door and press Start/Pause."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c4",
+      "see": "CL on the display",
+      "code": "CL",
+      "means": "Child Lock is on, so all buttons except Power are locked.",
+      "steps": [
+       "Make sure the machine is switched on. Press and hold the Delay End and Add Item buttons together for 3 seconds until CL goes away."
+      ],
+      "page": 34
+     },
+     {
+      "id": "c5",
+      "see": "tcL on the display",
+      "code": "tcL",
+      "means": "The machine is reminding you to run a Tub Clean to clean the inside of the drum.",
+      "steps": [
+       "Take all clothes out of the drum and close the door. Open the detergent drawer, put anti-limescale powder in the main wash compartment and close the drawer slowly.",
+       "Switch the machine on, choose Tub Clean and press Start/Pause.",
+       "When it has finished, leave the door open so the inside dries completely. Only do this when children at home are watched."
+      ],
+      "page": 40
+     },
+     {
+      "id": "c6",
+      "see": "PF on the display",
+      "code": "PF",
+      "means": "The power cut out or was too weak while the machine was washing.",
+      "steps": [
+       "Press the Start/Pause button to start the wash again."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c7",
+      "see": "Washer won't start",
+      "means": "The machine may be unplugged, switched off, have the water turned off, or the door may not be fully closed.",
+      "steps": [
+       "Check the plug is pushed firmly into a working socket, then press the Power button.",
+       "Turn the water tap for the washing machine fully open.",
+       "Choose your programme again. Close the door firmly, making sure no clothes are caught in it, then press Start/Pause."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c8",
+      "see": "Water leaking on the floor",
+      "means": "Water may leak from a bent or blocked drain hose, or from a drain filter cap that is not fitted properly.",
+      "steps": [
+       "Look along the drain hose at the back of the machine. Straighten it if it is bent and clear anything blocking it.",
+       "Open the small cover cap at the bottom front and screw the drain filter in clockwise, carefully and fully. Close the cover cap."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c9",
+      "see": "Thumping or shaking noise",
+      "means": "Heavy clothes can thump, which is usually normal, but the clothes may also be unevenly spread in the drum.",
+      "steps": [
+       "Press Start/Pause to pause the wash. When the door unlocks, open it, spread the clothes out evenly, close the door and press Start/Pause."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c10",
+      "see": "Rattling or clanking noise",
+      "means": "Something like keys, coins or safety pins may be in the drum.",
+      "steps": [
+       "Stop the machine. When the door unlocks, look in the drum and take out any keys, coins or other small objects, then start it again."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c11",
+      "see": "LE on the display",
+      "code": "LE",
+      "means": "The motor is overloaded and needs to cool down.",
+      "steps": [
+       "Leave the machine for 30 minutes so the motor cools down, then start the wash again."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c12",
+      "see": "FF on the display",
+      "code": "FF",
+      "means": "A hose or the drain pump may be frozen.",
+      "steps": [
+       "Put warm water into the drum to thaw the drain hose and drain pump.",
+       "Wrap the water supply hose at the back of the machine in a warm, wet towel."
+      ],
+      "page": 44
+     }
+    ],
+    "hindi in latin letters": [
+     {
+      "id": "c1",
+      "see": "Display par 1E",
+      "code": "1E",
+      "means": "Machine mein paani nahi aa raha, ya bahut dheere aa raha hai.",
+      "steps": [
+       "Ghar ka koi aur nal kholkar dekhiye ki paani aa raha hai ya nahi.",
+       "Washing machine wala paani ka nal poora khol dijiye.",
+       "Machine ke peeche paani ka pipe dekhiye. Agar woh muda hua ho ya usmein bal pada ho, to use seedha kar dijiye."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c2",
+      "see": "Display par OE",
+      "code": "OE",
+      "means": "Machine se paani bahar nahi nikal raha. Drain pipe ya drain filter band ho sakta hai.",
+      "steps": [
+       "Machine ke peeche drain pipe dekhiye. Muda hua ho to seedha kijiye, aur jo kuch atka ho use nikaal dijiye.",
+       "Paani thanda hone dijiye aur machine ka plug nikaal dijiye. Neeche aage ka chhota dhakkan kholiye, chhoti nali se paani nikaal dijiye, phir filter ko dheere se ghuma kar kholiye aur saaf kijiye.",
+       "Filter ko dhyaan se clockwise ghuma kar wapas lagaiye, chhoti nali ka dhakkan wapas lagaiye, nali ko uski jagah par rakhiye aur chhota dhakkan band kar dijiye."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c3",
+      "see": "Display par UE",
+      "code": "UE",
+      "means": "Drum mein kapde ek taraf jama ho gaye hain, isliye machine theek se spin nahi kar pa rahi.",
+      "steps": [
+       "Darwaza kholiye, kapde drum mein barabar faila dijiye, darwaza band kijiye aur Start/Pause dabaiye. Spin shuru hone mein thoda samay lag sakta hai.",
+       "Agar sirf ek bhaari cheez hai, jaise bath mat ya bathrobe, to usi tarah ki 1 ya 2 cheezein aur daal dijiye. Darwaza band karke Start/Pause dabaiye."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c4",
+      "see": "Display par CL",
+      "code": "CL",
+      "means": "Child Lock on hai, isliye Power ke alawa saare button lock hain.",
+      "steps": [
+       "Dekh lijiye ki machine on hai. Delay End aur Add Item button ek saath 3 second tak dabaye rakhiye, jab tak CL hat na jaaye."
+      ],
+      "page": 34
+     },
+     {
+      "id": "c5",
+      "see": "Display par tcL",
+      "code": "tcL",
+      "means": "Machine yaad dila rahi hai ki drum ko andar se saaf karne ke liye Tub Clean chalaiye.",
+      "steps": [
+       "Drum se saare kapde nikaal kar darwaza band kar dijiye. Detergent drawer kholiye, main wash wale khaane mein anti-limescale powder daaliye aur drawer dheere se band kijiye.",
+       "Machine on kijiye, Tub Clean chuniye aur Start/Pause dabaiye.",
+       "Khatam hone par darwaza khula chhod dijiye taaki andar poora sookh jaaye. Aisa tabhi kijiye jab ghar ke bachchon par nazar rakhi ja rahi ho."
+      ],
+      "page": 40
+     },
+     {
+      "id": "c6",
+      "see": "Display par PF",
+      "code": "PF",
+      "means": "Kapde dhulte samay bijli chali gayi ya bahut kam thi.",
+      "steps": [
+       "Dhulai phir se shuru karne ke liye Start/Pause button dabaiye."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c7",
+      "see": "Machine shuru nahi ho rahi",
+      "means": "Ho sakta hai machine ka plug laga na ho, machine off ho, paani ka nal band ho, ya darwaza poora band na ho.",
+      "steps": [
+       "Dekhiye ki plug chalu socket mein achchhe se laga hai, phir Power button dabaiye.",
+       "Washing machine wala paani ka nal poora khol dijiye.",
+       "Apna programme phir se chuniye. Darwaza achchhe se band kijiye, dhyaan rakhiye ki koi kapda beech mein na phansa ho, phir Start/Pause dabaiye."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c8",
+      "see": "Farsh par paani beh raha hai",
+      "means": "Muda hua ya band drain pipe se, ya theek se na lage drain filter ke dhakkan se paani leak ho sakta hai.",
+      "steps": [
+       "Machine ke peeche drain pipe dekhiye. Muda hua ho to seedha kijiye, aur jo kuch atka ho use nikaal dijiye.",
+       "Neeche aage ka chhota dhakkan kholiye aur drain filter ko dhyaan se clockwise ghuma kar poora kas dijiye. Chhota dhakkan band kar dijiye."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c9",
+      "see": "Dhum-dhum ya hilne ki awaaz",
+      "means": "Bhaari kapdon se dhum-dhum ki awaaz aa sakti hai, jo aksar normal hai, lekin ho sakta hai kapde drum mein ek taraf jama ho gaye hon.",
+      "steps": [
+       "Dhulai rokne ke liye Start/Pause dabaiye. Darwaza unlock hone par use kholiye, kapde barabar faila dijiye, darwaza band kijiye aur Start/Pause dabaiye."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c10",
+      "see": "Khad-khad ya khan-khan ki awaaz",
+      "means": "Drum mein chaabi, sikke ya safety pin jaisi koi cheez ho sakti hai.",
+      "steps": [
+       "Machine rokiye. Darwaza unlock hone par drum mein dekhiye aur chaabi, sikke ya koi aur chhoti cheez nikaal dijiye, phir machine dobara chalaiye."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c11",
+      "see": "Display par LE",
+      "code": "LE",
+      "means": "Motor par zyada load hai aur use thanda hone ki zaroorat hai.",
+      "steps": [
+       "Machine ko 30 minute ke liye chhod dijiye taaki motor thanda ho jaaye, phir dhulai dobara shuru kijiye."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c12",
+      "see": "Display par FF",
+      "code": "FF",
+      "means": "Ho sakta hai koi pipe ya drain pump thand se jam gaya ho.",
+      "steps": [
+       "Drain pipe aur drain pump ko pighlaane ke liye drum mein garam paani daaliye.",
+       "Machine ke peeche paani aane wale pipe par garam, geela towel lapet dijiye."
+      ],
+      "page": 44
+     }
+    ]
+   }
+  },
+  {
+   "nickname": "Wi-Fi router in the hall",
+   "kind": "router",
+   "make": "TP-Link",
+   "model": "Archer C6 V2.0",
+   "location": "Hall",
+   "forPerson": "Mum",
+   "notes": [
+    "Hardware version 2.0. The default Wi-Fi password and the admin address are printed on the label on the router itself."
+   ],
+   "id": "wi-fi-router-in-the-hall",
+   "code": "RTR-N5HFGH",
+   "maintenance": [],
+   "addedAt": "2026-12-22T10:18:02.285Z",
+   "manual": {
+    "url": "https://static.tp-link.com/2020/202007/20200727/1910012811_Archer%20A6&Archer%20C6_UG.pdf",
+    "title": "TP-Link Archer A6/C6 User Guide REV2.2.2",
+    "pages": 120,
+    "chars": 118672,
+    "fetchedAt": "2026-12-22T10:18:42.340Z"
+   },
+   "profile": {
+    "summary": "TP-Link Archer C6 V2: a dual-band (2.4 GHz and 5 GHz) Wi-Fi router for the home.",
+    "quickFacts": [
+     "The Wi-Fi names and default password are printed on the label on the router. Read them from there; Sticky doesn't store them (p.13, p.99).",
+     "The status lights are on the front. On the back are the power button, the Reset button, the WPS/Wi-Fi button, the Internet port and 4 Ethernet ports (p.8-10).",
+     "Don't press and hold Reset: holding it over 2 seconds wipes all settings and the internet will need setting up again. Ask the owner first (p.10).",
+     "If both Wi-Fi lights are off, hold the WPS/Wi-Fi button on the back for about 3 seconds to turn Wi-Fi back on (p.10, p.13).",
+     "To restart properly: switch off the modem and router, wait 1 minute, switch the modem on, wait about 2 minutes, then switch the router on (p.108).",
+     "Settings are at tplinkwifi.net, or in the TP-Link Tether app (p.8, p.99)."
+    ],
+    "errorCodes": [
+     {
+      "code": "Power light flashing",
+      "meaning": "The router is starting up or updating its firmware.",
+      "fix": "Wait. Don't unplug it or switch it off.",
+      "page": 9
+     },
+     {
+      "code": "Power light off",
+      "meaning": "The router has no power.",
+      "fix": "Check the power adapter is plugged in and press the power button on the back.",
+      "page": 9
+     },
+     {
+      "code": "Internet light orange",
+      "meaning": "The internet cable is connected, but there's no internet service.",
+      "fix": "Restart the modem and router: both off for 1 minute, modem on, wait about 2 minutes, then router on, then wait 1-2 minutes. If it still doesn't work, call the internet provider or the owner.",
+      "page": 9
+     },
+     {
+      "code": "Internet light off",
+      "meaning": "The router's Internet port is unplugged.",
+      "fix": "Check the cable from the modem is firmly in the Internet port.",
+      "page": 9
+     },
+     {
+      "code": "Internet light green",
+      "meaning": "Internet is working.",
+      "fix": "Nothing to do. If one device can't connect, move it closer to the router.",
+      "page": 9
+     },
+     {
+      "code": "2.4GHz and 5GHz lights both off",
+      "meaning": "Wi-Fi is turned off.",
+      "fix": "Hold the WPS/Wi-Fi button on the back for about 3 seconds. Both lights should turn on.",
+      "page": 13
+     },
+     {
+      "code": "Ethernet light off",
+      "meaning": "Nothing with power is plugged into the Ethernet ports.",
+      "fix": "Normal if nothing is plugged in. Otherwise check the cable and that the device is on.",
+      "page": 9
+     },
+     {
+      "code": "WPS light flashing",
+      "meaning": "A WPS connection is in progress (up to 2 minutes).",
+      "fix": "Wait for it to go solid.",
+      "page": 9
+     }
+    ]
+   },
+   "cards": {
+    "english": [
+     {
+      "id": "c1",
+      "see": "Orange internet light",
+      "means": "The internet cable is connected to the router, but no internet service is coming through.",
+      "steps": [
+       "Switch off both the modem and the router and wait 1 minute. The router's power button is on its back.",
+       "Switch the modem back on and wait about 2 minutes.",
+       "Switch the router back on with the power button on its back, then wait 1 to 2 minutes."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c2",
+      "see": "Both Wi-Fi lights are off",
+      "means": "The 2.4GHz and 5GHz lights are both off, which means the router's Wi-Fi is turned off.",
+      "steps": [
+       "Press and hold the WPS/Wi-Fi button on the back of the router for about 3 seconds, then let go. Both Wi-Fi lights should turn on and stay on."
+      ],
+      "page": 13
+     },
+     {
+      "id": "c3",
+      "see": "Internet light is off",
+      "means": "The cable from the modem is not connected to the router's Internet port.",
+      "steps": [
+       "Check that the cable from the modem is pushed firmly into the Internet port on the back of the router."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c4",
+      "see": "Power light is off",
+      "means": "The router has no power.",
+      "steps": [
+       "Check that the router's power adapter is plugged into the wall socket and into the power port on the back of the router.",
+       "Press the power button on the back of the router."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c5",
+      "see": "Ethernet light is off",
+      "means": "No switched-on device is connected by cable to the router. This is normal if nothing is plugged into its Ethernet ports.",
+      "steps": [
+       "Check that the cable is pushed firmly into one of the Ethernet ports, numbered 1 to 4, on the back of the router, and into your device.",
+       "Make sure the device connected by the cable is switched on."
+      ],
+      "page": 9
+     }
+    ]
+   }
+  }
+ ],
+ "recordings": []
+}

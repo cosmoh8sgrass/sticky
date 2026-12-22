@@ -1,0 +1,24 @@
+<style>
+  #sheet-view { position: fixed; inset: 56px 0 0; z-index: 9; display: none; border: 0; width: 100%; height: calc(100% - 56px); background: var(--bg); }
+  body.elsewhere #sheet-view { display: block; }
+</style>
+<iframe id="sheet-view" title="Sticky's own pages"></iframe>
+<script>
+// The dashboard and the stickers are drawn by the plugin from what happened in this tab so far.
+(function () {
+  var frame = document.getElementById("sheet-view");
+  function show() {
+    var page = location.hash.slice(1);
+    var html = page === "dashboard" ? window.stickyDemo.dashboard() : page === "stickers" ? window.stickyDemo.stickers() : "";
+    document.body.classList.toggle("elsewhere", Boolean(html));
+    document.querySelectorAll("header.top nav a").forEach(function (link) {
+      if (link.getAttribute("href") === "#" + (html ? page : "try")) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    // The page above already has the bar with the links.
+    frame.srcdoc = html.replace("</head>", "<style>header.top { display: none; }</style></head>");
+  }
+  addEventListener("hashchange", show);
+  show();
+})();
+</script>

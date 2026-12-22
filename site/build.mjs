@@ -1,0 +1,47 @@
+// Builds the demo that runs in a browser with nothing to install, into site/dist.
+// It is the sandbox page with the plugin inside it, see host.ts.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const at = (...parts) => path.join(ROOT, ...parts);
+const OUT = at("site", "dist");
+const swap = (text, from, to) => {
+  if (text.split(from).length !== 2) throw new Error(`expected exactly one "${from.slice(0, 60)}" in the page`);
+  return text.replace(from, () => to);
+};
+
+fs.mkdirSync(at("site", "dist", "assets", "fonts"), { recursive: true });
+await build({
+  absWorkingDir: ROOT,
+  entryPoints: ["site/host.ts"],
+  outfile: path.join(OUT, "demo.js"),
+  bundle: true,
+  minify: true,
+  platform: "browser",
+  format: "iife",
+  target: "es2022",
+  define: { "import.meta.url": '"https://sticky.invalid/"', "process.pid": "0", "process.env": "{}" },
+  external: ["unpdf"],
+  alias: { "node:fs": "./site/shims/fs.ts", "node:path": "./site/shims/node.ts", "node:os": "./site/shims/node.ts", "node:crypto": "./site/shims/node.ts", "node:net": "./site/shims/node.ts" },
+  legalComments: "none",
+  logLevel: "warning",
+});
+
+for (const file of ["ui.css", "icons.svg", "favicon.svg"]) fs.copyFileSync(at("assets", file), path.join(OUT, "assets", file));
+for (const folder of ["fonts", "samples"]) fs.cpSync(at("assets", folder), path.join(OUT, "assets", folder), { recursive: true });
+fs.writeFileSync(path.join(OUT, "assets", "ui.js"), fs.readFileSync(at("assets", "ui.js"), "utf8").replaceAll("/sticky/assets/", "assets/"));
+
+let page = fs.readFileSync(at("assets", "try.html"), "utf8").replaceAll("/sticky/assets/", "assets/");
+const extra = fs.readFileSync(at("site", "extra.html"), "utf8");
+page = swap(page, "<title>Sticky sandbox</title>", '<title>Sticky, in your browser</title>\n<meta name="description" content="A family IT desk that lives on a QR sticker. Scan one here and see: no install, no account.">');
+page = swap(page, '<a data-page="/sticky/try" href="#" aria-current="page">Sandbox</a><a data-page="/sticky" href="#">Dashboard</a><a data-page="/sticky/sheet" href="#">Stickers</a>', '<a href="#try" aria-current="page">Try it</a><a href="#dashboard">Dashboard</a><a href="#stickers">Stickers</a><a href="https://github.com/cosmoh8sgrass/sticky">Code</a>');
+page = swap(page, 'data-page="/sticky/try" href="#" aria-label="Sticky"', 'href="#try" aria-label="Sticky"');
+page = swap(page, "Scan the sticker, say what's wrong, get the fix from the manual.", "This page runs the plugin itself. Nothing is sent anywhere.");
+page = swap(page, "<span>Real OpenClaw, real model, real Telegram channel.</span><span>Only the phones and Telegram's server are simulated, on this machine.</span>", "<span>Buttons and codes: answered live by Sticky's own code, in this tab.</span><span>Typed chats: recorded from the real thing, played at real speed.</span>");
+page = swap(page, "<script>\n(function () {\n  var T =", '<script src="demo.js"></script>\n<script>\n(function () {\n  var T =');
+page = swap(page, "</body>", `${extra}\n</body>`);
+fs.writeFileSync(path.join(OUT, "index.html"), page);
+console.log(`built ${OUT}`);

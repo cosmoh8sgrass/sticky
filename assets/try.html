@@ -25,6 +25,9 @@
   .stage .seg button:hover { color: #fff; }
   .stage .seg button.on { background: #fff; color: #0b1015; box-shadow: none; }
 
+  .stage .languages { margin: 0; padding: 0; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.6); background: none; color: #fff; font: 500 14px/1.2 var(--sans); }
+  .stage .languages option { color: #0b1015; background: #fff; }
+
   .phone { width: 100%; max-width: 404px; flex: 1 1 auto; min-height: 0; max-height: 820px; display: flex; padding: 7px; background: #0b1015; border-radius: 46px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 34px 60px -24px rgba(4, 10, 56, 0.75); }
   .screen { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); border-radius: 39px; }
   .island { flex: none; height: 34px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 6px 26px 0; font: 600 13px/1 var(--sans); }
@@ -56,13 +59,15 @@
   .msg blockquote { margin: 4px 0; padding-left: 10px; border-left: 2px solid var(--accent); }
   .msg a { color: var(--accent-text); }
   .msg .react { position: absolute; left: 10px; bottom: -9px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 999px; font-size: 11px; padding: 0 5px; }
-  .keyed { align-self: flex-start; width: 85%; animation: in 0.2s ease-out; }
+  .keyed { flex: none; align-self: flex-start; width: 85%; animation: in 0.2s ease-out; }
   .keyed .msg { max-width: 100%; width: 100%; animation: none; }
   .keys { display: grid; gap: 5px; margin-top: 5px; }
   .keys div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
   .keys button { min-width: 0; min-height: 36px; padding: 7px 10px; border: 1px solid var(--c-30); border-radius: 11px; background: var(--bg); color: var(--accent-text); font-weight: 500; font-size: 14px; line-height: 1.25; }
   .keys button:hover, .keys button.on { background: var(--c-12); border-color: var(--accent); }
   .keys button:disabled { background: var(--bg-3); border-color: transparent; color: var(--ink-3); cursor: default; }
+  .msg.page { align-self: center; max-width: 90%; background: none; border: 1px dashed var(--line-3); border-radius: 12px; color: var(--ink-3); font-size: 13.5px; text-align: center; }
+  .msg.page time { display: none; }
   .scanned { align-self: center; display: flex; align-items: center; gap: 11px; border: 1px solid var(--line-2); border-radius: 13px; padding: 9px 15px 9px 11px; margin: 6px 0; animation: in 0.2s ease-out; max-width: 92%; }
   .scanned > svg.i { width: 26px; height: 26px; color: var(--accent); }
   .scanned b { display: block; font-weight: 500; font-size: 13.5px; line-height: 1.25; }
@@ -218,6 +223,19 @@
   var $ = function (id) { return document.getElementById(id); };
   var icon = window.stickyIcon;
 
+  function json(route, body) {
+    return fetch("/sticky/sim/" + route + "?t=" + encodeURIComponent(T), body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (response) { return response.json(); });
+  }
+  // The gateway. The demo site has none, and puts the plugin itself here (site/host.ts).
+  var server = window.stickyDemo || {
+    state: function () { return json("state"); },
+    send: function (body) { return json("send", body); },
+    tap: function (body) { return json("tap", body); },
+    photo: function (id) { return "/sticky/sim/photo/" + encodeURIComponent(id) + "?t=" + encodeURIComponent(T); },
+    qr: function (code) { return "/sticky/sim/qr/" + encodeURIComponent(code) + "?t=" + encodeURIComponent(T); },
+    suggest: function (who, kind) { return (SAY[kind] || SAY_ANY).concat(SCAM); }
+  };
+
   var PERSONAS = [
     { key: "mum", id: 5550001, name: "Meena", tab: "Mum", title: "Mum's phone", who: "Meena, needs a hand" },
     { key: "dad", id: 5550002, name: "Ravi", tab: "Dad", title: "Dad's phone", who: "Ravi, writes in Hinglish" },
@@ -335,7 +353,7 @@
     var chatId = chat ? chat.id : 0;
     var waited = waiting[chatId] ? Date.now() - waiting[chatId] : 0;
     // A tap is often answered before dots would have been drawn once.
-    var isWaiting = waited > 300 && waited < 120000 && (!last || last.from !== "bot" || last.at < waiting[chatId]);
+    var isWaiting = waited > 300 && waited < 120000 && (!last || last.from === "person" || last.at < waiting[chatId]);
     var typing = (chat && chat.typing) || isWaiting;
     var key = JSON.stringify([chatId, messages, typing]);
     if (rendered[boxId] === key) return;
@@ -365,7 +383,7 @@
     var bubble = el("div", "msg " + message.from);
     if (message.photo) {
       var img = document.createElement("img");
-      img.src = "/sticky/sim/photo/" + encodeURIComponent(message.photo) + "?t=" + encodeURIComponent(T);
+      img.src = server.photo(message.photo);
       img.alt = "photo";
       img.addEventListener("load", function () { follow(boxId); });
       bubble.appendChild(img);
@@ -558,7 +576,7 @@
       button.appendChild(el("div", "call", "Acting up?\nScan me first."));
       button.firstChild.style.whiteSpace = "pre";
       var qr = document.createElement("img");
-      qr.src = "/sticky/sim/qr/" + encodeURIComponent(device.code) + "?t=" + encodeURIComponent(T);
+      qr.src = server.qr(device.code);
       qr.alt = "";
       button.appendChild(qr);
       words.appendChild(el("b", "", device.nickname));
@@ -582,20 +600,12 @@
   function post(who, text, photo) {
     waiting[who.id] = Date.now();
     following[who.id === OWNER.id ? "owner-messages" : "family-messages"] = true;
-    return fetch("/sticky/sim/send?t=" + encodeURIComponent(T), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: who.id, name: who.name, text: text, photo: photo || undefined })
-    }).then(refresh).then(watchFor(who));
+    return server.send({ id: who.id, name: who.name, text: text, photo: photo || undefined }).then(refresh).then(watchFor(who));
   }
   function tap(who, messageId, data) {
     waiting[who.id] = Date.now();
     following[who.id === OWNER.id ? "owner-messages" : "family-messages"] = true;
-    return fetch("/sticky/sim/tap?t=" + encodeURIComponent(T), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: who.id, messageId: messageId, data: data })
-    }).then(watchFor(who));
+    return server.tap({ id: who.id, messageId: messageId, data: data }).then(watchFor(who));
   }
   /** Looks often for a moment, so a quick answer is also seen quickly. */
   function watchFor(who) {
@@ -617,7 +627,7 @@
   }
 
   function refresh() {
-    return fetch("/sticky/sim/state?t=" + encodeURIComponent(T)).then(function (response) { return response.json(); }).then(function (state) {
+    return server.state().then(function (state) {
       OWNER.name = state.ownerName || "Owner";
       devices = state.devices || [];
       document.querySelectorAll(".owner-name").forEach(function (node) { node.textContent = OWNER.name; });
@@ -634,9 +644,11 @@
       while (lastScan >= 0 && !scanOf(messages[lastScan])) lastScan--;
       var device = lastScan >= 0 ? byCode(scanOf(messages[lastScan])) : undefined;
       var quiet = !messages.slice(lastScan + 1).some(function (message) { return message.from === "person"; }) && !(lastScan >= 0 && family.taps.some(function (press) { return press.at > messages[lastScan].at; }));
-      var asked = device ? SAY[device.kind] || SAY_ANY : [];
+      var offers = device && quiet && messages[messages.length - 1].from === "bot" ? server.suggest(persona.key, device.kind) : [];
+      // With buttons to tap, one example of own words is enough, and the scam.
+      if (offers.length > 2 && messages[messages.length - 1].buttons) offers = [offers[0], offers[offers.length - 1]];
       $("about").textContent = stranger ? "a bot this phone found by chance" : device ? device.nickname : "family helper";
-      renderChips("family-chips", persona, stranger ? (messages.length ? [] : STRANGE) : device && quiet && messages[messages.length - 1].from === "bot" ? (messages[messages.length - 1].buttons ? asked.slice(0, 1) : asked).concat(SCAM) : []);
+      renderChips("family-chips", persona, stranger ? (messages.length ? [] : STRANGE) : offers);
       renderChips("owner-chips", OWNER, owner && owner.messages.length ? [] : OWNER_FIRST.filter(function (entry) { return !devices.some(function (known) { return known.kind === entry.adds; }); }));
       $("scan-again").style.display = stranger ? "none" : "";
       $("camera").classList.toggle("first", !messages.length);
@@ -661,9 +673,11 @@
 
   function name() {
     $("family-title").textContent = persona.title;
-    $("family-who").textContent = persona.who;
+    $("family-who").textContent = languages && persona.key !== "stranger" ? persona.name + " writes in " : persona.who;
+    if (!languages || persona.key === "stranger") return;
+    languages.value = server.languageOf(persona.id);
+    $("family-who").appendChild(languages);
   }
-  name();
   PERSONAS.forEach(function (entry) {
     var button = el("button", entry === persona ? "on" : "", entry.tab);
     button.type = "button";
@@ -678,6 +692,27 @@
     });
     $("personas").appendChild(button);
   });
+
+  var languages;
+  if (server.languages) {
+    languages = el("select", "languages");
+    languages.setAttribute("aria-label", "The language they write in");
+    server.languages.forEach(function (language) {
+      var option = el("option", "", language.replace(/^./, function (letter) { return letter.toUpperCase(); }).replace("in latin letters", "in Latin letters"));
+      option.value = language;
+      languages.appendChild(option);
+    });
+    languages.addEventListener("change", function () {
+      server.speak(persona.id, languages.value);
+      server.state().then(function (state) {
+        var chat = state.chats.find(function (entry) { return entry.id === persona.id; });
+        var scans = chat ? chat.messages.filter(scanOf) : [];
+        if (scans.length) say(persona, scans[scans.length - 1].text);
+      });
+    });
+  }
+
+  name();
 
   // `who` is a function, because the family phone changes hands.
   function composer(form, who) {
