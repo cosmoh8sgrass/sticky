@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cardFor, readCards, readTranslatedCards } from "../src/cards.ts";
+import { cardFor, cardSource, readCards, readTranslatedCards } from "../src/cards.ts";
 import { ENGLISH, readWords } from "../src/words.ts";
 import { CARDS, rig } from "./rig.ts";
 
@@ -68,6 +68,18 @@ test("a card the second reading finds wrong is written again, and shown only if 
   assert.match(repaired.cards![1].steps[0], /until it clicks/);
   assert.deepEqual((await run([wrong, wrong])).cards!.map((entry) => entry.id), ["c1", "c3"]);
   assert.equal((await run(["no idea", "no idea"])).cards, undefined, "answers nobody checked are not used");
+});
+
+test("the writer sees which sockets the device has, although no code points to that page", () => {
+  const { store } = rig();
+  const device = store.addDevice({ nickname: "Printer", kind: "printer" });
+  store.patchDevice(device.id, (d) => void (d.profile = { ...PROFILE, errorCodes: [{ code: "E-1", meaning: "No network", fix: "Check the network cable", page: 27 }] }));
+  const pages = [
+    { page: 16, text: "Product Parts - Back\n1 AC inlet\n2 USB port" },
+    ...Array.from({ length: 10 }, (_, index) => ({ page: 17 + index, text: "Choose a paper type and press the copy button to make a copy." })),
+    { page: 27, text: "E-1 Make sure the network cable is securely connected. Codes listed here may not all apply to your product." },
+  ];
+  assert.match(cardSource(store.getDevice(device.id)!, pages), /\[manual p\.16\]\nProduct Parts - Back/);
 });
 
 test("a display code the writer left out is asked for, checked, and shown next to its neighbour in the notes", async () => {

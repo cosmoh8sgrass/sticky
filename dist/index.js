@@ -497,9 +497,11 @@ Fields of a card:
 
 What makes a step complete:
 - Every cause the manual lists for this that a person can deal with by hand has a step. Leaving one out sends them to the tech person for nothing.
-- A step that opens the device, reaches into it or cleans it starts with what the manual demands before that, wherever on the pages it stands: unplug it, release the pressure and wait for the valve, let hot parts cool. This holds for every such step, also when it was said in the step before.
+- A step that opens the device, reaches into it or cleans it starts with what the manual demands before that, wherever on the pages it stands: unplug it, release the pressure and wait for the valve, let hot parts cool, take off the part that has to come off first. This holds for every such step, also when it was said in the step before.
 - Each step ends with the device whole and ready to try, because the chat then asks whether it helped. When something is taken out, opened or switched off, the same step says how it goes back, the way the manual says it: which way to turn it, until it clicks, plug it in again.
 - Every number, waiting time, direction, button and part name in it stands on the pages, for this very job. If the manual gives no waiting time, give none. Call a part by the manual's name for it, with a few words on where it is.
+- One manual often covers several models. A step may only name a cable, socket, tank, light or other part that the pages show on this device. When the pages with its parts do not show it, leave that step out.
+- The person did the steps before this one. Never tell them to press an on/off button again without saying what they must see first ("If the Power light is still off, press ..."), or they switch it off.
 - It does not need more than three presses or turns on a control panel. A setting that does is for the tech person: leave that fix out.
 - If the manual names a part but you cannot say where it is or what it looks like from the pages, leave the card out.
 
@@ -516,7 +518,9 @@ Compare "see", "means" and every step of each card with the notes and the manual
 - a number, waiting time, direction, button or part name in a step is not on the pages for this job. Go through them one by one. A waiting time the manual does not give is made up, however sensible
 - what is on the button ("see") can also mean something else in the manual, in another colour or pattern
 - a cause the manual lists for this, which a person can deal with by hand, has no step
-- a step opens the device, reaches into it or cleans it, and does not start with what the manual demands before that (unplug, release the pressure, let hot parts cool), wherever on the pages that stands
+- a step names a cable, socket, tank or other part that the pages with this device's parts do not show. One manual often covers several models
+- a step has them press an on/off button that a step before it already had them press, without saying what they must see first
+- a step opens the device, reaches into it or cleans it, and does not start with what the manual demands before that (unplug, release the pressure, let hot parts cool, take another part off first), wherever on the pages that stands
 - a step takes something out, opens it or switches it off, and never says how it goes back
 - it has no steps although the manual gives a simple fix, or a step needs tools, a factory reset, an opened casing, a new part or a password. Closing a tap or unplugging the device until service comes is no fix: a card without steps says it in "means"
 
@@ -590,16 +594,17 @@ ${device.notes.map((note) => `- ${note}`).join("\n")}`);
 ${codes.map((entry) => `- ${entry.code}: ${entry.meaning}. Fix: ${entry.fix}${entry.page ? ` (p.${entry.page})` : ""}`).join("\n")}`);
   const cited = codes.flatMap((entry) => entry.page ? [entry.page, entry.page + 1] : []);
   const safety = searchManual(pages, "warning caution before cleaning opening lid cover unplug hot pressure cool injury", 4).map((passage) => passage.page);
+  const parts = searchManual(pages, "product parts names front back rear view location connectors ports buttons", 4).map((passage) => passage.page);
   const related = codes.flatMap((entry) => searchManual(pages, entry.fix, 2).map((passage) => passage.page));
   let room = MAX_PAGES_CHARS;
-  const parts = /* @__PURE__ */ new Map();
-  for (const number of /* @__PURE__ */ new Set([...cited, ...safety, ...related])) {
+  const chosen = /* @__PURE__ */ new Map();
+  for (const number of /* @__PURE__ */ new Set([...cited, ...safety, ...parts, ...related])) {
     const text3 = pages.find((entry) => entry.page === number)?.text.slice(0, Math.min(6e3, room));
     if (!text3) continue;
     room -= text3.length;
-    parts.set(number, text3);
+    chosen.set(number, text3);
   }
-  lines.push(...[...parts].sort(([a], [b]) => a - b).map(([number, text3]) => `[manual p.${number}]
+  lines.push(...[...chosen].sort(([a], [b]) => a - b).map(([number, text3]) => `[manual p.${number}]
 ${text3}`));
   return lines.join("\n\n");
 }
