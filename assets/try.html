@@ -302,6 +302,25 @@
   }
   function byCode(code) { return devices.find(function (device) { return device.code === code; }); }
 
+  /** Shows a list of keyed nodes. Nodes that did not change stay where they are, so a new message does not make the old ones fade in again. */
+  function patch(box, entries) {
+    var old = box.shown || {}, shown = {};
+    entries.forEach(function (entry) { shown[entry.key] = old[entry.key] || entry.make(); });
+    Object.keys(old).forEach(function (key) { if (!shown[key]) old[key].remove(); });
+    entries.forEach(function (entry, index) {
+      if (box.children[index] !== shown[entry.key]) box.insertBefore(shown[entry.key], box.children[index] || null);
+    });
+    box.shown = shown;
+  }
+
+  var seen = {};
+  /** Only something new on the screen moves: not a chat that was just opened, and not a message that was edited. */
+  function still(node, id, quiet) {
+    if (quiet || seen[id]) node.style.animation = "none";
+    seen[id] = true;
+    return node;
+  }
+
   function renderChat(boxId, chat, hint) {
     var box = $(boxId);
     var messages = chat ? chat.messages : [];
@@ -312,34 +331,40 @@
     var key = JSON.stringify([chatId, messages, typing]);
     if (rendered[boxId] === key) return;
     rendered[boxId] = key;
-    box.textContent = "";
-    if (!messages.length && !typing) { box.appendChild(hint()); return; }
-    messages.forEach(function (message) {
-      var code = scanOf(message);
-      if (code) {
-        var device = byCode(code), card = el("div", "scanned"), label = el("div");
-        card.appendChild(icon(drawing(device && device.kind)));
-        label.appendChild(el("b", "", device ? device.nickname : "Sticker"));
-        label.appendChild(el("span", "cap", "scanned " + code));
-        card.appendChild(label);
-        box.appendChild(card);
-        return;
-      }
-      var bubble = el("div", "msg " + message.from);
-      if (message.photo) {
-        var img = document.createElement("img");
-        img.src = "/sticky/sim/photo/" + encodeURIComponent(message.photo) + "?t=" + encodeURIComponent(T);
-        img.alt = "photo";
-        img.addEventListener("load", function () { follow(boxId); });
-        bubble.appendChild(img);
-      }
-      fillText(bubble, message);
-      bubble.appendChild(el("time", "", clock(message.at)));
-      if (message.reaction) bubble.appendChild(el("span", "react", message.reaction));
-      box.appendChild(bubble);
+    var quiet = box.chatId !== chatId;
+    box.chatId = chatId;
+    if (!messages.length && !typing) { patch(box, [{ key: "hint " + chatId + JSON.stringify(devices), make: hint }]); return; }
+    var entries = messages.map(function (message) {
+      var device = byCode(scanOf(message));
+      return { key: JSON.stringify([chatId, message, device && device.nickname]), make: function () { return still(bubbleOf(boxId, message, device), chatId + " " + message.id, quiet); } };
     });
-    if (typing) { var dots = el("div", "typing"); dots.appendChild(el("i")); dots.appendChild(el("i")); dots.appendChild(el("i")); box.appendChild(dots); }
+    if (typing) entries.push({ key: "typing", make: function () { var dots = el("div", "typing"); dots.append(el("i"), el("i"), el("i")); return dots; } });
+    patch(box, entries);
     follow(boxId);
+  }
+
+  function bubbleOf(boxId, message, device) {
+    var code = scanOf(message);
+    if (code) {
+      var card = el("div", "scanned"), label = el("div");
+      card.appendChild(icon(drawing(device && device.kind)));
+      label.appendChild(el("b", "", device ? device.nickname : "Sticker"));
+      label.appendChild(el("span", "cap", "scanned " + code));
+      card.appendChild(label);
+      return card;
+    }
+    var bubble = el("div", "msg " + message.from);
+    if (message.photo) {
+      var img = document.createElement("img");
+      img.src = "/sticky/sim/photo/" + encodeURIComponent(message.photo) + "?t=" + encodeURIComponent(T);
+      img.alt = "photo";
+      img.addEventListener("load", function () { follow(boxId); });
+      bubble.appendChild(img);
+    }
+    fillText(bubble, message);
+    bubble.appendChild(el("time", "", clock(message.at)));
+    if (message.reaction) bubble.appendChild(el("span", "react", message.reaction));
+    return bubble;
   }
 
   function renderChips(id, who, list) {
@@ -483,7 +508,7 @@
       node.appendChild(head);
       turn.rows.forEach(function (row) {
         var line = el("div", "ev " + (row.row || "")), body = el("p", "", row.text);
-        if (fresh || (row.at && Date.now() - row.at > 2500)) line.style.animation = "none";
+        still(line, turn.id + " " + row.text, fresh);
         line.appendChild(el("time", "", after(row.at - turn.at)));
         line.appendChild(el("span", "g " + row.g));
         if (row.small) body.appendChild(el("small", "", row.small));

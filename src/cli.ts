@@ -17,7 +17,7 @@ const SANDBOX_OWNER_ID = "5550100";
 
 const ROUNDS_PROMPT =
   "Do the Sticky rounds. Call sticky_overview. For every follow-up due call sticky_followup. For every maintenance task due call sticky_remind. " +
-  "Then write me a short note in plain words: what you sent, anything that is waiting for me, and on Sundays the weekly numbers. Use people's names, not case ids. Start with the first sentence itself: no heading and no label in brackets. If nothing happened, say so in one line.";
+  "Then write me a short note in plain words: what you sent, anything that is waiting for me, and on Sundays the weekly numbers. Use people's names, not case ids, and no heading. If nothing happened, say so in one line.";
 
 function openclaw(args: string[], input?: string): { ok: boolean; out: string } {
   const result = spawnSync(process.execPath, [process.argv[1], ...args], { encoding: "utf8", input, windowsHide: true });

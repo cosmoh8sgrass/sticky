@@ -56,7 +56,7 @@ export function describeToolCall(name: string, params: any): string {
     case "sticky_adopt":
       return `added a device: ${short(p.nickname ?? [p.make, p.model].filter(Boolean).join(" "), 60)}`;
     case "sticky_manual_attach":
-      return `fetched the manual from ${short(p.url ?? p.file_path ?? "pasted text", 70)}`;
+      return `fetched the manual from ${p.url ? (URL.parse(String(p.url))?.hostname ?? short(p.url, 40)) : p.file_path ? "a file" : "pasted text"}`;
     case "sticky_manual_read":
       return `read manual pages ${short(p.pages, 40)}`;
     case "sticky_profile_set":

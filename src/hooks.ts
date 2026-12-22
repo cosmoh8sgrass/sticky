@@ -320,7 +320,7 @@ export function registerHooks(api: any, deps: Deps): void {
     const device = store.getDevice(binding.deviceId);
     const context = buildHelperContext(store, binding, signals, fromPerson && !isScan(said) ? said : "", sentInstead);
     if (fromPerson && !isScan(said)) {
-      const pages = [...context.matchAll(/^\[manual p\.(\d+)\]$/gm)].map((match) => match[1]);
+      const pages = [...context.matchAll(/^\[manual p\.(\d+)\]$/gm)].map((match) => Number(match[1])).sort((a, b) => a - b);
       activity.add({ kind: "context", session: ctx.sessionKey, title: pages.length ? `opened the manual at ${pages.length > 1 ? "pages" : "page"} ${pages.join(", ")}` : "gave the helper this device's notes and codes" });
     }
     return { prependContext: scanned && device ? `${context}\n${scanPrompt(device, false)}` : context };

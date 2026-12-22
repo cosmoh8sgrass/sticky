@@ -39,7 +39,7 @@ function describeToolCall(name, params) {
     case "sticky_adopt":
       return `added a device: ${short(p.nickname ?? [p.make, p.model].filter(Boolean).join(" "), 60)}`;
     case "sticky_manual_attach":
-      return `fetched the manual from ${short(p.url ?? p.file_path ?? "pasted text", 70)}`;
+      return `fetched the manual from ${p.url ? URL.parse(String(p.url))?.hostname ?? short(p.url, 40) : p.file_path ? "a file" : "pasted text"}`;
     case "sticky_manual_read":
       return `read manual pages ${short(p.pages, 40)}`;
     case "sticky_profile_set":
@@ -1435,7 +1435,7 @@ var HERE = path2.dirname(fileURLToPath(import.meta.url));
 var PLUGIN_ROOT = path2.resolve(HERE, "..");
 var DENY_GROUPS = ["group:runtime", "group:fs", "group:web", "group:messaging", "group:sessions", "group:automation", "group:nodes", "group:media", "group:ui"];
 var SANDBOX_OWNER_ID = "5550100";
-var ROUNDS_PROMPT = "Do the Sticky rounds. Call sticky_overview. For every follow-up due call sticky_followup. For every maintenance task due call sticky_remind. Then write me a short note in plain words: what you sent, anything that is waiting for me, and on Sundays the weekly numbers. Use people's names, not case ids. Start with the first sentence itself: no heading and no label in brackets. If nothing happened, say so in one line.";
+var ROUNDS_PROMPT = "Do the Sticky rounds. Call sticky_overview. For every follow-up due call sticky_followup. For every maintenance task due call sticky_remind. Then write me a short note in plain words: what you sent, anything that is waiting for me, and on Sundays the weekly numbers. Use people's names, not case ids, and no heading. If nothing happened, say so in one line.";
 function openclaw(args, input) {
   const result = spawnSync(process.execPath, [process.argv[1], ...args], { encoding: "utf8", input, windowsHide: true });
   const out = `${result.stdout ?? ""}${result.stderr ?? ""}`.split(/\r?\n/).filter((line) => line && !/SECURITY WARNING|slow database|agent database clean-close/.test(line)).join("\n");
@@ -2202,7 +2202,7 @@ Case ${closed.id} is closed.`, sessionKey);
     const device = store.getDevice(binding.deviceId);
     const context = buildHelperContext(store, binding, signals, fromPerson && !isScan(said) ? said : "", sentInstead);
     if (fromPerson && !isScan(said)) {
-      const pages = [...context.matchAll(/^\[manual p\.(\d+)\]$/gm)].map((match) => match[1]);
+      const pages = [...context.matchAll(/^\[manual p\.(\d+)\]$/gm)].map((match) => Number(match[1])).sort((a, b) => a - b);
       activity.add({ kind: "context", session: ctx.sessionKey, title: pages.length ? `opened the manual at ${pages.length > 1 ? "pages" : "page"} ${pages.join(", ")}` : "gave the helper this device's notes and codes" });
     }
     return { prependContext: scanned && device ? `${context}
