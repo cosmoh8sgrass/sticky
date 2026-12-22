@@ -171,6 +171,8 @@ export function registerHooks(api: any, deps: Deps): void {
    * and someone who smells burning should not wait for that.
    */
   const noticed = new Map<string, string[]>();
+  /** The button each message stood for when it was sent. By its turn, a question they had not seen may be open. */
+  const landed = new Map<string, { said: string; button?: string }[]>();
   const notice = (binding: Binding, said: string, hasMedia = false): void => {
     const signals = inspectInbound(said);
     // A stand-in reads words only. Answering as if there were no photo would be worse than waiting.
@@ -191,8 +193,10 @@ export function registerHooks(api: any, deps: Deps): void {
     const binding = store.getBinding(sessionKey);
     const said = String(event.content ?? "").trim();
     if (!binding || isScan(said)) return;
-    noticed.set(sessionKey!, [...(noticed.get(sessionKey!) ?? []).slice(-4), said]);
-    if (!hasMedia && taps.standsFor(binding, said)) return;
+    const button = hasMedia ? undefined : taps.standsFor(binding, said);
+    landed.set(sessionKey, [...(landed.get(sessionKey) ?? []).slice(-4), { said, button }]);
+    if (button) return;
+    noticed.set(sessionKey, [...(noticed.get(sessionKey) ?? []).slice(-4), said]);
     notice(binding, said, hasMedia);
   });
 
@@ -275,7 +279,10 @@ export function registerHooks(api: any, deps: Deps): void {
       store.audit({ kind: "unbound_turned_away", sessionKey, detail: said.slice(0, 80) });
       return { text: TURN_AWAY };
     }
-    return hasMedia ? undefined : taps.answerTyped(binding, said);
+    const button = hasMedia ? undefined : taps.standsFor(binding, said);
+    const before = landed.get(sessionKey)?.findLast((entry) => entry.said === said);
+    if (!button || (before && before.button !== button)) return undefined;
+    return taps.answerTyped(binding, said, button);
   };
 
   // Before OpenClaw prepares a turn, which alone takes seconds.

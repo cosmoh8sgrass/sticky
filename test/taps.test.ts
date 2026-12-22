@@ -177,3 +177,25 @@ test("a typed yes or no to Sticky's own question does what the button would have
   await tap("7", `scam:${device.code}`);
   assert.equal(await type("still not working"), false, "after a scam, a half-fitting no must not become 'nothing was given away'");
 });
+
+test("a typed no only counts for the question that was open when it was sent", async () => {
+  const { handlers, see, only, toAsha } = await scanned();
+  const lands = (content: string) => handlers.get("message_received")!({ content }, helperTurn("7"));
+  const itsTurn = async (content: string) => {
+    const turn = await handlers.get("before_dispatch")!({ content, channel: "telegram" }, { ...helperTurn("7"), channelId: "telegram", conversationId: "7" });
+    await settle();
+    return Boolean(turn?.handled);
+  };
+  lands("still not working");
+  await see("c1");
+  assert.equal(await itsTurn("still not working"), false, "the first step had not reached them yet");
+  assert.deepEqual(only().steps, []);
+
+  await see("c1");
+  lands("no");
+  lands("still not working");
+  assert.equal(await itsTurn("no"), true);
+  assert.equal(await itsTurn("still not working"), false, "they had not seen the second step yet");
+  assert.match(toAsha().at(-1)!.text, /Clean the small filter/);
+  assert.equal(only().status, "open");
+});

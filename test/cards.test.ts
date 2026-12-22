@@ -70,6 +70,25 @@ test("a card the second reading finds wrong is written again, and shown only if 
   assert.equal((await run(["no idea", "no idea"])).cards, undefined, "answers nobody checked are not used");
 });
 
+test("a display code the writer left out is asked for, checked, and shown next to its neighbour in the notes", async () => {
+  const notes = ["UE", "OE", "dE / dE1", "Blue light, blinking"].map((code) => ({ code, meaning: "See the manual", fix: "Do this", page: 34 }));
+  let asked = "";
+  const { store, packs } = rig({
+    model: (purpose, input) => {
+      if (purpose === "sticky.ready-answers") return { cards: [card("UE on the display", { code: "UE" }), card("dE1 on the display"), card("No water comes in")] };
+      if (purpose === "sticky.ready-answers-check") return { wrong: [] };
+      asked = input.split("Codes without a card")[1];
+      return { cards: [{ id: "c4", ...card("OE on the display", { code: "OE" }) }, { id: "c9", ...card("Something nobody asked for") }] };
+    },
+  });
+  const device = store.addDevice(DEVICE);
+  store.patchDevice(device.id, (d) => void (d.profile = { ...PROFILE, errorCodes: notes }));
+  await packs.write(device.id);
+  assert.match(asked, /^[^\n]*\n\[\{"id":"c4","code":"OE"[^\n]*\}\]\n/);
+  assert.doesNotMatch(asked.split("\n")[1], /dE|UE|Blue/);
+  assert.deepEqual(store.getDevice(device.id)!.cards!.english.map((entry) => entry.see), ["UE on the display", "OE on the display", "dE1 on the display", "No water comes in"]);
+});
+
 test("a language is learned once, for the lines and for the cards, and used only when both are there", async () => {
   const translated = Object.fromEntries(Object.entries(ENGLISH).map(([key, line]) => [key, line.replace("Something else", "Otra cosa").replace("What do you see?", "¿Qué ve?")]));
   const { store, packs, asked } = rig({

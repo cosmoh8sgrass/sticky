@@ -20,6 +20,8 @@ export type Message = { text: string; buttons?: Buttons };
 type Answer = Partial<Message> & { submit?: string; also?: () => unknown };
 
 const FIRST_SCREEN = 5;
+/** What still fits on a phone under "Something else". Rarer codes are found by typing them. */
+const SECOND_SCREEN = 8;
 export const NOT_SAID = "not known, they did not say what they did";
 
 type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; packs: Packs; background: Background; /** The chat so far, for whoever reads it next. */ remember: (sessionKey: string, exchange: Exchange) => void };
@@ -123,9 +125,8 @@ export function createTaps(deps: Deps) {
     const meant = packs.means(said);
     return meant && store.getBinding(binding.sessionKey)?.asking?.[meant];
   };
-  const answerTyped = async (binding: Binding, said: string): Promise<Message | undefined> => {
-    const [verb, ...rest] = standsFor(binding, said)?.split(":") ?? [];
-    if (!verb) return undefined;
+  const answerTyped = async (binding: Binding, said: string, button: string): Promise<Message | undefined> => {
+    const [verb, ...rest] = button.split(":");
     if (verb !== "see") activity.add({ kind: "ready", session: binding.sessionKey, title: "" });
     const answer = await family(binding, verb, rest);
     if (!answer?.text) return undefined;
@@ -208,7 +209,7 @@ export function createTaps(deps: Deps) {
         return {
           text: words.more,
           buttons: [
-            ...rows(cards.slice(FIRST_SCREEN).map((card) => ({ text: card.see, tap: `see:${device.code}:${card.id}` }))),
+            ...rows(cards.slice(FIRST_SCREEN, FIRST_SCREEN + SECOND_SCREEN).map((card) => ({ text: card.see, tap: `see:${device.code}:${card.id}` }))),
             [{ text: words.dangerButton, tap: `danger:${device.code}` }],
             [{ text: words.scamButton, tap: `scam:${device.code}` }],
           ],
