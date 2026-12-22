@@ -80,7 +80,8 @@ export async function say(id, name, text, { photoPath, timeoutMs = 240_000, sett
       signature = next;
       changedAt = Date.now();
     }
-    if (replies.length && !chat?.typing && Date.now() - changedAt >= settleMs) break;
+    // "⏳ One moment" is not an answer, so the clock runs on until one comes.
+    if (replies.some((message) => !message.text.startsWith("⏳")) && !chat?.typing && Date.now() - changedAt >= settleMs) break;
   }
   const elsewhere = [];
   for (const chat of state.chats) {
