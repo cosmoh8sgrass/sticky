@@ -448,6 +448,7 @@ test("the owner's alert names the person by what their chat app calls them, unti
   await writes("hello", "Someone Else");
   assert.match(store.read().people["telegram:9"].name!, /^Priya/, "learned once");
 
+  applyClerk(store, store.getBinding(ctx.sessionKey)!, { name: store.read().people["telegram:9"].name });
   applyClerk(store, store.getBinding(ctx.sessionKey)!, { name: "Grandma" });
   assert.equal(store.read().people["telegram:9"].name, "Grandma");
   applyClerk(store, store.getBinding(ctx.sessionKey)!, { name: "Admin" });

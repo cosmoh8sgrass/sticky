@@ -130,7 +130,8 @@ export function applyClerk(store: Store, binding: Binding, heard: ClerkUpdate): 
   // "I did that, it works!" after "don't press Reset" once went into the log, and to the owner, as "pressing Reset fixed it".
   const update = heard.unexplained && !open?.steps.length ? { ...heard, step: undefined, resolution: CAUSE_UNKNOWN } : heard;
   const known = store.read().people[binding.personKey];
-  if (update.name && (!known?.name || known.nameFromApp)) {
+  // The clerk is told the name on their account and may hand the same one back. That is not them giving it.
+  if (update.name && (!known?.name || (known.nameFromApp && known.name !== update.name))) {
     store.setPersonName(binding.personKey, update.name);
     done.push(`remembered their name: ${update.name}`);
   }

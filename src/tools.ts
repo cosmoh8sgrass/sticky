@@ -167,7 +167,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         {
           reason: { type: "string", enum: ["scam", "danger", "stuck", "owner_decision", "distress", "other"] },
           urgency: { type: "string", enum: ["now", "today", "whenever"] },
-          summary: str("At most 50 words for the owner, who reads it on a phone: what happened, what was tried, what you told them to do meanwhile. No advice to the owner."),
+          summary: str("At most 50 words for the owner, who reads it on a phone: what happened, what was tried, what you told them to do meanwhile. No advice to the owner. A name does not say whether someone is a he or a she: write \"they\" unless you were told."),
         },
         ["reason", "urgency", "summary"],
       ),

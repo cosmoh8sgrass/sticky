@@ -1219,7 +1219,7 @@ ${passage.text}`);
         {
           reason: { type: "string", enum: ["scam", "danger", "stuck", "owner_decision", "distress", "other"] },
           urgency: { type: "string", enum: ["now", "today", "whenever"] },
-          summary: str("At most 50 words for the owner, who reads it on a phone: what happened, what was tried, what you told them to do meanwhile. No advice to the owner.")
+          summary: str('At most 50 words for the owner, who reads it on a phone: what happened, what was tried, what you told them to do meanwhile. No advice to the owner. A name does not say whether someone is a he or a she: write "they" unless you were told.')
         },
         ["reason", "urgency", "summary"]
       ),
@@ -2001,7 +2001,7 @@ function applyClerk(store, binding, heard) {
   const open = openCase(store, binding);
   const update = heard.unexplained && !open?.steps.length ? { ...heard, step: void 0, resolution: NOT_SAID } : heard;
   const known = store.read().people[binding.personKey];
-  if (update.name && (!known?.name || known.nameFromApp)) {
+  if (update.name && (!known?.name || known.nameFromApp && known.name !== update.name)) {
     store.setPersonName(binding.personKey, update.name);
     done.push(`remembered their name: ${update.name}`);
   }
