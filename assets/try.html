@@ -65,7 +65,9 @@
   .keys { display: grid; gap: 5px; margin-top: 5px; }
   .keys div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
   .keys button { min-width: 0; min-height: 36px; padding: 7px 10px; border: 1px solid var(--c-30); border-radius: 11px; background: var(--bg); color: var(--accent-text); font-weight: 500; font-size: 14px; line-height: 1.25; unicode-bidi: plaintext; }
-  .keys button:hover, .keys button.on { background: var(--c-12); border-color: var(--accent); }
+  .keys button.on { background: var(--c-12); border-color: var(--accent); }
+  /* On a touch screen the last button touched would stay blue, next to the one that was chosen. */
+  @media (hover: hover) { .keys button:hover { background: var(--c-12); border-color: var(--accent); } }
   .keys button:disabled { background: var(--bg-3); border-color: transparent; color: var(--ink-3); cursor: default; }
   .msg.page { align-self: center; max-width: 90%; background: none; border: 1px dashed var(--line-3); border-radius: 12px; color: var(--ink-3); font-size: 13.5px; text-align: center; }
   .msg.page time { display: none; }
@@ -81,7 +83,7 @@
   .chips { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding: 4px 14px 10px; }
   .chips:empty { display: none; }
   .chips button { display: flex; align-items: center; gap: 9px; text-align: left; border: 1px solid var(--c-30); background: var(--bg); color: var(--accent-text); border-radius: 15px; padding: 6px 13px; font-size: 13.5px; line-height: 1.35; }
-  .chips button:hover { background: var(--tint); border-color: var(--accent); }
+  @media (hover: hover) { .chips button:hover { background: var(--tint); border-color: var(--accent); } }
   .chips img { width: 38px; height: 28px; object-fit: cover; border-radius: 5px; margin-left: -6px; }
   form.composer { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px 16px; border-top: 1px solid var(--line); }
   form.composer input[type="text"] { flex: 1; min-width: 0; font-size: 15px; height: 40px; padding: 0 15px; border-radius: 20px; border: 1px solid var(--line-2); background: var(--bg-2); outline: none; }
@@ -329,12 +331,12 @@
     box.scrollTop = Math.min(top, box.scrollHeight - box.clientHeight);
   }
 
-  // Whoever uses the keyboard goes on where they were: a tapped message is drawn again, and what had the focus is gone.
+  // Whoever uses the keyboard goes on at the answer. The value is the message it has to be newer than.
   var refocus = {};
   function keepFocus(boxId, chat) {
     var last = chat && chat.messages[chat.messages.length - 1];
-    if (!refocus[boxId] || !last || last.from !== "bot") return;
-    refocus[boxId] = false;
+    if (refocus[boxId] === undefined || !last || last.from !== "bot" || last.id <= refocus[boxId]) return;
+    delete refocus[boxId];
     // Nothing has it, or something that is no longer on the screen, such as the sticker that was just scanned.
     var free = !document.activeElement.offsetParent || $(boxId).contains(document.activeElement);
     var next = $(boxId).lastElementChild.querySelector(".keys button:not(:disabled)") || $(boxId.replace("messages", "form")).querySelector('input[type="text"]');
@@ -376,6 +378,7 @@
     // A tap is often answered before dots would have been drawn once.
     var isWaiting = waited > 300 && waited < 120000 && (!last || last.from === "person" || last.at < waiting[chatId]);
     var typing = (chat && chat.typing) || isWaiting;
+    if (last) rendered.last = Math.max(rendered.last || 0, last.id);
     var key = JSON.stringify([chatId, messages, typing]);
     if (rendered[boxId] === key) return;
     rendered[boxId] = key;
@@ -389,7 +392,7 @@
     if (typing) entries.push({ key: "typing", make: function () { var dots = el("div", "typing"); dots.setAttribute("aria-hidden", "true"); dots.append(el("i"), el("i"), el("i")); return dots; } });
     var held = box.contains(document.activeElement);
     patch(box, entries);
-    if (held && !box.contains(document.activeElement)) refocus[boxId] = true;
+    if (held && !box.contains(document.activeElement) && refocus[boxId] === undefined) refocus[boxId] = 0;
     follow(boxId);
   }
 
@@ -426,7 +429,11 @@
         var button = el("button", "", entry.text);
         button.type = "button";
         button.disabled = /:seen$/.test(entry.callback_data);
-        button.addEventListener("click", function () { button.className = "on"; tap(who, message.id, entry.callback_data); });
+        button.addEventListener("click", function (event) {
+          button.className = "on";
+          if (!event.detail) refocus[who === OWNER ? "owner-messages" : "family-messages"] = Number(rendered.last || 0);
+          tap(who, message.id, entry.callback_data);
+        });
         line.appendChild(button);
       });
       keys.appendChild(line);
@@ -607,7 +614,7 @@
       words.appendChild(el("b", "", device.nickname));
       words.appendChild(el("span", "", device.code));
       button.appendChild(words);
-      button.addEventListener("click", function () { cameraAsked = false; refocus["family-messages"] = true; say(persona, "/start " + device.code); });
+      button.addEventListener("click", function () { cameraAsked = false; refocus["family-messages"] = 0; say(persona, "/start " + device.code); });
       tray.appendChild(button);
     });
   }

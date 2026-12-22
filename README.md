@@ -2,6 +2,8 @@
 
 # Sticky
 
+[![tests](https://github.com/cosmoh8sgrass/sticky/actions/workflows/test.yml/badge.svg)](https://github.com/cosmoh8sgrass/sticky/actions/workflows/test.yml)
+
 **The family IT desk that lives on a sticker.** An [OpenClaw](https://openclaw.ai) plugin.
 
 You are the person your family calls when the printer blinks, the Wi-Fi drops or the washing machine shows a code. Sticky takes the first call for you.

@@ -45,8 +45,8 @@ type Deps = {
   ownerName: () => string;
   /** Numbers to ring, when the owner gave some. */
   phones?: () => { owner?: string; emergency?: string };
-  /** The fixed lines, in the language this person writes in. */
-  wordsFor: (binding: Binding) => Words;
+  /** The fixed lines, in the language this person writes in. What they just wrote says more than what they wrote last week. */
+  wordsFor: (binding: Binding, said: string) => Words;
   /** Asks for an answer outside the helper's turn. What comes back sends it and returns its text. */
   standIn?: (binding: Binding, said: string) => Promise<(() => Promise<string | undefined>) | undefined>;
   /** A stand-in's answer went out. */
@@ -74,7 +74,7 @@ export function createWaiting(deps: Deps): Waiting {
   const keepSafe = async (wait: Wait): Promise<void> => {
     if (!wait.urgent || wait.toldToKeepSafe || !stillWaiting(wait)) return;
     wait.toldToKeepSafe = true;
-    const words = wordsFor(wait.binding);
+    const words = wordsFor(wait.binding, wait.said);
     await notifier.send(wait.binding, `⏳ ${say(words.untilThen, { text: safetyLine(words, wait.urgent) })}`);
   };
   const stillWaiting = (wait: Wait): boolean => waits.get(wait.binding.sessionKey) === wait && !wait.gaveUp;
@@ -91,7 +91,7 @@ export function createWaiting(deps: Deps): Waiting {
     );
     store.update((db) => void delete db.bindings[wait.binding.sessionKey]?.waiting);
     const owner = ownerName();
-    const words = wordsFor(wait.binding);
+    const words = wordsFor(wait.binding, wait.said);
     const sorry = `${words.cantAnswer} ${say(told ? words.ownerTold : words.ownerNotTold, { owner })}${told ? "" : dial(phones().owner, owner)}`;
     await notifier.send(wait.binding, wait.urgent && !wait.toldToKeepSafe ? `${sorry}\n\n${safetyLine(words, wait.urgent)}` : sorry);
     if (wait.urgent && told) deps.unanswered?.(wait.binding, wait.urgent);
@@ -137,7 +137,7 @@ export function createWaiting(deps: Deps): Waiting {
       // Asked for before the note goes out, so sending the note costs no time.
       const answer = overtake(wait);
       if (wait.urgent) await keepSafe(wait);
-      else await notifier.send(binding, `⏳ ${wordsFor(binding).oneMoment}`);
+      else await notifier.send(binding, `⏳ ${wordsFor(binding, wait.said).oneMoment}`);
       await answer;
     };
     wait.timers = [background.later(urgentMs, () => keepSafe(wait)), background.later(slowMs, slow), background.later(giveUpMs, () => giveUp(wait))];

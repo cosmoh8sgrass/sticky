@@ -114,3 +114,21 @@ test("a chat's upkeep, codes and last cases can be looked up before anything is 
   assert.match(await call("sticky_overview", {}), /telegram:7: Asha/);
   assert.ok(helperTurn);
 });
+
+test("the engine room shows the search for a manual, and nothing else the owner looks up", async () => {
+  const { handlers, activity } = await owned();
+  const session = "agent:main:telegram:direct:5550101";
+  const tool = (toolName: string, params = {}) => handlers.get("before_tool_call")!({ toolName, params }, { agentId: "main", sessionKey: session });
+  tool("web_search", { query: "a present for Mum" });
+  tool("sticky_adopt", { nickname: "Router" });
+  tool("web_fetch", { url: "https://www.tp-link.com/en/support" });
+  tool("sticky_profile_set");
+  tool("web_search", { query: "another present" });
+  assert.deepEqual(activity.recent(300).filter((event) => event.session === session).map((event) => event.title), ["added a device: Router", "opened a page on www.tp-link.com", "saved the device profile (0 codes, 0 upkeep tasks)"]);
+});
+
+test("a leaflet of two pages is seen for what it is, in the engine room too", async () => {
+  const { call, device, activity } = await owned();
+  assert.match(await call("sticky_manual_attach", { device: device.id, text: "Quick start. Plug in the washing machine and press the start button to begin. ".repeat(4) }), /very short/);
+  assert.match(activity.recent(300).at(-1)!.title, /only 1 page: that can't be the whole manual/);
+});

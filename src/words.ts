@@ -111,19 +111,39 @@ const LOCALES: Record<string, string> = { hindi: "hi-IN", arabic: "ar", spanish:
 /** "Thursday 24 December", in their language where there is a calendar for it. */
 export const dayIn = (language: string | undefined, iso: string): string => new Date(iso).toLocaleDateString(LOCALES[language ?? ""] ?? "en-GB", { weekday: "long", day: "numeric", month: "long" });
 
-/** A guess from the letters alone, for somebody Sticky has never heard from. */
-export function scriptOf(text: string): string | undefined {
+/** Small words that hardly any message goes without. */
+const SMALL_WORDS: Record<string, string> = {
+  english: "the is it its not and my what this how do does to i on wont cant please there keeps has was are you",
+  "hindi in latin letters": "hai hain nahi nahin kya mein ka ki ke ho raha rahi gaya gayi kaise yeh ye aap mera meri kar karo ko aa abhi bhi kyun nhi",
+  spanish: "el la no es que mi está esta una un se con para por qué los hay pero funciona cómo como tengo",
+  french: "le la les est ne pas je il elle une un des mon ma que ça ca marche sur avec comment et du",
+  german: "der die das ist nicht ich und ein eine es mein meine was wie geht den auf mit kein keine",
+  italian: "il la è non che un una mi sono per con della come cosa ho lo si gli perché funziona",
+  portuguese: "o a não nao é que um uma meu minha está esta com para como os do da no na funciona tem",
+};
+const smallWords = Object.entries(SMALL_WORDS).map(([language, words]) => [language, new Set(words.split(" "))] as const);
+
+/**
+ * The shipped language a message is written in, without asking a model. Undefined when that is a
+ * guess: Urdu shares its letters with Arabic, Japanese some of them with Chinese, and "ok" is said everywhere.
+ */
+export function languageIn(text: string): string | undefined {
   if (/\p{Script=Devanagari}/u.test(text)) return "hindi";
-  if (/\p{Script=Arabic}/u.test(text)) return "arabic";
-  if (/\p{Script=Han}/u.test(text)) return "chinese";
-  return undefined;
+  if (/\p{Script=Arabic}/u.test(text)) return /[ٹڈڑںہھےگچپژکی]/u.test(text) ? undefined : "arabic";
+  if (/\p{Script=Han}/u.test(text)) return /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text) ? undefined : "chinese";
+  const said = new Set(text.toLowerCase().replace(/['’]/g, "").match(/\p{L}+/gu) ?? []);
+  const [first, second] = smallWords.map(([language, words]) => ({ language, found: [...said].filter((word) => words.has(word)).length })).sort((a, b) => b.found - a.found);
+  return first.found >= 2 && first.found > second.found ? first.language : undefined;
 }
 
 /** Phones make a number like this one tappable. Empty when the owner gave none. */
 export const dial = (number: string | undefined, who = ""): string => (number ? `\n☎ ${who ? `${who}: ` : ""}${number}` : "");
 
+/** In a line that runs from right to left, an English device name would be cut in two and read in the wrong order. */
+const RIGHT_TO_LEFT = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 export function say(line: string, fill: Record<string, string | undefined> = {}): string {
-  return line.replace(/\{(\w+)\}/g, (_, key: string) => fill[key] ?? "");
+  const apart = RIGHT_TO_LEFT.test(line);
+  return line.replace(/\{(\w+)\}/g, (_, key: string) => (apart && fill[key] ? `\u2068${fill[key]}\u2069` : (fill[key] ?? "")));
 }
 
 const slots = (line: string): string => [...new Set(line.match(/\{\w+\}/g) ?? [])].sort().join();

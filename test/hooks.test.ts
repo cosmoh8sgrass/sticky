@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { test } from "node:test";
 import { applyClerk, type ClerkTurn } from "../src/clerk.ts";
@@ -200,6 +201,24 @@ test("a person who waits long hears that the helper is still busy, and only then
   await settle();
   assert.deepEqual(delivered.map((message) => message.to), ["14"]);
   assert.match(delivered[0].text, /One moment/);
+});
+
+test("whoever waits is spoken to in the language of the message they just sent", async () => {
+  const { store, handlers, delivered, scan } = rig({ slowMs: 5, words: JSON.parse(fs.readFileSync(new URL("../assets/words.json", import.meta.url), "utf8")) });
+  const device = store.addDevice({ nickname: "Washing machine", kind: "washer" });
+  const asks = async (chat: string, usual: string | undefined, content: string) => {
+    const { sessionKey } = helperTurn(chat);
+    scan(chat, device.code);
+    store.update((db) => void (db.people[`telegram:${chat}`].language = usual));
+    handlers.get("message_received")!({ content }, { channelId: "telegram", sessionKey });
+    await settle();
+    return delivered.findLast((message) => message.to === chat)!.text;
+  };
+  assert.match(await asks("31", undefined, "La lavadora no funciona"), /Un momento/);
+  assert.match(await asks("32", "english", "Machine beech mein ruk gayi, yeh kya hai?"), /Ek minute rukiye/);
+  assert.match(await asks("33", "spanish", "ok 5E"), /Un momento/);
+  // Marathi is written in the letters of Hindi, and has no lines of its own here. Hindi would be a wrong guess.
+  assert.match(await asks("34", "marathi", "मशीन चालू होत नाही"), /One moment/);
 });
 
 /** Someone who wrote while the helper's turn hangs, with a stand-in that can be asked instead. */

@@ -39,7 +39,12 @@ fs.writeFileSync(path.join(OUT, "assets", "ui.js"), fs.readFileSync(at("assets",
 
 let page = fs.readFileSync(at("assets", "try.html"), "utf8").replaceAll("/sticky/assets/", "assets/");
 const extra = fs.readFileSync(at("site", "extra.html"), "utf8");
-page = swap(page, "<title>Sticky sandbox</title>", '<title>Sticky, in your browser</title>\n<meta name="description" content="A family IT desk that lives on a QR sticker. Scan one here and see: no install, no account.">');
+const about = "A family IT desk that lives on a QR sticker. Scan one here and see: no install, no account.";
+// A link preview needs the picture's full address: SITE_URL=https://… node site/build.mjs
+const home = process.env.SITE_URL?.replace(/\/$/, "");
+if (home) fs.copyFileSync(at("docs", "cover.png"), path.join(OUT, "cover.png"));
+const card = home ? [["og:type", "website"], ["og:url", `${home}/`], ["og:title", "Sticky: scan the router, get the fix"], ["og:description", about], ["og:image", `${home}/cover.png`], ["og:image:alt", "Sticky: the family IT desk on a sticker"]].map(([name, value]) => `\n<meta property="${name}" content="${value}">`).join("") + '\n<meta name="twitter:card" content="summary_large_image">' : "";
+page = swap(page, "<title>Sticky sandbox</title>", `<title>Sticky, in your browser</title>\n<meta name="description" content="${about}">${card}`);
 page = swap(page, '<a data-page="/sticky/try" href="#" aria-current="page">Sandbox</a><a data-page="/sticky" href="#">Dashboard</a><a data-page="/sticky/sheet" href="#">Stickers</a>', '<a href="#try" aria-current="page">Try it</a><a href="#dashboard">Dashboard</a><a href="#stickers">Stickers</a><a href="https://github.com/cosmoh8sgrass/sticky">Code</a>');
 page = swap(page, 'data-page="/sticky/try" href="#" aria-label="Sticky"', 'href="#try" aria-label="Sticky"');
 page = swap(page, "Scan the sticker, say what's wrong, get the fix from the manual.", "This page runs the plugin itself. Nothing is sent anywhere.");

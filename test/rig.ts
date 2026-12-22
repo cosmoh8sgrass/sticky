@@ -85,7 +85,7 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, chaseMs, 
   const packs = createPacks(api, { store, shipped: words ?? {} });
   const talks = new Map<string, Exchange[]>();
   const taps = createTaps({ store, notifier, settings, activity, packs, background, chaseMs, remember: (sessionKey, exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []), exchange]) });
-  registerTools(api, { store, notifier, settings, taps, packs, background });
+  registerTools(api, { store, notifier, settings, taps, packs, background, activity });
   const hooks = registerHooks(api, { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs: 5, ...timing });
 
   /** Presses a button in a chat the way OpenClaw hands it over. Returns what was replied and how the old message was left. */
@@ -124,7 +124,7 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, chaseMs, 
   };
   /** What the helper is told at the start of a turn. */
   const context = (chat: string, prompt: string): string => handlers.get("before_prompt_build")!({ prompt }, helperTurn(chat)).prependContext;
-  return { store, handlers, commands, delivered, outbox, notes, asked, tap, type, context, scan, callTool, packs, talks, taps, hooks, notifier };
+  return { store, activity, handlers, commands, delivered, outbox, notes, asked, tap, type, context, scan, callTool, packs, talks, taps, hooks, notifier };
 }
 
 export const helperTurn = (chat: string, extra: Record<string, unknown> = {}) => ({

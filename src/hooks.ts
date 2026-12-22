@@ -13,7 +13,7 @@ import type { Message, Taps } from "./taps.ts";
 import { HELPER_TOOLS, dueWork, weekStats, type StickySettings } from "./tools.ts";
 import type { Binding, Device, Route } from "./types.ts";
 import { createWaiting, type Urgent } from "./waiting.ts";
-import { dial, ENGLISH, say, scriptOf, type Words } from "./words.ts";
+import { dial, ENGLISH, languageIn, LANGUAGES, say, type Words } from "./words.ts";
 
 type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; taps: Taps; packs: Packs; talks: Map<string, Exchange[]>; screen?: Screen; clerk?: Clerk; standIn?: StandIn; clerkDelayMs?: number; slowMs?: number; urgentMs?: number; giveUpMs?: number; rulesAfterMs?: number };
 
@@ -56,6 +56,7 @@ export function typedWords(turn: string): { said: string; hasMedia: boolean; unh
 }
 /** Enough for a long repair. A chat that writes more is stuck in a loop, or is playing with the bill. */
 const MESSAGES_AN_HOUR = 40;
+const ADDING_MS = 10 * 60_000;
 const STRANGER_REPLY_MS = 10 * 60_000;
 const RESUME_MS = 15 * 60_000;
 /** Three safety checks in a row without an answer are an outage, not bad luck. */
@@ -80,9 +81,15 @@ function stripAddress(value: string | undefined): string | undefined {
 export function registerHooks(api: any, deps: Deps): { resume: () => void } {
   const { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs = 1500, slowMs, urgentMs, giveUpMs, rulesAfterMs = 7000 } = deps;
   const background = createBackground(api);
-  const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, wordsFor: taps.wordsFor, standIn: standIn && ((binding, said) => answerInstead(binding, said)), stoodIn: (sessionKey, reply) => stoodIn(sessionKey, reply), phones: () => ({ owner: settings().ownerPhone, emergency: settings().emergencyNumber }), unanswered: (binding, urgent) => void (urgent === "scam" && scamCase(binding)), slowMs, urgentMs, giveUpMs });
+  const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, wordsFor: (binding, said) => wordsInAnswerTo(binding, said), standIn: standIn && ((binding, said) => answerInstead(binding, said)), stoodIn: (sessionKey, reply) => stoodIn(sessionKey, reply), phones: () => ({ owner: settings().ownerPhone, emergency: settings().emergencyNumber }), unanswered: (binding, urgent) => void (urgent === "scam" && scamCase(binding)), slowMs, urgentMs, giveUpMs });
   /** For a stranger, the letters they write in are the only hint. */
-  const wordsForStranger = (said = ""): Words => packs.speak(scriptOf(said)).words;
+  const wordsForStranger = (said = ""): Words => packs.speak(languageIn(said)).words;
+  const wordsInAnswerTo = (binding: Binding, said: string): Words => {
+    const usual = store.read().people[binding.personKey]?.language;
+    // Marathi is written in the letters of Hindi. Only between the languages that ship is the guess a good one.
+    const now = !usual || usual in LANGUAGES ? languageIn(said) : undefined;
+    return now ? packs.speak(now).words : taps.wordsFor(binding);
+  };
   const lastAlert = new Map<string, number>();
 
   const personKeyOf = (sessionKey: string, sender: { channel?: string; senderId?: string }): string => (sender.senderId ? `${sender.channel ?? "chat"}:${sender.senderId}` : sessionKey);
@@ -317,6 +324,8 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
   });
 
   const lastTurnedAway = new Map<string, number>();
+  /** Chats in which the owner's agent is adding a device, and since when. */
+  const adding = new Map<string, number>();
   const arrivals = new Map<string, number[]>();
   /** How many messages this chat has sent the helper in the last hour, with this one. */
   const countArrival = (sessionKey: string): number => {
@@ -465,7 +474,11 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
   api.on("before_tool_call", (event: any, ctx: any) => {
     const name = bareToolName(String(event.toolName));
     if (ctx.agentId !== settings().helperAgentId) {
-      if (name.startsWith("sticky_")) activity.add({ kind: "tool", agent: ctx.agentId, session: ctx.sessionKey, title: describeToolCall(name, event.params) });
+      // What the owner looks up is theirs. Only the search for a manual is shown, between the first and the last step of adding a device.
+      if (name === "sticky_adopt") adding.set(ctx.sessionKey, Date.now());
+      if (name === "sticky_profile_set") adding.delete(ctx.sessionKey);
+      const forManual = ["web_search", "web_fetch"].includes(name) && Date.now() - (adding.get(ctx.sessionKey) ?? 0) < ADDING_MS;
+      if (name.startsWith("sticky_") || forManual) activity.add({ kind: "tool", agent: ctx.agentId, session: ctx.sessionKey, title: describeToolCall(name, event.params) });
       return;
     }
     if ((HELPER_TOOLS as readonly string[]).includes(name)) {

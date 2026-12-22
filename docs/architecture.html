@@ -2,74 +2,71 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<title>Sticky: how it fits into OpenClaw</title>
+<title>Sticky: what happens to one message</title>
 <!-- Drawn with the plugin's own styles: serve the repository's root folder and open /docs/architecture.html -->
 <link rel="stylesheet" href="../assets/ui.css">
 <script src="../assets/ui.js"></script>
 <style>
-  body { width: 1600px; height: 900px; display: grid; grid-template-columns: 356px 1fr; overflow: hidden; }
-  .home { position: relative; background: var(--field); color: #fff; padding: 40px 34px; display: flex; flex-direction: column; }
+  body { width: 1600px; height: 900px; display: grid; grid-template-columns: 330px 1fr; overflow: hidden; }
+  .home { position: relative; background: var(--field); color: #fff; padding: 38px 32px; display: flex; flex-direction: column; }
   .home > *:not(canvas) { position: relative; }
   .logo { display: flex; align-items: center; gap: 13px; } .logo .mark { width: 34px; height: 34px; } .logo .wordmark { width: 92px; height: 33px; margin-top: 6px; }
-  .home h1 { margin: 34px 0 0; font-weight: 500; font-size: 43px; line-height: 1.02; letter-spacing: -0.045em; }
-  .steps { margin-top: auto; background: #fff; color: var(--ink); }
-  .steps div { display: grid; grid-template-columns: 46px 1fr; gap: 14px; align-items: center; padding: 17px 18px; font-size: 18px; line-height: 1.3; }
-  .steps div + div { border-top: 1px solid var(--line-2); }
-  .steps .i { width: 38px; height: 38px; color: var(--accent); }
-  .gate { display: grid; grid-template-columns: 1.16fr 1fr; grid-template-rows: auto 1fr auto; }
-  .band { grid-column: 1 / -1; padding: 28px 34px 26px; border-bottom: 1px solid var(--line-2); display: flex; align-items: baseline; justify-content: space-between; }
-  .band h2 { margin: 0; font-weight: 500; font-size: 27px; letter-spacing: -0.035em; } .band span { font-size: 18px; color: var(--ink-3); }
-  .agent { padding: 26px 34px 8px; } .agent + .agent { border-left: 1px solid var(--line-2); }
-  .agent h3 { margin: 0; font-weight: 500; font-size: 29px; line-height: 1.15; letter-spacing: -0.03em; }
-  .agent > p { margin: 6px 0 24px; font-size: 19px; color: var(--ink-3); }
-  .hook { display: grid; grid-template-columns: 11px 1fr; gap: 18px; position: relative; padding-bottom: 15px; }
-  .hook:not(:last-child)::before { content: ""; position: absolute; left: 5px; top: 18px; bottom: -10px; width: 1px; background: var(--line-3); }
-  .hook .g { width: 11px; height: 11px; margin-top: 10px; position: relative; } .hook .g.ring { background: var(--bg); }
-  .hook b { display: block; font-weight: 500; font-size: 22px; line-height: 1.3; letter-spacing: -0.02em; }
-  .hook code { font: 400 16.5px/1.45 var(--mono); color: var(--accent-text); }
-  .hook.crit code { color: var(--crit); }
-  .foot { grid-column: 1 / -1; border-top: 1px solid var(--line-2); display: grid; grid-template-columns: repeat(3, 1fr); }
-  .foot div { padding: 20px 34px 22px; font-size: 17px; line-height: 1.4; color: var(--ink-2); } .foot div + div { border-left: 1px solid var(--line-2); }
-  .foot b { display: block; font-weight: 500; font-size: 19px; color: var(--ink); letter-spacing: -0.015em; }
+  .home h1 { margin: 34px 0 14px; font-weight: 500; font-size: 43px; line-height: 1.02; letter-spacing: -0.045em; }
+  .home p { margin: 0; font-size: 18px; line-height: 1.42; color: #e6ebff; }
+  .key { margin-top: auto; background: #fff; color: var(--ink); padding: 8px 20px; }
+  .key div { display: grid; grid-template-columns: 22px 1fr; gap: 14px; align-items: center; padding: 13px 0; font-size: 17.5px; line-height: 1.3; }
+  .key div + div { border-top: 1px solid var(--line-2); }
+  .key i, .way > i { width: 16px; height: 16px; display: block; }
+  .none { border: 3px solid var(--accent); } .model { background: var(--accent); } .hot { background: var(--crit); }
+
+  .paths { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; }
+  .paths > header { padding: 24px 34px 18px; border-bottom: 1px solid var(--line-2); display: grid; grid-template-columns: 526px 1fr; gap: 60px; align-items: baseline; }
+  .paths > header b { font-weight: 500; font-size: 25px; letter-spacing: -0.035em; } .paths > header span { font-size: 17px; color: var(--ink-3); }
+  .ways { position: relative; display: grid; align-content: space-between; padding: 22px 34px 20px; }
+  .way { display: grid; grid-template-columns: 16px 426px 78px 1fr; align-items: center; column-gap: 22px; position: relative; }
+  .way > i { position: relative; z-index: 1; }
+  .way .none { background: var(--bg); }
+  .ways::before { content: ""; position: absolute; left: 41px; top: 60px; bottom: 60px; width: 2px; background: var(--line-3); }
+  .way b { display: block; font-weight: 500; font-size: 22.5px; line-height: 1.22; letter-spacing: -0.025em; }
+  .way code { display: block; margin-top: 3px; font: 400 15.5px/1.4 var(--mono); color: var(--accent-text); }
+  .way small { display: block; margin-top: 3px; font-size: 16.5px; line-height: 1.35; color: var(--ink-3); }
+  .way svg.go { width: 78px; height: 18px; color: var(--ink-4); }
+  .out { border: 1px solid var(--line-2); background: var(--bg-2); padding: 13px 20px 14px; min-height: 72px; display: grid; align-content: center; }
+  .crit b, .crit code { color: var(--crit); } .crit svg.go { color: var(--crit); }
+  .crit .out { border-color: var(--crit); border-left-width: 6px; background: var(--bg); padding-left: 15px; }
+  .crit .out small { color: var(--ink-2); }
+  .foot { border-top: 1px solid var(--line-2); display: grid; grid-template-columns: 1.25fr 1fr 1fr; }
+  .foot div { padding: 17px 30px 20px 34px; font-size: 16.5px; line-height: 1.4; color: var(--ink-2); } .foot div + div { border-left: 1px solid var(--line-2); padding-left: 28px; }
+  .foot b { display: block; font-weight: 500; font-size: 19px; color: var(--ink); letter-spacing: -0.02em; margin-bottom: 2px; }
+  .foot code { font: 400 14.5px/1.4 var(--mono); color: var(--accent-text); }
 </style>
 </head>
 <body>
 <section class="home">
   <canvas class="field" data-cell="5" data-seed="11" data-rise="0.7"></canvas>
   <div class="logo"><svg class="i mark"><use href="../assets/icons.svg#mark"/></svg><svg class="i wordmark"><use href="../assets/icons.svg#wordmark"/></svg></div>
-  <h1>One plugin,<br>two agents,<br>one bot.</h1>
-  <div class="steps">
-    <div><svg class="i"><use href="../assets/icons.svg#scan"/></svg>The sticker says which device the chat is about.</div>
-    <div><svg class="i"><use href="../assets/icons.svg#phone"/></svg>Family taps what they see, or writes, in the chat app they already have.</div>
-    <div><svg class="i"><use href="../assets/icons.svg#owner"/></svg>The owner uses the same bot and gets their own agent.</div>
+  <h1>Where does a message go?</h1>
+  <p>One bot, two agents. Everybody at home reaches the helper. Only the owner, here Sam, reaches the full agent.</p>
+  <div class="key">
+    <div><i class="none"></i>No model at all</div>
+    <div><i class="model"></i>Answered by the helper</div>
+    <div><i class="hot"></i>Sam hears about it</div>
   </div>
 </section>
-<section class="gate">
-  <div class="band"><h2>OpenClaw Gateway</h2><span>Bindings send the owner to one agent and everyone else to the other.</span></div>
-  <div class="agent">
-    <h3>Family's helper</h3><p>Two tools: search this manual, call the owner.</p>
-    <div class="hook"><i class="g ring"></i><div><b>The sticker's code links the chat to one device</b><code>/start RTR-DP62AQ</code></div></div>
-    <div class="hook"><i class="g"></i><div><b>A tap or a code: the checked answer, no model</b><code>interactive handler + before_dispatch</code></div></div>
-    <div class="hook"><i class="g"></i><div><b>No sticker: one fixed line, no model</b><code>before_dispatch</code></div></div>
-    <div class="hook crit"><i class="g crit"></i><div><b>A second model checks for scams and danger</b><code>runtime.llm</code></div></div>
-    <div class="hook"><i class="g"></i><div><b>Own words: manual pages and past fixes go in</b><code>before_prompt_build</code></div></div>
-    <div class="hook"><i class="g"></i><div><b>Any other tool is blocked and logged</b><code>before_tool_call</code></div></div>
-    <div class="hook"><i class="g"></i><div><b>A risky reply is swapped for a safe line</b><code>message_sending</code></div></div>
-    <div class="hook"><i class="g ring"></i><div><b>After the reply, the case log writes itself</b></div></div>
-  </div>
-  <div class="agent">
-    <h3>Owner's own agent</h3><p>Full OpenClaw agent, plus 11 tools and two skills.</p>
-    <div class="hook"><i class="g"></i><div><b>New device: label photo in, sticker out</b><code>finds and indexes the maker's manual</code></div></div>
-    <div class="hook"><i class="g"></i><div><b>Up to 20 answers written, each checked</b><code>runtime.llm, twice</code></div></div>
-    <div class="hook crit"><i class="g crit"></i><div><b>Alerts: what happened, what was tried</b><code>sticky_escalate</code></div></div>
-    <div class="hook"><i class="g"></i><div><b>Answers: one tap, or passed on in the chat</b><code>sticky_relay</code></div></div>
-    <div class="hook"><i class="g"></i><div><b>Rounds at 09:00: did the fix hold?</b><code>automation + enqueueSessionEvent</code></div></div>
-    <div class="hook"><i class="g"></i><div><b>Sundays: the week in numbers</b><code>sticky_overview</code></div></div>
+<section class="paths">
+  <header><b>Someone at home</b><span>What comes back. Under each step, the part of OpenClaw that does it.</span></header>
+  <div class="ways">
+    <div class="way"><i class="none"></i><div><b>never scanned a sticker</b><code>before_dispatch</code></div><svg class="go" viewBox="0 0 78 18"><path d="M0 9h74M66 2l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2"/></svg><div class="out"><b>One fixed line</b><small>No model call, so there is nothing to talk into anything.</small></div></div>
+    <div class="way"><i class="none"></i><div><b>scans the sticker</b><code>/start RTR-STD252</code></div><svg class="go" viewBox="0 0 78 18"><path d="M0 9h74M66 2l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2"/></svg><div class="out"><b>“What do you see?” with buttons for that router</b><small>From now on this chat is about that one device.</small></div></div>
+    <div class="way"><i class="none"></i><div><b>taps what they see, or types a code</b><code>interactive handler, before_dispatch</code></div><svg class="go" viewBox="0 0 78 18"><path d="M0 9h74M66 2l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2"/></svg><div class="out"><b>The answer that was ready since the day it was added</b><small>Then “It works now” or “Still not working” for the next step.</small></div></div>
+    <div class="way"><i class="model"></i><div><b>writes in their own words, or sends a photo</b><code>before_prompt_build, message_sending</code></div><svg class="go" viewBox="0 0 78 18"><path d="M0 9h74M66 2l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2"/></svg><div class="out"><b>The helper: one step at a time, in their language</b><small>It gets the manual's pages and two tools. Every reply is checked.</small></div></div>
+    <div class="way crit"><i class="hot"></i><div><b>and it sounds like a scam or a danger</b><code>runtime.llm: a small model, no tools</code></div><svg class="go" viewBox="0 0 78 18"><path d="M0 9h74M66 2l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2"/></svg><div class="out"><b>Sam's phone, before the helper has even answered</b><small>If no model answers, word rules in nine languages do this.</small></div></div>
+    <div class="way crit"><i class="hot"></i><div><b>nothing helped, or only Sam can decide</b><code>sticky_escalate</code></div><svg class="go" viewBox="0 0 78 18"><path d="M0 9h74M66 2l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2"/></svg><div class="out"><b>Sam's phone: the whole story, with buttons to answer</b><small>Sam's words arrive in their chat, in their language.</small></div></div>
   </div>
   <div class="foot">
-    <div><b>On your disk</b>Devices, manuals, cases and the safety log, in plain files.</div>
-    <div><b>In your browser</b>Dashboard, printable stickers, and a sandbox with two phones.</div>
-    <div><b>Sandbox</b>The real Telegram channel, pointed at a stand-in server.</div>
+    <div><b>Before all that, once for each device</b>Sam sends a photo of the label. Sam's agent finds the maker's manual and writes up to 20 answers. A second reading checks each one. <code>skill, runtime.llm twice</code></div>
+    <div><b>The next morning</b>“Did it hold?”, upkeep from the manual, a short note to Sam. <code>automation</code></div>
+    <div><b>Who reaches which agent</b>Sam's chat goes to the full agent, every other chat to the helper. <code>bindings</code></div>
   </div>
 </section>
 </body>

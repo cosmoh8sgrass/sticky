@@ -75,6 +75,24 @@ export function describeToolCall(name: string, params: any): string {
       return `saved a note: ${short(p.note)}`;
     case "sticky_maintenance_done":
       return "marked upkeep done";
+    case "sticky_device_show":
+      return "looked up what is saved about a device";
+    case "sticky_device_edit":
+      return p.retired ? "took a device out of service" : p.new_code ? "gave a sticker a new code" : "changed a device";
+    case "sticky_code_set":
+      return `${p.remove ? "removed" : "corrected"} the code ${short(p.code, 30)}`;
+    case "sticky_answer_hide":
+      return `${p.show_again ? "allowed" : "took out"} the ready answer "${short(p.answer, 50)}"`;
+    case "sticky_person":
+      return p.forget ? "deleted a person" : p.blocked ? "shut a phone out" : "changed what is known about a person";
+    case "sticky_away":
+      return p.until ? `noted that the owner is away until ${short(p.until, 10)}` : "noted that the owner is back";
+    case "sticky_sticker":
+      return "sent a sticker to the owner's chat";
+    case "web_search":
+      return `searched the web for "${short(p.query)}"`;
+    case "web_fetch":
+      return `opened a page on ${URL.parse(String(p.url))?.hostname ?? short(p.url, 40)}`;
     default:
       return name;
   }
