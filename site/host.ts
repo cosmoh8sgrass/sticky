@@ -11,7 +11,7 @@ import { createPacks } from "../src/cards.ts";
 import { callOwner } from "../src/escalate.ts";
 import { registerHooks } from "../src/hooks.ts";
 import { createNotifier } from "../src/notify.ts";
-import { dashboardHtml, qrSvg, sheetHtml } from "../src/pages.ts";
+import { dashboardHtml, qrSvg, sheetHtml, type SheetOptions } from "../src/pages.ts";
 import type { Exchange } from "../src/stand-in.ts";
 import { TelegramSim } from "../src/sim.ts";
 import { Store } from "../src/store.ts";
@@ -21,6 +21,7 @@ import type { Binding, Db, Device } from "../src/types.ts";
 import { spoken, voiceFor, type Voice } from "../src/voice.ts";
 import REPLIES from "../assets/replies.json";
 import WORDS from "../assets/words.json";
+import { ENGLISH, type Words } from "../src/words.ts";
 import PROFILE from "../demo/brightjet-2100-profile.json";
 import { putSample } from "../src/sample.ts";
 import PAGES from "./dist/pages/pages.json";
@@ -175,7 +176,8 @@ async function deliver(update: any): Promise<void> {
   const recording = recordings.find((entry) => entry.text === said);
   const binding = store.getBinding(sessionKey);
   if (photo && binding) {
-    const file = photo[0].file_id;
+    const file = `${photo[0].file_id}.jpg`;
+    photos.set(file, photos.get(photo[0].file_id)!);
     files.writeFileSync(file, "");
     store.update((db) => void (db.bindings[sessionKey].media = { files: [file], at: new Date().toISOString() }));
   }
@@ -191,7 +193,9 @@ async function drain(): Promise<void> {
   }
 }
 
-const own = (html: string): string => html.replaceAll("/sticky/assets/", "assets/").replace(/data-page="\/sticky\/page" data-with="[^"]*card=(\w+)" href="#"/g, 'href="pages/$1.png"');
+/** The photo itself, where the plugin has an address for it. */
+const photoIn = (id: string, at: string): string => photos.get(store.read().cases.find((c) => c.id === id)?.photos?.[Number(at)] ?? "") ?? "";
+const own = (html: string): string => html.replaceAll("/sticky/assets/", "assets/").replace(/<a data-page="\/sticky\/photo"[^>]*>(<img) data-page="\/sticky\/photo" data-with="case=([\w-]+)&amp;at=(\d+)"/g, (_, tag, id, at) => `<a>${tag} src="${photoIn(id, at)}"`).replace(/data-page="\/sticky\/page" data-with="[^"]*card=(\w+)" href="#"/g, 'href="pages/$1.png"');
 
 (window as any).stickyDemo = {
   async state() {
@@ -222,5 +226,6 @@ const own = (html: string): string => html.replaceAll("/sticky/assets/", "assets
     store.update((db) => void (db.people[`telegram:${id}`].language = language));
   },
   dashboard: () => own(dashboardHtml(store, SETTINGS)),
-  stickers: () => own(sheetHtml(store.listDevices(), SETTINGS)),
+  /** There is no server to ask for the page again with other settings, so its lists and buttons ask the page around it. */
+  stickers: (options: SheetOptions = {}) => own(sheetHtml(store.listDevices(), SETTINGS, { ...options, wordsOf: (device) => (WORDS as Record<string, Words>)[device.language ?? ""] ?? ENGLISH })).replace("</body>", "<script>go = function (name, value) { parent.stickySheet(name, value); };</script></body>"),
 };

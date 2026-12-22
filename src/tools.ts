@@ -840,7 +840,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         if (!device) return fail(`Unknown device. Devices: ${store.listDevices().map((one) => one.nickname).join(", ") || "none yet"}.`);
         if (device.retiredAt) return fail(`"${device.nickname}" is out of service, so its sticker opens nothing.`);
         if (!isLiveLink(settings())) return fail("Sticky does not know the family's bot or number yet, so a sticker would open nothing. The owner has to run: openclaw sticky setup --telegram-bot <name>");
-        return text(`${await stickerSent(device)} Tell the owner in one short line.`);
+        return text(`${await stickerSent(device)} A card to give ${device.forPerson ?? "the family"} with the stickers, which explains them and folds from one sheet: [Gift card](${settings().sheetUrl}&only=${device.code}&card=1), on the same computer. Tell the owner in one short line, and offer the card only if they are giving the sticker to somebody.`);
       },
     },
     { name: "sticky_sticker" },

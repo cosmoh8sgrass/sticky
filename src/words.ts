@@ -93,6 +93,14 @@ export const ENGLISH = {
   stickerTitle: "Acting up? Scan me first.",
   stickerSay: "Write in any language, or send a photo.",
   stickerOffline: "No internet? Turn off Wi-Fi on your phone, then scan.",
+  cardFor: "For {name}",
+  cardForYou: "For you",
+  cardFrom: "From {owner}",
+  cardOn: "There is a sticker on",
+  cardScan: "Something is acting up? Point your phone's camera at the sticker and tap the link.",
+  cardSay: "Tap what you see, or write it in your own words, in any language. A photo works too.",
+  cardRest: "If that does not fix it, {owner} hears about it.",
+  cardSafe: "It never asks for a password, a code or money. {owner} can see what you write there.",
 };
 
 export type Words = typeof ENGLISH;

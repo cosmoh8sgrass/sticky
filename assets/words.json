@@ -84,7 +84,15 @@
   "turnAway": "أهلاً! أنا Sticky، أساعد عائلة واحدة في أجهزتها. للبدء، امسح ملصق Sticky الموجود على الجهاز الذي تحتاج مساعدة فيه.",
   "stickerTitle": "لا يعمل كما يجب؟ امسحني أولاً.",
   "stickerSay": "اكتب بأي لغة، أو أرسل صورة.",
-  "stickerOffline": "لا يوجد إنترنت؟ أطفئ الـ Wi-Fi في هاتفك، ثم امسح."
+  "stickerOffline": "لا يوجد إنترنت؟ أطفئ الـ Wi-Fi في هاتفك، ثم امسح.",
+  "cardFor": "إلى {name}",
+  "cardForYou": "إليك",
+  "cardFrom": "من {owner}",
+  "cardOn": "ستجد ملصقًا على",
+  "cardScan": "شيء لا يعمل كما يجب؟ وجّه كاميرا هاتفك إلى الملصق واضغط على الرابط.",
+  "cardSay": "اضغط على ما تراه، أو اكتبه بكلماتك وبأي لغة. ويمكنك إرسال صورة أيضًا.",
+  "cardRest": "وإذا لم ينجح ذلك، يصل الخبر إلى {owner}.",
+  "cardSafe": "لا يطلب منك أبدًا كلمة مرور أو رمزًا أو مالًا. ويستطيع {owner} رؤية ما تكتبه هناك."
  },
  "chinese": {
   "hello": "您好{name}!我是Sticky,来帮您看看“{device}”。",
@@ -171,7 +179,15 @@
   "turnAway": "您好！我是Sticky，专门帮一个家庭照看设备的小帮手。开始前，请扫一下需要帮忙的设备上的Sticky贴纸。",
   "stickerTitle": "出问题了？先扫我。",
   "stickerSay": "用什么语言写都行，也可以发张照片。",
-  "stickerOffline": "没有网？先关掉手机的Wi-Fi，再扫码。"
+  "stickerOffline": "没有网？先关掉手机的Wi-Fi，再扫码。",
+  "cardFor": "给{name}",
+  "cardForYou": "给你",
+  "cardFrom": "来自{owner}",
+  "cardOn": "贴纸贴在",
+  "cardScan": "有东西不听话？用手机相机对准贴纸，再点一下链接。",
+  "cardSay": "点一下你看到的情况，或者用自己的话写下来，什么语言都行，也可以发照片。",
+  "cardRest": "如果还是没解决，{owner}会收到消息。",
+  "cardSafe": "它绝不会向你要密码、验证码或钱。{owner}能看到你在那里写的内容。"
  },
  "french": {
   "hello": "Bonjour{name} ! Je suis Sticky, je suis là pour vous aider avec « {device} ».",
@@ -258,7 +274,15 @@
   "turnAway": "Bonjour ! Je suis Sticky, je m'occupe des appareils d'une famille. Pour commencer, scannez l'autocollant Sticky sur l'appareil pour lequel vous avez besoin d'aide.",
   "stickerTitle": "Un souci ? Scannez-moi d'abord.",
   "stickerSay": "Écrivez dans n'importe quelle langue, ou envoyez une photo.",
-  "stickerOffline": "Pas d'internet ? Coupez le Wi-Fi de votre téléphone, puis scannez."
+  "stickerOffline": "Pas d'internet ? Coupez le Wi-Fi de votre téléphone, puis scannez.",
+  "cardFor": "Pour {name}",
+  "cardForYou": "Pour vous",
+  "cardFrom": "De la part de {owner}",
+  "cardOn": "Il y a un autocollant sur",
+  "cardScan": "Quelque chose ne marche pas ? Visez l'autocollant avec l'appareil photo de votre téléphone et touchez le lien.",
+  "cardSay": "Touchez ce que vous voyez, ou écrivez-le avec vos mots, dans n'importe quelle langue. Une photo marche aussi.",
+  "cardRest": "Si cela ne suffit pas, {owner} est prévenu.",
+  "cardSafe": "Il ne demande jamais de mot de passe, de code ni d'argent. {owner} peut voir ce que vous y écrivez."
  },
  "german": {
   "hello": "Hallo{name}! Ich bin Sticky und helfe gern bei \"{device}\".",
@@ -345,7 +369,15 @@
   "turnAway": "Hallo! Ich bin Sticky und helfe bei den Geräten einer Familie. Scanne zuerst den Sticky-Aufkleber auf dem Gerät, bei dem du Hilfe brauchst.",
   "stickerTitle": "Probleme? Zuerst mich scannen.",
   "stickerSay": "Schreib in jeder Sprache oder schick ein Foto.",
-  "stickerOffline": "Kein Internet? Schalte das WLAN am Handy aus und scanne dann."
+  "stickerOffline": "Kein Internet? Schalte das WLAN am Handy aus und scanne dann.",
+  "cardFor": "Für {name}",
+  "cardForYou": "Für dich",
+  "cardFrom": "Von {owner}",
+  "cardOn": "Ein Aufkleber klebt auf",
+  "cardScan": "Etwas spinnt? Halte die Handykamera auf den Aufkleber und tippe auf den Link.",
+  "cardSay": "Tippe an, was du siehst, oder schreib es mit deinen Worten, in jeder Sprache. Ein Foto geht auch.",
+  "cardRest": "Wenn das nicht hilft, erfährt {owner} davon.",
+  "cardSafe": "Er fragt nie nach einem Passwort, einem Code oder Geld. {owner} kann sehen, was du dort schreibst."
  },
  "hindi": {
   "hello": "नमस्ते{name}! मैं Sticky हूँ, \"{device}\" में आपकी मदद के लिए।",
@@ -432,7 +464,15 @@
   "turnAway": "नमस्ते! मैं Sticky हूँ, एक परिवार के डिवाइसों में मदद करने वाला। शुरू करने के लिए, जिस डिवाइस में मदद चाहिए, उस पर लगा Sticky स्टिकर स्कैन कीजिए।",
   "stickerTitle": "गड़बड़ी? पहले मुझे स्कैन कीजिए।",
   "stickerSay": "किसी भी भाषा में लिखिए, या फ़ोटो भेजिए।",
-  "stickerOffline": "इंटरनेट नहीं है? अपने फ़ोन का Wi-Fi बंद कीजिए, फिर स्कैन कीजिए।"
+  "stickerOffline": "इंटरनेट नहीं है? अपने फ़ोन का Wi-Fi बंद कीजिए, फिर स्कैन कीजिए।",
+  "cardFor": "{name} के लिए",
+  "cardForYou": "आपके लिए",
+  "cardFrom": "{owner} की ओर से",
+  "cardOn": "स्टिकर इन पर लगा है",
+  "cardScan": "कुछ गड़बड़ है? फ़ोन का कैमरा स्टिकर के सामने रखिए और लिंक पर दबाइए।",
+  "cardSay": "जो दिख रहा है उसे दबाइए, या अपने शब्दों में, किसी भी भाषा में लिखिए। फ़ोटो भी भेज सकते हैं।",
+  "cardRest": "अगर उससे ठीक न हो, तो {owner} को ख़बर मिल जाती है।",
+  "cardSafe": "यह कभी पासवर्ड, कोड या पैसे नहीं माँगता। आप वहाँ जो लिखते हैं, {owner} उसे देख सकते हैं।"
  },
  "hindi in latin letters": {
   "hello": "Namaste{name}! Main Sticky hoon, \"{device}\" mein aapki madad ke liye.",
@@ -519,7 +559,15 @@
   "turnAway": "Namaste! Main Sticky hoon, ek parivaar ke devices mein madad karta hoon. Shuru karne ke liye, jis device mein madad chahiye, us par laga Sticky sticker scan kijiye.",
   "stickerTitle": "Gadbad? Pehle mujhe scan kijiye.",
   "stickerSay": "Kisi bhi bhasha mein likhiye, ya photo bhejiye.",
-  "stickerOffline": "Internet nahin hai? Apne phone ka Wi-Fi band kijiye, phir scan kijiye."
+  "stickerOffline": "Internet nahin hai? Apne phone ka Wi-Fi band kijiye, phir scan kijiye.",
+  "cardFor": "{name} ke liye",
+  "cardForYou": "Aapke liye",
+  "cardFrom": "{owner} ki taraf se",
+  "cardOn": "Sticker in par laga hai",
+  "cardScan": "Kuch gadbad hai? Phone ka camera sticker ke saamne rakhiye aur link par dabaiye.",
+  "cardSay": "Jo dikh raha hai use dabaiye, ya apne shabdon mein, kisi bhi bhasha mein likhiye. Photo bhi bhej sakte hain.",
+  "cardRest": "Agar usse theek na ho, to {owner} ko khabar mil jaati hai.",
+  "cardSafe": "Yeh kabhi password, code ya paise nahin maangta. Aap wahan jo likhte hain, {owner} use dekh sakte hain."
  },
  "italian": {
   "hello": "Ciao{name}! Sono Sticky e sono qui per aiutarti con \"{device}\".",
@@ -606,7 +654,15 @@
   "turnAway": "Ciao! Sono Sticky, un assistente per i dispositivi di una famiglia. Per iniziare, scansiona l'adesivo Sticky sul dispositivo per cui ti serve aiuto.",
   "stickerTitle": "Fa i capricci? Prima scansionami.",
   "stickerSay": "Scrivi in qualsiasi lingua, oppure manda una foto.",
-  "stickerOffline": "Niente internet? Spegni il Wi-Fi del telefono, poi scansiona."
+  "stickerOffline": "Niente internet? Spegni il Wi-Fi del telefono, poi scansiona.",
+  "cardFor": "Per {name}",
+  "cardForYou": "Per te",
+  "cardFrom": "Da {owner}",
+  "cardOn": "C'è un adesivo su",
+  "cardScan": "Qualcosa non va? Punta la fotocamera del telefono sull'adesivo e tocca il link.",
+  "cardSay": "Tocca quello che vedi, o scrivilo con parole tue, in qualsiasi lingua. Va bene anche una foto.",
+  "cardRest": "Se non basta, lo viene a sapere {owner}.",
+  "cardSafe": "Non chiede mai password, codici o soldi. {owner} può vedere quello che scrivi lì."
  },
  "portuguese": {
   "hello": "Olá{name}! Eu sou o Sticky e estou aqui para ajudar com \"{device}\".",
@@ -693,7 +749,15 @@
   "turnAway": "Olá! Eu sou o Sticky, um ajudante para os aparelhos de uma família. Para começar, escaneie o adesivo do Sticky no aparelho com que você precisa de ajuda.",
   "stickerTitle": "Deu problema? Escaneie primeiro.",
   "stickerSay": "Escreva em qualquer língua ou mande uma foto.",
-  "stickerOffline": "Sem internet? Desligue o Wi-Fi do celular e depois escaneie."
+  "stickerOffline": "Sem internet? Desligue o Wi-Fi do celular e depois escaneie.",
+  "cardFor": "Para {name}",
+  "cardForYou": "Para você",
+  "cardFrom": "De {owner}",
+  "cardOn": "Há um adesivo em",
+  "cardScan": "Algo não está funcionando? Aponte a câmera do celular para o adesivo e toque no link.",
+  "cardSay": "Toque no que você vê, ou escreva com suas palavras, em qualquer idioma. Uma foto também serve.",
+  "cardRest": "Se isso não resolver, {owner} fica sabendo.",
+  "cardSafe": "Ele nunca pede senha, código nem dinheiro. {owner} pode ver o que você escreve ali."
  },
  "spanish": {
   "hello": "¡Hola{name}! Soy Sticky y estoy aquí para ayudar con \"{device}\".",
@@ -780,6 +844,14 @@
   "turnAway": "¡Hola! Soy Sticky y ayudo con los dispositivos de una familia. Para empezar, escanea la pegatina de Sticky del dispositivo con el que necesitas ayuda.",
   "stickerTitle": "¿Falla algo? Escanéame primero.",
   "stickerSay": "Escribe en cualquier idioma o manda una foto.",
-  "stickerOffline": "¿No hay internet? Apaga el Wi-Fi de tu teléfono y luego escanea."
+  "stickerOffline": "¿No hay internet? Apaga el Wi-Fi de tu teléfono y luego escanea.",
+  "cardFor": "Para {name}",
+  "cardForYou": "Para ti",
+  "cardFrom": "De parte de {owner}",
+  "cardOn": "Hay una pegatina en",
+  "cardScan": "¿Algo no funciona bien? Apunta con la cámara del móvil a la pegatina y toca el enlace.",
+  "cardSay": "Toca lo que ves, o escríbelo con tus palabras, en cualquier idioma. También vale una foto.",
+  "cardRest": "Si con eso no se arregla, {owner} se entera.",
+  "cardSafe": "Nunca pide contraseñas, códigos ni dinero. {owner} puede ver lo que escribes ahí."
  }
 }

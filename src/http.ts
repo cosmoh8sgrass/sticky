@@ -23,6 +23,7 @@ export const isLocal = (req: any): boolean => LOOPBACK.has(String(req.socket?.re
 
 const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "assets");
 const ASSET_TYPES: Record<string, string> = { ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".jpg": "image/jpeg" };
+const PHOTO_TYPES: Record<string, string> = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
 // Sandbox phones may only use ids from this made-up range.
 const SANDBOX_IDS = { min: 5_550_000, max: 5_559_999 };
 
@@ -139,6 +140,12 @@ export function registerHttp(api: any, deps: { store: Store; settings: () => Sti
         const pdf = device && store.manualPdf(device.id);
         const picture = pdf && card?.page ? await pagePicture(pdf, store.manualSheet(device.id, card.page), card).catch(() => undefined) : undefined;
         return picture ? send(200, "image/png", Buffer.from(picture.png)) : send(404, "text/plain; charset=utf-8", "There is no picture of that page.");
+      }
+      if (route === "/sticky/photo") {
+        // Only what OpenClaw itself put on a case. A path never comes from the address.
+        const file = store.read().cases.find((c) => c.id === url.searchParams.get("case"))?.photos?.[Number(url.searchParams.get("at"))];
+        const type = file && PHOTO_TYPES[path.extname(file).toLowerCase()];
+        return type && fs.existsSync(file) ? send(200, type, fs.readFileSync(file)) : send(404, "text/plain; charset=utf-8", "This photo is gone.");
       }
       if (route === "/sticky/api/test-alert" && req.method === "POST") {
         const delivered = await notifier.send(store.getOwner(), "✅ Sticky: this is a test. Alerts about your family arrive here.");

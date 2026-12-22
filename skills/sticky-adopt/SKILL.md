@@ -35,6 +35,7 @@ When the owner sends photos of manual pages, read every one of them and call `st
 ## Afterwards
 
 - "Send me the sticker again", "I lost it", "I can't open the sheet": `sticky_sticker`.
+- "How do I give it to her?", a present, or somebody who has never seen a sticker: `sticky_sticker` also returns a gift card to print, in the language of the sticker.
 - A new name, room, person or sticker language, sold or thrown out, or a sticker that a stranger has seen: `sticky_device_edit`.
 - A code or a fix that is wrong: `sticky_device_show` to see what is saved, then `sticky_code_set` for that one code. Do not write the whole profile again.
 - A ready answer that is wrong: `sticky_answer_hide` takes it out at once.

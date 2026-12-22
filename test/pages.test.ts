@@ -1,5 +1,6 @@
 /** The dashboard, the sticker sheet, and who may open them. */
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
 import { isLocal } from "../src/http.ts";
 import { dashboardHtml, sheetHtml } from "../src/pages.ts";
@@ -78,4 +79,20 @@ test("the dashboard lists every phone that has a sticker, and what anybody wrote
   const html = dashboardHtml(store, live);
   assert.match(html, /Asha[^]*Shut out[^]*Tara|Shut out[^]*Tara[^]*Asha/);
   assert.doesNotMatch(html, /<img src=x/);
+});
+
+test("a card to give with the stickers: one for each person, in their language, about their own things", async () => {
+  const { store, device } = await scanned();
+  store.patchDevice(device.id, (d) => void Object.assign(d, { forPerson: "Grandma", language: "spanish" }));
+  store.addDevice({ nickname: "Router <b>", kind: "router", forPerson: "Dad" } as any);
+  const words = JSON.parse(fs.readFileSync("assets/words.json", "utf8"));
+  const html = sheetHtml(store.listDevices(), { ...live, ownerPhone: "+44 7700 900123" }, { card: "1", paper: "letter", wordsOf: (one) => words[one.language ?? ""] ?? ENGLISH });
+  assert.match(html, /2 cards to give with the stickers/);
+  const [grandma, dad] = html.split('<main class="paper fold letter">').slice(1);
+  assert.match(grandma, /Para Grandma[^]*De parte de Sam/);
+  assert.match(grandma, /Nunca pide contraseñas/);
+  assert.ok(grandma.includes(device.nickname) && !dad.includes(device.nickname), "only their own things");
+  assert.match(dad, /Router &lt;b&gt;[^]*For Dad/);
+  assert.match(html, /☎ \+44 7700 900123/);
+  assert.doesNotMatch(sheetHtml(store.listDevices(), live), /paper fold/, "the stickers stay as they were");
 });

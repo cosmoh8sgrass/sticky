@@ -190,6 +190,7 @@ test("the owner gets the photo behind an alert once, and later ones while it is 
   const second = photoIn(store.dir, "second.jpg");
   await type("7", "", [second, { path: path.join(store.dir, "voice.ogg"), kind: "audio" }]);
   assert.deepEqual([toOwner().at(-1)!.picture, toOwner().at(-1)!.silent], [second.path, undefined]);
+  assert.deepEqual(only().photos, [first.path, second.path], "the dashboard shows the pictures, not the recording");
   store.patchCase(only().id, (c) => void (c.status = "resolved"));
   await type("7", "", [photoIn(store.dir, "third.jpg")]);
   assert.equal(toOwner().at(-1)!.picture, second.path);

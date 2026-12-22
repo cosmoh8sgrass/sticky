@@ -55,10 +55,17 @@ export function ownerButtons(store: Store, c: Case, except?: string): Buttons {
   ].filter(([button]) => button.tap !== except);
 }
 
+/** The dashboard shows them next to the case, also when no alert gets through. */
+function keepPhotos(store: Store, c: Case): void {
+  const fresh = mediaOf(store, c)?.files.filter((file) => /\.(?:jpe?g|png|webp)$/i.test(file) && !c.photos?.includes(file)) ?? [];
+  if (fresh.length) store.patchCase(c.id, (found) => void (found.photos = [...(found.photos ?? []), ...fresh].slice(-3)));
+}
+
 const isAway = (store: Store): boolean => (store.getOwner()?.awayUntil ?? "") > nowIso();
 
 /** The owner gets what they photographed or said. A picture of the display says more than "it shows an error". */
 export async function showMedia({ store, notifier }: Pick<Caller, "store" | "notifier">, c: Case, silent = false): Promise<void> {
+  keepPhotos(store, c);
   const media = mediaOf(store, c);
   if (!media || media.shown) return;
   const anHourAgo = new Date(Date.now() - 3_600_000).toISOString();
@@ -84,6 +91,7 @@ export async function showMedia({ store, notifier }: Pick<Caller, "store" | "not
 /** Sends an alert about a case. When the owner said they are away, whoever stands in for them gets the urgent ones too. */
 async function alert(deps: Caller, c: Case, message: string): Promise<boolean> {
   const { store, notifier, background, chase } = deps;
+  keepPhotos(store, c);
   const buttons = ownerButtons(store, c);
   const urgent = c.escalation?.urgency === "now";
   const [owner, backup] = await Promise.all([notifier.tellOwner(message, c.sessionKey, buttons, c.id), urgent && isAway(store) ? notifier.tellBackup(message, c.sessionKey, buttons) : false]);

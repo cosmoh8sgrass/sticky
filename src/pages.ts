@@ -1,17 +1,12 @@
 import qrcode from "qrcode-generator";
 import { clip } from "./activity.ts";
 import { HOME_LANGUAGE } from "./cards.ts";
+import { CARD_CSS, cardsFor, giftCardHtml } from "./gift-card.ts";
+import { drawing, drawingName, esc, icon, RTL } from "./html.ts";
 import type { Store } from "./store.ts";
 import { dueWork, ownerAnswered, stickerLink, waitingCases, weekStats, type StickySettings } from "./tools.ts";
 import type { Card, Case, Device } from "./types.ts";
 import { ENGLISH, type Words } from "./words.ts";
-
-const esc = (value: unknown): string =>
-  String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 
 export function qrSvg(data: string): string {
   const qr = qrcode(0, "M");
@@ -19,12 +14,6 @@ export function qrSvg(data: string): string {
   qr.make();
   return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
 }
-
-// The kinds that have their own drawing in assets/icons.svg.
-const DRAWN = new Set(["printer", "router", "washer", "tv", "ac", "purifier", "laptop", "phone", "oven", "vacuum", "dishwasher", "cooker"]);
-const icon = (name: string, className = ""): string => `<svg class="i ${className}" aria-hidden="true"><use href="/sticky/assets/icons.svg#${name}"/></svg>`;
-const drawingName = (device: Device): string => (DRAWN.has(device.kind) ? device.kind : "device");
-const drawing = (device: Device): string => icon(drawingName(device));
 
 const count = (value: number, one: string, many = `${one}s`): string => `${value} ${value === 1 ? one : many}`;
 const day = (iso: string): string => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -113,11 +102,12 @@ export type SheetOptions = {
   /** Places at the start that are gone from a sheet that was used before. */
   skip?: string;
   paper?: string;
+  /** Cards to give with the stickers, instead of the stickers. */
+  card?: string;
   /** What a sticker says, in the language of whoever it is for. */
   wordsOf?: (device: Device) => Words;
 };
 const PLACES = 9;
-const RTL = /[\u0590-\u08ff]/;
 
 function stickerHtml(device: Device, settings: StickySettings, words: Words): string {
   const [first, ...rest] = words.stickerTitle.split(/(?<=[.?!؟。？！])\s*/).filter(Boolean);
@@ -131,6 +121,30 @@ function stickerHtml(device: Device, settings: StickySettings, words: Words): st
   <p class="say">${esc(say)}</p>
 </article>`;
 }
+
+const SHEET_SCRIPT = `<script>
+function go(name, value) {
+  var here = new URL(location.href);
+  if (value) here.searchParams.set(name, value); else here.searchParams.delete(name);
+  location.href = here.href;
+}
+document.getElementById("what").addEventListener("click", function (event) {
+  var at = [].slice.call(this.children).indexOf(event.target);
+  if (at >= 0) go("card", at ? "1" : "");
+});
+var ink = document.getElementById("ink");
+if (ink) ink.addEventListener("click", function (event) {
+  var buttons = [].slice.call(this.children), at = buttons.indexOf(event.target);
+  if (at < 0) return;
+  buttons.forEach(function (button, index) { button.className = index === at ? "on" : ""; });
+  document.getElementById("sheets").classList.toggle("light", at === 1);
+});
+document.querySelectorAll("[data-set]").forEach(function (list) { list.addEventListener("change", function () { go(list.dataset.set, list.value); }); });
+document.querySelector(".which").addEventListener("change", function () {
+  var all = [].slice.call(this.querySelectorAll("input")), on = all.filter(function (box) { return box.checked; });
+  go("only", on.length === all.length ? "" : on.map(function (box) { return box.value; }).join(",") || "none");
+});
+</script>`;
 
 export function sheetHtml(devices: Device[], settings: StickySettings, options: SheetOptions = {}): string {
   const number = (value: string | undefined, max: number): number => Math.min(max, Math.max(0, Math.trunc(Number(value)) || 0));
@@ -148,33 +162,28 @@ export function sheetHtml(devices: Device[], settings: StickySettings, options: 
   const numbers = (from: number, to: number): [string, string][] => Array.from({ length: to - from + 1 }, (_, at) => [String(from + at), String(from + at)]);
   // A sticker without a link opens nothing, and nobody notices before it is on the fridge.
   const dead = !settings.telegramBot && !settings.whatsappNumber && !settings.sandbox;
+  const which = `<form class="which">${devices.map((device) => `<label><input type="checkbox" value="${esc(device.code)}"${chosen.includes(device) ? " checked" : ""}>${esc(device.nickname)}</label>`).join("")}</form>`;
+  const what = `<span class="seg" id="what"><button type="button"${options.card ? "" : ' class="on"'}>Stickers</button><button type="button"${options.card ? ' class="on"' : ""}>Gift card</button></span>`;
+  const print = `<button class="btn solid" onclick="window.print()"${dead ? " disabled" : ""}>Print</button>`;
+  const cards = options.card ? cardsFor(chosen) : [];
+  const app = settings.telegramBot || settings.sandbox ? "Telegram" : "WhatsApp";
   const page = devices.length
-    ? `<div class="bar"><div><h1>${chosen.length ? `${count(stickers.length, "sticker")}, ready to print` : "Nothing chosen"}</h1><p>One page holds nine, 60 by 78 mm each. Print at 100 %, not "fit to page".</p></div>
-<div class="acts">${pick("Paper", [["a4", "A4"], ["letter", "Letter"]], letter ? "letter" : "a4")}${pick("Copies", numbers(1, 9), String(copies))}${pick("First free place", Array.from({ length: PLACES }, (_, at): [string, string] => [String(at), String(at + 1)]), String(skip))}<span class="seg" id="ink"><button type="button" class="on">Colour</button><button type="button">Save ink</button></span><button class="btn solid" onclick="window.print()"${dead ? " disabled" : ""}>Print</button></div></div>
+    ? options.card
+      ? `<div class="bar"><div><h1>${cards.length ? `${count(cards.length, "card")} to give with the stickers` : "Nothing chosen"}</h1><p>Print on one side, at 100 %. Fold the top half behind, then the left half behind. Their phone needs ${app}: install it, and scan one sticker together.</p></div>
+<div class="acts">${what}${pick("Paper", [["a4", "A4"], ["letter", "Letter"]], letter ? "letter" : "a4")}${print}</div></div>
+${which}
+<style media="print">@page { size: ${letter ? "letter" : "A4"}; margin: 0; }</style>
+${cards.map((theirs) => giftCardHtml(theirs, { name: settings.ownerName, phone: settings.ownerPhone }, options.wordsOf?.(theirs[0]) ?? ENGLISH, letter)).join("\n")}
+${SHEET_SCRIPT}`
+      : `<div class="bar"><div><h1>${chosen.length ? `${count(stickers.length, "sticker")}, ready to print` : "Nothing chosen"}</h1><p>One page holds nine, 60 by 78 mm each. Print at 100 %, not "fit to page".</p></div>
+<div class="acts">${what}${pick("Paper", [["a4", "A4"], ["letter", "Letter"]], letter ? "letter" : "a4")}${pick("Copies", numbers(1, 9), String(copies))}${pick("First free place", Array.from({ length: PLACES }, (_, at): [string, string] => [String(at), String(at + 1)]), String(skip))}<span class="seg" id="ink"><button type="button" class="on">Colour</button><button type="button">Save ink</button></span>${print}</div></div>
 ${dead ? `<p class="dead" role="alert"><b>Do not print these yet.</b> Sticky does not know your bot, so they open nothing. Run <code>openclaw sticky setup --telegram-bot &lt;name&gt;</code>, then open this page again.</p>` : ""}
-<form class="which">${devices.map((device) => `<label><input type="checkbox" value="${esc(device.code)}"${chosen.includes(device) ? " checked" : ""}>${esc(device.nickname)}</label>`).join("")}</form>
+${which}
 <style media="print">@page { size: ${letter ? "letter" : "A4"}; margin: 10mm; }</style>
 <div id="sheets">${sheets.join("\n")}</div>
-<script>
-function go(name, value) {
-  var here = new URL(location.href);
-  if (value) here.searchParams.set(name, value); else here.searchParams.delete(name);
-  location.href = here.href;
-}
-document.getElementById("ink").addEventListener("click", function (event) {
-  var buttons = [].slice.call(this.children), at = buttons.indexOf(event.target);
-  if (at < 0) return;
-  buttons.forEach(function (button, index) { button.className = index === at ? "on" : ""; });
-  document.getElementById("sheets").classList.toggle("light", at === 1);
-});
-document.querySelectorAll("[data-set]").forEach(function (list) { list.addEventListener("change", function () { go(list.dataset.set, list.value); }); });
-document.querySelector(".which").addEventListener("change", function () {
-  var all = [].slice.call(this.querySelectorAll("input")), on = all.filter(function (box) { return box.checked; });
-  go("only", on.length === all.length ? "" : on.map(function (box) { return box.value; }).join(",") || "none");
-});
-</script>`
+${SHEET_SCRIPT}`
     : `<div class="bar"><div><h1>No stickers yet</h1></div></div><div class="empty">${icon("scan")}<b>Add the first device</b>Send your agent a photo of a device label. It finds the manual and makes the sticker.</div>`;
-  return `${head("Sticky stickers", SHEET_CSS)}
+  return `${head("Sticky stickers", options.card ? SHEET_CSS + CARD_CSS : SHEET_CSS)}
 <body>${topBar("sheet", settings)}
 ${page}
 </body></html>`;
@@ -205,6 +214,8 @@ const DASH_CSS = `
   .need .lost { margin-top: 10px; color: var(--crit); }
   .need h3 { margin: 6px 0 8px; font-weight: 500; font-size: 22px; line-height: 1.22; letter-spacing: -0.025em; }
   .need p { margin: 0; color: var(--ink-2); max-width: 620px; }
+  .need .photos { display: flex; gap: 10px; margin-top: 16px; }
+  .need .photos img { display: block; height: 128px; max-width: 220px; object-fit: cover; border: 1px solid var(--line-2); }
   .need .act { border-left: 1px solid var(--line); padding: 22px 24px; background: var(--bg-2); display: flex; flex-direction: column; gap: 10px; }
   .need.answered { border-left-color: var(--accent); }
   .need.answered .pic { color: var(--accent-text); }
@@ -328,6 +339,10 @@ function sevenDays(times: string[]): string {
   return `<div class="days">${columns.join("")}</div>`;
 }
 
+/** One that OpenClaw has cleared away meanwhile leaves no hole. */
+const photosOf = (c: Case): string =>
+  c.photos?.length ? `<div class="photos">${c.photos.map((_, at) => `<a data-page="/sticky/photo" data-with="case=${esc(c.id)}&amp;at=${at}" href="#" target="_blank"><img data-page="/sticky/photo" data-with="case=${esc(c.id)}&amp;at=${at}" alt="Photo ${at + 1} they sent" onerror="this.parentNode.remove()"></a>`).join("")}</div>` : "";
+
 export function dashboardHtml(store: Store, settings: StickySettings): string {
   const db = store.read();
   const stats = weekStats(store);
@@ -348,7 +363,7 @@ export function dashboardHtml(store: Store, settings: StickySettings): string {
         : `<span class="dim">Answer from your own chat. Sticky passes it on.</span><q>Tell ${esc(who(c))} I'll call in 10 minutes.</q>`;
       const status = ownerAnswered(c) ? `<span class="status"><i class="g ring"></i>${esc(reason ?? "Passed to you")}, still open</span>` : `<span class="status crit"><i class="g crit"></i>${esc(reason ?? "Needs you")}</span>`;
       return `<article class="need${ownerAnswered(c) ? " answered" : ""}"><div class="pic">${picture}</div>
-<div class="what">${status}<h3>${esc(who(c))}, ${ago(c.escalation?.at ?? c.updatedAt)}</h3><p>${esc(c.escalation?.summary ?? c.problem)}</p>${c.escalation?.delivered === false ? `<p class="lost">The alert did not reach your chat. ${esc(who(c))} was told to call you.</p>` : ""}</div>
+<div class="what">${status}<h3>${esc(who(c))}, ${ago(c.escalation?.at ?? c.updatedAt)}</h3><p>${esc(c.escalation?.summary ?? c.problem)}</p>${c.escalation?.delivered === false ? `<p class="lost">The alert did not reach your chat. ${esc(who(c))} was told to call you.</p>` : ""}${photosOf(c)}</div>
 <div class="act">${act}</div></article>`;
     })
     .join("\n");

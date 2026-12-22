@@ -7,9 +7,14 @@
 // The dashboard and the stickers are drawn by the plugin from what happened in this tab so far.
 (function () {
   var frame = document.getElementById("sheet-view");
+  var sheet = {};
+  window.stickySheet = function (name, value) {
+    if (value) sheet[name] = value; else delete sheet[name];
+    show();
+  };
   function show() {
     var page = location.hash.slice(1);
-    var html = page === "dashboard" ? window.stickyDemo.dashboard() : page === "stickers" ? window.stickyDemo.stickers() : "";
+    var html = page === "dashboard" ? window.stickyDemo.dashboard() : page === "stickers" ? window.stickyDemo.stickers(sheet) : "";
     document.body.classList.toggle("elsewhere", Boolean(html));
     document.querySelectorAll("header.top nav a").forEach(function (link) {
       if (link.getAttribute("href") === "#" + (html ? page : "try")) link.setAttribute("aria-current", "page");
