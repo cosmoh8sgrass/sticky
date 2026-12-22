@@ -1,0 +1,2287 @@
+{
+ "at": "2026-12-22T14:49:50Z",
+ "grader": "claude-opus-5-6",
+ "note": "Prompts as in src/cards.ts. The prompts were improved on these same devices.",
+ "summary": {
+  "devices": 13,
+  "cards": 130,
+  "right": 116,
+  "partly": 13,
+  "wrong": 1,
+  "ungraded": 0
+ },
+ "rows": [
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c1",
+    "see": "Only the paper light on",
+    "means": "There may be no paper in the printer, or it may have pulled in several sheets at once.",
+    "steps": [
+     "Load paper in the rear paper feeder. That is the paper slot with the paper support and the edge guides. Then press the B&W copy button or the color copy button on the control panel to clear the error."
+    ],
+    "page": 159
+   },
+   "id": "c1",
+   "grade": "right",
+   "quote": "No paper is loaded or multiple sheets fed at one time. Load paper in the product, and press the B&W copy button or the color copy button",
+   "page": 159,
+   "why": "Meaning, paper loading and button press all match the entry for a steady paper light."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c4",
+    "see": "Only both Wi-Fi lights blink",
+    "means": "Something went wrong with the Wi-Fi connection.",
+    "steps": [
+     "Press the Wi-Fi button on the control panel to clear the error. Then try printing again."
+    ],
+    "page": 159
+   },
+   "id": "c4",
+   "grade": "right",
+   "quote": "A Wi-Fi connection error has occurred. Press the Wi-Fi button to clear the error and try again.",
+   "page": 159,
+   "why": "Meaning and the single step match the manual for both Wi-Fi lights flashing."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c5",
+    "see": "All lights flashing",
+    "means": "A printer error: paper or packing material may be stuck inside.",
+    "steps": [
+     "Open the front cover. Gently take out any stuck paper or packing material. Do not touch any buttons while your hand is inside. Do not touch the flat white cable, and do not move the print head by hand. Close the front cover.",
+     "Press the power button to turn the printer off. When the power light has gone out, press the power button again to turn it back on."
+    ],
+    "page": 159
+   },
+   "id": "c5",
+   "grade": "right",
+   "quote": "Open the front cover and remove any jammed paper or protective materials. Turn the product off and then back on again.",
+   "page": 159,
+   "why": "Same meaning, actions and order; the added cautions come from the manual's own safety pages."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c6",
+    "see": "Only the ink light is on",
+    "means": "The printer may not have finished filling its print head with ink after the ink tanks were first filled.",
+    "steps": [
+     "Leave the printer switched on and wait. Do not turn it off while it fills the print head. It is done when the power light stops flashing.",
+     "If the printer has gone quiet and the ink light is still on after about 20 minutes, press the power button to turn the printer off. When the power light has gone out, press the power button again to turn it on. It may then carry on filling."
+    ],
+    "page": 163
+   },
+   "id": "c6",
+   "grade": "partly",
+   "quote": "Turn it back on and check to see if charging is still in progress. If it is still in progress, contact Epson for help.",
+   "page": 163,
+   "why": "Steps match, but \"It may then carry on filling\" sounds normal; the manual says that means get help, so the person may keep waiting."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c7",
+    "see": "Ink & paper flash together",
+    "means": "An ink pad inside, which soaks up spare ink, is almost worn out or worn out, and you cannot replace it yourself. If your computer offers to continue printing, press the B&W copy button or the color copy button.",
+    "steps": [],
+    "page": 159
+   },
+   "id": "c7",
+   "grade": "right",
+   "quote": "An ink pad is nearing or at the end of its service life. Contact Epson for support.",
+   "page": 159,
+   "why": "Correct meaning; the manual says to contact Epson, and the continue-printing button advice is accurate."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c8",
+    "see": "Ink & paper flash in turns",
+    "means": "The ink pad used for printing without borders is almost worn out or worn out, and you cannot replace it yourself. Until it is replaced, you cannot print without borders. If your computer offers to continue printing, press the B&W copy button or the color copy button.",
+    "steps": [],
+    "page": 159
+   },
+   "id": "c8",
+   "grade": "right",
+   "quote": "A borderless printing ink pad is nearing or at the end of its service life. Contact Epson for support.",
+   "page": 159,
+   "why": "Correct pad, correct borderless limit and correct buttons; the manual says to contact Epson."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c9",
+    "see": "Ink, paper & both Wi-Fi on",
+    "means": "An error happened while the printer's built-in software was being updated.",
+    "steps": [],
+    "page": 159
+   },
+   "id": "c9",
+   "grade": "right",
+   "quote": "An error has occurred during firmware updating. Connect your product using a USB cable and try updating the firmware again.",
+   "page": 159,
+   "why": "Correct meaning; the only fix needs a USB cable and a computer firmware update, not a simple fix for this person."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c10",
+    "see": "E-2 on network report",
+    "code": "E-2",
+    "means": "The printer may not find your Wi-Fi network, or the Wi-Fi password may be wrong.",
+    "steps": [
+     "Make sure your router is switched on.",
+     "Turn off your router, wait about 10 seconds, then turn it on again.",
+     "Move the printer closer to your router and take away anything standing between them. Keep it away from cordless phones and microwaves. Keep the printer level while you move it, without tilting it."
+    ],
+    "page": 28
+   },
+   "id": "c10",
+   "grade": "right",
+   "quote": "Turn off the router or access point, wait about 10 seconds, and turn it on again.",
+   "page": 28,
+   "why": "E-2 meaning and all three steps match; the omitted fixes mainly concern passwords, network setup or software."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c11",
+    "see": "E-3 on network report",
+    "code": "E-3",
+    "means": "The printer may not find your Wi-Fi network, or the Wi-Fi password may be wrong.",
+    "steps": [
+     "Make sure your router is switched on.",
+     "Turn off your router, wait about 10 seconds, then turn it on again.",
+     "Move the printer closer to your router and take away anything standing between them. Keep it away from cordless phones and microwaves. Keep the printer level while you move it, without tilting it."
+    ],
+    "page": 28
+   },
+   "id": "c11",
+   "grade": "right",
+   "quote": "Move your product closer to your router or access point, and remove any obstacles between them.",
+   "page": 28,
+   "why": "E-3 shares this entry with E-2 and E-7; meaning and steps match it."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c12",
+    "see": "E-7 on network report",
+    "code": "E-7",
+    "means": "The printer may not find your Wi-Fi network, or the Wi-Fi password may be wrong.",
+    "steps": [
+     "Make sure your router is switched on.",
+     "Turn off your router, wait about 10 seconds, then turn it on again.",
+     "Move the printer closer to your router and take away anything standing between them. Keep it away from cordless phones and microwaves. Keep the printer level while you move it, without tilting it."
+    ],
+    "page": 28
+   },
+   "id": "c12",
+   "grade": "right",
+   "quote": "Make sure your router or access point is turned on",
+   "page": 28,
+   "why": "E-7 shares this entry with E-2 and E-3; meaning and steps match it."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c13",
+    "see": "E-1 on network report",
+    "code": "E-1",
+    "means": "The printer cannot reach your network equipment, such as the router.",
+    "steps": [
+     "Make sure your router is switched on."
+    ],
+    "page": 27
+   },
+   "id": "c13",
+   "grade": "right",
+   "quote": "Make sure your router, access point, and/or hub are turned on",
+   "page": 27,
+   "why": "Step matches; the network cable check does not apply, since this model lists only USB and Wi-Fi connections."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c14",
+    "see": "E-8 on network report",
+    "code": "E-8",
+    "means": "The printer got a wrong network address from your router.",
+    "steps": [
+     "Wait until the printer's power light is not flashing. Press the power button and wait until the power light goes out. Turn off your router too. Wait about 10 seconds. Turn the router back on. Then press the printer's power button and wait until the power light is on."
+    ],
+    "page": 29
+   },
+   "id": "c14",
+   "grade": "right",
+   "quote": "You can also try turning off your product and the router or access point, waiting about 10 seconds, and turning them on again.",
+   "page": 29,
+   "why": "Meaning and restart match; router before printer agrees with the order on page 165."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c15",
+    "see": "E-9 on network report",
+    "code": "E-9",
+    "means": "There may be a problem with the connection of the computer or phone you print from.",
+    "steps": [
+     "Make sure the computer or phone you print from is switched on and can open pages on the internet.",
+     "Turn off your router, wait about 10 seconds, then turn it on again."
+    ],
+    "page": 30
+   },
+   "id": "c15",
+   "grade": "right",
+   "quote": "Make sure your computer or network device are turned on. Also make sure that you can access the Internet",
+   "page": 30,
+   "why": "Device check, internet check and 10-second router restart follow the manual; software reinstallation is reasonably left out."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c16",
+    "see": "E-10 on network report",
+    "code": "E-10",
+    "means": "The printer's network address settings may be wrong.",
+    "steps": [
+     "Make sure the other devices on your home network, such as the computer, are switched on.",
+     "Turn off your router, wait about 10 seconds, then turn it on again."
+    ],
+    "page": 30
+   },
+   "id": "c16",
+   "grade": "right",
+   "quote": "Make sure other devices on the network are turned on",
+   "page": 30,
+   "why": "Meaning matches E-10; both steps are the manual's, and address settings are left to the tech person."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c17",
+    "see": "E-11 on network report",
+    "code": "E-11",
+    "means": "The printer's network setup is not finished. It may not be able to reach your router.",
+    "steps": [
+     "Check that your router is switched on. If it is off, turn it on."
+    ],
+    "page": 30
+   },
+   "id": "c17",
+   "grade": "right",
+   "quote": "Setup is incomplete. Confirm default gateway setup.",
+   "page": 30,
+   "why": "The default gateway is normally the home router, and the manual says to turn that device on."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c18",
+    "see": "E-5 on network report",
+    "code": "E-5",
+    "means": "The router uses a type of Wi-Fi security that does not match the printer.",
+    "steps": [],
+    "page": 29
+   },
+   "id": "c18",
+   "grade": "right",
+   "quote": "change the type of security on your router or access point and reset your product's network settings.",
+   "page": 29,
+   "why": "Correct meaning; the only fix is changing router security and resetting network settings, so no steps is proper."
+  },
+  {
+   "device": "Epson EcoTank L3250",
+   "card": {
+    "id": "c19",
+    "see": "E-6 on network report",
+    "code": "E-6",
+    "means": "The router may be blocking the printer, or it may already have as many devices connected as it allows.",
+    "steps": [],
+    "page": 29
+   },
+   "id": "c19",
+   "grade": "right",
+   "quote": "If your router or access point limits the number of connected devices, raise the connection limit.",
+   "page": 29,
+   "why": "Both causes are in the manual; every fix means changing protected router settings, so no steps is proper."
+  },
+  {
+   "device": "TP-Link Archer C6",
+   "card": {
+    "id": "c1",
+    "see": "Orange Internet light",
+    "means": "The router is connected to the modem, but no internet service is coming through.",
+    "steps": [
+     "Press the Power On/Off button on the back of the router and switch off the modem too. Leave both off for 1 minute. Switch the modem on first and wait about 2 minutes until its cable or Internet light is solid. Then press the router's Power On/Off button and wait another 1 or 2 minutes."
+    ],
+    "page": 86
+   },
+   "id": "c1",
+   "grade": "right",
+   "quote": "Power off your modem and router, and leave them off for 1 minute.",
+   "page": 86,
+   "why": "Meaning matches the Orange On entry on page 9. The restart order and waiting times match page 86."
+  },
+  {
+   "device": "TP-Link Archer C6",
+   "card": {
+    "id": "c2",
+    "see": "Internet light off",
+    "means": "The cable that brings the internet into the router is not plugged in.",
+    "steps": [
+     "Find the Ethernet cable going into the WAN port on the back of the router. Follow it to the modem, or to the wall socket if it comes from the wall. Push it in firmly at both ends."
+    ],
+    "page": 13
+   },
+   "id": "c2",
+   "grade": "right",
+   "quote": "Off The router's Internet port is unplugged.",
+   "page": 9,
+   "why": "Meaning matches the LED table. Reseating the WAN cable at both ends directly fixes an unplugged port."
+  },
+  {
+   "device": "TP-Link Archer C6",
+   "card": {
+    "id": "c3",
+    "see": "Power light off",
+    "means": "The router has no power.",
+    "steps": [
+     "Check that the power adapter's cable is plugged firmly into the POWER port on the back of the router. Check that the adapter is plugged firmly into the wall socket.",
+     "If the Power light on the front is still off, press the Power On/Off button on the back of the router once."
+    ],
+    "page": 9
+   },
+   "id": "c3",
+   "grade": "right",
+   "quote": "Off Power is off.",
+   "page": 8,
+   "why": "Meaning matches the LED table. The POWER port and Power On/Off button are described correctly from page 9."
+  },
+  {
+   "device": "TP-Link Archer C6",
+   "card": {
+    "id": "c4",
+    "see": "Both Wi-Fi lights off",
+    "means": "The router's Wi-Fi is switched off, so phones and tablets cannot connect wirelessly.",
+    "steps": [
+     "Press and hold the WPS/Wi-Fi button on the back of the router for more than 5 seconds, then let go. Both the 2.4 GHz and 5 GHz lights on the front should come on and stay on."
+    ],
+    "page": 13
+   },
+   "id": "c4",
+   "grade": "right",
+   "quote": "If the 2.4G LED and 5G LED are off, press and hold the WPS/Wi-Fi button on the back for more than 5 seconds.",
+   "page": 13,
+   "why": "Exact symptom, button, location and hold time. The manual also says both LEDs should then turn solid on."
+  },
+  {
+   "device": "TP-Link Archer C6",
+   "card": {
+    "id": "c5",
+    "see": "Only one Wi-Fi light off",
+    "means": "One of the two Wi-Fi bands (2.4 GHz or 5 GHz) is switched off in the router's settings.",
+    "steps": [],
+    "page": 9
+   },
+   "id": "c5",
+   "grade": "right",
+   "quote": "Off The 5 GHz wireless band is disabled.",
+   "page": 9,
+   "why": "Meaning matches. Enabling a single band is done in the web settings, which need a password (page 64), so no steps is correct."
+  },
+  {
+   "device": "TP-Link Archer C6",
+   "card": {
+    "id": "c6",
+    "see": "Ethernet light off",
+    "means": "No switched-on device is connected to the router by cable.",
+    "steps": [
+     "If a device such as a computer should be connected to the router by cable, check that it is switched on. Check that its cable is plugged firmly into one of the LAN ports (1, 2, 3 or 4) on the back of the router."
+    ],
+    "page": 9
+   },
+   "id": "c6",
+   "grade": "right",
+   "quote": "Off No powered-on device is connected to the router's corresponding Ethernet port.",
+   "page": 9,
+   "why": "Meaning matches the LED table. Checking the device is on and its cable is in a LAN port addresses exactly that."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c1",
+    "see": "UE on the display",
+    "code": "UE",
+    "means": "The washing is bunched up, so the machine cannot spin it evenly.",
+    "steps": [
+     "Open the door and spread the washing out evenly in the drum. Close the door and press Start/Pause. The door has to lock before the machine can spin, so it may take a few moments to start spinning.",
+     "If one heavy item is in the drum, such as a bath mat or bath robe, add 1 or 2 similar items or some smaller clothes. Close the door and press Start/Pause. It may take a few moments before the machine starts to spin."
+    ],
+    "page": 43
+   },
+   "id": "c1",
+   "grade": "right",
+   "quote": "rearrange the load to allow proper spinning. Close the door and press Start/Pause button.",
+   "page": 43,
+   "why": "Meaning and both steps match the UE entry: rearrange the load, or add 1 or 2 similar or smaller items, then restart."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c2",
+    "see": "OE on the display",
+    "code": "OE",
+    "means": "The water is not draining out, or is draining slowly. The drain hose or the drain filter may be blocked.",
+    "steps": [
+     "Find the drain hose that comes out of the back of the machine. Straighten any bends or kinks, clear anything that is blocking or squashing it, and make sure it is not higher than 100 cm above the floor.",
+     "Unplug the machine and let the water cool. Open the cover cap at the bottom front, pull out the drain tube and remove its plug to drain the water. Slowly unscrew the drain pump filter and clean it. Screw it in clockwise, plug the drain tube, put it in its holder, close the cap and plug the machine in."
+    ],
+    "page": 43
+   },
+   "id": "c2",
+   "grade": "right",
+   "quote": "Remove the drain plug from the drain tube first, and then drain the water.",
+   "page": 41,
+   "why": "Hose and filter causes match pages 43-44. The 100 cm limit matches page 18, and the filter cleaning order matches page 41."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c3",
+    "see": "1E on the display",
+    "code": "1E",
+    "means": "Water is not coming into the machine, or is coming in too slowly.",
+    "steps": [
+     "Turn on another tap in the house and check that water comes out strongly. If it comes out weakly or not at all, the problem is the house water supply and not the machine.",
+     "Find the water tap that the machine's hose is connected to and turn it fully open.",
+     "Follow the supply hose from the water tap to the back of the machine. Straighten any place where it is kinked or bent."
+    ],
+    "page": 43
+   },
+   "id": "c3",
+   "grade": "right",
+   "quote": "Water supply tap is not completely open. Water does not enter the appliance or it enters slowly.",
+   "page": 43,
+   "why": "The three steps match the 1E entry. The omitted inlet filter cleaning needs pliers, so leaving it out is correct."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c4",
+    "see": "CL on the display",
+    "code": "CL",
+    "means": "Child Lock is on, so every button except Power is locked.",
+    "steps": [
+     "If the display is dark, press the Power button to turn the machine on. Then press and hold the Delay End and Add Item buttons together for 3 seconds."
+    ],
+    "page": 34
+   },
+   "id": "c4",
+   "grade": "right",
+   "quote": "Press and hold the Delay End and Add Item buttons at the same time for 3 seconds to deactivate this function.",
+   "page": 34,
+   "why": "Correct meaning, buttons and hold time. Page 33 confirms that all buttons except Power are locked."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c5",
+    "see": "tcL on the display",
+    "code": "tcL",
+    "means": "The machine is asking you to run Tub Clean, which cleans the inside of the drum.",
+    "steps": [
+     "Take everything out of the drum and close the door. Open the detergent drawer, put anti-limescale powder in the main wash compartment (or put a tablet straight into the drum) and close the drawer slowly. If the display is dark, press Power. Select Tub Clean and press Start/Pause."
+    ],
+    "page": 40
+   },
+   "id": "c5",
+   "grade": "partly",
+   "quote": "Leave the door open to dry the inside of the appliance completely.",
+   "page": 40,
+   "why": "Meaning and start steps are correct, but the manual's final step, drying with the door open to prevent smell or mildew, is missing."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c6",
+    "see": "PF on the display",
+    "code": "PF",
+    "means": "The power cut out or dropped while the machine was washing.",
+    "steps": [
+     "Press the Start/Pause button to restart the cycle."
+    ],
+    "page": 44
+   },
+   "id": "c6",
+   "grade": "right",
+   "quote": "Press the Start/Pause button to restart the cycle.",
+   "page": 44,
+   "why": "Meaning and the single step match the PF entry exactly."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c7",
+    "see": "LE on the display",
+    "code": "LE",
+    "means": "The motor was overloaded and needs to cool down.",
+    "steps": [
+     "Leave the machine alone for 30 minutes so the motor can cool down. Then press Start/Pause to restart the cycle."
+    ],
+    "page": 44
+   },
+   "id": "c7",
+   "grade": "right",
+   "quote": "Let the appliance wait for 30 minutes until the motor is cooled down and then, restart the cycle.",
+   "page": 44,
+   "why": "Motor overload, the 30-minute wait and restarting the cycle all match the LE entry."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c8",
+    "see": "FF on the display",
+    "code": "FF",
+    "means": "A hose or the drain pump may be frozen.",
+    "steps": [
+     "Open the door, pour warm water into the drum to thaw the drain hose and drain pump, then close the door.",
+     "Wrap a warm, wet towel around the supply hose, which runs from the water tap to the back of the machine."
+    ],
+    "page": 44
+   },
+   "id": "c8",
+   "grade": "right",
+   "quote": "Supply warm water into the drum in order to unfreeze the drain hose and the drain pump. Cover the supply hose with wet and warm towel.",
+   "page": 44,
+   "why": "Meaning and both steps match the FF entry."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c9",
+    "see": "dE, dE1, dE2 or dE4",
+    "code": "dE",
+    "means": "The sensor that checks whether the door is closed is not working.",
+    "steps": [],
+    "page": 44
+   },
+   "id": "c9",
+   "grade": "right",
+   "quote": "Door sensor malfunctions. • Please call LG service centre.",
+   "page": 44,
+   "why": "Correct meaning. The manual's only remedy is calling service, so having no steps is right."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c10",
+    "see": "AE on the display",
+    "code": "AE",
+    "means": "The machine has found a water leak. Close the water tap and, with dry hands, pull out the power plug.",
+    "steps": [],
+    "page": 44
+   },
+   "id": "c10",
+   "grade": "right",
+   "quote": "In case of a water leak from the appliance or flood, disconnect the power plug",
+   "page": 6,
+   "why": "Page 44 says water leaks, call for service. Unplugging, dry hands and closing the tap are supported by page 6."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c11",
+    "see": "FE on the display",
+    "code": "FE",
+    "means": "Too much water has come into the machine. A water valve may be faulty. Close the water tap and pull out the power plug.",
+    "steps": [],
+    "page": 44
+   },
+   "id": "c11",
+   "grade": "right",
+   "quote": "Water overfills due to a possible faulty water valve. • Close the water tap. Unplug the power plug. Call for service.",
+   "page": 44,
+   "why": "Meaning and safety actions match the FE entry, and the manual says to call service."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c12",
+    "see": "PE on the display",
+    "code": "PE",
+    "means": "The sensor that measures the water level is not working. Close the water tap and pull out the power plug.",
+    "steps": [],
+    "page": 44
+   },
+   "id": "c12",
+   "grade": "right",
+   "quote": "Water level sensor malfunctions. • Close the water tap. Unplug the power plug. Call for service.",
+   "page": 44,
+   "why": "Meaning and safety actions match the PE entry, and the manual says to call service."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c13",
+    "see": "tE on the display",
+    "code": "tE",
+    "means": "There is a fault in the machine's controls. Pull out the power plug.",
+    "steps": [],
+    "page": 44
+   },
+   "id": "c13",
+   "grade": "right",
+   "quote": "This is a control error. • Unplug the power plug and call for service.",
+   "page": 44,
+   "why": "Meaning and unplugging match the tE entry, and the manual says to call service."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c14",
+    "see": "Machine does not start",
+    "means": "The machine may be switched off, unplugged, without power or water, or the programme may not be set and started.",
+    "steps": [
+     "Look at the display. If it is dark, press the Power button once to turn the machine on.",
+     "Check that the power plug from the back of the machine is pushed firmly into a working socket.",
+     "Check the circuit breakers or fuses for your home. If a breaker has tripped, switch it back on. Once power is back, the machine carries on with its programme from where it stopped.",
+     "Find the water tap that the machine's hose is connected to and turn it fully open. Then turn on another tap in the house and check that water comes out with good pressure.",
+     "Close the door firmly and make sure nothing is caught under it. If the display is dark, press the Power button once. Choose your programme again and press Start/Pause."
+    ],
+    "page": 45
+   },
+   "id": "c14",
+   "grade": "right",
+   "quote": "Press the Power button, then reselect the desired programme and press the Start/Pause button.",
+   "page": 46,
+   "why": "Power, plug, breaker, water tap, pressure, door and programme checks all match the \"Appliance does not operate\" entries on pages 45-46."
+  },
+  {
+   "device": "LG FHP1209Z5M",
+   "card": {
+    "id": "c15",
+    "see": "Rattling or clanking noise",
+    "means": "Something like keys, coins or safety pins may be in the drum.",
+    "steps": [
+     "Press Start/Pause to stop the machine. Wait until the drum has completely stopped and the door unlocks. Open the door, look in the drum for keys, coins or pins and take them out. Close the door and press Start/Pause to carry on."
+    ],
+    "page": 44
+   },
+   "id": "c15",
+   "grade": "right",
+   "quote": "Stop the appliance, check the drum for foreign objects. If the noise continues after the appliance is restarted, call for service.",
+   "page": 44,
+   "why": "Cause and step match the manual. Waiting for the drum to stop follows page 6, and the chat handles calling for help."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c14",
+    "see": "UA on the remote display",
+    "code": "UA",
+    "means": "The indoor and outdoor parts of the air conditioner do not match each other.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c14",
+   "grade": "right",
+   "quote": "INDOOR-OUTDOOR UNIT COMBINATION FAULT",
+   "page": 23,
+   "why": "Meaning matches UA. The manual gives no user fix, and page 13 says to consult the service center for error codes."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c1",
+    "see": "Green lamp blinking alone",
+    "means": "The air conditioner stopped by itself. This may be from dirty air filters or something blocking the air inlet or outlet.",
+    "steps": [
+     "Turn off the air conditioner's circuit breaker. Open the front panel. Push each air filter's centre tab up a little and pull the filter down. Wash the filters and let them dry in the shade. Slide them back into their slots. Close the panel slowly and press it at both sides and the centre. Turn the breaker on and start it with the remote.",
+     "Turn off the air conditioner's circuit breaker. Remove anything blocking the air inlet or air outlet of the indoor unit or the outdoor unit. Turn the breaker on again. If the green lamp is blinking or off, press On/Off on the remote to start it."
+    ],
+    "page": 21
+   },
+   "id": "c1",
+   "grade": "partly",
+   "quote": "Be sure to remove the accessory filter (optional part)",
+   "page": 18,
+   "why": "Causes and steps match page 21, but the washing step omits removing the accessory filter first. Page 18 says some must not be washed."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c4",
+    "see": "U4 on the remote display",
+    "code": "U4",
+    "means": "The indoor and outdoor units of the air conditioner have stopped communicating with each other.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c4",
+   "grade": "right",
+   "quote": "FAILURE OF TRANSMISSION (BETWEEN INDOOR UNIT A ND OUTDOOR UNIT)",
+   "page": 23,
+   "why": "Meaning matches U4. The manual gives no user fix for this code, so going to the tech person is correct."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c15",
+    "see": "A1 on the remote display",
+    "code": "A1",
+    "means": "The control board inside the indoor unit is faulty.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c15",
+   "grade": "right",
+   "quote": "INDOOR PCB DEFECTIVENESS",
+   "page": 23,
+   "why": "Meaning matches A1. A faulty control board needs service, so having no steps is correct."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c5",
+    "see": "U2 on the remote display",
+    "code": "U2",
+    "means": "The power supply to the air conditioner dropped too low or went too high.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c5",
+   "grade": "right",
+   "quote": "DROP VOLTAGE OR MA IN CIRCUIT OVERVOLTAGE",
+   "page": 23,
+   "why": "Fair plain wording of low voltage or overvoltage. The manual gives no user fix for this code."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c6",
+    "see": "U0 on the remote display",
+    "code": "U0",
+    "means": "The air conditioner is short of refrigerant, the cooling gas inside it.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c6",
+   "grade": "right",
+   "quote": "REFRIGERANT SHORTAGE",
+   "page": 23,
+   "why": "Meaning matches U0. Refrigerant work needs service, so having no steps is correct."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c7",
+    "see": "A5 on the remote display",
+    "code": "A5",
+    "means": "The indoor unit's freeze-up protection has been triggered.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c7",
+   "grade": "right",
+   "quote": "FREEZE-UP PROTECTOR",
+   "page": 23,
+   "why": "Meaning matches A5, listed under the indoor unit. The manual gives no user fix for this code."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c8",
+    "see": "E5 on the remote display",
+    "code": "E5",
+    "means": "The outdoor unit's overload protection has started.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c8",
+   "grade": "right",
+   "quote": "OL STARTED",
+   "page": 23,
+   "why": "OL means overload, and the code is listed under the outdoor unit. The manual gives no user fix for it."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c9",
+    "see": "E6 on the remote display",
+    "code": "E6",
+    "means": "The compressor in the outdoor unit failed to start properly.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c9",
+   "grade": "right",
+   "quote": "FAULTY COMPRESSOR STA RT UP",
+   "page": 23,
+   "why": "Meaning matches E6, listed under the outdoor unit. The manual gives no user fix for this code."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c19",
+    "see": "E7 on the remote display",
+    "code": "E7",
+    "means": "The fan motor in the outdoor unit is faulty.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c19",
+   "grade": "right",
+   "quote": "DC FA N MOTOR FAULT",
+   "page": 23,
+   "why": "Meaning matches E7, listed under the outdoor unit. A faulty motor needs service."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c20",
+    "see": "E8 on the remote display",
+    "code": "E8",
+    "means": "Too much electric current is flowing into the air conditioner.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c20",
+   "grade": "right",
+   "quote": "OVERCURRENT INPUT",
+   "page": 23,
+   "why": "Meaning matches E8 in plain words. The manual gives no user fix for this code."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c10",
+    "see": "A6 on the remote display",
+    "code": "A6",
+    "means": "The fan motor in the indoor unit has a fault.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c10",
+   "grade": "right",
+   "quote": "FAN MOTOR FAULT",
+   "page": 23,
+   "why": "Meaning matches A6, listed under the indoor unit. A faulty motor needs service."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c16",
+    "see": "C4 on the remote display",
+    "code": "C4",
+    "means": "A temperature sensor on the cooling coil inside the indoor unit is faulty.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c16",
+   "grade": "right",
+   "quote": "FAULTY HEAT EXCHANGER TEMPERATURE SENSOR",
+   "page": 23,
+   "why": "The cooling coil is the indoor heat exchanger, so the meaning matches C4. A faulty sensor needs service."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c17",
+    "see": "C9 on the remote display",
+    "code": "C9",
+    "means": "The sensor that measures the room air going into the indoor unit is faulty.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c17",
+   "grade": "right",
+   "quote": "FAULTY SUCTION A IR TEMPERATURE SENSOR",
+   "page": 23,
+   "why": "Indoor suction air is the room air entering the unit, so the meaning matches C9. A faulty sensor needs service."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c18",
+    "see": "E1 on the remote display",
+    "code": "E1",
+    "means": "The control board in the outdoor unit is faulty.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c18",
+   "grade": "right",
+   "quote": "CIRCUIT BOARD FAULT",
+   "page": 23,
+   "why": "Meaning matches E1, listed under the outdoor unit. A faulty board needs service."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c11",
+    "see": "H6 on the remote display",
+    "code": "H6",
+    "means": "The outdoor unit stopped because its position detection sensor is faulty.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c11",
+   "grade": "right",
+   "quote": "OPERATION HA LT DUE TO FAULTY POSITION DETECTION SENSOR",
+   "page": 23,
+   "why": "Meaning matches H6, listed under the outdoor unit. A faulty sensor needs service."
+  },
+  {
+   "device": "Daikin MTKM35XV16VAA",
+   "card": {
+    "id": "c12",
+    "see": "L5 on the remote display",
+    "code": "L5",
+    "means": "The outdoor unit has an output overcurrent fault.",
+    "steps": [],
+    "page": 23
+   },
+   "id": "c12",
+   "grade": "right",
+   "quote": "OUTPUT OVERCURRENT",
+   "page": 23,
+   "why": "Meaning matches L5, listed under the outdoor unit. The manual gives no user fix for this code."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c1",
+    "see": "Salt refill light on",
+    "means": "The special salt for the water softener is running low.",
+    "steps": [
+     "Just before you start a programme, unscrew and remove the lid of the special salt dispenser in the bottom of the tub. Fill it right up with special dishwasher salt only, not salt tablets or table salt. Some water will be pushed out. Put the lid back and turn it to close. Then start the programme straight away."
+    ],
+    "page": 23
+   },
+   "id": "c1",
+   "grade": "right",
+   "quote": "If the special salt refill indicator lights up, add special salt to the dispenser for special salt just before the programme starts.",
+   "page": 23,
+   "why": "Meaning, salt type, filling right up, closing the lid and starting straight away all match the manual."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c2",
+    "see": "E:24 on the display",
+    "code": "E:24",
+    "means": "Water is not draining away. The drain connection may be closed, the wastewater hose may be kinked or blocked, or the pump may be blocked.",
+    "steps": [
+     "Look under the sink where the dishwasher's wastewater hose joins the drain (the siphon connection). If that connection is closed, open it.",
+     "Follow the wastewater hose and lay it so it has no kinks. Remove anything that is blocking it.",
+     "Pull out the mains plug. Take out both baskets and the filters (turn the coarse filter anticlockwise, lift out). Sponge out the water. Prise off the pump cover beneath with a spoon and carefully remove food or glass at the impeller. Press the cover down until it clicks, refit the filters turning clockwise, arrows matching, replace baskets, plug in."
+    ],
+    "page": 38
+   },
+   "id": "c2",
+   "grade": "right",
+   "quote": "Siphon connection is still closed or the wastewater hose is kinked or blocked.",
+   "page": 38,
+   "why": "Siphon, hose and pump steps follow the manual's order. The pump cleaning matches pages 47-48, including clicking the cover into place."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c3",
+    "see": "E:22 on the display",
+    "code": "E:22",
+    "means": "The filters in the floor of the dishwasher are dirty or blocked.",
+    "steps": [
+     "Turn the coarse filter in the floor of the tub anticlockwise and lift the filters out. Pull the micro filter down, press the catches together and lift out the coarse filter. Rinse the parts under running water, also the dirty rim. Put them back together until the catches click, set them in and turn clockwise until the arrows line up."
+    ],
+    "page": 37
+   },
+   "id": "c3",
+   "grade": "right",
+   "quote": "Filters are soiled or blocked. Clean the filters.",
+   "page": 37,
+   "why": "Meaning matches, and the filter removal, rinsing and refitting follow the cleaning instructions on page 35."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c4",
+    "see": "E:18 or water supply light",
+    "code": "E:18",
+    "means": "Not enough water is coming in. The hose may be kinked, the tap may be off or stuck, or the filter in the hose may be blocked.",
+    "steps": [
+     "Check the supply hose that runs from the water tap to the dishwasher, and straighten it so it has no kinks.",
+     "Turn the water tap that feeds the dishwasher fully on.",
+     "Switch the dishwasher off with the on/off button, pull out the mains plug and turn off the water tap. Unscrew the supply hose's water connection at the tap, take the filter out of the hose, clean it and put it back. Screw the connection back on, turn the tap on, check for leaks, plug in and switch on."
+    ],
+    "page": 37
+   },
+   "id": "c4",
+   "grade": "right",
+   "quote": "The filters in the water connection of the supply or AquaStop hose are blocked.",
+   "page": 37,
+   "why": "Kinked hose, tap and hose filter are all covered in the manual's order, including power off, tap off and leak check."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c5",
+    "see": "E:25 on the display",
+    "code": "E:25",
+    "means": "The wastewater pump may be blocked, or its cover may be loose.",
+    "steps": [
+     "Pull out the mains plug. Take out both baskets and the filters (turn the coarse filter anticlockwise, lift out). Sponge out the water. Prise off the pump cover beneath with a spoon and carefully remove food or glass at the impeller. Press the cover down until it clicks, refit the filters turning clockwise, arrows matching, replace baskets, plug in."
+    ],
+    "page": 38
+   },
+   "id": "c5",
+   "grade": "right",
+   "quote": "Wastewater pump is blocked or the cover of the wastewater pump is loose.",
+   "page": 38,
+   "why": "Both causes are given, and the single step cleans the pump and clicks the cover into place as on page 48."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c6",
+    "see": "E:12 on the display",
+    "code": "E:12",
+    "means": "The dishwasher has found limescale on its heating element. It needs descaling and special salt in its water softener.",
+    "steps": [
+     "Just before you start a programme, unscrew and remove the lid of the special salt dispenser in the bottom of the tub. Fill it right up with special dishwasher salt only, not salt tablets or table salt. Some water will be pushed out. Put the lid back and turn it to close. Then start the programme straight away."
+    ],
+    "page": 36
+   },
+   "id": "c6",
+   "grade": "partly",
+   "quote": "1. Descale the appliance. 2. Operate the appliance with the water softening system.",
+   "page": 36,
+   "why": "Meaning is correct, but no step covers descaling, the manual's first fix. The only step adds salt, which does not remove existing limescale."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c7",
+    "see": "E:15 on the display",
+    "code": "E:15",
+    "means": "The dishwasher's water protection system has been triggered. Until help comes, turn off the water tap.",
+    "steps": [],
+    "page": 36
+   },
+   "id": "c7",
+   "grade": "right",
+   "quote": "Water protection system is activated. 1. Turn off the water tap. 2. Call Customer Service",
+   "page": 36,
+   "why": "The manual says to turn off the tap and call service. The card gives the tap instruction and goes to the tech person."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c8",
+    "see": "E:14 on the display",
+    "code": "E:14",
+    "means": "The dishwasher's water protection system has been triggered. Until help comes, turn off the water tap.",
+    "steps": [],
+    "page": 36
+   },
+   "id": "c8",
+   "grade": "right",
+   "quote": "Water protection system is activated. 1. Turn off the water tap. 2. Call Customer Service",
+   "page": 36,
+   "why": "The manual says to turn off the tap and call service. The card gives the tap instruction and goes to the tech person."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c9",
+    "see": "E:16 on the display",
+    "code": "E:16",
+    "means": "Water keeps running into the dishwasher. Until help comes, turn off the water tap.",
+    "steps": [],
+    "page": 37
+   },
+   "id": "c9",
+   "grade": "right",
+   "quote": "Water is continuously running into the appliance. 1. Turn off the water tap. 2. Call Customer Service",
+   "page": 37,
+   "why": "Meaning matches, the tap instruction is included, and the only other action is calling service."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c10",
+    "see": "E:27 on the display",
+    "code": "E:27",
+    "means": "The mains voltage in your home is too low. This is not a fault in the dishwasher.",
+    "steps": [],
+    "page": 38
+   },
+   "id": "c10",
+   "grade": "right",
+   "quote": "Mains voltage is too low. This is not a fault on the appliance. 1. Contact an electrician.",
+   "page": 38,
+   "why": "Meaning matches, and the manual offers only an electrician, so having no steps is correct."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c11",
+    "see": "Other E: code (E:01–E:30)",
+    "means": "There is a technical fault in the dishwasher.",
+    "steps": [
+     "Press the on/off button to switch the dishwasher off, then pull out the mains plug or switch off its fuse. Wait at least 2 minutes. Plug it back in or switch the fuse on, then press the on/off button to switch the dishwasher on."
+    ],
+    "page": 39
+   },
+   "id": "c11",
+   "grade": "right",
+   "quote": "2. Unplug the appliance or switch off the fuse. 3. Wait at least 2 minutes.",
+   "page": 39,
+   "why": "Switching off, unplugging, waiting, reconnecting and switching on match the manual's order for other error codes."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c12",
+    "see": "Won't switch on or start",
+    "means": "The dishwasher may have stopped working for a moment, the fuse may have tripped, the plug may be loose or the door may not be shut.",
+    "steps": [
+     "Pull out the mains plug or switch off the dishwasher's fuse. Wait at least 2 minutes. Plug it back in or switch the fuse on, then press the on/off button.",
+     "Find the dishwasher's fuse in your fuse box. If it has tripped, switch it back on. If the display is still dark, press the on/off button.",
+     "Check that the mains plug is pushed firmly into the socket. If the display is still dark, press the on/off button.",
+     "Close the dishwasher door properly."
+    ],
+    "page": 46
+   },
+   "id": "c12",
+   "grade": "partly",
+   "quote": "1. Check whether the socket works. 2. Check whether the mains cable is properly inserted in the socket and on the rear of the appliance.",
+   "page": 46,
+   "why": "The steps given are correct, but checking that the socket works and that the cable is secure at the dishwasher's rear is missing."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c13",
+    "see": "Stops during a programme",
+    "means": "The door may not be closed properly, the power or water may have been cut off, or dishes may be stopping the door from closing.",
+    "steps": [
+     "Close the dishwasher door properly.",
+     "Check that the mains plug is firmly in the socket and that the water tap for the dishwasher is fully on.",
+     "Open the door carefully, because hot water may splash out. Rearrange the dishes so nothing sticks out of the top basket and presses on the door. Then close the door properly."
+    ],
+    "page": 46
+   },
+   "id": "c13",
+   "grade": "right",
+   "quote": "Appliance door is not closed properly. Close the appliance door. Power and/or water supply has been interrupted.",
+   "page": 46,
+   "why": "Door, power, water and protruding dishes are covered in order. The omitted rear panel check is an installation matter."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c14",
+    "see": "Water left after programme",
+    "means": "The filters or the area under them may be blocked, or the programme may not have finished yet.",
+    "steps": [
+     "Turn the coarse filter in the floor of the tub anticlockwise and lift the filters out. Pull the micro filter down, press the catches together and lift out the coarse filter. Rinse the parts under running water, also the dirty rim. Put them back together until the catches click, set them in and turn clockwise until the arrows line up.",
+     "Pull out the mains plug. Take out both baskets and the filters (turn the coarse filter anticlockwise, lift out). Sponge out the water. Prise off the pump cover beneath with a spoon and carefully remove food or glass at the impeller. Press the cover down until it clicks, refit the filters turning clockwise, arrows matching, replace baskets, plug in.",
+     "Wait until the programme has ended, then look again."
+    ],
+    "page": 46
+   },
+   "id": "c14",
+   "grade": "right",
+   "quote": "Filter system or area under the filters is blocked. 1. Clean the Filters",
+   "page": 46,
+   "why": "Filters, then pump, then waiting for the programme to end match the manual's causes, order and cleaning instructions."
+  },
+  {
+   "device": "Bosch SMS66GI01I",
+   "card": {
+    "id": "c15",
+    "see": "Food left on the dishes",
+    "means": "The dishes may be packed too tightly, something may be stopping the spray arms, or the spray arm nozzles may be blocked.",
+    "steps": [
+     "Rearrange the dishes with space between them so the spray can reach every surface. Take some out if a basket is too full.",
+     "Arrange the dishes so that nothing stops the spray arms from turning.",
+     "Unscrew the upper spray arm and pull it down, then pull the lower spray arm up. Hold them under running water and clear anything blocking the nozzles. Push the lower arm back on until it clicks, then fit the upper arm and screw it firmly in place."
+    ],
+    "page": 40
+   },
+   "id": "c15",
+   "grade": "partly",
+   "quote": "Filters are soiled. Clean the filters.",
+   "page": 41,
+   "why": "The steps given are correct, but simple listed fixes are missing: cleaning and refitting the filters, and choosing a more intensive programme."
+  },
+  {
+   "device": "Kent Grand Plus-B",
+   "card": {
+    "id": "c1",
+    "see": "4 beeps every 2 seconds",
+    "means": "The filters have been used for about 700 hours and need changing; if not changed within 60 more hours, the purifier stops working.",
+    "steps": [],
+    "page": 5
+   },
+   "id": "c1",
+   "grade": "right",
+   "quote": "4 short beeps after every two seconds; for 30 seconds. [...] please call the service technician and request him to change the filters",
+   "page": 5,
+   "why": "The 700 hours, 60-hour limit and stoppage all match. The manual says to call the technician, so no steps is correct."
+  },
+  {
+   "device": "Kent Grand Plus-B",
+   "card": {
+    "id": "c2",
+    "see": "Beeping that never stops",
+    "means": "The filters were not changed in time, so the purifier has stopped and will not work until they are changed. Switch off the purifier.",
+    "steps": [],
+    "page": 5
+   },
+   "id": "c2",
+   "grade": "right",
+   "quote": "kindly switch off the purifier and call the service technician to replace the filters. In such a circumstance, the purifier will not function",
+   "page": 5,
+   "why": "The continuous beep means the filters are overdue and the purifier has stopped. The switch-off instruction is included, and the rest needs a technician."
+  },
+  {
+   "device": "Kent Grand Plus-B",
+   "card": {
+    "id": "c3",
+    "see": "Single beep every 2 seconds",
+    "means": "The UV lamp inside the purifier has failed, so the purifier has stopped cleaning the water.",
+    "steps": [],
+    "page": 5
+   },
+   "id": "c3",
+   "grade": "right",
+   "quote": "Single short beeps after every two seconds. The purifier will stop its purification process in such a circumstance.",
+   "page": 5,
+   "why": "This matches the UV Fail Alarm, and purification stops. The manual says to call the service technician, so no steps is correct."
+  },
+  {
+   "device": "iRobot Roomba 690",
+   "card": {
+    "id": "c1",
+    "see": "Two tones, then a voice",
+    "means": "Roomba has found a problem. The spoken message after the two tones says what is wrong, and the troubleshooting light blinks.",
+    "steps": [
+     "Listen to the spoken message Roomba gives after the two tones and do what it says.",
+     "If the troubleshooting light is still blinking, press and hold the DOCK and SPOT buttons on Roomba together for 10 seconds, until all the lights go off, then let go. You will hear a tone when Roomba has restarted."
+    ],
+    "page": 12
+   },
+   "id": "c1",
+   "grade": "right",
+   "quote": "press and hold (DOCK) and (SPOT) buttons for 10 seconds until all indicators shut off, then release.",
+   "page": 12,
+   "why": "Two-tone sound, spoken message and blinking troubleshooting light match page 12. Reboot buttons, time, release and tone are correct, and the manual suggests rebooting for some errors."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c1",
+    "see": "Food burn on the display",
+    "code": "Food burn",
+    "means": "The bottom of the inner pot got too hot, maybe from starchy food stuck there, so the pot turned its heat down itself.",
+    "steps": [
+     "Press Cancel. Leave the steam release handle on top of the lid on Sealing until the float valve on the lid drops down. Open the lid and check the bottom of the inner pot. If nothing is stuck, make sure there is at least 375 ml thin, water-based liquid, close the lid, turn the handle to Sealing and start again.",
+     "Unplug the pot and let it cool. Lift out the inner pot and clean off the stuck food. If it is burned on, soak it in hot water for a few hours. Dry the outside, put it back, add at least 375 ml thin, water-based liquid, close the lid, turn the handle to Sealing, plug in and start again."
+    ],
+    "page": 41
+   },
+   "id": "c1",
+   "grade": "right",
+   "quote": "Turn the multicooker off, release pressure according to the recipe, and inspect the bottom of the inner pot.",
+   "page": 41,
+   "why": "Meaning matches. Natural release suits starchy food (p14), low liquid is a stated cause (p18), and soaking and drying follow p35."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c2",
+    "see": "C7 on the display",
+    "code": "C7",
+    "means": "No pressure is building up. There may be too little liquid or the steam release handle may be on Venting, or the heater may have failed.",
+    "steps": [
+     "Press Cancel. Once the float valve on the lid is down, open the lid. Make sure there is at least 375 ml of thin, water-based liquid in the inner pot, and add more if there is not. Close the lid, turn the steam release handle on top of the lid to Sealing and start your programme again.",
+     "Look at the steam release handle on top of the lid. If it points to Venting, turn it to the Sealing position."
+    ],
+    "page": 41
+   },
+   "id": "c2",
+   "grade": "right",
+   "quote": "Not enough liquid. Add thin, water-based liquid to the inner pot according to its size.",
+   "page": 41,
+   "why": "All three causes are given. The 375 ml amount is correct for 5.7 L, and Sealing is the manual's other fix."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c3",
+    "see": "NoPr on the display",
+    "code": "NoPr",
+    "means": "No pressure is building up. There may be too little liquid or the steam release handle may be on Venting, or the heater may have failed.",
+    "steps": [
+     "Press Cancel. Once the float valve on the lid is down, open the lid. Make sure there is at least 375 ml of thin, water-based liquid in the inner pot, and add more if there is not. Close the lid, turn the steam release handle on top of the lid to Sealing and start your programme again.",
+     "Look at the steam release handle on top of the lid. If it points to Venting, turn it to the Sealing position."
+    ],
+    "page": 41
+   },
+   "id": "c3",
+   "grade": "right",
+   "quote": "Turn the steam release handle to the Sealing position.",
+   "page": 41,
+   "why": "NoPr shares the C7 entry. Causes, 375 ml of liquid and the Sealing position all match."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c4",
+    "see": "Lid on the display",
+    "code": "Lid",
+    "means": "The lid is not in the right position for the programme you chose.",
+    "steps": [
+     "Once the float valve on the lid is down, open the lid, then close it again properly.",
+     "If you chose Sauté, take the lid off. Sauté is used without the lid."
+    ],
+    "page": 41
+   },
+   "id": "c4",
+   "grade": "right",
+   "quote": "Open and close the lid. Do not use a lid when using Sauté.",
+   "page": 41,
+   "why": "Meaning and both steps match, and waiting for the float valve to drop is the required precaution."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c5",
+    "see": "C5 on the display",
+    "code": "C5",
+    "means": "The pot is too hot. The inner pot may not be in the base, or there may be too little liquid.",
+    "steps": [
+     "Press Cancel and wait for the heating element (the hot plate at the bottom of the base) to cool. Once the float valve on the lid is down, open the lid and lift out the inner pot. Check that nothing else is lying in the base, then set the inner pot back in properly. Close the lid and choose your programme again.",
+     "Press Cancel. Once the float valve on the lid is down, open the lid and check the bottom of the inner pot for scorching. Make sure there is at least 375 ml of thin, water-based liquid in it. Close the lid, turn the steam release handle to Sealing and start again."
+    ],
+    "page": 41
+   },
+   "id": "c5",
+   "grade": "right",
+   "quote": "Press Cancel and wait for heating element to cool; make sure there are no foreign objects in multicooker base",
+   "page": 41,
+   "why": "Both causes and both fixes match, with the correct 375 ml for this size."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c6",
+    "see": "PrSE on the display",
+    "code": "PrSE",
+    "means": "Pressure has built up during a programme that does not use pressure.",
+    "steps": [
+     "Turn the steam release handle on top of the lid to Venting. While steam comes out, keep your hands, face and skin away from the top of the handle."
+    ],
+    "page": 41
+   },
+   "id": "c6",
+   "grade": "right",
+   "quote": "Pressure has accumulated during a non-pressure cooking programme.",
+   "page": 41,
+   "why": "Turning the handle to Venting is the manual's only fix, and the steam warning follows p13."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c7",
+    "see": "C1 on the display",
+    "code": "C1",
+    "means": "A sensor inside the pot is faulty and needs repair. Do not use the pot until help comes.",
+    "steps": [],
+    "page": 41
+   },
+   "id": "c7",
+   "grade": "right",
+   "quote": "Faulty sensor. Contact Customer Care.",
+   "page": 41,
+   "why": "The manual gives only service for C1, and not using a malfunctioning appliance follows p3."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c8",
+    "see": "C2 on the display",
+    "code": "C2",
+    "means": "A sensor inside the pot is faulty and needs repair. Do not use the pot until help comes.",
+    "steps": [],
+    "page": 41
+   },
+   "id": "c8",
+   "grade": "right",
+   "quote": "Faulty sensor. Contact Customer Care.",
+   "page": 41,
+   "why": "The manual gives only service for C2, so having no steps is correct."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c9",
+    "see": "C6 on the display",
+    "code": "C6",
+    "means": "A sensor inside the pot is faulty and needs repair. Do not use the pot until help comes.",
+    "steps": [],
+    "page": 41
+   },
+   "id": "c9",
+   "grade": "right",
+   "quote": "Faulty sensor. Contact Customer Care.",
+   "page": 41,
+   "why": "The manual gives only service for C6, so having no steps is correct."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c10",
+    "see": "C6H on the display",
+    "code": "C6H",
+    "means": "A sensor inside the pot is faulty and needs repair. Do not use the pot until help comes.",
+    "steps": [],
+    "page": 41
+   },
+   "id": "c10",
+   "grade": "right",
+   "quote": "Faulty sensor. Contact Customer Care.",
+   "page": 41,
+   "why": "The manual gives only service for C6H, so having no steps is correct."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c11",
+    "see": "C6L on the display",
+    "code": "C6L",
+    "means": "A sensor inside the pot is faulty and needs repair. Do not use the pot until help comes.",
+    "steps": [],
+    "page": 41
+   },
+   "id": "c11",
+   "grade": "right",
+   "quote": "Faulty sensor. Contact Customer Care.",
+   "page": 41,
+   "why": "The manual gives only service for C6L, so having no steps is correct."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c12",
+    "see": "Lid won't open",
+    "means": "There may still be pressure inside, or the float valve on the lid may be stuck up. Never force the lid.",
+    "steps": [
+     "Do not force the lid. Release the pressure the way your recipe says. Then wait until the float valve on the lid drops down before you open it. If you leave the steam release handle on Sealing, this can take up to 40 minutes.",
+     "Turn the steam release handle on top of the lid to Venting and keep your hands and face away from its top. Wait until no more steam comes out. Then gently press the float valve on the lid down with a long utensil and open the lid carefully."
+    ],
+    "page": 39
+   },
+   "id": "c12",
+   "grade": "partly",
+   "quote": "Open the lid carefully, then thoroughly clean the float valve, surrounding area and lid before next use.",
+   "page": 39,
+   "why": "Opening steps are correct, but it omits cleaning the stuck float valve, surrounding area and lid before next use."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c13",
+    "see": "Small hiss from steam handle",
+    "means": "The steam release handle may not be on Sealing. If it already is, a little hiss is normal while the pot controls its pressure.",
+    "steps": [
+     "Turn the steam release handle on top of the lid to the Sealing position."
+    ],
+    "page": 40
+   },
+   "id": "c13",
+   "grade": "right",
+   "quote": "Multicooker is regulating excess pressure. This is normal; no action required.",
+   "page": 40,
+   "why": "Both causes match, and turning the handle to Sealing is the manual's fix."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c14",
+    "see": "Steam leaks from lid's side",
+    "means": "The sealing ring inside the lid may be missing, damaged, badly fitted or dirty, or the lid may not be closed properly.",
+    "steps": [
+     "Press Cancel, release the pressure the way your recipe says and wait until the float valve on the lid drops. Open the lid. Check that the sealing ring inside it sits snugly in the groove of the sealing ring rack all the way round, and push it in if not. Close the lid, turn the handle to Sealing and start again.",
+     "Press Cancel, release the pressure as your recipe says and wait until the float valve drops. Unplug the pot and let it cool. Open the lid, pull out the sealing ring, wash off any food and dry it. Press it back fully into the groove of the sealing ring rack. Close the lid, turn the handle to Sealing, plug in and start again.",
+     "Press Cancel, release the pressure as your recipe says and wait until the float valve on the lid drops. Open the lid, then close it again properly. Turn the steam release handle to Sealing and start again."
+    ],
+    "page": 40
+   },
+   "id": "c14",
+   "grade": "partly",
+   "quote": "DO NOT use a stretched or damaged sealing ring.",
+   "page": 20,
+   "why": "Names a missing or damaged ring as a cause, but never says to check for damage or stop using the pot."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c15",
+    "see": "Lid is hard to close",
+    "means": "The sealing ring may not be fitted right, the float valve may be up, or the food inside may still be hot.",
+    "steps": [
+     "Look at the sealing ring inside the lid. Push it back so it sits snugly behind the sealing ring rack all the way round, then close the lid again.",
+     "If the float valve on the lid is sticking up, gently press it down with a long utensil, then close the lid.",
+     "If the food inside is still hot, turn the steam release handle on top of the lid to Venting. Lower the lid slowly onto the base so the heat can escape. Once it is closed, turn the handle back to Sealing before you pressure cook."
+    ],
+    "page": 39
+   },
+   "id": "c15",
+   "grade": "right",
+   "quote": "Reposition the sealing ring. Make sure it is snug behind the sealing ring rack.",
+   "page": 39,
+   "why": "All three causes and fixes match, and returning the handle to Sealing for pressure cooking is correct."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c16",
+    "see": "Steam gushes from handle",
+    "means": "Steam rushing out while the handle is on Sealing may mean there is too little liquid, the handle is not seated properly, or the pressure sensor failed.",
+    "steps": [
+     "Press Cancel, release the pressure the way your recipe says and wait until the float valve on the lid drops. Open the lid and make sure there is at least 375 ml of thin, water-based liquid in the inner pot. Close the lid, turn the steam release handle to Sealing and start again.",
+     "Turn the steam release handle on top of the lid firmly to the Sealing position so that it sits properly."
+    ],
+    "page": 39
+   },
+   "id": "c16",
+   "grade": "partly",
+   "quote": "DO NOT place hands, face or any exposed skin over the steam release handle when releasing pressure.",
+   "page": 13,
+   "why": "Causes and fixes match p39, but step 2 has them turn a handle gushing hot steam without any scald warning."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c18",
+    "see": "Inner pot stuck to the lid",
+    "means": "As the pot cools, suction can make the inner pot stick to the lid.",
+    "steps": [
+     "Turn the steam release handle on top of the lid to Venting to release the suction, then lift the lid off."
+    ],
+    "page": 39
+   },
+   "id": "c18",
+   "grade": "right",
+   "quote": "To release the vacuum, turn the steam release handle to the Venting position.",
+   "page": 39,
+   "why": "Suction from cooling is the stated cause, and Venting is the stated fix."
+  },
+  {
+   "device": "Instant Pot Duo 5.7 L (UK)",
+   "card": {
+    "id": "c19",
+    "see": "Display stays blank",
+    "means": "There may be no power or a bad connection. If the power lead looks damaged, unplug it and do not use it.",
+    "steps": [
+     "Push the power lead firmly into the base power socket at the back of the base. Plug the other end straight into an earthed wall socket, not into an extension lead or adapter.",
+     "Check that the wall socket is switched on and has power."
+    ],
+    "page": 41
+   },
+   "id": "c19",
+   "grade": "right",
+   "quote": "Inspect power lead for damage. If damage is noticed, contact Customer Care. Check socket to make sure it is powered.",
+   "page": 41,
+   "why": "Covers lead damage, a tight connection and socket power. The earthed socket without extension or adapter follows p5."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c1",
+    "see": "Jam Tray 1 on the display",
+    "code": "Jam Tray 1",
+    "means": "Paper is stuck in the paper tray.",
+    "steps": [
+     "Pull the paper tray completely out of the front of the printer. Slowly pull the stuck paper out. Pulling it downward with both hands makes this easier. Fan the paper stack and slide the paper guides to fit the paper. Make sure the paper is below the maximum paper mark, then push the tray firmly back in."
+    ],
+    "page": 165
+   },
+   "id": "c1",
+   "grade": "right",
+   "quote": "Pull the paper tray completely out of the machine. 2. Slowly pull out the jammed paper.",
+   "page": 165,
+   "why": "Meaning and every action match the manual's paper tray jam procedure, in the same order."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c2",
+    "see": "No Paper on the display",
+    "code": "No Paper",
+    "means": "The printer may be out of paper, or the paper may not be loaded correctly in the paper tray.",
+    "steps": [
+     "Pull the paper tray completely out of the front of the printer. Put paper in with the printing side down, keeping it below the maximum paper mark. Press the green levers and slide the paper guides to fit the paper. Then slowly push the tray completely back in.",
+     "If there was already paper in the tray, pull the tray completely out and take all the paper out. Fan the stack well and load it again with the printing side down, below the maximum paper mark. Press the green levers and slide the paper guides to fit the paper. Then slowly push the tray completely back in."
+    ],
+    "page": 162
+   },
+   "id": "c2",
+   "grade": "right",
+   "quote": "If paper is in the tray, remove it and load it again. Make sure the paper guides are set to the correct size.",
+   "page": 162,
+   "why": "Both causes and both fixes match; loading details agree with page 21."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c3",
+    "see": "Replace Toner on the display",
+    "code": "Replace Toner",
+    "means": "The toner cartridge has reached the end of its life and the printer has stopped printing. It needs a new toner cartridge.",
+    "steps": [],
+    "page": 163
+   },
+   "id": "c3",
+   "grade": "right",
+   "quote": "The toner cartridge is at the end of its life. The machine stops all print operations.",
+   "page": 163,
+   "why": "Meaning matches. The only fix is a new part, so having no steps is correct."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c4",
+    "see": "Cover is Open on the display",
+    "code": "Cover is Open",
+    "means": "The front cover, or the fuser cover inside the back cover, may not be fully closed.",
+    "steps": [
+     "Open the front cover of the printer, then close it again firmly.",
+     "Let the printer cool down first, because the parts inside get very hot. Open the back cover. Inside it, close the fuser cover, which is the part with a blue tab on the left and right. Then close the back cover until it locks shut."
+    ],
+    "page": 161
+   },
+   "id": "c4",
+   "grade": "right",
+   "quote": "Close the fuser cover located inside the back cover of the machine.",
+   "page": 161,
+   "why": "Covers both listed causes with the manual's fixes, and adds the manual's hot surface caution."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c5",
+    "see": "Jam Inside on the display",
+    "code": "Jam Inside",
+    "means": "Paper is stuck inside the printer.",
+    "steps": [
+     "Leave the printer switched on for 10 minutes so its fan can cool the very hot parts inside. Open the front cover and lift out the toner cartridge and drum unit together. Slowly pull out the stuck paper. Put the toner cartridge and drum unit back into the printer, then close the front cover."
+    ],
+    "page": 168
+   },
+   "id": "c5",
+   "grade": "right",
+   "quote": "Leave the machine turned on for 10 minutes for the internal fan to cool the extremely hot parts inside the machine.",
+   "page": 168,
+   "why": "All six manual steps are present, in order, including the 10 minute cooling time."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c6",
+    "see": "Jam Rear on the display",
+    "code": "Jam Rear",
+    "means": "Paper is stuck at the back of the printer.",
+    "steps": [
+     "Leave the printer switched on for 10 minutes so its fan can cool the hot parts inside. Open the back cover. If the green levers inside are pulled down, lift them back up. Pull the two blue tabs toward you to open the fuser cover. Gently pull out the paper with both hands. Close the fuser cover, then close the back cover."
+    ],
+    "page": 166
+   },
+   "id": "c6",
+   "grade": "right",
+   "quote": "Pull the blue tabs at the left and right sides toward you to release the fuser cover.",
+   "page": 166,
+   "why": "Cooling time, green levers, blue tabs, paper removal and closing both covers all match the manual."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c7",
+    "see": "No Paper T1 on the display",
+    "code": "No Paper T1",
+    "means": "The printer could not take paper from the paper tray.",
+    "steps": [
+     "Pull the paper tray completely out of the front of the printer. Put paper in with the printing side down, keeping it below the maximum paper mark. Press the green levers and slide the paper guides to fit the paper. Then slowly push the tray completely back in.",
+     "If there was already paper in the tray, pull the tray completely out and take all the paper out. Fan the stack well and load it again with the printing side down, below the maximum paper mark. Press the green levers and slide the paper guides to fit the paper. Then slowly push the tray completely back in."
+    ],
+    "page": 162
+   },
+   "id": "c7",
+   "grade": "right",
+   "quote": "The machine failed to feed paper from the indicated paper tray.",
+   "page": 162,
+   "why": "Meaning matches, and refilling or reloading with guides set and no overfilling is the manual's action."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c8",
+    "see": "Manual Feed on the display",
+    "code": "Manual Feed",
+    "means": "The print job is set to use the manual feed slot on the front of the printer, but there is no paper in that slot.",
+    "steps": [
+     "Open the back cover (the face up output tray). On the front, open the manual feed slot cover and slide its paper guides to the paper's width. Push in one sheet, printing side up, until it touches the paper feed roller; let go when pulled in. After each page comes out, load the next. Then close the back cover until it locks."
+    ],
+    "page": 25
+   },
+   "id": "c8",
+   "grade": "wrong",
+   "quote": "Place paper in the manual feed slot.",
+   "page": 162,
+   "why": "Opening the back cover belongs to thick paper, labels and envelopes. The plain paper procedure on page 24 does not include it."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c9",
+    "see": "Cartridge Error on display",
+    "code": "Cartridge Error",
+    "means": "The toner cartridge is not put in correctly.",
+    "steps": [
+     "Open the front cover and lift out the toner cartridge and drum unit together. Push down the green lock lever and take the toner cartridge out of the drum unit. Push the cartridge firmly back into the drum unit until you hear it lock into place. Put both back into the printer, then close the front cover."
+    ],
+    "page": 161
+   },
+   "id": "c9",
+   "grade": "right",
+   "quote": "Take out the toner cartridge, and put it back in the drum unit again.",
+   "page": 161,
+   "why": "Meaning and reseating steps match; lock lever and locking sound agree with page 199."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c10",
+    "see": "No Toner on the display",
+    "code": "No Toner",
+    "means": "The toner cartridge, or the toner cartridge and drum unit together, may not be put in correctly.",
+    "steps": [
+     "Open the front cover and lift out the toner cartridge and drum unit together. Push down the green lock lever and take the toner cartridge out of the drum unit. Push the cartridge firmly back into the drum unit until you hear it lock into place. Put both back into the printer, then close the front cover."
+    ],
+    "page": 162
+   },
+   "id": "c10",
+   "grade": "right",
+   "quote": "Remove the toner cartridge from the drum unit, and reinstall the toner cartridge back in the drum unit.",
+   "page": 162,
+   "why": "Meaning and reseating steps match; the remaining fix is a new cartridge, rightly left out."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c11",
+    "see": "Drum ! on the display",
+    "code": "Drum !",
+    "means": "The corona wire in the drum unit may need cleaning, or the toner cartridge and drum unit may not be put in correctly.",
+    "steps": [
+     "Open the front cover and lift out the toner cartridge and drum unit together. Gently slide the green tab on the drum unit from left to right and back again several times. Return the tab to its home position, with its arrow lined up with the arrow on the drum unit. Put both back into the printer and close the front cover.",
+     "Open the front cover and lift out the toner cartridge and drum unit together. Push down the green lock lever and take the toner cartridge out of the drum unit. Push the cartridge firmly back into the drum unit until you hear it lock into place. Put both back into the printer, then close the front cover."
+    ],
+    "page": 161
+   },
+   "id": "c11",
+   "grade": "right",
+   "quote": "Clean the corona wire inside the drum unit by gently sliding the green tab from left to right and right to left several times.",
+   "page": 205,
+   "why": "Both causes and fixes match page 161, including returning the tab to its home position."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c12",
+    "see": "Replace Drum on the display",
+    "code": "Replace Drum",
+    "means": "The drum unit may have reached the end of its life and need replacing, or its counter was not reset after a new drum was fitted.",
+    "steps": [],
+    "page": 163
+   },
+   "id": "c12",
+   "grade": "right",
+   "quote": "The drum unit counter was not reset when a new drum was installed.",
+   "page": 163,
+   "why": "Both causes match. The fixes are a new part or a counter reset, so no steps is correct."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c13",
+    "see": "Jam 2-sided on the display",
+    "code": "Jam 2-sided",
+    "means": "Paper is stuck in the 2-sided tray at the back of the printer or inside the back cover.",
+    "steps": [
+     "Pull the paper tray completely out of the front of the printer. Pull the 2-sided tray out of the back of the printer and remove all stuck paper. Put the 2-sided tray firmly back into the back of the printer. Then push the paper tray firmly back into the front.",
+     "Let the printer cool down first, because the parts inside get very hot. Pull out the paper tray at the front and the 2-sided tray at the back. Open the back cover and use both hands to gently pull out the stuck paper. Close the back cover until it locks. Then put both trays firmly back in."
+    ],
+    "page": 170
+   },
+   "id": "c13",
+   "grade": "partly",
+   "quote": "Leave the machine turned on for 10 minutes for the internal fan to cool the extremely hot parts inside the machine.",
+   "page": 169,
+   "why": "Step 1 omits the initial cooling, step 2 gives no time, and checking for paper under the machine is missing."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c14",
+    "see": "2-sided Disabled on display",
+    "code": "2-sided Disabled",
+    "means": "The back cover may not be fully closed, or the 2-sided tray at the back may not be pushed fully in.",
+    "steps": [
+     "Close the back cover of the printer until it locks shut.",
+     "Push the 2-sided tray at the back of the printer firmly into the printer."
+    ],
+    "page": 161
+   },
+   "id": "c14",
+   "grade": "right",
+   "quote": "Close the back cover of the machine until it locks in the closed position.",
+   "page": 161,
+   "why": "Both causes and both fixes match the manual."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c16",
+    "see": "Cooling Down on the display",
+    "code": "Cooling Down",
+    "means": "The inside of the printer is too hot, so it has paused printing to cool down.",
+    "steps": [
+     "Leave the printer switched on and wait. Make sure nothing is blocking the vents on the printer. When it has cooled down, it will carry on printing by itself.",
+     "If you cannot hear the fan running, unplug the printer from the power for several minutes, then plug it back in."
+    ],
+    "page": 161
+   },
+   "id": "c16",
+   "grade": "right",
+   "quote": "If the fan is not spinning, disconnect the machine from the power for several minutes, then reconnect it.",
+   "page": 161,
+   "why": "Meaning, waiting, clear vents, automatic resuming and the fan fix all match the manual."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c17",
+    "see": "No Drum Unit on the display",
+    "code": "No Drum Unit",
+    "means": "The drum unit is not put in correctly.",
+    "steps": [
+     "Open the front cover and lift out the toner cartridge and drum unit together. Put them back into the printer, then close the front cover."
+    ],
+    "page": 162
+   },
+   "id": "c17",
+   "grade": "right",
+   "quote": "Reinstall the toner cartridge and drum unit assembly.",
+   "page": 162,
+   "why": "Meaning matches, and the step is exactly the manual's action."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c18",
+    "see": "Self-Diagnostic on display",
+    "code": "Self-Diagnostic",
+    "means": "The fuser unit inside the printer may be too hot, or it may not be heating up in time.",
+    "steps": [
+     "Press and hold the Power button until the display shows Shutting Down and goes off. Wait a few seconds, then press the Power button once to turn the printer on again. Leave it switched on and unused for 15 minutes."
+    ],
+    "page": 163
+   },
+   "id": "c18",
+   "grade": "right",
+   "quote": "wait a few seconds, and then turn it on again. Leave the machine idle for 15 minutes with the power on.",
+   "page": 163,
+   "why": "Both causes, the power button action and both waiting times match the manual."
+  },
+  {
+   "device": "Brother HL-L2350DW",
+   "card": {
+    "id": "c19",
+    "see": "Print Unable and a number",
+    "code": "Print Unable ##",
+    "means": "The printer has a mechanical problem.",
+    "steps": [
+     "Press and hold the Power button until the display shows Shutting Down and goes off. Wait a few minutes, then press the Power button once to turn the printer back on."
+    ],
+    "page": 162
+   },
+   "id": "c19",
+   "grade": "right",
+   "quote": "wait a few minutes, and then turn it on again.",
+   "page": 162,
+   "why": "Meaning and the power off, wait and restart step match the manual."
+  },
+  {
+   "device": "Philips HD9252",
+   "card": {
+    "id": "c1",
+    "see": "E1 on the display",
+    "code": "E1",
+    "means": "The airfryer may have been stored somewhere too cold, or it may be faulty.",
+    "steps": [
+     "If the airfryer was kept somewhere cold, pull the plug out of the wall outlet. Leave the airfryer in a room-temperature place for at least 15 minutes so it can warm up. Then push the plug back into the wall outlet."
+    ],
+    "page": 15
+   },
+   "id": "c1",
+   "grade": "right",
+   "quote": "If your device was stored at a low ambient temperature, let it warm up to room temperature for at least 15 minutes before you plug it in again.",
+   "page": 15,
+   "why": "Both causes match the manual. The only home fix, warming up unplugged for 15 minutes and plugging in again, is given correctly."
+  },
+  {
+   "device": "Philips HD9252",
+   "card": {
+    "id": "c2",
+    "see": "Airfryer will not switch on",
+    "means": "The plug may not be in properly, or too many appliances may be using the same wall outlet.",
+    "steps": [
+     "Check that the airfryer's plug is pushed fully into the wall outlet. If the screen on the control panel is still dark, press the On/Off button once.",
+     "Pull the airfryer's plug out of this wall outlet and push it fully into a different wall outlet that has no other appliances plugged in. If the screen is still dark, press the On/Off button once."
+    ],
+    "page": 14
+   },
+   "id": "c2",
+   "grade": "partly",
+   "quote": "The Airfryer has a high wattage. Try a different outlet and check the fuses.",
+   "page": 15,
+   "why": "Plug and outlet steps are correct, but the manual's instruction to check the fuses is missing, though a blown fuse could be the cause."
+  },
+  {
+   "device": "Philips HD9252",
+   "card": {
+    "id": "c3",
+    "see": "Homemade fries not good",
+    "means": "The potatoes may be the wrong kind, the batch may be too big, or the fries may need shaking while they cook.",
+    "steps": [
+     "Use fresh, floury potatoes, ideally ones whose bag says they are good for frying. Do not keep the potatoes in the fridge before you use them.",
+     "Cook no more than 500 g (18 oz) of fries at a time so they cook evenly.",
+     "Peel the potatoes and cut them into sticks 1 cm (0.4 in) thick. Soak the sticks in a bowl of water for at least 30 minutes. Empty the bowl and dry the sticks with a dish towel or paper towel.",
+     "Pour one tablespoon of cooking oil into the empty bowl, put the sticks in and mix until they are coated. Lift the sticks out with your fingers or a slotted kitchen utensil so extra oil stays in the bowl, and put them in the basket. Do not tip the bowl to pour them in all at once.",
+     "Shake the fries 2 to 3 times while they cook. Pull out the pan with the basket by the handle and set it on a heat-resistant surface. Slide the lid, press the basket release button, lift out the basket and shake it over the sink. Put the basket back into the pan and slide the pan back into the Airfryer."
+    ],
+    "page": 12
+   },
+   "id": "c3",
+   "grade": "right",
+   "quote": "It is best to air fry the fries in portions of up to 500 g/18 oz for an even result.",
+   "page": 12,
+   "why": "Potato type, storage, portion, cutting, soaking, drying, oiling and shaking 2-3 times all match pages 12 and 14; basket removal matches page 9."
+  },
+  {
+   "device": "Dyson V8",
+   "card": {
+    "id": "c1",
+    "see": "Mode blinks blue/green/red",
+    "means": "The light on the Mode button flashing blue, green or red means the battery is low.",
+    "steps": [
+     "Put the vacuum on its dock, or connect the charger straight to the vacuum. While it charges, the battery light pulses blue. When the battery is full, the light goes off. A full charge takes about 4 hours."
+    ],
+    "page": 6
+   },
+   "id": "c1",
+   "grade": "right",
+   "quote": "Flashing blue, green or red Battery low",
+   "page": 6,
+   "why": "Meaning matches the Mode button light table. Charging directly or in the dock, pulsing blue, light off when full and 4 hours all agree."
+  },
+  {
+   "device": "Dyson V8",
+   "card": {
+    "id": "c2",
+    "see": "No light and it won't run",
+    "means": "The battery is empty.",
+    "steps": [
+     "Put the vacuum on its dock, or connect it to the charger. While it charges, the battery light flashes. When the light goes off, the battery is full. A full charge takes about 4 hours.",
+     "If the vacuum is somewhere colder than 5°C, take it into a warmer room. It will not run or charge in the cold. Then put it on its dock or connect it to the charger again, and let it charge for about 4 hours."
+    ],
+    "page": 6
+   },
+   "id": "c2",
+   "grade": "right",
+   "quote": "No light Battery empty",
+   "page": 6,
+   "why": "Meaning and charging step match page 6. The cold-room step matches page 17: it won't operate or charge below 5°C."
+  },
+  {
+   "device": "Dyson V8",
+   "card": {
+    "id": "c3",
+    "see": "Motor pulses, won't run",
+    "means": "Something is blocking the vacuum, so it has switched itself off until the blockage is cleared.",
+    "steps": [
+     "Take the vacuum off the charger and let it cool. Keep your fingers off the trigger. Pull off the wand. Hold the vacuum over a bin and pull the bin release catch on top upwards, and the bin opens. Remove anything stuck in or around the cyclones. Watch for sharp objects. Push the cyclone down, push the bin base up until it clicks, then attach the wand again.",
+     "Take the vacuum off the charger and let it cool. Keep your fingers off the trigger. Pull the wand off the vacuum and the cleaner head off the wand. Remove anything stuck in both ends of the wand, or in the opening where the wand fits on the vacuum. Watch for sharp objects. Attach the cleaner head to the wand and the wand to the vacuum again.",
+     "Take the vacuum off the charger and let it cool. Keep your fingers off the trigger. Take the cleaner head off the wand and turn it upside down. Remove anything caught on the brush bar or in the air opening underneath. Watch for sharp objects. Attach the cleaner head to the wand again."
+    ],
+    "page": 9
+   },
+   "id": "c3",
+   "grade": "right",
+   "quote": "If any part of it is blocked, your machine’s motor will pulse and won't function until the blockage has been cleared.",
+   "page": 9,
+   "why": "Covers every place the manual says to check, with its safety warnings. Bin opening and closing match page 7."
+  },
+  {
+   "device": "Dyson V8",
+   "card": {
+    "id": "c4",
+    "see": "White light blinking",
+    "means": "The cyclone, the part above the clear bin, is not fitted correctly.",
+    "steps": [
+     "Slide the cyclone into the grooves of the main body and push it down until it is in place. Then push the bin base up until it clicks firmly shut."
+    ],
+    "page": 8
+   },
+   "id": "c4",
+   "grade": "right",
+   "quote": "Slide the cyclone into the grooves of the main body and push down until it is in position. Push the bin base up until it clicks",
+   "page": 8,
+   "why": "Page 6 says flashing white means cyclone not fitted correctly. The step follows the manual's refitting instructions."
+  },
+  {
+   "device": "Dyson V8",
+   "card": {
+    "id": "c5",
+    "see": "Orange light blinking",
+    "means": "The tool attached to the vacuum does not work with it.",
+    "steps": [
+     "Take the tool off. Attach one of the tools that came with this vacuum instead, the cleaner head, the Mini motorised tool or the Crevice tool, to the front end of the vacuum or the wand."
+    ],
+    "page": 6
+   },
+   "id": "c5",
+   "grade": "right",
+   "quote": "Flashing orange light Incompatible tool",
+   "page": 6,
+   "why": "Meaning is exact. Swapping to a supplied tool follows directly, and the tools and attachment points match pages 3 and 4."
+  },
+  {
+   "device": "Dyson V8",
+   "card": {
+    "id": "c6",
+    "see": "Battery blinks blue in use",
+    "means": "The battery light flashing blue while the vacuum is not charging means the battery has a fault. Pulsing blue while it charges is normal.",
+    "steps": [],
+    "page": 6
+   },
+   "id": "c6",
+   "grade": "right",
+   "quote": "Flashing blue Battery fault",
+   "page": 6,
+   "why": "Matches the battery light table, including pulsing blue while charging. The manual gives no user fix, so going straight to the tech person is right."
+  },
+  {
+   "device": "Dyson V8",
+   "card": {
+    "id": "c7",
+    "see": "Orange light, steady",
+    "means": "There is a fault with the motor.",
+    "steps": [],
+    "page": 6
+   },
+   "id": "c7",
+   "grade": "right",
+   "quote": "Solid orange light Motor fault",
+   "page": 6,
+   "why": "Meaning is exact. The manual gives no user fix for a motor fault, so having no steps is right."
+  },
+  {
+   "device": "Netgear R7000",
+   "card": {
+    "id": "c1",
+    "see": "Internet light steady amber",
+    "means": "The router has found the cable to the modem, but the internet connection is not ready yet.",
+    "steps": [
+     "Turn off the modem and unplug it. On the back of the router, press the Power On/Off button and wait until the Power light on top goes out. Plug the modem back in, turn it on and wait two minutes. Then press the router's Power On/Off button again and wait two minutes."
+    ],
+    "page": 172
+   },
+   "id": "c1",
+   "grade": "right",
+   "quote": "Turn off and unplug the modem. 2. Turn off the router. 3. Plug in the modem and turn it on. Wait two minutes.",
+   "page": 172,
+   "why": "Solid amber means modem cable detected and white means ready (page 11). The step follows the manual's restart sequence and waiting times exactly."
+  },
+  {
+   "device": "Netgear R7000",
+   "card": {
+    "id": "c2",
+    "see": "Internet light off",
+    "means": "The router does not see a cable connection to the modem.",
+    "steps": [
+     "Find the Ethernet cable that runs from the yellow Internet port on the back of the router to the modem. Push it firmly into the yellow Internet port and firmly into the modem.",
+     "Make sure the modem is plugged in and switched on.",
+     "Make sure the cable between the router and the modem is the one that came with the modem. If a different cable is in use, plug the modem's own cable firmly into the modem and into the yellow Internet port on the router."
+    ],
+    "page": 174
+   },
+   "id": "c2",
+   "grade": "right",
+   "quote": "Make sure that the Ethernet cable connections are secure at the router and at the modem or computer.",
+   "page": 174,
+   "why": "Meaning matches page 11. The steps cover all three manual checks: secure cable, modem powered on, and the cable supplied with the modem."
+  },
+  {
+   "device": "Netgear R7000",
+   "card": {
+    "id": "c3",
+    "see": "WiFi light off",
+    "means": "The router's Wi-Fi is switched off. Someone may have pressed the WiFi On/Off button.",
+    "steps": [
+     "Press and hold the WiFi On/Off button on the top of the router for two seconds, then let go. The WiFi light and the 2.4 GHz and 5 GHz lights should come on."
+    ],
+    "page": 174
+   },
+   "id": "c3",
+   "grade": "right",
+   "quote": "Press the WiFi On/Off button on the top of the router for two seconds.",
+   "page": 81,
+   "why": "Correct meaning, button, place and duration. Page 13 confirms the button also turns the 2.4 GHz and 5 GHz lights on."
+  },
+  {
+   "device": "Netgear R7000",
+   "card": {
+    "id": "c4",
+    "see": "Power light off",
+    "means": "No power is reaching the router.",
+    "steps": [
+     "Check the power adapter. Its plug must be pushed firmly into the power connector on the back of the router, and the adapter must be plugged firmly into a wall outlet that works.",
+     "Make sure the power adapter is the NETGEAR one that came in the box with the router. If a different adapter is plugged in, use the NETGEAR one instead and plug it in firmly at the router and the outlet.",
+     "If the Power light is still off, press the Power On/Off button on the back of the router once. The Power light should come on and turn solid white after about two minutes."
+    ],
+    "page": 173
+   },
+   "id": "c4",
+   "grade": "right",
+   "quote": "Make sure that the power adapter is securely connected to your router and securely connected to a working power outlet.",
+   "page": 173,
+   "why": "Both manual checks are given in order. Pressing the rear Power On/Off button to provide power is supported by pages 14 and 17."
+  },
+  {
+   "device": "Netgear R7000",
+   "card": {
+    "id": "c5",
+    "see": "Port light 1, 2, 3 or 4 off",
+    "means": "The router sees no cable connection to a switched-on device on that numbered port.",
+    "steps": [
+     "Push the Ethernet cable firmly into that numbered port on the back of the router, and firmly into the computer or other device at the other end.",
+     "Make sure the computer or other device on that cable is switched on."
+    ],
+    "page": 174
+   },
+   "id": "c5",
+   "grade": "right",
+   "quote": "Make sure that power is turned on to the connected modem or computer.",
+   "page": 174,
+   "why": "Meaning matches page 12. Steps give the secure-cable and device-power checks; the manual's specific cable advice concerns only the modem connection."
+  },
+  {
+   "device": "Netgear R7000",
+   "card": {
+    "id": "c6",
+    "see": "All lights stay on",
+    "means": "If all the lights are still on one minute after the router is switched on, there is a fault inside the router.",
+    "steps": [
+     "On the back of the router, press the Power On/Off button and wait until all the lights on top have gone out. Then press the Power On/Off button again. The lights come on for about 10 seconds and should then go off. Wait one minute and check that they are no longer all lit."
+    ],
+    "page": 173
+   },
+   "id": "c6",
+   "grade": "right",
+   "quote": "If all LEDs are still lit one minute after power-up, do the following: • Cycle the power to see if the router recovers.",
+   "page": 173,
+   "why": "Fault meaning, power cycle, 10 seconds and one minute all match. The only other fix is a factory reset, rightly left out."
+  },
+  {
+   "device": "Netgear R7000",
+   "card": {
+    "id": "c8",
+    "see": "Internet light blinks amber",
+    "means": "If the internet has stopped, a monthly internet limit set in the router may have been reached.",
+    "steps": [],
+    "page": 176
+   },
+   "id": "c8",
+   "grade": "partly",
+   "quote": "You can select one of the following to occur when the limit is attained: • The Internet LED blinks white or amber.",
+   "page": 104,
+   "why": "Blinking itself signals the limit, even if internet still works; the card ties it to stopped internet. No steps is right: changing it needs a password."
+  },
+  {
+   "device": "Beko DVN04X20W",
+   "card": {
+    "id": "c1",
+    "see": "Low salt light on",
+    "means": "The water-softening salt is running low. After refilling, the light can stay on for a few hours while the salt dissolves.",
+    "steps": [
+     "Take the lower basket out. Under it, turn the salt reservoir lid anticlockwise to open it. Fill the reservoir with dishwasher salt using the salt funnel. Do not use table salt. Put the lid back and tighten it, then put the basket back. Start a wash straight away, or run the machine empty on the shortest programme."
+    ],
+    "page": 17
+   },
+   "id": "c1",
+   "grade": "right",
+   "quote": "Salt Indicator remains on for a while after adding salt into the machine.",
+   "page": 17,
+   "why": "Meaning, lid direction, funnel, salt type, tightening the lid and washing at once or running empty on the shortest programme all match the manual."
+  },
+  {
+   "device": "Beko DVN04X20W",
+   "card": {
+    "id": "c2",
+    "see": "Dishwasher will not start",
+    "means": "It may have no power, the water tap may be shut, the door may be open, or it may not be switched on.",
+    "steps": [
+     "With dry hands, check that the dishwasher's plug is pushed fully into its wall socket.",
+     "Check the fuses in your home's fuse box.",
+     "Make sure the water tap that the dishwasher's hose is connected to is fully open.",
+     "Make sure the dishwasher door is properly closed.",
+     "If no light is on the control panel, turn the programme selection knob from Off to the programme you want. Then press Start / Hold / Cancel."
+    ],
+    "page": 38
+   },
+   "id": "c2",
+   "grade": "right",
+   "quote": "Check if the power cable is plugged in. >>> Check the fuses in your house. >>> Make sure that the water inlet tap is open.",
+   "page": 38,
+   "why": "All five listed causes are covered in the manual's order. Knob and Start / Hold / Cancel use match pages 30 and 33."
+  },
+  {
+   "device": "Beko DVN04X20W",
+   "card": {
+    "id": "c7",
+    "see": "Detergent left in dispenser",
+    "means": "The detergent dispenser may have been damp when you filled it, or the detergent was put in long before the wash started.",
+    "steps": [
+     "Before you fill the detergent dispenser, make sure it is completely dry.",
+     "Put the detergent in just before you start the wash, not earlier."
+    ],
+    "page": 40
+   },
+   "id": "c7",
+   "grade": "partly",
+   "quote": "Place the dishes in a way that will not prevent the detergent dispenser lid from opening",
+   "page": 41,
+   "why": "Both steps are correct, but it omits page 41's simple fixes: dishes blocking the lid, damp-stored powder detergent and clogged impeller holes."
+  }
+ ]
+}
