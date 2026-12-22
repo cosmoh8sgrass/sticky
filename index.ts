@@ -1,14 +1,17 @@
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { Activity } from "./src/activity.ts";
+import { createBackground } from "./src/background.ts";
+import { createPacks } from "./src/cards.ts";
 import { createClerk } from "./src/clerk.ts";
 import { registerCli } from "./src/cli.ts";
 import { registerHooks } from "./src/hooks.ts";
 import { httpToken, registerHttp } from "./src/http.ts";
 import { createNotifier } from "./src/notify.ts";
 import { createScreen } from "./src/screen.ts";
-import { createStandIn } from "./src/stand-in.ts";
+import { createStandIn, type Exchange } from "./src/stand-in.ts";
 import { TelegramSim } from "./src/sim.ts";
 import { resolveDataDir, Store } from "./src/store.ts";
+import { createTaps } from "./src/taps.ts";
 import { registerTools, type StickySettings } from "./src/tools.ts";
 
 export default definePluginEntry({
@@ -61,8 +64,13 @@ export default definePluginEntry({
       if (kind) activity.add({ kind, session: event.sessionKey, title: event.detail });
     };
     const notifier = createNotifier(api, store, activity);
-    registerTools(api, { store, notifier, settings });
-    registerHooks(api, { store, notifier, settings, activity, screen: createScreen(api), clerk: createClerk(api), standIn: createStandIn(api) });
+    const background = createBackground(api);
+    const packs = createPacks(api, { store });
+    const talks = new Map<string, Exchange[]>();
+    const remember = (sessionKey: string, exchange: Exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []).slice(-5), exchange]);
+    const taps = createTaps({ store, notifier, settings, activity, packs, background, remember });
+    registerTools(api, { store, notifier, settings, taps, packs, background });
+    registerHooks(api, { store, notifier, settings, activity, taps, packs, talks, screen: createScreen(api), clerk: createClerk(api), standIn: createStandIn(api) });
     registerHttp(api, { store, settings, sim: new TelegramSim(), activity });
     if (api.registrationMode === "full") api.logger.info(`[sticky] ready. data=${store.dir} devices=${store.listDevices().length}`);
   },

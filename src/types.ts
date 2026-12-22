@@ -1,3 +1,5 @@
+import type { Words } from "./words.ts";
+
 export type ErrorCode = {
   code: string;
   meaning: string;
@@ -15,6 +17,21 @@ export type MaintenanceTask = {
   /** Who gets the reminder: the person who uses the device, or the owner. */
   remind: "person" | "owner";
   lastRemindedAt?: string;
+  /** The task in other languages, by language. */
+  says?: Record<string, string>;
+};
+
+/** A ready answer: something people see on the device, and what the manual says to do. */
+export type Card = {
+  id: string;
+  /** The button. */
+  see: string;
+  /** What the display shows, when it is a code. */
+  code?: string;
+  means: string;
+  /** One action each, in order. Empty when it is one for the owner. */
+  steps: string[];
+  page?: number;
 };
 
 export type Device = {
@@ -33,6 +50,10 @@ export type Device = {
   manual?: { url?: string; title?: string; pages: number; chars: number; fetchedAt: string };
   profile?: { summary: string; quickFacts: string[]; errorCodes: ErrorCode[] };
   maintenance: MaintenanceTask[];
+  /** Ready answers by language. Every language has the same cards with the same ids. */
+  cards?: Record<string, Card[]>;
+  /** The language of the person who mostly uses it, when the owner said so. */
+  language?: string;
   addedAt: string;
 };
 
@@ -40,6 +61,8 @@ export type Person = {
   /** channel:senderId, or the session key when the channel gives no sender id. */
   key: string;
   name?: string;
+  /** What they write in, e.g. "hindi in latin letters". */
+  language?: string;
   firstSeen: string;
   lastSeen: string;
 };
@@ -55,6 +78,8 @@ export type Binding = Route & {
   deviceId: string;
   personKey: string;
   at: string;
+  /** What went on through buttons since the helper's last turn. It was not there, so it is told. */
+  tapped?: string[];
 };
 
 export type CaseStatus = "open" | "resolved" | "escalated";
@@ -67,6 +92,10 @@ export type Case = {
   openedAt: string;
   updatedAt: string;
   status: CaseStatus;
+  /** The ready answer this case is about, when it began with a tap. */
+  card?: string;
+  /** They have been asked whether they gave a scammer anything. */
+  scamAsked?: boolean;
   problem: string;
   steps: string[];
   resolution?: string;
@@ -79,7 +108,7 @@ export type Case = {
 
 export type AuditEvent = {
   at: string;
-  kind: "tool_blocked" | "reply_replaced" | "tripwire" | "unbound_turned_away" | "escalation" | "scan";
+  kind: "tool_blocked" | "reply_replaced" | "tripwire" | "unbound_turned_away" | "escalation" | "scan" | "tap";
   sessionKey?: string;
   detail: string;
 };
@@ -97,6 +126,8 @@ export type Db = {
   bindings: Record<string, Binding>;
   cases: Case[];
   audit: AuditEvent[];
+  /** Sticky's own lines in languages that do not ship with it. */
+  words?: Record<string, Words>;
 };
 
 export type ManualPage = { page: number; text: string };

@@ -1,40 +1,14 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { test } from "node:test";
-import { Activity } from "../src/activity.ts";
 import { buildHelperContext } from "../src/context.ts";
-import { createNotifier } from "../src/notify.ts";
 import { dashboardHtml } from "../src/pages.ts";
-import { Store, addDays, nowIso } from "../src/store.ts";
-import { registerTools, type StickySettings } from "../src/tools.ts";
+import { addDays, nowIso } from "../src/store.ts";
+import { SETTINGS, rig as wired } from "./rig.ts";
 
-const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", dashboardUrl: "http://x/sticky", sheetUrl: "http://x/sticky/sheet", sandbox: false };
-
-/** The real tools and store, registered on a stand-in for the OpenClaw plugin API. */
 function rig() {
-  const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-tools-")));
-  const tools = new Map<string, any>();
-  // What reaches the family's chats. Like OpenClaw, a second event with the same key is accepted and then dropped.
-  const heard = new Map<string, string>();
-  const enqueueSessionEvent = (text: string, options: { idempotencyKey: string }) => {
-    if (!heard.has(options.idempotencyKey)) heard.set(options.idempotencyKey, text);
-    return { accepted: Promise.resolve({ ok: true }), completion: Promise.resolve({ ok: true }) };
-  };
-  const api = {
-    registerTool: (tool: any, meta: { name: string }) => tools.set(meta.name, tool),
-    logger: { info() {}, warn() {} },
-    runtime: { config: { current: () => ({}) }, channel: { outbound: { loadAdapter: async () => undefined } }, system: { enqueueSystemEvent() {}, captureSessionEventTarget: async () => ({}), enqueueSessionEvent } },
-  };
-  registerTools(api, { store, notifier: createNotifier(api, store, new Activity()), settings: () => SETTINGS });
+  const setup = wired();
   const sessionKey = "agent:helper:telegram:direct:7";
-  const call = async (name: string, params: Record<string, unknown>) => {
-    const registered = tools.get(name);
-    const tool = typeof registered === "function" ? registered({ agentId: "helper", sessionKey }) : registered;
-    return (await tool.execute("call-1", params)).content[0].text as string;
-  };
-  return { store, call, sessionKey, heard };
+  return { ...setup, sessionKey, call: (name: string, params: Record<string, unknown>) => setup.callTool(sessionKey, name, params) };
 }
 
 test("a manual search shows the helper the whole matching passage, not just its start", async () => {
@@ -74,10 +48,6 @@ test("the owner can send the same words twice, and both reach the family", async
   await call("sticky_relay", { case_id: id, message: "Do not ring that number." });
   await call("sticky_relay", { case_id: id, message: "Do not ring that number." });
   assert.equal(heard.size, 2);
-  // A reminder is different: the rounds may run twice in a day, and nobody wants the same one again.
-  await call("sticky_followup", { case_id: id });
-  await call("sticky_followup", { case_id: id });
-  assert.equal(heard.size, 3);
 });
 
 test("a case the owner has answered no longer counts as waiting for the owner", async () => {

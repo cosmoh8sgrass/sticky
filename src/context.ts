@@ -1,7 +1,7 @@
 import type { InboundSignal } from "./guard.ts";
 import { passagesFor } from "./manual.ts";
 import type { Store } from "./store.ts";
-import type { Binding, Device, Person } from "./types.ts";
+import type { Binding, Device } from "./types.ts";
 
 function describeDevice(device: Device): string {
   const identity = [device.make, device.model].filter(Boolean).join(" ");
@@ -46,6 +46,7 @@ export function buildHelperContext(store: Store, binding: Binding, signals: Inbo
       ? `You are talking to: ${person.name}`
       : `You are talking to: someone whose name you do not know yet${device?.forPerson ? `. This device is mostly used by ${device.forPerson}, but anyone at home can scan it, so do not assume` : ""}`,
   );
+  if (person?.language) lines.push(`They last wrote in: ${person.language}`);
   if (device) lines.push(describeDevice(device));
 
   const passages = device?.manual && said ? passagesFor(store.loadManual(device.id), said) : [];
@@ -67,6 +68,9 @@ export function buildHelperContext(store: Store, binding: Binding, signals: Inbo
       `Open case ${open.id} (${open.status}): "${open.problem}"${open.steps.length ? `\nAlready tried:\n${open.steps.map((step) => `- ${step}`).join("\n")}` : ""}`,
     );
   }
+  if (binding.tapped?.length) {
+    lines.push(`Since your last message they used Sticky's buttons, which answer without you. The person has read all of this, so go on from here:\n${binding.tapped.map((line) => `- ${line}`).join("\n")}`);
+  }
   if (sentInstead) {
     lines.push(`Your last reply came too late and was not sent. The person got this from you instead, so go on from here: "${sentInstead}"`);
   }
@@ -79,29 +83,4 @@ export function buildHelperContext(store: Store, binding: Binding, signals: Inbo
   }
   lines.push("</sticky_context>");
   return lines.join("\n");
-}
-
-/** What a first scan is answered with, at once and without a model. */
-export function scanGreeting(device: Device, person: Person | undefined): string {
-  return [
-    `Hello${person?.name ? ` ${person.name}` : ""}! I'm Sticky, here to help with "${device.nickname}". What is it doing?`,
-    `You can write in any language, or send a photo.${person?.name ? "" : " And what's your name?"}`,
-  ].join("\n\n");
-}
-
-/** Uses the seconds in which the person is typing to start the model and load its tools. */
-export function readyPrompt(device: Device, greeting: string): string {
-  return (
-    `[Sticky] The person just scanned the sticker on "${device.nickname}". Sticky has already greeted them with: "${greeting.replace(/\s+/g, " ")}" ` +
-    `Get ready for their first message: if your tools have to be loaded before use, load sticky_manual_search and sticky_escalate now, without calling them. ` +
-    `Then answer with exactly NO_REPLY. If they have already written something, answer that instead.`
-  );
-}
-
-export function scanPrompt(device: Device, isRescan: boolean): string {
-  return (
-    `[Sticky] The person just scanned the sticker on "${device.nickname}"${isRescan ? " again" : ""}. ` +
-    `Greet them in one short, warm sentence that names the device, then ask what it is doing. ` +
-    `If you do not know their name yet, ask for it in the same message. Do not list features.`
-  );
 }

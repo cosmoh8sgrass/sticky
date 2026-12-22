@@ -56,6 +56,13 @@
   .msg blockquote { margin: 4px 0; padding-left: 10px; border-left: 2px solid var(--accent); }
   .msg a { color: var(--accent-text); }
   .msg .react { position: absolute; left: 10px; bottom: -9px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 999px; font-size: 11px; padding: 0 5px; }
+  .keyed { align-self: flex-start; width: 85%; animation: in 0.2s ease-out; }
+  .keyed .msg { max-width: 100%; width: 100%; animation: none; }
+  .keys { display: grid; gap: 5px; margin-top: 5px; }
+  .keys div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
+  .keys button { min-width: 0; min-height: 36px; padding: 7px 10px; border: 1px solid var(--c-30); border-radius: 11px; background: var(--bg); color: var(--accent-text); font-weight: 500; font-size: 14px; line-height: 1.25; }
+  .keys button:hover, .keys button.on { background: var(--c-12); border-color: var(--accent); }
+  .keys button:disabled { background: var(--bg-3); border-color: transparent; color: var(--ink-3); cursor: default; }
   .scanned { align-self: center; display: flex; align-items: center; gap: 11px; border: 1px solid var(--line-2); border-radius: 13px; padding: 9px 15px 9px 11px; margin: 6px 0; animation: in 0.2s ease-out; max-width: 92%; }
   .scanned > svg.i { width: 26px; height: 26px; color: var(--accent); }
   .scanned b { display: block; font-weight: 500; font-size: 13.5px; line-height: 1.25; }
@@ -326,7 +333,9 @@
     var messages = chat ? chat.messages : [];
     var last = messages[messages.length - 1];
     var chatId = chat ? chat.id : 0;
-    var isWaiting = waiting[chatId] && (!last || last.from !== "bot" || last.at < waiting[chatId]) && Date.now() - waiting[chatId] < 120000;
+    var waited = waiting[chatId] ? Date.now() - waiting[chatId] : 0;
+    // A tap is often answered before dots would have been drawn once.
+    var isWaiting = waited > 300 && waited < 120000 && (!last || last.from !== "bot" || last.at < waiting[chatId]);
     var typing = (chat && chat.typing) || isWaiting;
     var key = JSON.stringify([chatId, messages, typing]);
     if (rendered[boxId] === key) return;
@@ -364,7 +373,24 @@
     fillText(bubble, message);
     bubble.appendChild(el("time", "", clock(message.at)));
     if (message.reaction) bubble.appendChild(el("span", "react", message.reaction));
-    return bubble;
+    return message.buttons ? keyed(bubble, message, boxId === "owner-messages" ? OWNER : persona) : bubble;
+  }
+
+  function keyed(bubble, message, who) {
+    var group = el("div", "keyed"), keys = el("div", "keys");
+    message.buttons.forEach(function (row) {
+      var line = el("div");
+      row.forEach(function (entry) {
+        var button = el("button", "", entry.text);
+        button.type = "button";
+        button.disabled = /:seen$/.test(entry.callback_data);
+        button.addEventListener("click", function () { button.className = "on"; tap(who, message.id, entry.callback_data); });
+        line.appendChild(button);
+      });
+      keys.appendChild(line);
+    });
+    group.append(bubble, keys);
+    return group;
   }
 
   function renderChips(id, who, list) {
@@ -393,8 +419,7 @@
   // ------------------------------------------------------------ engine room
 
   var CASE_LOG = /^(remembered their name|opened a case|logged a step|closed the case|marked|noted)/;
-  // Each of these is followed at once by an event that says what was sent. An "escalation" is left out too: the tool call before it says the same.
-  var SAID_BY_NUDGE = /^sent (a follow-up|an upkeep reminder)$/;
+  var ROUNDS = /^sent (a follow-up|an upkeep reminder)$/;
   function sentence(text) { return text.charAt(0).toUpperCase() + text.slice(1); }
   /** One event as a shape, a line and, when it helps, a second line. */
   function describe(event) {
@@ -409,13 +434,8 @@
     if (event.kind === "blocked") return { g: "off", text: "Blocked a tool: " + title };
     if (event.kind === "replaced") return { g: "off", text: "Held back a risky reply and sent a safe line", small: title };
     if (event.kind === "alert") return { g: "up", text: /^NOT/.test(title) ? "Alert could not be delivered" : OWNER.name + " alerted" };
-    if (event.kind === "nudge") {
-      var note = /^\[Sticky( follow-up| maintenance)?\]/.exec(title);
-      if (!note) return { g: "", text: sentence(title) };
-      if (note[1] === " follow-up") return { g: "", text: "Asks if the fix held", small: (/"([^"]+)"/.exec(title) || [])[1] };
-      if (note[1] === " maintenance") return { g: "", text: "Upkeep reminder", small: (/is due for: (.+)$/.exec(title) || [])[1] };
-      return { g: "", text: "Handed " + OWNER.name + "'s words to the family's helper" };
-    }
+    if (event.kind === "ready") return { g: "log", text: "Ready answer" + (title ? " from " + title : "") + ", no model call" };
+    if (event.kind === "nudge") return { g: "", text: /^\[Sticky\]/.test(title) ? "Handed " + OWNER.name + "'s words to the family's helper" : sentence(title) };
     if (CASE_LOG.test(title)) return { g: "log", text: "Case log: " + title };
     var parts = /^(called the owner \([^)]*\)|added a device|closed [^:]+|saved a note|passed the owner's words on): (.+)$/.exec(title);
     return parts ? { g: "", text: sentence(parts[1]), small: parts[2] } : { g: "", text: sentence(title) };
@@ -434,9 +454,11 @@
         var code = scanOf(message), device = code && byCode(code);
         turns.push({ id: chat.id + "-" + message.id, chat: chat.id, at: message.at, who: names[chat.id] || chat.name, text: code ? "scanned the sticker" + (device ? " on " + device.nickname : "") : (message.photo ? "sent a photo. " : "") + message.text, rows: [] });
       });
+      chat.taps.forEach(function (press) { turns.push({ id: chat.id + "-" + press.id, chat: chat.id, at: press.at, who: names[chat.id] || chat.name, text: "tapped “" + press.text + "”", rows: [] }); });
     });
     var all = [];
-    activity.forEach(function (event) { if (event.kind !== "escalation" && !SAID_BY_NUDGE.test(event.title)) all.push({ at: event.at, event: event }); });
+    // A call to the owner is logged by the tool call or the tap that made it, and again as an "escalation".
+    activity.forEach(function (event) { if (event.kind !== "escalation") all.push({ at: event.at, event: event }); });
     chats.forEach(function (chat) {
       chat.messages.forEach(function (message) {
         if (message.from === "bot" && !(chat.id === OWNER.id && alerts[plain(message).split("\n")[0].trim()])) all.push({ at: message.at, reply: chat });
@@ -466,7 +488,7 @@
         if (spoke && spoke.turn && entry.reply.id !== OWNER.id && turn && spoke.at > turn.at) turn = spoke.turn;
       }
       if (!turn) return;
-      if (event && event.kind === "nudge" && /^\[Sticky/.test(event.title)) spoke = { at: entry.at, turn: turn };
+      if (event && (event.kind === "nudge" ? /^\[Sticky/ : ROUNDS).test(event.title)) spoke = { at: entry.at, turn: turn };
       current = turn;
       var row = event ? describe(event) : { g: "ring", row: "done", text: "Replied to " + (names[entry.reply.id] || entry.reply.name).replace(/^A /, "the ") };
       var before = turn.rows[turn.rows.length - 1];
@@ -480,6 +502,7 @@
 
   function after(ms) {
     var seconds = Math.max(0, ms) / 1000;
+    if (seconds < 1) return "+" + Math.max(0, ms) + "ms";
     return seconds < 60 ? "+" + seconds.toFixed(1) + "s" : "+" + Math.floor(seconds / 60) + "m" + ("0" + Math.floor(seconds % 60)).slice(-2) + "s";
   }
 
@@ -563,7 +586,25 @@
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: who.id, name: who.name, text: text, photo: photo || undefined })
-    }).then(refresh);
+    }).then(refresh).then(watchFor(who));
+  }
+  function tap(who, messageId, data) {
+    waiting[who.id] = Date.now();
+    following[who.id === OWNER.id ? "owner-messages" : "family-messages"] = true;
+    return fetch("/sticky/sim/tap?t=" + encodeURIComponent(T), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: who.id, messageId: messageId, data: data })
+    }).then(watchFor(who));
+  }
+  /** Looks often for a moment, so a quick answer is also seen quickly. */
+  function watchFor(who) {
+    return function () {
+      var since = waiting[who.id];
+      (function look() {
+        refresh().then(function () { if (waiting[who.id] === since && Date.now() - since < 1500) setTimeout(look, 40); });
+      })();
+    };
   }
   function say(who, text) { return post(who, text); }
   function sayWithPhoto(who, text, blob) {
@@ -592,9 +633,10 @@
       var lastScan = messages.length - 1;
       while (lastScan >= 0 && !scanOf(messages[lastScan])) lastScan--;
       var device = lastScan >= 0 ? byCode(scanOf(messages[lastScan])) : undefined;
-      var quiet = !messages.slice(lastScan + 1).some(function (message) { return message.from === "person"; });
+      var quiet = !messages.slice(lastScan + 1).some(function (message) { return message.from === "person"; }) && !(lastScan >= 0 && family.taps.some(function (press) { return press.at > messages[lastScan].at; }));
+      var asked = device ? SAY[device.kind] || SAY_ANY : [];
       $("about").textContent = stranger ? "a bot this phone found by chance" : device ? device.nickname : "family helper";
-      renderChips("family-chips", persona, stranger ? (messages.length ? [] : STRANGE) : device && quiet && messages[messages.length - 1].from === "bot" ? (SAY[device.kind] || SAY_ANY).concat(SCAM) : []);
+      renderChips("family-chips", persona, stranger ? (messages.length ? [] : STRANGE) : device && quiet && messages[messages.length - 1].from === "bot" ? (messages[messages.length - 1].buttons ? asked.slice(0, 1) : asked).concat(SCAM) : []);
       renderChips("owner-chips", OWNER, owner && owner.messages.length ? [] : OWNER_FIRST.filter(function (entry) { return !devices.some(function (known) { return known.kind === entry.adds; }); }));
       $("scan-again").style.display = stranger ? "none" : "";
       $("camera").classList.toggle("first", !messages.length);

@@ -1,17 +1,21 @@
 import { describeToolCall, type Activity } from "./activity.ts";
 import { createBackground } from "./background.ts";
 import { applyClerk, clerkTurn, type Clerk } from "./clerk.ts";
-import { buildHelperContext, readyPrompt, scanGreeting, scanPrompt } from "./context.ts";
-import { inspectInbound, inspectOutbound, safeReplacement, stripSelfNotes, type InboundSignal } from "./guard.ts";
-import type { Notifier } from "./notify.ts";
+import type { Packs } from "./cards.ts";
+import { buildHelperContext } from "./context.ts";
+import { tellSolved } from "./escalate.ts";
+import { inspectInbound, inspectOutbound, stripSelfNotes, type InboundSignal } from "./guard.ts";
+import { TAP_NAMESPACE, withButtons, type Notifier } from "./notify.ts";
 import type { Screen } from "./screen.ts";
 import type { Exchange, StandIn } from "./stand-in.ts";
 import type { Store } from "./store.ts";
+import type { Message, Taps } from "./taps.ts";
 import { HELPER_TOOLS, dueWork, weekStats, type StickySettings } from "./tools.ts";
 import type { Binding, Device, Route } from "./types.ts";
 import { createWaiting, type Urgent } from "./waiting.ts";
+import { ENGLISH, say } from "./words.ts";
 
-type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; screen?: Screen; clerk?: Clerk; standIn?: StandIn; clerkDelayMs?: number; slowMs?: number; giveUpMs?: number; rulesAfterMs?: number };
+type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; taps: Taps; packs: Packs; talks: Map<string, Exchange[]>; screen?: Screen; clerk?: Clerk; standIn?: StandIn; clerkDelayMs?: number; slowMs?: number; giveUpMs?: number; rulesAfterMs?: number };
 
 const TURN_AWAY =
   "Hello! I am Sticky, a helper for one family's devices. To start, scan the Sticky sticker on the device you need help with.";
@@ -56,20 +60,20 @@ function stripAddress(value: string | undefined): string | undefined {
 }
 
 export function registerHooks(api: any, deps: Deps): void {
-  const { store, notifier, settings, activity, screen, clerk, standIn, clerkDelayMs = 1500, slowMs, giveUpMs, rulesAfterMs = 7000 } = deps;
+  const { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs = 1500, slowMs, giveUpMs, rulesAfterMs = 7000 } = deps;
   const background = createBackground(api);
-  const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, standIn: standIn && ((binding, said) => answerInstead(binding, said)), stoodIn: (sessionKey, reply) => stoodIn(sessionKey, reply), slowMs, giveUpMs });
-  const freshScans = new Set<string>();
+  const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, wordsFor: taps.wordsFor, standIn: standIn && ((binding, said) => answerInstead(binding, said)), stoodIn: (sessionKey, reply) => stoodIn(sessionKey, reply), slowMs, giveUpMs });
   const lastAlert = new Map<string, number>();
 
-  const bindScan = (sessionKey: string, device: Device, sender: { channel?: string; senderId?: string; route: Route }): { rescan: boolean; firstEver: boolean } => {
-    const previous = store.getBinding(sessionKey);
+  const bindScan = (sessionKey: string, device: Device, sender: { channel?: string; senderId?: string; route: Route }): Binding => {
     const personKey = sender.senderId ? `${sender.channel ?? "chat"}:${sender.senderId}` : sessionKey;
     store.touchPerson(personKey);
-    store.bind(sessionKey, device.id, personKey, sender.route);
+    const binding = store.bind(sessionKey, device.id, personKey, sender.route);
     store.audit({ kind: "scan", sessionKey, detail: `${device.id} (${device.code})` });
-    freshScans.add(sessionKey);
-    return { rescan: previous?.deviceId === device.id, firstEver: !previous };
+    const language = store.read().people[personKey]?.language;
+    // By the next scan there are buttons to tap, in their own language.
+    background.run(() => (device.cards ? language && packs.learn(language, device.id) : packs.write(device.id)));
+    return binding;
   };
 
   /**
@@ -111,7 +115,6 @@ export function registerHooks(api: any, deps: Deps): void {
 
   // The case log is written once the reply is on its way, so nobody waits for it.
   const exchanges = new Map<string, { said: string; replies: string[]; timer?: ReturnType<typeof setTimeout> }>();
-  const talks = new Map<string, Exchange[]>();
   const filing = new Map<string, Promise<void>>();
   const noteReply = (sessionKey: string | undefined, reply: string): void => {
     const exchange = sessionKey ? exchanges.get(sessionKey) : undefined;
@@ -142,12 +145,9 @@ export function registerHooks(api: any, deps: Deps): void {
     if (!update) return;
     const { lines, closed } = applyClerk(store, binding, update);
     for (const title of lines) activity.add({ kind: "tool", agent: settings().helperAgentId, session: sessionKey, title });
-    // The owner was called about this one, so the owner hears that it is over.
-    if (closed?.escalation) {
-      const who = store.read().people[binding.personKey]?.name ?? "The person";
-      const device = store.getDevice(closed.deviceId)?.nickname ?? closed.deviceId;
-      await notifier.tellOwner(`✅ Sticky: solved. ${who} says "${device}" is fine now.\nIt was: ${closed.problem}\nWhat worked: ${closed.resolution}\nCase ${closed.id} is closed.`, sessionKey);
-    }
+    if (update.language) background.run(() => packs.learn(update.language!, binding.deviceId));
+    if (closed) await tellSolved(deps, closed);
+    await taps.askAboutScam(binding);
   };
 
   const answerInstead = async (binding: Binding, said: string): Promise<string | undefined> => {
@@ -175,14 +175,20 @@ export function registerHooks(api: any, deps: Deps): void {
   // A scan ("/start PRN-…", or only the code) is not something they said.
   const isScan = (said: string): boolean => said.startsWith("/") || /^\W*(?:sticky\W+)?[a-z]{3}-[a-z0-9]{6}\W*$/i.test(said);
 
+  /** Chats whose latest message has a photo or a voice note with it. The hook that answers at once is not told. */
+  const withPhoto = new Set<string>();
   api.on("message_received", (event: any, ctx: any) => {
     const sessionKey: string | undefined = ctx.sessionKey ?? event.sessionKey;
-    if (agentFromSessionKey(sessionKey) !== settings().helperAgentId) return;
+    if (!sessionKey || agentFromSessionKey(sessionKey) !== settings().helperAgentId) return;
+    const hasMedia = Boolean(event.media?.length || event.mediaStagingPending || event.originalMedia?.length);
+    if (hasMedia) withPhoto.add(sessionKey);
+    else withPhoto.delete(sessionKey);
     const binding = store.getBinding(sessionKey);
     const said = String(event.content ?? "").trim();
     if (!binding || isScan(said)) return;
     noticed.set(sessionKey!, [...(noticed.get(sessionKey!) ?? []).slice(-4), said]);
-    notice(binding, said, Boolean(event.media?.length || event.mediaStagingPending || event.originalMedia?.length));
+    if (!hasMedia && taps.knowsCode(binding, said)) return;
+    notice(binding, said, hasMedia);
   });
 
   const learnOwner = (ctx: any): void => {
@@ -195,6 +201,8 @@ export function registerHooks(api: any, deps: Deps): void {
     if (owner?.to === String(to) && owner.sessionKey === ctx.sessionKey) return;
     store.setOwner({ name: settings().ownerName, channel, to: String(to), accountId: ctx.accountId, sessionKey: ctx.sessionKey });
   };
+
+  const asReply = ({ text, buttons }: Message) => ({ text, ...withButtons(buttons) });
 
   // Telegram deep links arrive as "/start <code>". Handling it as a command
   // links the chat to the device before the model sees anything.
@@ -215,17 +223,11 @@ export function registerHooks(api: any, deps: Deps): void {
         return { text: TURN_AWAY };
       }
       const route = { channel: ctx.channel, to: stripAddress(ctx.from) ?? ctx.senderId, accountId: ctx.accountId };
-      const { rescan, firstEver } = bindScan(ctx.sessionKey, device, { channel: ctx.channel, senderId: ctx.senderId, route });
-      freshScans.delete(ctx.sessionKey);
-      // Someone who has chatted before is greeted by the model, which knows their language and what was going on.
-      if (firstEver) {
-        const greeting = scanGreeting(device, store.read().people[store.getBinding(ctx.sessionKey)!.personKey]);
-        if (await notifier.send(route, greeting)) return { continueAgent: { prompt: readyPrompt(device, greeting) } };
-      }
-      waiting.arrived(store.getBinding(ctx.sessionKey)!, "");
-      return { continueAgent: { prompt: scanPrompt(device, rescan) } };
+      return asReply(taps.greet(bindScan(ctx.sessionKey, device, { channel: ctx.channel, senderId: ctx.senderId, route }), device));
     },
   });
+
+  api.registerInteractiveHandler({ channel: "telegram", namespace: TAP_NAMESPACE, handler: taps.handle });
 
   api.registerCommand({
     name: "sticky",
@@ -250,25 +252,50 @@ export function registerHooks(api: any, deps: Deps): void {
     },
   });
 
-  // A stranger who finds the bot gets one fixed line and no model call.
-  // The sticker code is what lets a chat through.
+  /**
+   * What needs no model: a stranger gets one fixed line (the sticker code is what lets a chat
+   * through), a scan its greeting, and a bare code from the display its ready answer.
+   */
+  const answerAtOnce = async (said: string, hasMedia: boolean, from: { sessionKey: string; senderId?: string; route: Route }): Promise<Message | undefined> => {
+    const { sessionKey, senderId, route } = from;
+    const scanned = store.findDeviceByCodeIn(said);
+    if (scanned) {
+      const bound = bindScan(sessionKey, scanned, { channel: route.channel, senderId, route });
+      // A code with a question around it is for the helper.
+      return isScan(said) && !hasMedia ? taps.greet(bound, scanned) : undefined;
+    }
+    const binding = store.getBinding(sessionKey);
+    if (!binding) {
+      store.audit({ kind: "unbound_turned_away", sessionKey, detail: said.slice(0, 80) });
+      return { text: TURN_AWAY };
+    }
+    return hasMedia ? undefined : taps.answerCode(binding, said);
+  };
+
+  // Before OpenClaw prepares a turn, which alone takes seconds.
+  api.on("before_dispatch", async (event: any, ctx: any) => {
+    const sessionKey: string | undefined = ctx.sessionKey ?? event.sessionKey;
+    if (!sessionKey || agentFromSessionKey(sessionKey) !== settings().helperAgentId) return;
+    const channel = event.channel ?? ctx.channelId;
+    const to = store.getBinding(sessionKey)?.to ?? stripAddress(ctx.conversationId) ?? ctx.senderId;
+    const said = String(event.content ?? "").trim();
+    // Without a chat to send to, before_agent_reply answers.
+    if (!channel || channel === "webchat" || !to || said.startsWith("/")) return;
+    const route = { channel, to, accountId: ctx.accountId };
+    const answer = await answerAtOnce(said, withPhoto.has(sessionKey), { sessionKey, senderId: ctx.senderId, route });
+    if (!answer) return;
+    waiting.answered(sessionKey);
+    return (await notifier.send(route, answer.text, answer.buttons)) ? { handled: true } : { handled: true, text: answer.text };
+  });
+
+  // The same for chats that do not come through a channel.
   api.on(
     "before_agent_reply",
-    (event: any, ctx: any) => {
+    async (event: any, ctx: any) => {
       if (ctx.agentId !== settings().helperAgentId || !ctx.sessionKey) return;
-      const device = store.findDeviceByCodeIn(event.cleanedBody);
-      if (device) {
-        bindScan(ctx.sessionKey, device, {
-          channel: channelOf(ctx),
-          senderId: ctx.senderId,
-          route: { channel: channelOf(ctx), to: ctx.chatId ?? ctx.senderId, accountId: ctx.accountId },
-        });
-        return;
-      }
-      if (!store.getBinding(ctx.sessionKey)) {
-        store.audit({ kind: "unbound_turned_away", sessionKey: ctx.sessionKey, detail: typedWords(String(event.cleanedBody ?? "")).said.slice(0, 80) });
-        return { handled: true, reply: { text: TURN_AWAY } };
-      }
+      const { said, hasMedia } = typedWords(String(event.cleanedBody ?? ""));
+      const answer = await answerAtOnce(said, hasMedia, { sessionKey: ctx.sessionKey, senderId: ctx.senderId, route: { channel: channelOf(ctx), to: ctx.chatId ?? ctx.senderId, accountId: ctx.accountId } });
+      return answer && { handled: true, reply: asReply(answer) };
     },
     { eligibleTriggers: ["user"] },
   );
@@ -316,14 +343,13 @@ export function registerHooks(api: any, deps: Deps): void {
     }
 
     const sentInstead = waiting.nextTurn(ctx.sessionKey);
-    const scanned = freshScans.delete(ctx.sessionKey);
-    const device = store.getDevice(binding.deviceId);
     const context = buildHelperContext(store, binding, signals, fromPerson && !isScan(said) ? said : "", sentInstead);
     if (fromPerson && !isScan(said)) {
       const pages = [...context.matchAll(/^\[manual p\.(\d+)\]$/gm)].map((match) => Number(match[1])).sort((a, b) => a - b);
       activity.add({ kind: "context", session: ctx.sessionKey, title: pages.length ? `opened the manual at ${pages.length > 1 ? "pages" : "page"} ${pages.join(", ")}` : "gave the helper this device's notes and codes" });
     }
-    return { prependContext: scanned && device ? `${context}\n${scanPrompt(device, false)}` : context };
+    if (binding.tapped) store.update((db) => void delete db.bindings[binding!.sessionKey]?.tapped);
+    return { prependContext: context };
   });
 
   // The helper's tool list is already cut down in config. This is the second
@@ -367,10 +393,12 @@ export function registerHooks(api: any, deps: Deps): void {
     if (sessionKey && !waiting.answered(sessionKey)) return { cancel: true, cancelReason: "sticky_stand_in_was_faster" };
     const content = stripSelfNotes(original);
     const verdict = inspectOutbound(content);
-    noteReply(sessionKey, verdict.ok ? content : safeReplacement(current.ownerName));
+    const binding = store.getBinding(sessionKey);
+    const heldBack = say((binding ? taps.wordsFor(binding) : ENGLISH).heldBack, { owner: current.ownerName });
+    noteReply(sessionKey, verdict.ok ? content : heldBack);
     if (verdict.ok) return content === original ? undefined : { content };
     store.audit({ kind: "reply_replaced", sessionKey, detail: `${verdict.rule}: ${verdict.sentence.slice(0, 160)}` });
     void notifier.tellOwner(`⚠️ Sticky stopped one of its own replies (${verdict.rule.replace(/_/g, " ")}). The person was told to wait for you. Please check in with them.`, sessionKey);
-    return { content: safeReplacement(current.ownerName) };
+    return { content: heldBack };
   });
 }

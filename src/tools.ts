@@ -1,6 +1,9 @@
-import { clip } from "./activity.ts";
+import type { Packs } from "./cards.ts";
+import { callOwner } from "./escalate.ts";
 import { fetchManual, keyPages, pageNumbers, searchManual } from "./manual.ts";
+import type { Background } from "./background.ts";
 import type { Notifier } from "./notify.ts";
+import type { Taps } from "./taps.ts";
 import { addDays, nowIso, type Store } from "./store.ts";
 import type { Binding, Case, Device, Route } from "./types.ts";
 
@@ -33,7 +36,7 @@ export type StickySettings = {
   tryUrl?: string;
 };
 
-export type ToolDeps = { store: Store; notifier: Notifier; settings: () => StickySettings };
+export type ToolDeps = { store: Store; notifier: Notifier; settings: () => StickySettings; taps: Taps; packs: Packs; background: Background };
 
 type ToolResult = { content: { type: "text"; text: string }[]; details?: Record<string, unknown> };
 
@@ -117,7 +120,7 @@ export function weekStats(store: Store, now = new Date()) {
 }
 
 export function registerTools(api: any, deps: ToolDeps): void {
-  const { store, notifier, settings } = deps;
+  const { store, notifier, settings, taps, packs, background } = deps;
 
   const requireBinding = (ctx: any): Binding | undefined => store.getBinding(ctx?.sessionKey);
 
@@ -171,31 +174,8 @@ export function registerTools(api: any, deps: ToolDeps): void {
       async execute(_id: string, params: any): Promise<ToolResult> {
         const binding = requireBinding(ctx);
         if (!binding) return fail("This chat is not linked to a device yet.");
-        const device = store.getDevice(binding.deviceId);
-        const person = store.read().people[binding.personKey];
         const owner = settings().ownerName;
-        const c = store.upsertCase(binding, (found) => {
-          if (!found.problem) found.problem = clip(params.summary, 160);
-          found.status = "escalated";
-          found.escalation = { reason: params.reason, urgency: params.urgency, summary: String(params.summary), at: nowIso(), delivered: false };
-        });
-        const marker = params.urgency === "now" ? "🔴" : params.urgency === "today" ? "🟠" : "🟡";
-        const message = [
-          `${marker} Sticky: ${person?.name ?? "Someone at home"} needs you (${params.urgency})`,
-          `Device: ${device?.nickname ?? binding.deviceId}${device?.model ? ` (${[device.make, device.model].filter(Boolean).join(" ")})` : ""}`,
-          `Why: ${String(params.reason).replace("_", " ")}`,
-          "",
-          String(params.summary),
-          c.steps.length ? `\nAlready tried:\n${c.steps.map((step) => `• ${step}`).join("\n")}` : "",
-          `\nReply here and I will pass it on, or tell me when it is dealt with. (${c.id})`,
-        ]
-          .filter((line) => line !== "")
-          .join("\n");
-        const delivered = await notifier.tellOwner(message, binding.sessionKey);
-        store.patchCase(c.id, (found) => {
-          if (found.escalation) found.escalation.delivered = delivered;
-        });
-        store.audit({ kind: "escalation", sessionKey: binding.sessionKey, detail: `${params.reason}/${params.urgency}: ${clip(params.summary, 200)}` });
+        const { c, delivered } = await callOwner({ store, notifier }, binding, { reason: params.reason, urgency: params.urgency, summary: String(params.summary) });
         return text(
           delivered
             ? `${owner} has been told just now. Tell the person that ${owner} knows and will get in touch, and what to do (or not do) until then.`
@@ -225,6 +205,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
           purchased_on: str("YYYY-MM-DD if known."),
           warranty_until: str("YYYY-MM-DD if known."),
           note: str("Anything the helper should know, e.g. which Wi-Fi it is on."),
+          language: str('What that person writes in, only if the owner says so: "Spanish", "Hindi", or "Hindi in Latin letters" for Hinglish.'),
         },
         ["nickname", "kind"],
       ),
@@ -243,6 +224,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
           purchasedOn: params.purchased_on,
           warrantyUntil: params.warranty_until,
           notes: params.note ? [String(params.note)] : [],
+          language: params.language ? String(params.language).toLowerCase() : undefined,
         });
         const current = settings();
         return text(
@@ -367,6 +349,8 @@ export function registerTools(api: any, deps: ToolDeps): void {
             });
           }
         });
+        // The owner's report does not wait for this. The first sticker is not printed for another minute.
+        background.run(() => packs.write(device.id));
         return text(
           `Profile saved for ${updated.nickname}: ${updated.profile?.errorCodes.length ?? 0} codes, ${updated.maintenance.length} maintenance tasks. ` +
             `Printable sheet, on the computer that runs OpenClaw (send it as a link, never as a bare address): [Sticker sheet](${settings().sheetUrl})\n` +
@@ -386,6 +370,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         const device = store.getDevice(params.device);
         if (!device) return fail("Unknown device.");
         store.patchDevice(device.id, (d) => d.notes.push(String(params.note)));
+        background.run(() => packs.write(device.id));
         return text("Noted.");
       },
     },
@@ -450,23 +435,18 @@ export function registerTools(api: any, deps: ToolDeps): void {
   api.registerTool(
     {
       name: "sticky_followup",
-      description: "Have the helper ask the person, in their own chat and language, whether yesterday's fix is still holding.",
+      description: "Ask the person, in their own chat and language, whether yesterday's fix is still holding. They answer with a button.",
       parameters: obj({ case_id: str("Case id, e.g. case-3.") }, ["case_id"]),
       async execute(_id: string, params: any): Promise<ToolResult> {
         const c = store.read().cases.find((entry) => entry.id === params.case_id);
         if (!c) return fail("Unknown case.");
         const binding = store.getBinding(c.sessionKey);
         if (!binding) return fail("That chat is no longer linked.");
-        const sent = await notifier.nudge(
-          settings().helperAgentId,
-          c.sessionKey,
-          binding,
-          `[Sticky follow-up] Yesterday you helped with: "${c.problem}". The fix was: ${c.resolution}. Ask them in one short, friendly message whether it is still working. Do not repeat the instructions.`,
-        );
-        store.patchCase(c.id, (found) => {
-          found.followUpDone = true;
-        });
-        return text(sent ? "Follow-up sent." : "Could not start the follow-up turn.");
+        // The rounds may run twice in a day and must not ask twice.
+        if (c.followUpDone) return text("They have been asked already.");
+        const sent = await taps.followUp(c, binding);
+        if (sent) store.patchCase(c.id, (found) => (found.followUpDone = true));
+        return text(sent ? "Follow-up sent." : "Could not reach their chat.");
       },
     },
     { name: "sticky_followup" },
@@ -481,6 +461,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         const device = store.getDevice(params.device);
         const task = device?.maintenance.find((entry) => entry.id === params.task_id);
         if (!device || !task) return fail("Unknown device or task.");
+        if (task.lastRemindedAt?.slice(0, 10) === nowIso().slice(0, 10)) return text("That reminder went out today already.");
         store.patchDevice(device.id, (d) => {
           const found = d.maintenance.find((entry) => entry.id === task.id);
           if (found) found.lastRemindedAt = nowIso();
@@ -490,13 +471,8 @@ export function registerTools(api: any, deps: ToolDeps): void {
           .filter((entry) => entry.deviceId === device.id)
           .sort((x, y) => y.at.localeCompare(x.at))[0];
         if (!binding) return text(`Nobody has scanned "${device.nickname}" yet, so tell the owner instead: due for ${task.task}.`);
-        const sent = await notifier.nudge(
-          settings().helperAgentId,
-          binding.sessionKey,
-          binding,
-          `[Sticky maintenance] "${device.nickname}" is due for: ${task.task}${task.page ? ` (manual p.${task.page})` : ""}. Tell them in one short, friendly message and offer to walk them through it.`,
-        );
-        return text(sent ? "Reminder sent to their chat." : "Could not start the reminder turn.");
+        const sent = await taps.upkeep(device, task.id, binding);
+        return text(sent ? "Reminder sent to their chat." : "Could not reach their chat.");
       },
     },
     { name: "sticky_remind" },

@@ -145,7 +145,3 @@ export function stripSelfNotes(text: string): string {
   while (paragraphs.length > 1 && isNote(paragraphs[0])) paragraphs.shift();
   return paragraphs.join("\n\n");
 }
-
-export function safeReplacement(ownerName: string): string {
-  return `I need to stop here. Please do not share any passwords or codes, and do not install anything new. I have told ${ownerName}, who will get in touch with you.`;
-}

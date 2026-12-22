@@ -117,6 +117,6 @@ test("an answer that is not the expected object changes nothing", () => {
   assert.equal(readClerk("Sure, logged!"), undefined);
   assert.equal(readClerk('{"note":"hi"}'), undefined);
   assert.deepEqual(readClerk('```json\n{"name":"null","problem":"  Leaks  water ","step":null,"now":"yes"}\n```'), {
-    name: undefined, problem: "Leaks water", otherProblem: undefined, step: undefined, resolved: false, resolution: undefined, unexplained: false, upkeepDone: undefined,
+    name: undefined, language: undefined, problem: "Leaks water", otherProblem: undefined, step: undefined, resolved: false, resolution: undefined, unexplained: false, upkeepDone: undefined,
   });
 });

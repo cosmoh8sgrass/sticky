@@ -206,6 +206,7 @@ export class Store {
         to: route.to ?? previous?.to,
         accountId: route.accountId ?? previous?.accountId,
         at: nowIso(),
+        tapped: previous?.tapped,
       };
       db.bindings[sessionKey] = binding;
       return binding;

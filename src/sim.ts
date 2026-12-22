@@ -9,6 +9,8 @@ import crypto from "node:crypto";
  * far end is local: the "phones" are panes on the Try-it page.
  */
 
+type SimButton = { text: string; callback_data: string };
+
 export type SimMessage = {
   id: number;
   from: "person" | "bot";
@@ -18,12 +20,15 @@ export type SimMessage = {
   photo?: string;
   edited?: boolean;
   reaction?: string;
+  buttons?: SimButton[][];
 };
 
 export type SimChat = {
   id: number;
   name: string;
   messages: SimMessage[];
+  /** Buttons they pressed. Telegram shows no bubble for one, but the page's log does. */
+  taps: { id: number; at: number; text: string }[];
   typingUntil: number;
 };
 
@@ -75,6 +80,12 @@ function multipartFields(body: Buffer, contentType: string): Record<string, stri
   return fields;
 }
 
+/** The Bot API takes the keyboard as an object or as JSON text. */
+function readButtons(markup: unknown): SimButton[][] | undefined {
+  const rows = (typeof markup === "string" ? JSON.parse(markup || "{}") : (markup as any))?.inline_keyboard;
+  return Array.isArray(rows) && rows.length ? rows.map((row: any[]) => row.map((button) => ({ text: String(button.text), callback_data: String(button.callback_data ?? "") }))) : undefined;
+}
+
 // OpenClaw remembers the last update id and the message ids it has already
 // handled, across restarts. So ids must keep climbing even though this server
 // forgets its chats when the gateway stops: they start from the clock.
@@ -117,7 +128,7 @@ export class TelegramSim {
   private chat(id: number, name?: string): SimChat {
     let chat = this.chats.get(id);
     if (!chat) {
-      chat = { id, name: name ?? `Chat ${id}`, messages: [], typingUntil: 0 };
+      chat = { id, name: name ?? `Chat ${id}`, messages: [], taps: [], typingUntil: 0 };
       this.chats.set(id, chat);
     } else if (name) chat.name = name;
     return chat;
@@ -141,7 +152,25 @@ export class TelegramSim {
       chat: { id: chat.id, type: "private", first_name: chat.name },
       from: message.from === "bot" ? this.botUser() : { id: chat.id, is_bot: false, first_name: chat.name, language_code: "en" },
       text: message.text,
+      ...(message.buttons ? { reply_markup: { inline_keyboard: message.buttons } } : {}),
     };
+  }
+
+  private deliver(update: Record<string, unknown>): void {
+    this.updates.push({ update_id: this.state.nextUpdateId++, ...update });
+    for (const wake of [...this.waiters]) wake();
+  }
+
+  /** A button pressed on a sandbox phone. Only one that is really on that message counts. */
+  personTaps(input: { id: number; messageId: number; data: string }): boolean {
+    const chat = this.chats.get(input.id);
+    const message = chat?.messages.find((entry) => entry.id === input.messageId && entry.from === "bot");
+    const button = message?.buttons?.flat().find((entry) => entry.callback_data === input.data);
+    if (!chat || !message || !button) return false;
+    const id = this.state.nextMessageId++;
+    chat.taps.push({ id, at: Date.now(), text: button.text });
+    this.deliver({ callback_query: { id: String(id), from: { id: chat.id, is_bot: false, first_name: chat.name, language_code: "en" }, message: this.toApiMessage(chat, message), chat_instance: String(chat.id), data: button.callback_data } });
+    return true;
   }
 
   /** What a person typed (or the photo they sent) on a sandbox phone. */
@@ -170,8 +199,7 @@ export class TelegramSim {
       const command = /^\/[a-z0-9_]+/i.exec(text);
       if (command) api.entities = [{ type: "bot_command", offset: 0, length: command[0].length }];
     }
-    this.updates.push({ update_id: this.state.nextUpdateId++, message: api });
-    for (const wake of [...this.waiters]) wake();
+    this.deliver({ message: api });
     return message;
   }
 
@@ -188,7 +216,7 @@ export class TelegramSim {
     const now = Date.now();
     return {
       bot: { name: this.botName, username: this.botUsername },
-      chats: [...this.chats.values()].map((chat) => ({ id: chat.id, name: chat.name, typing: chat.typingUntil > now, messages: chat.messages })),
+      chats: [...this.chats.values()].map((chat) => ({ id: chat.id, name: chat.name, typing: chat.typingUntil > now, messages: chat.messages, taps: chat.taps })),
       unknownMethods: Object.fromEntries(this.unknownMethods),
     };
   }
@@ -257,7 +285,7 @@ export class TelegramSim {
       case "sendmessage": {
         const chat = this.chat(chatId);
         chat.typingUntil = 0;
-        const message = this.push(chat, { from: "bot", text: String(params.text ?? ""), html: String(params.parse_mode ?? "").toLowerCase() === "html" });
+        const message = this.push(chat, { from: "bot", text: String(params.text ?? ""), html: String(params.parse_mode ?? "").toLowerCase() === "html", buttons: readButtons(params.reply_markup) });
         return this.toApiMessage(chat, message);
       }
       case "sendphoto":
@@ -279,12 +307,15 @@ export class TelegramSim {
         message.text = String(params.text ?? "");
         message.html = String(params.parse_mode ?? "").toLowerCase() === "html";
         message.edited = true;
+        message.buttons = readButtons(params.reply_markup);
         return this.toApiMessage(chat, message);
       }
       case "editmessagereplymarkup": {
         const chat = this.chat(chatId);
         const message = chat.messages.find((entry) => entry.id === Number(params.message_id));
-        return message ? this.toApiMessage(chat, message) : true;
+        if (!message) throw new Error("Bad Request: message to edit not found");
+        message.buttons = readButtons(params.reply_markup);
+        return this.toApiMessage(chat, message);
       }
       case "deletemessage": {
         const chat = this.chat(chatId);

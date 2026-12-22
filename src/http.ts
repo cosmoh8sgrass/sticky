@@ -93,6 +93,16 @@ export function registerHttp(api: any, deps: { store: Store; settings: () => Sti
           const message = sim.personSays({ id, name: String(body?.name ?? "Someone").slice(0, 40), text: String(body?.text ?? ""), photo });
           return send(200, "application/json; charset=utf-8", JSON.stringify({ ok: true, id: message.id }));
         }
+        if (route === "/sticky/sim/tap" && req.method === "POST") {
+          let body: any;
+          try {
+            body = JSON.parse((await readBody(req)).toString("utf8"));
+          } catch {
+            return send(400, "application/json; charset=utf-8", JSON.stringify({ ok: false, error: "invalid JSON" }));
+          }
+          const ok = sim.personTaps({ id: Number(body?.id), messageId: Number(body?.messageId), data: String(body?.data ?? "") });
+          return send(ok ? 200 : 409, "application/json; charset=utf-8", JSON.stringify({ ok }));
+        }
         const codeMatch = /^\/sticky\/sim\/qr\/([A-Z0-9-]+)$/.exec(route);
         if (codeMatch) {
           const device = store.getDevice(codeMatch[1]);

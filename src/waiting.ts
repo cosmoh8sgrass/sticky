@@ -13,14 +13,12 @@ import type { InboundSignal } from "./guard.ts";
 import type { Notifier } from "./notify.ts";
 import type { Store } from "./store.ts";
 import type { Binding } from "./types.ts";
+import { say, type Words } from "./words.ts";
 
 export type Urgent = Exclude<InboundSignal["kind"], "secret_shared">;
 
-const SAFETY_LINE: Record<Urgent, (owner: string) => string> = {
-  danger: () =>
-    "If something is burning, smoking, sparking or wet near a plug: switch it off at the wall if you can do that safely, and keep away from it. If there is fire or a gas smell, go outside and call the emergency number.",
-  scam: (owner) => `If someone is asking you to pay, to share a code or to install an app: stop, and hang up. Do not send or install anything until you have talked to ${owner}.`,
-};
+/** Said when only the word rules or the safety check found something, so both start with "if". */
+const SAFETY_LINE = { danger: "ifDanger", scam: "ifScam" } as const satisfies Record<Urgent, keyof Words>;
 
 const SEPARATOR = " / ";
 
@@ -44,6 +42,8 @@ type Deps = {
   notifier: Notifier;
   background: Background;
   ownerName: () => string;
+  /** The fixed lines, in the language this person writes in. */
+  wordsFor: (binding: Binding) => Words;
   /** Asks for an answer outside the helper's turn. */
   standIn?: (binding: Binding, said: string) => Promise<string | undefined>;
   /** A stand-in's answer went out. */
@@ -53,7 +53,7 @@ type Deps = {
 };
 
 export function createWaiting(deps: Deps): Waiting {
-  const { store, notifier, background, ownerName, slowMs = 12_000, giveUpMs = 75_000 } = deps;
+  const { store, notifier, background, ownerName, wordsFor, slowMs = 12_000, giveUpMs = 75_000 } = deps;
   const waits = new Map<string, Wait>();
   const instead = new Map<string, string>();
 
@@ -75,8 +75,9 @@ export function createWaiting(deps: Deps): Waiting {
       wait.binding.sessionKey,
     );
     const owner = ownerName();
-    const sorry = `I'm sorry, I can't answer right now. ${told ? `I have told ${owner}, who will get in touch with you.` : `Please call ${owner}.`}`;
-    await notifier.send(wait.binding, wait.urgent && !wait.toldToKeepSafe ? `${sorry}\n\n${SAFETY_LINE[wait.urgent](owner)}` : sorry);
+    const words = wordsFor(wait.binding);
+    const sorry = `${words.cantAnswer} ${say(told ? words.ownerTold : words.ownerNotTold, { owner })}`;
+    await notifier.send(wait.binding, wait.urgent && !wait.toldToKeepSafe ? `${sorry}\n\n${say(words[SAFETY_LINE[wait.urgent]], { owner })}` : sorry);
   };
 
   /** Whoever answers first, the stand-in or the helper, is the one the person hears. False when the stand-in has no answer either. */
@@ -112,7 +113,8 @@ export function createWaiting(deps: Deps): Waiting {
       wait.toldToKeepSafe = Boolean(wait.urgent);
       // Asked for before the note goes out, so sending the note costs no time.
       const answer = overtake(wait);
-      await notifier.send(binding, wait.urgent ? `⏳ I am still looking into it. Until then: ${SAFETY_LINE[wait.urgent](ownerName())}` : "⏳ One moment please, I am still looking into it.");
+      const words = wordsFor(binding);
+      await notifier.send(binding, `⏳ ${wait.urgent ? say(words.untilThen, { text: say(words[SAFETY_LINE[wait.urgent]], { owner: ownerName() }) }) : words.oneMoment}`);
       await answer;
     };
     wait.timers = [background.later(slowMs, slow), background.later(giveUpMs, () => giveUp(wait))];
