@@ -202,7 +202,7 @@ test("a person who waits long hears that the helper is still busy, and only then
 });
 
 /** Someone who wrote while the helper's turn hangs, with a stand-in that can be asked instead. */
-function hanging(standIn: StandIn, timing: { slowMs?: number } = { slowMs: 5 }) {
+function hanging(standIn: StandIn, timing: { slowMs?: number; giveUpMs?: number } = { slowMs: 5 }) {
   const setup = rig({ standIn, ...timing });
   const device = setup.store.addDevice({ nickname: "Printer", kind: "printer" });
   const ctx = helperTurn("21");
@@ -225,6 +225,24 @@ test("when the helper hangs, a stand-in answers, and the late reply is dropped",
   // The helper has to know what the person really read, or its next step makes no sense to them.
   assert.match(writes("pressed it").prependContext, /Press the paper button once\./);
   assert.equal(helperSays("Is it printing now?"), undefined);
+});
+
+test("someone who writes the same thing twice while waiting is answered once, and something new still gets its own answer", async () => {
+  const asked: string[] = [];
+  const { arrivesTwice, got } = (() => {
+    const setup = hanging(async ({ said }) => (asked.push(said), await new Promise((resolve) => setTimeout(resolve, 8)), `About ${said}`), { slowMs: 5, giveUpMs: 40 });
+    const { sessionKey } = setup.ctx;
+    const arrives = (content: string) => setup.handlers.get("message_received")!({ content }, { channelId: "telegram", sessionKey });
+    return { ...setup, arrivesTwice: async (first: string, second: string) => { arrives(first); await new Promise((resolve) => setTimeout(resolve, 8)); arrives(second); } };
+  })();
+  await arrivesTwice("light blinks", "Light blinks!!");
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  assert.deepEqual(asked, ["light blinks"]);
+  assert.ok(!got().some((text) => /can't answer/.test(text)));
+  await arrivesTwice("no paper", "and a red light");
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  assert.deepEqual(asked.slice(1), ["no paper", "and a red light"]);
+  assert.equal(got().at(-1), "About and a red light");
 });
 
 test("when the helper's turn fails, the stand-in answers instead of an apology", async () => {

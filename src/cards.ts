@@ -66,7 +66,7 @@ const pullObject = (raw: string): any => {
   }
 };
 const flat = (value: unknown): string => (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "");
-const plainKey = (value: string): string => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+export const plainKey = (value: string): string => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 /** The model's cards, without any that are incomplete, look alike or break Sticky's own rules for what it may say. */
 export function readCards(raw: string): Card[] | undefined {

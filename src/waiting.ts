@@ -9,6 +9,7 @@
  * minutes. Everything they hear from this file is fixed text, so it works without any model.
  */
 import type { Background } from "./background.ts";
+import { plainKey } from "./cards.ts";
 import type { InboundSignal } from "./guard.ts";
 import type { Notifier } from "./notify.ts";
 import type { Store } from "./store.ts";
@@ -92,8 +93,9 @@ export function createWaiting(deps: Deps): Waiting {
       instead.set(sessionKey, reply);
       await notifier.send(wait.binding, reply);
       deps.stoodIn?.(sessionKey, reply);
-      // What they wrote in the meantime is still unanswered.
-      if (wait.said !== asked) arrived(wait.binding, wait.said.slice(asked.length + SEPARATOR.length));
+      // What they wrote in the meantime is still unanswered, unless they only said it again.
+      const more = wait.said.slice(asked.length + SEPARATOR.length).split(SEPARATOR).filter((line) => plainKey(line) && plainKey(line) !== plainKey(asked));
+      if (more.length) arrived(wait.binding, more.join(SEPARATOR), { urgent: wait.urgent, canStandIn: wait.canStandIn });
       return true;
     })());
 

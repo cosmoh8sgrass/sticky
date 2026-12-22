@@ -2588,7 +2588,8 @@ ${say(words[SAFETY_LINE[wait.urgent]], { owner })}` : sorry);
     instead.set(sessionKey, reply);
     await notifier.send(wait.binding, reply);
     deps.stoodIn?.(sessionKey, reply);
-    if (wait.said !== asked) arrived(wait.binding, wait.said.slice(asked.length + SEPARATOR.length));
+    const more = wait.said.slice(asked.length + SEPARATOR.length).split(SEPARATOR).filter((line) => plainKey(line) && plainKey(line) !== plainKey(asked));
+    if (more.length) arrived(wait.binding, more.join(SEPARATOR), { urgent: wait.urgent, canStandIn: wait.canStandIn });
     return true;
   })();
   const arrived = (binding, said, { urgent, canStandIn = false } = {}) => {
