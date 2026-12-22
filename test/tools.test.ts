@@ -14,15 +14,19 @@ const SETTINGS: StickySettings = { helperAgentId: "helper", ownerName: "Sam", da
 /** The real tools and store, registered on a stand-in for the OpenClaw plugin API. */
 function rig() {
   const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), "sticky-tools-")));
-  const tools = new Map<string, (ctx: any) => any>();
+  const tools = new Map<string, any>();
   const api = {
-    registerTool: (factory: (ctx: any) => any, meta: { name: string }) => tools.set(meta.name, factory),
+    registerTool: (tool: any, meta: { name: string }) => tools.set(meta.name, tool),
     logger: { info() {}, warn() {} },
     runtime: { config: { current: () => ({}) }, channel: { outbound: { loadAdapter: async () => undefined } }, system: { enqueueSystemEvent() {} } },
   };
   registerTools(api, { store, notifier: createNotifier(api, store, new Activity()), settings: () => SETTINGS });
   const sessionKey = "agent:helper:telegram:direct:7";
-  const call = async (name: string, params: Record<string, unknown>) => (await tools.get(name)!({ agentId: "helper", sessionKey }).execute("call-1", params)).content[0].text as string;
+  const call = async (name: string, params: Record<string, unknown>) => {
+    const registered = tools.get(name);
+    const tool = typeof registered === "function" ? registered({ agentId: "helper", sessionKey }) : registered;
+    return (await tool.execute("call-1", params)).content[0].text as string;
+  };
   return { store, call, sessionKey };
 }
 
@@ -46,4 +50,12 @@ test("the helper is told each upkeep job and how often the manual says to do it"
   const binding = store.bind(sessionKey, device.id, "telegram:7", { channel: "telegram", to: "7" });
   const context = buildHelperContext(store, binding, []);
   assert.match(context, /Clean the air filters.*every 14 days.*p\.18/);
+});
+
+test("a manual that is only one short chapter is called out when it is indexed", async () => {
+  const { store, call } = rig();
+  const device = store.addDevice({ nickname: "Router in the hall", kind: "router" });
+  const line = "The Internet LED is orange when there is no internet. ";
+  assert.match(await call("sticky_manual_attach", { device: device.id, text: line.repeat(90) }), /not the whole manual/);
+  assert.doesNotMatch(await call("sticky_manual_attach", { device: device.id, text: line.repeat(900) }), /not the whole manual/);
 });

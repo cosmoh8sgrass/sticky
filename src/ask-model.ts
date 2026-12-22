@@ -28,7 +28,7 @@ export async function askModel<T>(api: any, job: ModelJob<T>): Promise<T | undef
         outputSchema: job.outputSchema,
         useUtilityModel: job.size === "small",
         purpose: `sticky.${job.name}`,
-        maxTokens: 400,
+        maxTokens: 800,
         execution: { mode: "isolated-agent-runtime", timeoutMs },
       });
       const answer = result?.stopReason === "error" ? undefined : job.read(String(result?.text ?? ""));

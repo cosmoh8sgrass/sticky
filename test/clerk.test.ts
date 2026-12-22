@@ -87,10 +87,36 @@ test("only upkeep they were reminded of lately can be ticked off", () => {
   assert.ok(store.getDevice(device.id)!.maintenance[0].lastDone);
 });
 
+const noted = (fields: object) => readClerk(JSON.stringify({ now: null, question_done: false, named: false, asked: null, ...fields }))!;
+
+test("a fix nobody explained is logged as unknown, not as the model's guess", () => {
+  const { store, binding } = chat();
+  applyClerk(store, binding, noted({ problem: "Orange light on the router." }));
+  const guess = "Pressed the small Reset button.";
+  const { closed } = applyClerk(store, binding, noted({ now: "works", told_not_to: "Don't press the small Reset button.", asked: "Is the light orange?", step: guess, resolution: guess }));
+  assert.equal(closed?.status, "resolved");
+  assert.deepEqual(closed?.steps, []);
+  assert.match(closed!.resolution!, /not known/);
+});
+
+test("what they did is kept when they say it, when the helper had asked for it, or when nothing was forbidden", () => {
+  for (const known of [{ named: true }, { asked: "Straighten the hose." }, { told_not_to: null }]) {
+    const { store, binding } = chat();
+    applyClerk(store, binding, noted({ problem: "Shows OE." }));
+    assert.equal(applyClerk(store, binding, noted({ now: "works", told_not_to: "open the door", resolution: "Straightened the hose.", ...known })).closed?.resolution, "Straightened the hose.");
+  }
+});
+
+test("'it works now' closes the case even when the model leaves the resolution out", () => {
+  const { store, binding } = chat();
+  applyClerk(store, binding, noted({ problem: "Shows OE." }));
+  assert.equal(applyClerk(store, binding, noted({ now: "works", asked: "straighten the hose", step: "Straightened the hose; it runs." })).closed?.status, "resolved");
+});
+
 test("an answer that is not the expected object changes nothing", () => {
   assert.equal(readClerk("Sure, logged!"), undefined);
   assert.equal(readClerk('{"note":"hi"}'), undefined);
-  assert.deepEqual(readClerk('```json\n{"name":"null","problem":"  Leaks  water ","step":null,"resolved":"yes"}\n```'), {
-    name: undefined, problem: "Leaks water", otherProblem: undefined, step: undefined, resolved: false, resolution: undefined, upkeepDone: undefined,
+  assert.deepEqual(readClerk('```json\n{"name":"null","problem":"  Leaks  water ","step":null,"now":"yes"}\n```'), {
+    name: undefined, problem: "Leaks water", otherProblem: undefined, step: undefined, resolved: false, resolution: undefined, unexplained: false, upkeepDone: undefined,
   });
 });

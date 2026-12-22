@@ -43,6 +43,9 @@ const fail = (value: string): ToolResult => ({ content: [{ type: "text", text: v
 const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: "object", properties, required, additionalProperties: false });
 const str = (description: string) => ({ type: "string", description });
 
+/** The shortest of the 13 full manuals this was tested with has 17,000 characters. One web chapter that was once taken for the manual had 5,000. */
+const SHORT_MANUAL_CHARS = 12_000;
+
 const pageText = (pages: { page: number; text: string }[]) => pages.map((page) => `[manual p.${page.page}]\n${page.text.slice(0, 6000)}`).join("\n\n");
 
 export function stickerLink(device: Device, settings: StickySettings): string {
@@ -276,6 +279,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
           const rest = pages.length - key.length;
           return text(
             `Indexed ${pages.length} pages (${chars} characters) for ${device.nickname}.\n` +
+              (chars < SHORT_MANUAL_CHARS ? "That is very short, so it is probably one chapter or a quick start leaflet and not the whole manual. Look for the complete user guide as a PDF and attach that: it replaces this one. Go on with this one only if there is no longer one.\n" : "") +
               `The pages that matter most for a profile are below. If a table of codes or lights is cut off, or something is missing, get those pages in one sticky_manual_read call (${rest} pages are not shown). ` +
               `Then call sticky_profile_set. Only record codes and schedules you actually saw in the manual.\n\n${pageText(key)}`,
             { pages: pages.length, chars },
