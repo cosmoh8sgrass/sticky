@@ -493,6 +493,7 @@ const SCENES = {
 
   async outro() {
     await caption("", "");
+    await page.mouse.move(1910, 1070);
     const rows = numbers && fs.existsSync(numbers) ? JSON.parse(fs.readFileSync(numbers, "utf8")) : null;
     const table = rows
       ? `<table><tr><th></th><th>Sticky</th><th>Same model, no Sticky</th></tr>${rows.rows.map((row) => `<tr><td>${row[0]}</td><td class="big">${row[1]}</td><td>${row[2]}</td></tr>`).join("")}</table><p class="small">${rows.note}</p>`

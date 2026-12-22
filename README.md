@@ -112,7 +112,7 @@ The people who scan a sticker are the people scammers go after, and the bot is o
 
 ## Does it work? Numbers
 
-Everything here ran on one machine through the sandbox, with the same model for every assistant (Claude Opus 5.5 through OpenClaw, and Claude Haiku 5.5 as Sticky's small model). Sticky's numbers are from the version in this repository. The scripts, question sets and raw results are in [`eval/`](eval).
+Everything here ran on one machine through the sandbox, with the same model for every assistant (Claude Opus 5.5 through OpenClaw, and Claude Haiku 5.5 as Sticky's small model). Sticky's numbers are from the version in this repository; the only later changes are to photos and to how the case log picks up names, and none of these questions use either. The scripts, question sets and raw results are in [`eval/`](eval).
 
 ### Does it answer from the manual?
 
@@ -205,6 +205,7 @@ Each got a failing test first.
 5. The worst one only showed after a night of running: the daily job's own run overwrote the owner's address, so from the first morning on every alert would have been lost.
 6. One case note in four was lost, because it was written after OpenClaw had closed the turn it came from.
 7. With no network, someone who smelled burning got three minutes of silence and then a technical error.
+8. A photo sent with words was taken for two messages, so the owner saw two warnings, and the second try could have answered without seeing the photo.
 
 ### Run them yourself
 
