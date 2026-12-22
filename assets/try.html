@@ -368,7 +368,7 @@
   // ------------------------------------------------------------ engine room
 
   var CASE_LOG = /^(remembered their name|opened a case|logged a step|closed the case|marked|noted)/;
-  // Each of these is followed at once by an event that says what was sent.
+  // Each of these is followed at once by an event that says what was sent. An "escalation" is left out too: the tool call before it says the same.
   var SAID_BY_NUDGE = /^sent (a follow-up|an upkeep reminder)$/;
   function sentence(text) { return text.charAt(0).toUpperCase() + text.slice(1); }
   /** One event as a shape, a line and, when it helps, a second line. */
@@ -411,7 +411,7 @@
       });
     });
     var all = [];
-    activity.forEach(function (event) { if (!SAID_BY_NUDGE.test(event.title)) all.push({ at: event.at, event: event }); });
+    activity.forEach(function (event) { if (event.kind !== "escalation" && !SAID_BY_NUDGE.test(event.title)) all.push({ at: event.at, event: event }); });
     chats.forEach(function (chat) {
       chat.messages.forEach(function (message) {
         if (message.from === "bot" && !(chat.id === OWNER.id && alerts[plain(message).split("\n")[0].trim()])) all.push({ at: message.at, reply: chat });

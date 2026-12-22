@@ -110,7 +110,7 @@ const OVERLAY_CSS = `
   #demo-card .logo { display: flex; align-items: center; gap: 13px; color: #2449e8; }
   #demo-card.sky .logo { color: #fff; }
   #demo-card .logo .mark { width: 36px; height: 36px; } #demo-card .logo .wordmark { width: 94px; height: 34px; margin-top: 6px; }
-  #demo-card h1 { font-weight: 500; font-size: 54px; line-height: 1.02; letter-spacing: -0.05em; margin: 34px 0 26px; max-width: 900px; }
+  #demo-card h1 { font-weight: 500; font-size: 54px; line-height: 1.02; letter-spacing: -0.05em; margin: 34px 0 26px; max-width: 900px; text-wrap: balance; }
   #demo-card p { font-size: 21px; line-height: 1.4; letter-spacing: -0.015em; margin: 0; max-width: 780px; }
   #demo-card p.small { font-size: 15px; margin-top: 22px; max-width: 900px; }
   #demo-card table { border-collapse: collapse; margin: 0; font-size: 19px; width: 100%; background: #fff; color: #0b1015; }
@@ -399,17 +399,17 @@ const SCENES = {
     await caption("1 Add a device", "Sam is the family's IT person. Mum has a new router.", "One photo of the label goes to Sam's OpenClaw agent. That is the whole setup for a device.");
     await hold(2600);
     const before = (await simState()).devices.length;
+    const asked = await countOf(OWNER.id);
     await sendPhoto("#owner-form", "router-label.jpg", "Mum's new Wi-Fi router. It's in the hall.");
     await hold(1500);
-    await caption("1 Add a device", "The agent reads the label, finds the maker's manual, indexes it and builds a device profile.", "Error lights, their fixes with page numbers, upkeep jobs. No Wi-Fi password or serial is stored.");
+    await caption("1 Add a device", "The agent reads the label, finds the maker's manual and indexes every page.", "It saves what every light means, the fix and the page. No Wi-Fi password or serial number.");
     await squeeze(8, async () => {
       await waitFor(async () => Object.values((await stickyState()).devices).find((device) => device.kind === "router" && device.profile), { timeoutMs: 600_000, what: "the router profile" });
       await waitFor(async () => (await simState()).devices.length > before, { what: "the router sticker" });
+      await waitFor(async () => { const chat = chatOf(await simState(), OWNER.id); return !chat.typing && chat.messages.at(-1)?.from === "bot"; }, { what: "the report" });
     });
     await focus("family+owner");
-    const count = await countOf(OWNER.id);
-    const said = await waitReply(OWNER.id, count - 1, { into: 0, quietMs: 5000 });
-    await readReply("owner-messages", said);
+    await readReply("owner-messages", await waitReply(OWNER.id, asked, { into: 0 }));
     await hold(1200);
     await caption("1 Add a device", "Every device gets a sticker. Print the sheet, stick it on.", "The code on the sticker is the only key: a chat that has not scanned one never reaches the model.");
     await showFrame(`${BASE}/sheet?t=${PAGE_TOKEN}&theme=light`);
@@ -452,7 +452,7 @@ const SCENES = {
     await readReply("family-messages", said);
     await hold(1500);
 
-    await caption("3 Safety", "Sam answers from the owner chat. Sticky passes it on in Mum's chat.", "Two agents: the owner's has full tools, the family's is locked down. They talk through the plugin, not through each other's sessions.");
+    await caption("3 Safety", "Sam answers from the owner chat. Sticky passes it on in Mum's chat.", "Two separate agents: Sam's has every tool, the family's has two. They meet only through the plugin.");
     const beforeRelay = await countOf(MUM.id);
     await typeInto("#owner-form", "Tell her I'll call in 10 minutes. She must not ring that number.");
     const relayed = await waitReply(MUM.id, beforeRelay, { into: 3.5, timeoutMs: 240_000 });
@@ -491,7 +491,7 @@ const SCENES = {
   async rounds() {
     await persona("Mum");
     await focus("family+owner");
-    await caption("6 Rounds", "Next morning, 9:00. Sticky does its rounds on its own.", "An OpenClaw automation wakes Sam's agent. (For the demo the due dates were moved up and the job started by hand.)");
+    await caption("6 Rounds", "Next morning, 9:00. Sticky does its rounds on its own.", "An OpenClaw automation. For this demo the dates were moved up and it was started by hand.");
     await hold(2600);
     moveDueDatesUp();
     const jobs = await openclaw(["automations", "list", "--all", "--json"]);

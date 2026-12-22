@@ -164,7 +164,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         {
           reason: { type: "string", enum: ["scam", "danger", "stuck", "owner_decision", "distress", "other"] },
           urgency: { type: "string", enum: ["now", "today", "whenever"] },
-          summary: str("Two to four plain sentences for the owner: what they reported, what you tried, what you told them to do meanwhile."),
+          summary: str("At most 50 words for the owner, who reads it on a phone: what happened, what was tried, what you told them to do meanwhile. No advice to the owner."),
         },
         ["reason", "urgency", "summary"],
       ),
@@ -187,7 +187,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
           "",
           String(params.summary),
           c.steps.length ? `\nAlready tried:\n${c.steps.map((step) => `• ${step}`).join("\n")}` : "",
-          `\nCase ${c.id}. Reply here and I will pass your message on, or tell me when it is dealt with.`,
+          `\nReply here and I will pass it on, or tell me when it is dealt with. (${c.id})`,
         ]
           .filter((line) => line !== "")
           .join("\n");
@@ -247,7 +247,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         const current = settings();
         return text(
           `Adopted "${device.nickname}" as ${device.id}. Sticker code ${device.code}. Sticker link: ${stickerLink(device, current)}. ` +
-            `Printable sheet, on the computer that runs OpenClaw (send it as a link, never as a bare address): [Sticker sheet](${current.sheetUrl}). Now find the official manual and call sticky_manual_attach.`,
+            `Printable sheet, on the computer that runs OpenClaw (send it as a link, never as a bare address): [Sticker sheet](${current.sheetUrl}). Now find the official manual and call sticky_manual_attach. Write nothing to the owner until the profile is saved.`,
           { deviceId: device.id, code: device.code },
         );
       },
@@ -369,7 +369,8 @@ export function registerTools(api: any, deps: ToolDeps): void {
         });
         return text(
           `Profile saved for ${updated.nickname}: ${updated.profile?.errorCodes.length ?? 0} codes, ${updated.maintenance.length} maintenance tasks. ` +
-            `Printable sheet, on the computer that runs OpenClaw (send it as a link, never as a bare address): [Sticker sheet](${settings().sheetUrl})`,
+            `Printable sheet, on the computer that runs OpenClaw (send it as a link, never as a bare address): [Sticker sheet](${settings().sheetUrl})\n` +
+            "Now report to the owner, who reads it on a phone: at most 60 words, no headings, no list of sources.",
         );
       },
     },
@@ -505,7 +506,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
     {
       name: "sticky_relay",
       description: "Pass a message from the owner to a family member through the helper, in that person's chat and language. Use it when the owner replies to a Sticky alert.",
-      parameters: obj({ case_id: str("Case id from the alert, e.g. case-3."), message: str("What the owner wants them to know or do.") }, ["case_id", "message"]),
+      parameters: obj({ case_id: str("Case id from the alert, e.g. case-3."), message: str("What the owner said and nothing more, turned to speak to that person: \"tell her I'll call\" becomes \"I'll call you\". It reaches them as the owner's own words, so add no advice, no reasons and no \"Sam says\".") }, ["case_id", "message"]),
       async execute(_id: string, params: any): Promise<ToolResult> {
         const c = store.read().cases.find((entry) => entry.id === params.case_id);
         if (!c) return fail("Unknown case.");
@@ -521,7 +522,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         store.patchCase(c.id, (entry) => {
           entry.ownerReply = { text: String(params.message).trim(), at: nowIso() };
         });
-        return text("Passed on.");
+        return text("Passed on. Tell the owner so in one short line, and nothing else: no advice, no summary.");
       },
     },
     { name: "sticky_relay" },

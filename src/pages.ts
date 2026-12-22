@@ -126,7 +126,7 @@ const DASH_CSS = `
   main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 32px 1px; border: solid var(--line); border-width: 0 1px; flex: 1; }
   .band { position: relative; background: var(--field); color: #fff; }
   .band h1 { position: relative; box-sizing: border-box; width: 100%; max-width: 1240px; margin: 0 auto; padding: 62px 33px 58px; font-weight: 500; font-size: 54px; line-height: 1.03; letter-spacing: -0.047em; }
-  .band h1 span { display: block; }
+  .band h1 span { display: block; text-wrap: balance; }
   main { padding-top: 44px; }
   section { margin-bottom: 52px; }
   .title { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 14px; }
@@ -317,7 +317,7 @@ ${next ? `<p class="next">${esc(next.task)}</p>` : ""}</article>`;
 
   const isNew = !devices.length && !db.cases.length;
   const headline = isNew ? "Add the first device." : needs.length ? `${count(needs.length, "thing needs", "things need")} you.` : passedOn.length ? "You have answered everyone." : "Nothing needs you.";
-  const summary = stats.opened ? `${stats.resolvedWithoutOwner}\u00a0of\u00a0${stats.opened} question${stats.opened === 1 ? "" : "s"} this week ${stats.resolvedWithoutOwner === 1 ? "was" : "were"} fixed without you.` : isNew ? "One photo of its label is enough." : "Nobody asked for help this week.";
+  const summary = stats.opened ? `${stats.resolvedWithoutOwner}\u00a0of\u00a0${stats.opened} question${stats.opened === 1 ? "" : "s"} fixed without you.` : isNew ? "One photo of its label is enough." : "Nobody asked for help this week.";
   const rounds = due.followUps.length + due.maintenance.length ? `Next rounds: ${count(due.followUps.length, "follow-up")}, ${count(due.maintenance.length, "upkeep reminder")}` : "";
   const section = (title: string, body: string, side = "") => `<section><div class="title"><h2>${title}</h2><span class="dim">${side}</span></div>${body}</section>`;
 

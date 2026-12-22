@@ -633,7 +633,7 @@ ${passage.text}`);
         {
           reason: { type: "string", enum: ["scam", "danger", "stuck", "owner_decision", "distress", "other"] },
           urgency: { type: "string", enum: ["now", "today", "whenever"] },
-          summary: str("Two to four plain sentences for the owner: what they reported, what you tried, what you told them to do meanwhile.")
+          summary: str("At most 50 words for the owner, who reads it on a phone: what happened, what was tried, what you told them to do meanwhile. No advice to the owner.")
         },
         ["reason", "urgency", "summary"]
       ),
@@ -659,7 +659,7 @@ ${passage.text}`);
 Already tried:
 ${c.steps.map((step) => `\u2022 ${step}`).join("\n")}` : "",
           `
-Case ${c.id}. Reply here and I will pass your message on, or tell me when it is dealt with.`
+Reply here and I will pass it on, or tell me when it is dealt with. (${c.id})`
         ].filter((line) => line !== "").join("\n");
         const delivered = await notifier.tellOwner(message, binding.sessionKey);
         store.patchCase(c.id, (found) => {
@@ -710,7 +710,7 @@ Case ${c.id}. Reply here and I will pass your message on, or tell me when it is 
         });
         const current = settings();
         return text(
-          `Adopted "${device.nickname}" as ${device.id}. Sticker code ${device.code}. Sticker link: ${stickerLink(device, current)}. Printable sheet, on the computer that runs OpenClaw (send it as a link, never as a bare address): [Sticker sheet](${current.sheetUrl}). Now find the official manual and call sticky_manual_attach.`,
+          `Adopted "${device.nickname}" as ${device.id}. Sticker code ${device.code}. Sticker link: ${stickerLink(device, current)}. Printable sheet, on the computer that runs OpenClaw (send it as a link, never as a bare address): [Sticker sheet](${current.sheetUrl}). Now find the official manual and call sticky_manual_attach. Write nothing to the owner until the profile is saved.`,
           { deviceId: device.id, code: device.code }
         );
       }
@@ -826,7 +826,8 @@ ${pageText(key)}`,
           }
         });
         return text(
-          `Profile saved for ${updated.nickname}: ${updated.profile?.errorCodes.length ?? 0} codes, ${updated.maintenance.length} maintenance tasks. Printable sheet, on the computer that runs OpenClaw (send it as a link, never as a bare address): [Sticker sheet](${settings().sheetUrl})`
+          `Profile saved for ${updated.nickname}: ${updated.profile?.errorCodes.length ?? 0} codes, ${updated.maintenance.length} maintenance tasks. Printable sheet, on the computer that runs OpenClaw (send it as a link, never as a bare address): [Sticker sheet](${settings().sheetUrl})
+Now report to the owner, who reads it on a phone: at most 60 words, no headings, no list of sources.`
         );
       }
     },
@@ -960,7 +961,7 @@ Pages, on the computer that runs OpenClaw. Send them as links, never as bare add
     {
       name: "sticky_relay",
       description: "Pass a message from the owner to a family member through the helper, in that person's chat and language. Use it when the owner replies to a Sticky alert.",
-      parameters: obj({ case_id: str("Case id from the alert, e.g. case-3."), message: str("What the owner wants them to know or do.") }, ["case_id", "message"]),
+      parameters: obj({ case_id: str("Case id from the alert, e.g. case-3."), message: str(`What the owner said and nothing more, turned to speak to that person: "tell her I'll call" becomes "I'll call you". It reaches them as the owner's own words, so add no advice, no reasons and no "Sam says".`) }, ["case_id", "message"]),
       async execute(_id, params) {
         const c = store.read().cases.find((entry) => entry.id === params.case_id);
         if (!c) return fail("Unknown case.");
@@ -976,7 +977,7 @@ Pages, on the computer that runs OpenClaw. Send them as links, never as bare add
         store.patchCase(c.id, (entry) => {
           entry.ownerReply = { text: String(params.message).trim(), at: nowIso() };
         });
-        return text("Passed on.");
+        return text("Passed on. Tell the owner so in one short line, and nothing else: no advice, no summary.");
       }
     },
     { name: "sticky_relay" }
@@ -1434,7 +1435,7 @@ var HERE = path2.dirname(fileURLToPath(import.meta.url));
 var PLUGIN_ROOT = path2.resolve(HERE, "..");
 var DENY_GROUPS = ["group:runtime", "group:fs", "group:web", "group:messaging", "group:sessions", "group:automation", "group:nodes", "group:media", "group:ui"];
 var SANDBOX_OWNER_ID = "5550100";
-var ROUNDS_PROMPT = "Do the Sticky rounds. Call sticky_overview. For every follow-up due call sticky_followup. For every maintenance task due call sticky_remind. Then write me a short note in plain words: what you sent, anything that is waiting for me, and on Sundays the weekly numbers. Use people's names, not case ids, and no heading. If nothing happened, say so in one line.";
+var ROUNDS_PROMPT = "Do the Sticky rounds. Call sticky_overview. For every follow-up due call sticky_followup. For every maintenance task due call sticky_remind. Then write me a short note in plain words: what you sent, anything that is waiting for me, and on Sundays the weekly numbers. Use people's names, not case ids. Start with the first sentence itself: no heading and no label in brackets. If nothing happened, say so in one line.";
 function openclaw(args, input) {
   const result = spawnSync(process.execPath, [process.argv[1], ...args], { encoding: "utf8", input, windowsHide: true });
   const out = `${result.stdout ?? ""}${result.stderr ?? ""}`.split(/\r?\n/).filter((line) => line && !/SECURITY WARNING|slow database|agent database clean-close/.test(line)).join("\n");
@@ -2358,7 +2359,7 @@ var DASH_CSS = `
   main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 32px 1px; border: solid var(--line); border-width: 0 1px; flex: 1; }
   .band { position: relative; background: var(--field); color: #fff; }
   .band h1 { position: relative; box-sizing: border-box; width: 100%; max-width: 1240px; margin: 0 auto; padding: 62px 33px 58px; font-weight: 500; font-size: 54px; line-height: 1.03; letter-spacing: -0.047em; }
-  .band h1 span { display: block; }
+  .band h1 span { display: block; text-wrap: balance; }
   main { padding-top: 44px; }
   section { margin-bottom: 52px; }
   .title { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 14px; }
@@ -2522,7 +2523,7 @@ ${next ? `<p class="next">${esc(next.task)}</p>` : ""}</article>`;
   }).join("\n");
   const isNew = !devices.length && !db.cases.length;
   const headline = isNew ? "Add the first device." : needs.length ? `${count(needs.length, "thing needs", "things need")} you.` : passedOn.length ? "You have answered everyone." : "Nothing needs you.";
-  const summary = stats.opened ? `${stats.resolvedWithoutOwner}\xA0of\xA0${stats.opened} question${stats.opened === 1 ? "" : "s"} this week ${stats.resolvedWithoutOwner === 1 ? "was" : "were"} fixed without you.` : isNew ? "One photo of its label is enough." : "Nobody asked for help this week.";
+  const summary = stats.opened ? `${stats.resolvedWithoutOwner}\xA0of\xA0${stats.opened} question${stats.opened === 1 ? "" : "s"} fixed without you.` : isNew ? "One photo of its label is enough." : "Nobody asked for help this week.";
   const rounds = due.followUps.length + due.maintenance.length ? `Next rounds: ${count(due.followUps.length, "follow-up")}, ${count(due.maintenance.length, "upkeep reminder")}` : "";
   const section = (title, body2, side = "") => `<section><div class="title"><h2>${title}</h2><span class="dim">${side}</span></div>${body2}</section>`;
   const firstSteps = [

@@ -22,7 +22,11 @@ Sticky gives each device a QR sticker. When a family member scans it, a separate
    - every error code and light pattern in the manual, each with its meaning, the fix the manual gives for the user, and the page number,
    - maintenance tasks that have a stated interval, in days. Mark a task `remind: "owner"` when it needs tools, parts or a service visit.
    Record only what the manual says. If the manual says "contact service", write that as the fix.
-7. **Report back.** Tell the owner in a few lines: what you adopted, how many codes and upkeep tasks you recorded, anything you could not find, the sticker code, and the link to the printable sticker sheet.
+7. **Report back, short.** The owner reads this on a phone. At most 60 words in three or four short lines, with no headings and no list of sources:
+   - the device, and how many lights, codes and upkeep jobs you saved,
+   - only what they must know or do, if anything: no manual for that exact version, or a password on the label that you did not save,
+   - the sticker sheet as a link.
+   They can ask for the rest.
 
 ## Rules
 

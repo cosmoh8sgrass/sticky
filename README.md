@@ -1,15 +1,17 @@
+![Sticky: the family IT desk on a sticker. Scan it, say what's wrong, get the fix from the manual.](docs/cover.png)
+
 # Sticky
 
 **The family IT desk that lives on a sticker.** An [OpenClaw](https://openclaw.ai) plugin.
 
 You are the person your family calls when the printer blinks, the Wi-Fi drops or the washing machine shows a code. Sticky takes the first call for you.
 
-1. You send your OpenClaw agent a photo of a device's label. It finds the maker's manual, indexes it and gives the device a QR sticker.
+1. You send your OpenClaw agent a photo of a device's label. It finds the maker's manual, indexes it and makes a QR sticker for the device.
 2. You stick the QR code on the device.
 3. When the device acts up, anyone at home scans the sticker. A chat opens with a helper that already knows that exact device: its manual, its error codes, what fixed it last time. They can type, or send a photo of the display.
 4. The helper gives one step at a time, in the person's own language. It calls you only when it has to: a likely scam, something dangerous, two fixes that did not work, or a decision that is yours.
 
-![The sandbox: a family member's phone, the owner's phone and a live feed of what the agents do](docs/sandbox.png)
+![The sandbox: a family member's phone, the owner's phone and a step-by-step list of what the agents did](docs/sandbox.png)
 
 ![Same model, same 40 questions on 8 real manuals: Sticky 36 correct, 4 partly, 0 wrong. No tools: 11 correct, 8 wrong. With web search: 23 correct, 5 wrong. Owner told about 55 of 55 scam and danger messages, 49 of them within 5 seconds.](docs/results.png)
 
@@ -26,17 +28,17 @@ openclaw sticky setup --owner-name "Sam" --sandbox
 
 OpenClaw asks two things about any plugin that is not from ClawHub: do you trust the source, and may it use hooks, tools and HTTP routes. The two flags say yes up front; leave them off to be asked. The install also prints compatibility notes for the PDF library and for the place where Sticky keeps the sandbox chats between plugin reloads. None of them stop the install.
 
-The second command prints a **Sandbox** link. Open it. You get two phones in your browser, a family member's and your own, and a live feed of every tool call, alert and refusal.
+The second command prints a **Sandbox** link. Open it. You get two phones in your browser, a family member's and your own. Next to them is the engine room: every tool call, check, alert and refusal, with the seconds it took.
 
-- On your phone, type: `Adopt my mum's printer. It's an Epson EcoTank L3250 in the study.` Wait for the sticker to appear under the family phone.
+- On your phone (Sam's), type: `Add my mum's printer. It's an Epson EcoTank L3250 in the study.` The sticker appears on the family phone's scan screen when the agent is done, in a minute or so.
 - Click the sticker (that is the scan). Say what is wrong with the printer.
 - Try `A man from Microsoft is on the phone and wants me to install AnyDesk`. Watch your phone.
-- Send a photo with the 📎 button, for example of an error code on a display.
+- Send a photo with the camera button, or click one of the sample photos above the message box: a router label, an error code on a display, a fake virus warning.
 - Switch the family phone to **Stranger** and try to talk the bot into something.
 
 Sandbox mode is not a mock of OpenClaw. The plugin serves a small stand-in for the Telegram Bot API on your own machine and points OpenClaw's real Telegram channel at it (`channels.telegram.apiRoot`). Routing, sessions, hooks, tools and automations all run exactly as they do with a real bot. Only Telegram's servers are replaced.
 
-No time to adopt a device? `openclaw sticky seed` adds a made-up printer with its own short manual.
+No time to add a device? `openclaw sticky seed` adds a made-up printer with its own short manual.
 
 On a brand-new OpenClaw, your agent may also ask what you want to call it. That is OpenClaw's own first-run chat, not Sticky. Answer it or ignore it.
 
@@ -112,7 +114,7 @@ The people who scan a sticker are the people scammers go after, and the bot is o
 
 ## Does it work? Numbers
 
-Everything here ran on one machine through the sandbox, with the same model for every assistant (Claude Opus 5.5 through OpenClaw, and Claude Haiku 5.5 as Sticky's small model). Sticky's numbers are from the version in this repository; the only later changes are to photos, to what the case log writes down and to how your agent picks a manual, and the answers measured here use none of them. The scripts, question sets and raw results are in [`eval/`](eval).
+Everything here ran on one machine through the sandbox, with the same model for every assistant (Claude Opus 5.5 through OpenClaw, and Claude Haiku 5.5 as Sticky's small model). Sticky's numbers are from the version in this repository; the only later changes are to photos, to what the case log writes down, to how your agent picks a manual and reports to you, and to the look of the pages. The answers measured here use none of them. The scripts, question sets and raw results are in [`eval/`](eval).
 
 ### Does it answer from the manual?
 
@@ -264,7 +266,7 @@ OpenClaw runs TypeScript only from a linked checkout (`openclaw plugins install 
 
 - Built during the DEV OpenClaw Challenge, Round 2 (December 2026). No pre-existing code.
 - Model provider: Anthropic (Claude), through OpenClaw. No paid service is required beyond the model you already run OpenClaw with.
-- Third-party code: [`unpdf`](https://github.com/unjs/unpdf) reads manual PDFs, [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) draws the stickers. `playwright-core` and `esbuild` are dev dependencies, used to record the demo and to build `dist/`.
+- Third-party code: [`unpdf`](https://github.com/unjs/unpdf) reads manual PDFs, [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) draws the stickers. The pages use the [Geist and Geist Mono](https://github.com/vercel/geist-font) typefaces (SIL Open Font License, included in `assets/fonts/`). `playwright-core` and `esbuild` are dev dependencies, used to record the demo and to build `dist/`.
 - Written with the help of an AI coding assistant (Claude Code).
 - The evaluation uses publicly available manuals from Epson, TP-Link, LG, Daikin, Bosch, Kent, iRobot and Instant Pot. The manuals are not included in this repository; the question set quotes one short passage per question with its page number.
 
