@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { fetchManual, keyPages, pageNumbers, passagesFor, searchManual } from "../src/manual.ts";
+import { fetchManual, htmlToText, keyPages, pageNumbers, passagesFor, searchManual } from "../src/manual.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sample = fs.readFileSync(path.join(here, "..", "demo", "brightjet-2100-manual.md"), "utf8");
@@ -57,8 +58,52 @@ test("several page ranges can be asked for at once", () => {
   assert.equal(pageNumbers("1-500").length, 20);
 });
 
-test("private addresses are refused as manual sources", async () => {
-  await assert.rejects(fetchManual({ url: "http://127.0.0.1:18789/secret" }), /private or local/);
-  await assert.rejects(fetchManual({ url: "http://192.168.1.1/admin.pdf" }), /private or local/);
+/** A site that answers with these bytes, or with a status. */
+const site = (body: BodyInit | null, status = 200) => ({ get: async () => ({ response: new Response(body, { status }), release: async () => {} }) });
+
+test("only web addresses are fetched, and a site that refuses programs says what the owner can do", async () => {
   await assert.rejects(fetchManual({ url: "file:///etc/passwd" }), /Only http and https/);
+  await assert.rejects(fetchManual({ url: "https://maker.example/a.pdf" }, site("no", 403)), /HTTP 403[^]*save the PDF and send it here/);
+});
+
+test("a download is stopped at the limit, whatever size the server announced", async () => {
+  let sent = 0;
+  const endless = new ReadableStream({ pull: (controller) => void (sent++, controller.enqueue(new Uint8Array(1024 * 1024))) });
+  await assert.rejects(fetchManual({ url: "https://maker.example/a.pdf" }, site(endless)), /larger than 60 MB/);
+  assert.ok(sent < 65, `${sent} MB were read`);
+});
+
+test("what is not a manual is refused before it can replace one: pictures, archives, empty pages", async () => {
+  await assert.rejects(fetchManual({ url: "https://maker.example/a.zip" }, site(new Uint8Array([80, 75, 3, 4, 0, 0, 0, 8, 0, 200, 201]))), /not a PDF and not text/);
+  await assert.rejects(fetchManual({ url: "https://maker.example/a.html" }, site("<html><body><img src=a.png></body></html>")), /No text could be read/);
+});
+
+test("a file can only be a manual, not something else on this computer", async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "sticky-files-"));
+  try {
+    for (const name of ["openclaw.json", ".env", "secrets.txt"]) fs.writeFileSync(path.join(home, name), "token: a secret of the house");
+    fs.mkdirSync(path.join(home, "media"));
+    fs.writeFileSync(path.join(home, "media", "manual.txt"), "Press the green button to start.");
+    for (const name of ["openclaw.json", ".env"]) await assert.rejects(fetchManual({ filePath: path.join(home, name) }), /Only a PDF/, name);
+    await assert.rejects(fetchManual({ filePath: path.join(home, "secrets.txt") }, { keepOut: home }), /belongs to OpenClaw/);
+    await assert.rejects(fetchManual({ filePath: "\\\\server\\share\\manual.pdf" }), /network path/);
+    assert.match((await fetchManual({ filePath: path.join(home, "media", "manual.txt") }, { keepOut: home })).pages[0].text, /green button/);
+  } finally {
+    fs.rmSync(home, { recursive: true });
+  }
+});
+
+test("a broken web page cannot hold up everything else, and a normal one reads as before", async () => {
+  const started = performance.now();
+  htmlToText("<".repeat(1_000_000));
+  htmlToText("<script>".repeat(100_000));
+  assert.ok(performance.now() - started < 1000);
+  assert.equal(
+    htmlToText("<!doctype html><style>p > a { color: red }</style><!-- <p>old</p> --><h1>Error&nbsp;codes</h1><p>E1: water &lt; 5 l<br>Open the <b>tap</b>.</p><script>if (a < b) x('<p>no</p>')</script><ul><li>One</li><li>Two</li></ul>"),
+    "Error codes\nE1: water < 5 l\nOpen the tap .\nOne\nTwo",
+  );
+});
+
+test("pages that are only pieces of a text are not called pages", async () => {
+  assert.equal((await fetchManual({ text: sample })).paged, false);
 });

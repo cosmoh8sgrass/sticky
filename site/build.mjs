@@ -24,8 +24,8 @@ await build({
   format: "iife",
   target: "es2022",
   define: { "import.meta.url": '"https://sticky.invalid/"', "process.pid": "0", "process.env": "{}" },
-  external: ["unpdf"],
-  alias: { "node:fs": "./site/shims/fs.ts", "node:path": "./site/shims/node.ts", "node:os": "./site/shims/node.ts", "node:crypto": "./site/shims/node.ts", "node:net": "./site/shims/node.ts" },
+  external: ["unpdf", "openclaw/plugin-sdk/ssrf-runtime"],
+  alias: { "node:fs": "./site/shims/fs.ts", "node:path": "./site/shims/node.ts", "node:os": "./site/shims/node.ts", "node:crypto": "./site/shims/node.ts" },
   legalComments: "none",
   logLevel: "warning",
 });

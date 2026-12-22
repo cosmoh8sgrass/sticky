@@ -26,6 +26,8 @@ export default definePluginEntry({
       stateDir = undefined;
     }
     const store = new Store(resolveDataDir(stateDir));
+    /** Troubles with the data file. The owner hears about each once. */
+    const trouble = new Set<string>();
 
     const settings = (): StickySettings => {
       let live: any;
@@ -45,6 +47,8 @@ export default definePluginEntry({
         ownerName: mine.ownerName ?? "the owner",
         telegramBot: mine.telegramBot,
         whatsappNumber: mine.whatsappNumber,
+        ownerPhone: mine.ownerPhone,
+        emergencyNumber: mine.emergencyNumber,
         dashboardUrl: `${base}?t=${token}`,
         sheetUrl: `${base}/sheet?t=${token}`,
         sandbox,
@@ -63,15 +67,30 @@ export default definePluginEntry({
       const kind = auditKinds[event.kind as keyof typeof auditKinds];
       if (kind) activity.add({ kind, session: event.sessionKey, title: event.detail });
     };
-    const notifier = createNotifier(api, store, activity);
     const background = createBackground(api);
-    const packs = createPacks(api, { store, activity });
+    const notifier = createNotifier(api, store, activity, background);
+    const warnOnce = (what: string, text: string): void => {
+      if (trouble.has(what)) return;
+      trouble.add(what);
+      background.run(() => notifier.tellOwner(text));
+    };
+    store.onSaveError = (error) => {
+      api.logger.warn(`[sticky] could not save: ${String(error)}`);
+      warnOnce("save", "⚠️ Sticky: I cannot write to the disk. Is it full? Your family still gets answers, but what happens now is forgotten when OpenClaw restarts.");
+    };
+    const packs = createPacks(api, { store, activity, onFailed: (device) => void notifier.tellOwner(`Sticky: I could not write the ready answers for "${device.nickname}", because no model answered. The sticker works and the helper answers. I try again tomorrow.`) });
     const talks = new Map<string, Exchange[]>();
     const remember = (sessionKey: string, exchange: Exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []).slice(-5), exchange]);
     const taps = createTaps({ store, notifier, settings, activity, packs, background, remember });
     registerTools(api, { store, notifier, settings, taps, packs, background });
-    registerHooks(api, { store, notifier, settings, activity, taps, packs, talks, screen: createScreen(api), clerk: createClerk(api), standIn: createStandIn(api) });
+    const hooks = registerHooks(api, { store, notifier, settings, activity, taps, packs, talks, screen: createScreen(api), clerk: createClerk(api), standIn: createStandIn(api) });
     registerHttp(api, { store, settings, sim: new TelegramSim(), activity });
-    if (api.registrationMode === "full") api.logger.info(`[sticky] ready. data=${store.dir} devices=${store.listDevices().length}`);
+    if (api.registrationMode !== "full") return;
+    const devices = store.listDevices().length;
+    if (store.recoveredFrom) warnOnce("damaged", `⚠️ Sticky: my data file was damaged, probably by a power cut. I went back to the copy from ${new Date(store.recoveredFrom).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}. The damaged file is kept next to it as db.json.damaged.`);
+    taps.resume();
+    hooks.resume();
+    background.run(() => packs.catchUp());
+    api.logger.info(`[sticky] ready. data=${store.dir} devices=${devices}`);
   },
 });

@@ -3,27 +3,11 @@ import { test } from "node:test";
 import { addDays, nowIso } from "../src/store.ts";
 import { dueWork } from "../src/tools.ts";
 import { ENGLISH, type Words } from "../src/words.ts";
-import { CARDS, helperTurn, replyButtons, rig, settle } from "./rig.ts";
-
-/** Asha, who has just scanned the washing machine, and Sam, who has written to Sticky before. */
-async function scanned(options: Parameters<typeof rig>[0] = {}) {
-  const setup = rig(options);
-  const device = setup.store.addDevice({ nickname: "Washing machine", kind: "washer" });
-  setup.store.patchDevice(device.id, (d) => void (d.cards = { english: CARDS }));
-  setup.store.setOwner({ name: "Sam", channel: "telegram", to: "5550100", sessionKey: "agent:main:telegram:direct:5550100" });
-  const greeting = await setup.scan("7", device.code);
-  setup.store.setPersonName("telegram:7", "Asha");
-  const { sessionKey } = helperTurn("7");
-  const toOwner = () => setup.delivered.filter((message) => message.to === "5550100");
-  const toAsha = () => setup.delivered.filter((message) => message.to === "7");
-  const only = () => setup.store.read().cases.at(-1)!;
-  return { ...setup, device, greeting, sessionKey, toOwner, toAsha, only, see: (id: string) => setup.tap("7", `see:${device.code}:${id}`) };
-}
-const button = (message: { buttons: { text: string; tap: string }[] }, text: string) => message.buttons.find((entry) => entry.text === text)!.tap;
+import { button, helperTurn, replyButtons, scanned, settle } from "./rig.ts";
 
 test("a scan is greeted with what people see on that device, and a tap gives the manual's first step", async () => {
   const { greeting, see } = await scanned();
-  assert.deepEqual(replyButtons(greeting).map((entry) => entry.text), ["OE on the display", "LE on the display", "tE on the display", "Something else"]);
+  assert.deepEqual(replyButtons(greeting).map((entry) => entry.text), ["OE on the display", "LE on the display", "tE on the display", "Something else", "Burning smell, sparks or gas", "A strange call or message", "हिन्दी · العربية · Español · 中文 · …"]);
   const answer = await see("c1");
   assert.match(answer.text, /can't drain[^]*Straighten the hose/);
   assert.doesNotMatch(answer.text, /small filter/);
@@ -71,8 +55,8 @@ test("the danger button gives the safe step before anyone else is told", async (
   const { tap, device, delivered, toOwner } = await scanned();
   await tap("7", `danger:${device.code}`);
   assert.equal(delivered[0].to, "7");
-  assert.match(delivered[0].text, /Switch it off at the wall/);
-  assert.match(toOwner()[0].text, /🔴[^]*Burning smell or sparks/);
+  assert.match(delivered[0].text, /touch no switches[^]*switch it off at the wall/, "a switch can light gas, so gas comes first");
+  assert.match(toOwner()[0].text, /🔴[^]*Burning smell, sparks or gas/);
 });
 
 test("after a scam they are asked what was given away, told what to do first, and the owner hears it at once", async () => {
@@ -103,11 +87,13 @@ test("a button only works in the chat it was sent to", async () => {
   const { see, tap, store, device, toOwner, only } = await scanned();
   const answer = await see("c1");
   store.bind(helperTurn("8").sessionKey, device.id, "telegram:8", { channel: "telegram", to: "8" });
-  assert.equal((await tap("8", button(answer, "It works now"))).replies.length, 0);
+  const stranger = await tap("8", button(answer, "It works now"));
+  assert.match(stranger.text, /That button is from an older message/);
+  assert.doesNotMatch(stranger.text, /OE|Asha/);
   assert.equal((await tap("666", `see:${device.code}:c1`)).replies.length, 0);
   // The owner's buttons do nothing for the family.
   assert.equal((await tap("7", `closed:${only().id}`)).replies.length, 0);
-  assert.equal(only().status, "open");
+  assert.equal(store.read().cases[0].status, "open");
   assert.equal(toOwner().length, 0);
 });
 
@@ -116,7 +102,7 @@ test("the rounds ask once if the fix held, and 'it's back' opens the case again 
   await tap("7", button(await see("c1"), "It works now"));
   for (let round = 0; round < 2; round++) await callTool(sessionKey, "sticky_followup", { case_id: only().id });
   assert.equal(toAsha().length, 1);
-  assert.match(toAsha()[0].text, /Hello again Asha! Yesterday we fixed "Washing machine"/);
+  assert.match(toAsha()[0].text, /Hello again Asha! Is "Washing machine" still working/);
   const back = await tap("7", button(toAsha()[0], "No, it's back"));
   assert.match(back.text, /What do you see/);
   assert.equal(only().status, "open");

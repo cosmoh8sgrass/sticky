@@ -31,13 +31,19 @@ type Options = {
   model?: (purpose: string, input: string) => unknown;
   words?: Record<string, Words>;
   slowMs?: number;
+  urgentMs?: number;
+  chaseMs?: number;
+  retryMs?: number[];
+  settings?: Partial<StickySettings>;
+  /** Loses the first messages of this many, the way Telegram does when the line drops. */
+  losing?: number;
   giveUpMs?: number;
   rulesAfterMs?: number;
 };
 
 const buttonsOf = (rows: any[][] | undefined) => (rows ?? []).flat().map((button) => ({ text: button.text, tap: String(button.callback_data).replace(/^sticky:/, "") }));
 
-export function rig({ screen, clerk, standIn, lifecycle, model, words, ...timing }: Options = {}) {
+export function rig({ screen, clerk, standIn, lifecycle, model, words, chaseMs, retryMs, settings: own, losing = 0, ...timing }: Options = {}) {
   const store = tempStore();
   const handlers = new Map<string, (event: any, ctx: any) => any>();
   const commands = new Map<string, (ctx: any) => any>();
@@ -45,9 +51,12 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, ...timing
   const delivered: Sent[] = [];
   const asked: string[] = [];
   let onTap: (ctx: any) => Promise<any>;
-  // What reaches a chat as an event. Like OpenClaw, a second event with the same key is accepted and then dropped.
-  const heard = new Map<string, string>();
-  const deliver = async (message: any) => void delivered.push({ to: message.to, text: message.text, buttons: buttonsOf(message.payload?.channelData?.telegram?.buttons) });
+  /** What the owner's own agent is told without being asked. */
+  const notes: string[] = [];
+  const deliver = async (message: any) => {
+    if (losing-- > 0) throw new Error("the line dropped");
+    delivered.push({ to: message.to, text: message.text, buttons: buttonsOf(message.payload?.channelData?.telegram?.buttons) });
+  };
   const api = {
     on: (name: string, handler: (event: any, ctx: any) => any) => handlers.set(name, handler),
     registerCommand: (command: any) => commands.set(command.name, command.handler),
@@ -59,12 +68,7 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, ...timing
       config: { current: () => ({}) },
       channel: { outbound: { loadAdapter: async () => ({ sendText: deliver, sendPayload: deliver }) } },
       system: {
-        enqueueSystemEvent() {},
-        captureSessionEventTarget: async () => ({}),
-        enqueueSessionEvent: (text: string, options: { idempotencyKey: string }) => {
-          if (!heard.has(options.idempotencyKey)) heard.set(options.idempotencyKey, text);
-          return { accepted: Promise.resolve({ ok: true }) };
-        },
+        enqueueSystemEvent: (text: string) => void notes.push(text),
       },
       llm: model && {
         complete: async ({ purpose, messages }: any) => {
@@ -75,23 +79,24 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, ...timing
     },
   };
   const activity = new Activity();
-  const notifier = createNotifier(api, store, activity);
   const background = createBackground(api);
-  const settings = () => SETTINGS;
+  const notifier = createNotifier(api, store, activity, background, retryMs);
+  const settings = () => ({ ...SETTINGS, ...own });
   const packs = createPacks(api, { store, shipped: words ?? {} });
   const talks = new Map<string, Exchange[]>();
-  const taps = createTaps({ store, notifier, settings, activity, packs, background, remember: (sessionKey, exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []), exchange]) });
+  const taps = createTaps({ store, notifier, settings, activity, packs, background, chaseMs, remember: (sessionKey, exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []), exchange]) });
   registerTools(api, { store, notifier, settings, taps, packs, background });
-  registerHooks(api, { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs: 5, ...timing });
+  const hooks = registerHooks(api, { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs: 5, ...timing });
 
   /** Presses a button in a chat the way OpenClaw hands it over. Returns what was replied and how the old message was left. */
-  const tap = async (chat: string, data: string) => {
+  let messages = 0;
+  const tap = async (chat: string, data: string, messageId = ++messages) => {
     const replies: Sent[] = [];
     let left: { text: string; tap: string }[] | undefined;
     const result = await onTap({
       channel: "telegram",
       accountId: "default",
-      callback: { data: `sticky:${data}`, namespace: "sticky", payload: data, messageId: 1, chatId: chat },
+      callback: { data: `sticky:${data}`, namespace: "sticky", payload: data, messageId, chatId: chat },
       respond: {
         reply: async ({ text, buttons }: any) => void replies.push({ to: chat, text, buttons: buttonsOf(buttons) }),
         editButtons: async ({ buttons }: any) => void (left = buttonsOf(buttons)),
@@ -110,7 +115,16 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, ...timing
     const file = path.join(store.dir, "outbox.jsonl");
     return fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
   };
-  return { store, handlers, commands, delivered, outbox, heard, asked, tap, scan, callTool, packs, talks };
+  /** Someone's own words, all the way to the point where the helper would take over. True when Sticky answered by itself. */
+  const type = async (chat: string, content: string) => {
+    handlers.get("message_received")!({ content }, { channelId: "telegram", sessionKey: helperTurn(chat).sessionKey });
+    const turn = await handlers.get("before_dispatch")!({ content, channel: "telegram" }, { ...helperTurn(chat), channelId: "telegram", conversationId: chat });
+    await settle();
+    return Boolean(turn?.handled);
+  };
+  /** What the helper is told at the start of a turn. */
+  const context = (chat: string, prompt: string): string => handlers.get("before_prompt_build")!({ prompt }, helperTurn(chat)).prependContext;
+  return { store, handlers, commands, delivered, outbox, notes, asked, tap, type, context, scan, callTool, packs, talks, taps, hooks, notifier };
 }
 
 export const helperTurn = (chat: string, extra: Record<string, unknown> = {}) => ({
@@ -136,3 +150,21 @@ export const CARDS: Card[] = [
   { id: "c2", see: "LE on the display", code: "LE", means: "The motor is overloaded.", steps: ["Switch it off for 30 minutes, then start it again."], page: 35 },
   { id: "c3", see: "tE on the display", code: "tE", means: "A sensor has failed.", steps: [], page: 35 },
 ];
+
+/** Asha, who has just scanned the washing machine, and Sam, who has written to Sticky before. */
+export async function scanned(options: Options = {}) {
+  const setup = rig(options);
+  const device = setup.store.addDevice({ nickname: "Washing machine", kind: "washer" });
+  setup.store.patchDevice(device.id, (d) => void (d.cards = { english: structuredClone(CARDS) }));
+  setup.store.setOwner({ name: "Sam", channel: "telegram", to: "5550100", sessionKey: "agent:main:telegram:direct:5550100" });
+  // Not a new phone, so the owner is not told about it.
+  setup.store.touchPerson("telegram:7");
+  const greeting = await setup.scan("7", device.code);
+  setup.store.setPersonName("telegram:7", "Asha");
+  const { sessionKey } = helperTurn("7");
+  const toOwner = () => setup.delivered.filter((message) => message.to === "5550100");
+  const toAsha = () => setup.delivered.filter((message) => message.to === "7");
+  const only = () => setup.store.read().cases.at(-1)!;
+  return { ...setup, device, greeting, sessionKey, toOwner, toAsha, only, see: (id: string) => setup.tap("7", `see:${device.code}:${id}`) };
+}
+export const button = (message: { buttons: { text: string; tap: string }[] }, text: string) => message.buttons.find((entry) => entry.text === text)!.tap;

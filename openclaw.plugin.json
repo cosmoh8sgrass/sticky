@@ -19,7 +19,13 @@
       "sticky_followup",
       "sticky_remind",
       "sticky_relay",
-      "sticky_case_close"
+      "sticky_case_close",
+      "sticky_device_show",
+      "sticky_device_edit",
+      "sticky_code_set",
+      "sticky_answer_hide",
+      "sticky_person",
+      "sticky_away"
     ]
   },
   "activation": {
@@ -55,6 +61,14 @@
       "whatsappNumber": {
         "type": "string",
         "description": "WhatsApp number in international format. Stickers then open a wa.me link with the code prefilled."
+      },
+      "ownerPhone": {
+        "type": "string",
+        "description": "The owner's phone number. The family sees it, ready to tap, where they are told to call."
+      },
+      "emergencyNumber": {
+        "type": "string",
+        "description": "The emergency number where the family lives, such as 112. Shown with the danger answers."
       },
       "sandbox": {
         "type": "boolean",

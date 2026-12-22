@@ -10,26 +10,26 @@
  */
 import type { Background } from "./background.ts";
 import { plainKey } from "./cards.ts";
-import type { InboundSignal } from "./guard.ts";
+import { maskSecrets, quote, type InboundSignal } from "./guard.ts";
 import type { Notifier } from "./notify.ts";
-import type { Store } from "./store.ts";
+import { nowIso, type Store } from "./store.ts";
 import type { Binding } from "./types.ts";
-import { say, type Words } from "./words.ts";
+import { dial, say, type Words } from "./words.ts";
 
 export type Urgent = Exclude<InboundSignal["kind"], "secret_shared">;
 
 /** Said when only the word rules or the safety check found something, so both start with "if". */
-const SAFETY_LINE = { danger: "ifDanger", scam: "ifScam" } as const satisfies Record<Urgent, keyof Words>;
+const SAFETY_LINE = { hurt: "ifHurt", danger: "ifDanger", scam: "ifScam" } as const satisfies Record<Urgent, keyof Words>;
 
 const SEPARATOR = " / ";
 
-type Wait = { binding: Binding; /** Empty after a scan, when they wait for a greeting. */ said: string; urgent?: Urgent; canStandIn: boolean; toldToKeepSafe: boolean; gaveUp: boolean; standIn?: Promise<boolean>; timers: ReturnType<typeof setTimeout>[] };
+type Wait = { binding: Binding; /** Empty after a scan, when they wait for a greeting. */ said: string; urgent?: Urgent; canStandIn: boolean; toldToKeepSafe: boolean; gaveUp: boolean; since: number; standIn?: Promise<boolean>; timers: ReturnType<typeof setTimeout>[] };
 
 export type Waiting = {
   /** Someone scanned (`said` is empty) or wrote, and now expects an answer. `canStandIn` is false when the words alone are not the whole message. */
   arrived(binding: Binding, said: string, options?: { urgent?: Urgent; canStandIn?: boolean }): void;
-  /** The safety check found something in the message they are waiting on. */
-  flagged(sessionKey: string, urgent: Urgent): void;
+  /** The safety check found something in the message they are waiting on, or found nothing where the word rules had. */
+  flagged(sessionKey: string, urgent: Urgent | undefined): void;
   /** The helper has an answer. False when a stand-in was faster, and this one must not be sent as well. */
   answered(sessionKey: string): boolean;
   /** The helper's turn failed. Whoever is waiting still gets an answer or an apology, never the error. */
@@ -43,18 +43,24 @@ type Deps = {
   notifier: Notifier;
   background: Background;
   ownerName: () => string;
+  /** Numbers to ring, when the owner gave some. */
+  phones?: () => { owner?: string; emergency?: string };
   /** The fixed lines, in the language this person writes in. */
   wordsFor: (binding: Binding) => Words;
   /** Asks for an answer outside the helper's turn. What comes back sends it and returns its text. */
   standIn?: (binding: Binding, said: string) => Promise<(() => Promise<string | undefined>) | undefined>;
   /** A stand-in's answer went out. */
   stoodIn?: (sessionKey: string, reply: string) => void;
+  /** Nobody answered someone who may be talking to a scammer or be in danger. The owner has been told. */
+  unanswered?: (binding: Binding, urgent: Urgent) => void;
   slowMs?: number;
+  /** Someone in danger does not wait as long for the safe thing to do. */
+  urgentMs?: number;
   giveUpMs?: number;
 };
 
 export function createWaiting(deps: Deps): Waiting {
-  const { store, notifier, background, ownerName, wordsFor, slowMs = 12_000, giveUpMs = 75_000 } = deps;
+  const { store, notifier, background, ownerName, wordsFor, phones = () => ({}), slowMs = 12_000, urgentMs = Math.min(4000, slowMs), giveUpMs = 75_000 } = deps;
   const waits = new Map<string, Wait>();
   const instead = new Map<string, string>();
 
@@ -62,6 +68,14 @@ export function createWaiting(deps: Deps): Waiting {
   const end = (sessionKey: string): void => {
     stopClock(waits.get(sessionKey));
     waits.delete(sessionKey);
+    if (store.getBinding(sessionKey)?.waiting) store.update((db) => void delete db.bindings[sessionKey]?.waiting);
+  };
+  const safetyLine = (words: Words, urgent: Urgent): string => `${say(words[SAFETY_LINE[urgent]], { owner: ownerName() })}${urgent === "scam" ? dial(phones().owner, ownerName()) : dial(phones().emergency)}`;
+  const keepSafe = async (wait: Wait): Promise<void> => {
+    if (!wait.urgent || wait.toldToKeepSafe || !stillWaiting(wait)) return;
+    wait.toldToKeepSafe = true;
+    const words = wordsFor(wait.binding);
+    await notifier.send(wait.binding, `⏳ ${say(words.untilThen, { text: safetyLine(words, wait.urgent) })}`);
   };
   const stillWaiting = (wait: Wait): boolean => waits.get(wait.binding.sessionKey) === wait && !wait.gaveUp;
 
@@ -69,16 +83,18 @@ export function createWaiting(deps: Deps): Waiting {
     if (!stillWaiting(wait)) return;
     wait.gaveUp = true;
     stopClock(wait);
-    const person = store.read().people[wait.binding.personKey]?.name ?? "Someone at home";
+    const person = store.speakerForOwner(wait.binding.personKey) ?? "Someone at home";
     const device = store.getDevice(wait.binding.deviceId)?.nickname ?? wait.binding.deviceId;
     const told = await notifier.tellOwner(
-      `⚠️ Sticky could not answer ${person} about "${device}": the model is not responding.\n${wait.said ? `They wrote: "${wait.said.slice(0, 280)}"` : "They scanned the sticker."}\nPlease check in with them.`,
+      `⚠️ Sticky could not answer ${person} about "${device}": the model is not responding.\n${wait.said ? `They wrote: "${quote(wait.said)}"` : "They scanned the sticker."}\nPlease check in with them.`,
       wait.binding.sessionKey,
     );
+    store.update((db) => void delete db.bindings[wait.binding.sessionKey]?.waiting);
     const owner = ownerName();
     const words = wordsFor(wait.binding);
-    const sorry = `${words.cantAnswer} ${say(told ? words.ownerTold : words.ownerNotTold, { owner })}`;
-    await notifier.send(wait.binding, wait.urgent && !wait.toldToKeepSafe ? `${sorry}\n\n${say(words[SAFETY_LINE[wait.urgent]], { owner })}` : sorry);
+    const sorry = `${words.cantAnswer} ${say(told ? words.ownerTold : words.ownerNotTold, { owner })}${told ? "" : dial(phones().owner, owner)}`;
+    await notifier.send(wait.binding, wait.urgent && !wait.toldToKeepSafe ? `${sorry}\n\n${safetyLine(words, wait.urgent)}` : sorry);
+    if (wait.urgent && told) deps.unanswered?.(wait.binding, wait.urgent);
   };
 
   /** Whoever answers first, the stand-in or the helper, is the one the person hears. False when the stand-in has no answer either. */
@@ -104,24 +120,27 @@ export function createWaiting(deps: Deps): Waiting {
   const arrived: Waiting["arrived"] = (binding, said, { urgent, canStandIn = false } = {}) => {
     const { sessionKey } = binding;
     const current = waits.get(sessionKey);
+    if (said) store.update((db) => void (db.bindings[sessionKey] && (db.bindings[sessionKey].waiting = { said: maskSecrets(said).slice(0, 1000), at: nowIso() })));
     if (current?.said && !current.gaveUp) {
       // They are still waiting on an earlier message, so the clock keeps running from that one.
       current.said = `${current.said}${SEPARATOR}${said}`;
-      current.urgent ??= urgent;
+      if (urgent && !current.urgent) {
+        current.urgent = urgent;
+        current.timers.push(background.later(urgentMs, () => keepSafe(current)));
+      }
       current.canStandIn &&= canStandIn;
       return;
     }
-    end(sessionKey);
-    const wait: Wait = { binding, said, urgent, canStandIn, toldToKeepSafe: false, gaveUp: false, timers: [] };
+    stopClock(current);
+    const wait: Wait = { binding, said, urgent, canStandIn, toldToKeepSafe: false, gaveUp: false, since: Date.now(), timers: [] };
     const slow = async (): Promise<void> => {
-      wait.toldToKeepSafe = Boolean(wait.urgent);
       // Asked for before the note goes out, so sending the note costs no time.
       const answer = overtake(wait);
-      const words = wordsFor(binding);
-      await notifier.send(binding, `⏳ ${wait.urgent ? say(words.untilThen, { text: say(words[SAFETY_LINE[wait.urgent]], { owner: ownerName() }) }) : words.oneMoment}`);
+      if (wait.urgent) await keepSafe(wait);
+      else await notifier.send(binding, `⏳ ${wordsFor(binding).oneMoment}`);
       await answer;
     };
-    wait.timers = [background.later(slowMs, slow), background.later(giveUpMs, () => giveUp(wait))];
+    wait.timers = [background.later(urgentMs, () => keepSafe(wait)), background.later(slowMs, slow), background.later(giveUpMs, () => giveUp(wait))];
     for (const timer of wait.timers) timer.unref?.();
     waits.set(sessionKey, wait);
   };
@@ -131,7 +150,10 @@ export function createWaiting(deps: Deps): Waiting {
 
     flagged(sessionKey, urgent) {
       const wait = waits.get(sessionKey);
-      if (wait) wait.urgent = urgent;
+      // The safety check knows only scams and dangers. That somebody is hurt comes from the word rules, and stays.
+      if (!wait || wait.urgent === "hurt") return;
+      wait.urgent = urgent;
+      if (Date.now() - wait.since >= urgentMs) background.run(() => keepSafe(wait));
     },
 
     answered(sessionKey) {

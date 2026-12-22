@@ -1,25 +1,14 @@
 import fs from "node:fs";
-import net from "node:net";
+import path from "node:path";
 import type { ManualPage } from "./types.ts";
 
 const MAX_BYTES = 60 * 1024 * 1024;
+const MAX_HTML_BYTES = 5 * 1024 * 1024;
 const CHUNK_CHARS = 1400;
 
 export type Passage = { page: number; text: string; score: number };
 
 type Chunk = { page: number; text: string; tokens: string[] };
-
-function isPrivateHost(hostname: string): boolean {
-  const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
-  if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) return true;
-  const kind = net.isIP(host);
-  if (kind === 4) {
-    const [a, b] = host.split(".").map(Number);
-    return a === 10 || a === 127 || a === 0 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254);
-  }
-  if (kind === 6) return host === "::1" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80");
-  return false;
-}
 
 function cleanText(text: string): string {
   return text
@@ -30,20 +19,42 @@ function cleanText(text: string): string {
     .trim();
 }
 
-function htmlToText(html: string): string {
-  return cleanText(
-    html
-      .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, " ")
-      .replace(/<\/(p|div|li|tr|h[1-6]|section|br)>/gi, "\n")
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<[^>]+>/g, " ")
-      .replace(/&nbsp;/g, " ")
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&#39;|&apos;/g, "'")
-      .replace(/&quot;/g, '"'),
-  );
+const ENTITIES: Record<string, string> = { "&nbsp;": " ", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&#39;": "'", "&apos;": "'", "&quot;": '"' };
+const NO_TEXT = new Set(["script", "style", "noscript", "svg"]);
+const ENDS_LINE = new Set(["p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "section"]);
+
+/** One pass from left to right. With patterns that look ahead for a closing tag, a broken page of 40,000 "<" held the whole gateway for two seconds. */
+export function htmlToText(html: string): string {
+  const lower = html.toLowerCase();
+  const neverClosed = new Set<string>();
+  const out: string[] = [];
+  let at = 0;
+  while (at < html.length) {
+    const open = html.indexOf("<", at);
+    if (open < 0) {
+      out.push(html.slice(at));
+      break;
+    }
+    out.push(html.slice(at, open));
+    const [, ending, name] = /^<(\/?)([a-z][a-z0-9]*|!--|[!?])/.exec(lower.slice(open, open + 24)) ?? [];
+    if (!name) {
+      out.push("<");
+      at = open + 1;
+      continue;
+    }
+    let from = open;
+    const closer = name === "!--" ? "-->" : !ending && NO_TEXT.has(name) ? `</${name}` : undefined;
+    if (closer && !neverClosed.has(name)) {
+      const found = lower.indexOf(closer, open);
+      if (found < 0) neverClosed.add(name);
+      else from = found;
+    }
+    const end = html.indexOf(">", from);
+    if (end < 0) break;
+    out.push(name === "br" || (ending && ENDS_LINE.has(name)) ? "\n" : " ");
+    at = end + 1;
+  }
+  return cleanText(out.join("").replace(/&(?:nbsp|amp|lt|gt|quot|apos|#39);/g, (entity) => ENTITIES[entity]));
 }
 
 function splitIntoPages(text: string, size = 2400): ManualPage[] {
@@ -69,42 +80,88 @@ async function pdfToPages(bytes: Uint8Array): Promise<ManualPage[]> {
   return pages.filter((p) => p.text.length > 0);
 }
 
-export async function bytesToPages(bytes: Uint8Array, hint: string): Promise<ManualPage[]> {
+/** `paged` is false when the pages are only pieces of one long text, so that nobody is sent to "page 4" of a web page. */
+export type Manual = { pages: ManualPage[]; paged: boolean };
+
+export async function bytesToPages(bytes: Uint8Array, hint: string): Promise<Manual> {
   const head = Buffer.from(bytes.subarray(0, 5)).toString("latin1");
-  if (head.startsWith("%PDF")) return pdfToPages(bytes);
+  if (head.startsWith("%PDF")) return { pages: await pdfToPages(bytes), paged: true };
   const text = Buffer.from(bytes).toString("utf8");
-  if (/<html|<body|<div/i.test(text.slice(0, 4000)) || /\.html?($|\?)/i.test(hint)) return splitIntoPages(htmlToText(text));
-  return splitIntoPages(cleanText(text));
-}
-
-export async function fetchManual(source: { url?: string; filePath?: string; text?: string }): Promise<{ pages: ManualPage[]; title?: string }> {
-  if (source.text) return { pages: splitIntoPages(cleanText(source.text)) };
-
-  if (source.filePath) {
-    const bytes = fs.readFileSync(source.filePath);
-    if (bytes.length > MAX_BYTES) throw new Error("That file is larger than 60 MB.");
-    return { pages: await bytesToPages(new Uint8Array(bytes), source.filePath) };
+  const start = text.slice(0, 4000);
+  // A photo, a ZIP or a Word file read as text is noise, and would be searched like a manual.
+  if (start.includes("\0") || (start.match(/\ufffd/g) ?? []).length > start.length / 50) throw new Error("That file is not a PDF and not text. If it is a Word file or a photo, save it as a PDF first.");
+  if (/<html|<body|<div/i.test(start) || /\.html?($|\?)/i.test(hint)) {
+    if (bytes.length > MAX_HTML_BYTES) throw new Error("That web page is larger than 5 MB. Look for the PDF.");
+    return { pages: splitIntoPages(htmlToText(text)), paged: false };
   }
-
-  if (!source.url) throw new Error("Give a url, a file_path or text.");
-  const url = new URL(source.url);
-  if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Only http and https manual links are supported.");
-  if (isPrivateHost(url.hostname)) throw new Error("Refusing to fetch a manual from a private or local address.");
-
-  const response = await fetch(url, {
-    redirect: "follow",
-    signal: AbortSignal.timeout(90_000),
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; Sticky/0.1; +https://openclaw.ai)", Accept: "application/pdf,text/html;q=0.9,*/*;q=0.8" },
-  });
-  if (!response.ok) throw new Error(`The manual link answered HTTP ${response.status}.`);
-  const length = Number(response.headers.get("content-length") ?? 0);
-  if (length > MAX_BYTES) throw new Error("That manual is larger than 60 MB.");
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.length > MAX_BYTES) throw new Error("That manual is larger than 60 MB.");
-  const pages = await bytesToPages(bytes, url.pathname);
-  if (pages.length === 0) throw new Error("No text could be read from that manual. It may be a scanned image.");
-  return { pages };
+  return { pages: splitIntoPages(cleanText(text)), paged: false };
 }
+
+/** Stops at the limit. The size a server announces can be missing or wrong. */
+async function readLimited(response: Response): Promise<Uint8Array> {
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  const reader = response.body?.getReader();
+  for (let part = await reader?.read(); part && !part.done; part = await reader!.read()) {
+    size += part.value.length;
+    if (size > MAX_BYTES) {
+      await reader!.cancel().catch(() => {});
+      throw new Error("That manual is larger than 60 MB.");
+    }
+    parts.push(part.value);
+  }
+  return new Uint8Array(Buffer.concat(parts));
+}
+
+type Get = (request: { url: string; init: RequestInit; timeoutMs: number; maxRedirects: number }) => Promise<{ response: Response; release: () => Promise<void> }>;
+/** OpenClaw's own guard: it looks up the name, refuses private addresses, connects to the address it checked, and does the same for every redirect. */
+const guarded: Get = async (request) => {
+  const { fetchWithSsrFGuard } = await import("openclaw/plugin-sdk/ssrf-runtime");
+  return fetchWithSsrFGuard({ ...request, auditContext: "sticky manual" });
+};
+
+const MANUAL_FILES = new Set([".pdf", ".html", ".htm", ".txt", ".md"]);
+
+function readFile(filePath: string, keepOut?: string): Uint8Array {
+  const file = path.resolve(filePath);
+  // What is indexed here can be asked for by anybody who holds a sticker.
+  if (/^[\\/]{2}/.test(filePath)) throw new Error("That is a network path. Copy the manual to this computer first.");
+  if (!MANUAL_FILES.has(path.extname(file).toLowerCase())) throw new Error("Only a PDF, HTML, TXT or MD file can be a manual.");
+  const real = fs.realpathSync(file);
+  if (keepOut && !path.relative(fs.realpathSync(keepOut), real).startsWith("..") && !real.split(path.sep).includes("media")) throw new Error("That file belongs to OpenClaw itself.");
+  if (fs.statSync(real).size > MAX_BYTES) throw new Error("That file is larger than 60 MB.");
+  return new Uint8Array(fs.readFileSync(real));
+}
+
+/** `keepOut` is OpenClaw's own folder. Files that came in through a chat are in its media folder, and are fine. */
+export async function fetchManual(source: { url?: string; filePath?: string; text?: string }, { get = guarded, keepOut }: { get?: Get; keepOut?: string } = {}): Promise<Manual> {
+  const read = async (): Promise<Manual> => {
+    if (source.text) return { pages: splitIntoPages(cleanText(source.text)), paged: false };
+    if (source.filePath) return bytesToPages(readFile(source.filePath, keepOut), source.filePath);
+    if (!source.url) throw new Error("Give a url, a file_path or text.");
+    const url = new URL(source.url);
+    if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Only http and https manual links are supported.");
+    const { response, release } = await get({
+      url: url.href,
+      init: { headers: { "User-Agent": "Mozilla/5.0 (compatible; Sticky/0.1; +https://openclaw.ai)", Accept: "application/pdf,text/html;q=0.9,*/*;q=0.8" } },
+      timeoutMs: 90_000,
+      maxRedirects: 5,
+    });
+    try {
+      if (!response.ok) throw new Error(`The manual link answered HTTP ${response.status}.${[401, 403, 429].includes(response.status) ? ASK_FOR_FILE : ""}`);
+      if (Number(response.headers.get("content-length") ?? 0) > MAX_BYTES) throw new Error("That manual is larger than 60 MB.");
+      return await bytesToPages(await readLimited(response), url.pathname);
+    } finally {
+      await release();
+    }
+  };
+  const manual = await read();
+  // Saved over a good manual, an empty one would leave the helper with nothing.
+  if (!manual.pages.some((page) => /[\p{L}\p{N}]{3}/u.test(page.text))) throw new Error("No text could be read from that manual. It may be a scan, which is only pictures of pages. Look for another edition of the PDF.");
+  return manual;
+}
+/** Some makers refuse programs, and a person's browser gets the same file at once. */
+export const ASK_FOR_FILE = " The site refuses programs. Give the owner this link and ask them to open it, save the PDF and send it here.";
 
 // Search
 
@@ -145,18 +202,29 @@ function chunkPages(pages: ManualPage[]): Chunk[] {
   return chunks;
 }
 
-export function searchManual(pages: ManualPage[], query: string, limit = 4): Passage[] {
+type Index = { chunks: Chunk[]; documentFrequency: Map<string, number>; averageLength: number };
+/** A long manual takes a twentieth of a second to split into words. That is done once for as long as its pages are in memory. */
+const indexes = new WeakMap<ManualPage[], Index>();
+function indexOf(pages: ManualPage[]): Index {
+  const known = indexes.get(pages);
+  if (known) return known;
   const chunks = chunkPages(pages);
+  const documentFrequency = new Map<string, number>();
+  for (const chunk of chunks) {
+    for (const token of new Set(chunk.tokens)) documentFrequency.set(token, (documentFrequency.get(token) ?? 0) + 1);
+  }
+  const index = { chunks, documentFrequency, averageLength: chunks.reduce((sum, chunk) => sum + chunk.tokens.length, 0) / chunks.length };
+  indexes.set(pages, index);
+  return index;
+}
+
+export function searchManual(pages: ManualPage[], query: string, limit = 4): Passage[] {
+  const { chunks, documentFrequency, averageLength } = indexOf(pages);
   if (chunks.length === 0) return [];
   const rawTerms = tokenize(query);
   const terms = [...new Set(rawTerms.map(stem))];
   if (terms.length === 0) return [];
 
-  const documentFrequency = new Map<string, number>();
-  for (const chunk of chunks) {
-    for (const token of new Set(chunk.tokens)) documentFrequency.set(token, (documentFrequency.get(token) ?? 0) + 1);
-  }
-  const averageLength = chunks.reduce((sum, chunk) => sum + chunk.tokens.length, 0) / chunks.length;
   const k1 = 1.4;
   const b = 0.75;
 

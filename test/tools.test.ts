@@ -42,12 +42,12 @@ test("a manual that is only one short chapter is called out when it is indexed",
 });
 
 test("the owner can send the same words twice, and both reach the family", async () => {
-  const { store, call, sessionKey, heard } = rig();
+  const { store, call, sessionKey, delivered } = rig();
   const device = store.addDevice({ nickname: "Router in the hall", kind: "router" });
   const { id } = store.upsertCase(store.bind(sessionKey, device.id, "telegram:7", { channel: "telegram", to: "7" }), (c) => { c.problem = "A pop-up says to call a number."; });
   await call("sticky_relay", { case_id: id, message: "Do not ring that number." });
   await call("sticky_relay", { case_id: id, message: "Do not ring that number." });
-  assert.equal(heard.size, 2);
+  assert.deepEqual(delivered.map((message) => message.text), Array(2).fill('Message from Sam: "Do not ring that number."'));
 });
 
 test("a case the owner has answered no longer counts as waiting for the owner", async () => {

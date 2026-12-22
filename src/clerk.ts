@@ -6,6 +6,7 @@
  */
 import { clip } from "./activity.ts";
 import { askModel } from "./ask-model.ts";
+import { maskSecrets } from "./guard.ts";
 import type { Store } from "./store.ts";
 import { addDays, nowIso } from "./store.ts";
 import { NOT_SAID as CAUSE_UNKNOWN } from "./taps.ts";
@@ -73,7 +74,8 @@ export function clerkInput(turn: ClerkTurn): string {
 const text = (value: unknown, max: number): string | undefined => {
   if (typeof value !== "string") return undefined;
   const flat = value.replace(/\s+/g, " ").trim();
-  return flat && flat.toLowerCase() !== "null" ? clip(flat, max) : undefined;
+  // The prompt forbids copying a password. This is for the day the model does it anyway.
+  return flat && flat.toLowerCase() !== "null" ? clip(maskSecrets(flat), max) : undefined;
 };
 
 /** The model's answer, or undefined when it is not the expected object. */
@@ -116,7 +118,7 @@ export function clerkTurn(store: Store, binding: Binding, exchange: Pick<ClerkTu
   const recently = now.getTime() - 3 * 86_400_000;
   return {
     device: device ? `${device.nickname}${device.make || device.model ? ` (${[device.make, device.model].filter(Boolean).join(" ")})` : ""}` : binding.deviceId,
-    name: store.read().people[binding.personKey]?.name,
+    name: store.speaker(binding.personKey),
     open: open ? { problem: open.problem, steps: open.steps } : undefined,
     upkeep: (device?.maintenance ?? []).filter((task) => task.lastRemindedAt && new Date(task.lastRemindedAt).getTime() >= recently).map((task) => ({ id: task.id, task: task.task })),
     ...exchange,
@@ -134,10 +136,20 @@ export function applyClerk(store: Store, binding: Binding, heard: ClerkUpdate): 
   if (update.name && (!known?.name || (known.nameFromApp && known.name !== update.name))) {
     store.setPersonName(binding.personKey, update.name);
     done.push(`remembered their name: ${update.name}`);
+  } else if (update.name && update.name !== store.speaker(binding.personKey)) {
+    // "Ravi here" on Asha's phone. It stays Asha's, but for now the owner should know who is asking.
+    store.update((db) => (db.people[binding.personKey].speaking = { name: update.name!, at: nowIso() }));
+    done.push(`heard that ${update.name} is writing on ${known!.name}'s phone`);
   }
   if (update.language) store.update((db) => {
     const person = db.people[binding.personKey];
-    if (person) person.language = update.language;
+    if (!person) return;
+    // One pasted English text does not turn a Hindi writer's buttons English.
+    const settled = !person.language || update.language === person.language || update.language === person.nextLanguage;
+    if (settled) {
+      person.language = update.language;
+      delete person.nextLanguage;
+    } else person.nextLanguage = update.language;
   });
   if (update.upkeepDone) {
     const next = markUpkeepDone(store, binding.deviceId, update.upkeepDone);

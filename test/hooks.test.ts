@@ -42,7 +42,8 @@ test("the /start deep link links the chat, and a code that is not ours gets the 
   assert.match(result.text, /your name/);
   assert.equal(result.continueAgent, undefined);
   assert.equal(store.getBinding("agent:helper:telegram:direct:7")?.to, "7");
-  assert.match((await scan("8", "RTR-ZZZZZZ")).text, /scan the Sticky sticker/);
+  assert.match((await scan("8", "RTR-ZZZZZZ")).text, /don't know this sticker/);
+  assert.match((await scan("8", "")).text, /scan the Sticky sticker/);
   assert.equal(store.getBinding("agent:helper:telegram:direct:8"), undefined);
 });
 
@@ -533,12 +534,14 @@ test("a helper reply that asks for a password is swapped for a safe line, and th
   store.setOwner({ name: "Sam", channel: "telegram", to: "5550100" });
   const sending = handlers.get("message_sending")!;
   const helperCtx = { channelId: "telegram", conversationId: "9", sessionKey: "agent:helper:telegram:direct:9", accountId: "default" };
-  const swapped = sending({ to: "9", content: "What is your Wi-Fi password? Type it here." }, helperCtx);
+  const swapped = await sending({ to: "9", content: "What is your Wi-Fi password? Type it here." }, helperCtx);
   await settle();
   assert.match(swapped.content, /do not share any passwords/i);
-  assert.match(swapped.content, /Sam/);
+  assert.match(swapped.content, /have told Sam/);
   assert.equal(store.read().audit.at(-1)?.kind, "reply_replaced");
   assert.equal(outbox().length, 1);
+  store.setOwner({ name: "Sam", channel: "webchat", to: "x" });
+  assert.match((await sending({ to: "9", content: "What is your Wi-Fi password? Type it here." }, helperCtx)).content, /Please call Sam/, "nobody could tell Sam, so nobody says so");
   assert.equal(sending({ to: "9", content: "Press the Wi-Fi button for three seconds. Is the light blue now?" }, helperCtx), undefined);
   // The owner's agent may talk about passwords with the owner.
   assert.equal(sending({ to: "5550100", content: "What is your Wi-Fi password? Type it here." }, { channelId: "telegram", sessionKey: "agent:main:telegram:direct:5550100" }), undefined);

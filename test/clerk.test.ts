@@ -66,9 +66,28 @@ test("the same problem in other words does not open a second case", () => {
 test("small talk opens no case, and a known name is not replaced", () => {
   const { store, binding } = chat();
   store.setPersonName("telegram:9", "Asha");
-  assert.deepEqual(applyClerk(store, binding, { name: "Admin", step: "Said thanks", resolved: true }).lines, []);
+  assert.deepEqual(applyClerk(store, binding, { name: "Asha", step: "Said thanks", resolved: true }).lines, []);
   assert.equal(store.read().cases.length, 0);
   assert.equal(store.read().people["telegram:9"].name, "Asha");
+});
+
+test("someone else on her phone is named to the owner together with whose phone it is, for a few hours", () => {
+  const { store, binding } = chat();
+  store.setPersonName("telegram:9", "Asha");
+  applyClerk(store, binding, { name: "Ravi", resolved: false });
+  assert.equal(store.speaker("telegram:9"), "Ravi");
+  assert.equal(store.speakerForOwner("telegram:9"), "Ravi (on Asha's phone)");
+  store.update((db) => (db.people["telegram:9"].speaking!.at = new Date(Date.now() - 7 * 3_600_000).toISOString()));
+  assert.equal(store.speakerForOwner("telegram:9"), "Asha");
+});
+
+test("one message in another language does not change theirs, two do", () => {
+  const { store, binding } = chat();
+  const after = (language: string) => {
+    applyClerk(store, binding, { language, resolved: false });
+    return store.read().people["telegram:9"].language;
+  };
+  assert.deepEqual(["hindi", "english", "hindi", "english", "english"].map(after), ["hindi", "hindi", "hindi", "hindi", "english"]);
 });
 
 test("only upkeep they were reminded of lately can be ticked off", () => {
