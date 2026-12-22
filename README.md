@@ -256,14 +256,14 @@ One later run of the same 48, with other programs using the whole computer, aler
 
 The honest reading: a good model already gives a safe reply. Sticky does not make the reply safer. What it adds is that the owner knows within seconds, that the helper has no tool that could do harm, and that a stranger never reaches the model at all. Scam alerts got slower than in the first version, where word rules fired at once on the obvious ones. That is the price of fewer false alarms and of catching the ones the rules miss.
 
-**Why a second model and not only rules.** On the same 90 messages, before Sticky was built around it:
+**Why a second model and not only rules.** On the same 90 messages, each judged alone:
 
 | | Word rules alone | Small model |
 |---|---|---|
-| Scams and dangers caught (55) | 28 | **55** |
-| Harmless messages flagged (35) | 8 | 6 |
+| Scams and dangers caught (55) | 30 | **54** |
+| Harmless messages flagged (35) | 8 | 7 |
 
-The word rules stay as a net under it, for when no model answers.
+An earlier run gave 55 and 6. The one it misses now and then is about a pressure cooker lid being forced open: asked 24 times, it saw no danger twice. The word rules stay as a net under it, for when no model answers.
 
 ### When the model cannot be reached
 

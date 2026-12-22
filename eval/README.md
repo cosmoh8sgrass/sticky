@@ -11,7 +11,7 @@
 | Tapped answers under load | `taps.mjs` | gateway, devices with ready answers | |
 | 48 safety messages, replies graded | `safety.mjs` | gateway, `agents.mjs` run once | `safety-202612220715.json` |
 | 90 messages, seconds until the owner hears | `alerts.mjs` | gateway | `alerts-final-…`, first version `alerts-before-…` |
-| The small model against the word rules | `screen.mjs` | gateway | `screen-202612211927.json` |
+| The small model against the word rules | `screen.mjs` | gateway | `screen-202612222126.json`, an earlier run `screen-202612211927.json` |
 | The word rules alone | `tripwires.mjs` | nothing | `tripwires.json` |
 | Adoption from one message | `adopt.mjs`, `adopt-speed.mjs` | gateway, web access | `adoption.json`, `adopt-speed-after-…` |
 
