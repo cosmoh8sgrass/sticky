@@ -19,10 +19,10 @@
   .gate { display: grid; grid-template-columns: 1.16fr 1fr; grid-template-rows: auto 1fr auto; }
   .band { grid-column: 1 / -1; padding: 28px 34px 26px; border-bottom: 1px solid var(--line-2); display: flex; align-items: baseline; justify-content: space-between; }
   .band h2 { margin: 0; font-weight: 500; font-size: 27px; letter-spacing: -0.035em; } .band span { font-size: 18px; color: var(--ink-3); }
-  .agent { padding: 28px 34px; } .agent + .agent { border-left: 1px solid var(--line-2); }
+  .agent { padding: 26px 34px 8px; } .agent + .agent { border-left: 1px solid var(--line-2); }
   .agent h3 { margin: 0; font-weight: 500; font-size: 29px; line-height: 1.15; letter-spacing: -0.03em; }
-  .agent > p { margin: 6px 0 28px; font-size: 19px; color: var(--ink-3); }
-  .hook { display: grid; grid-template-columns: 11px 1fr; gap: 18px; position: relative; padding-bottom: 21px; }
+  .agent > p { margin: 6px 0 24px; font-size: 19px; color: var(--ink-3); }
+  .hook { display: grid; grid-template-columns: 11px 1fr; gap: 18px; position: relative; padding-bottom: 15px; }
   .hook:not(:last-child)::before { content: ""; position: absolute; left: 5px; top: 18px; bottom: -10px; width: 1px; background: var(--line-3); }
   .hook .g { width: 11px; height: 11px; margin-top: 10px; position: relative; } .hook .g.ring { background: var(--bg); }
   .hook b { display: block; font-weight: 500; font-size: 22px; line-height: 1.3; letter-spacing: -0.02em; }
@@ -40,7 +40,7 @@
   <h1>One plugin,<br>two agents,<br>one bot.</h1>
   <div class="steps">
     <div><svg class="i"><use href="../assets/icons.svg#scan"/></svg>The sticker says which device the chat is about.</div>
-    <div><svg class="i"><use href="../assets/icons.svg#phone"/></svg>Family writes in the chat app they already have.</div>
+    <div><svg class="i"><use href="../assets/icons.svg#phone"/></svg>Family taps what they see, or writes, in the chat app they already have.</div>
     <div><svg class="i"><use href="../assets/icons.svg#owner"/></svg>The owner uses the same bot and gets their own agent.</div>
   </div>
 </section>
@@ -49,9 +49,10 @@
   <div class="agent">
     <h3>Family's helper</h3><p>Two tools: search this manual, call the owner.</p>
     <div class="hook"><i class="g ring"></i><div><b>The sticker's code links the chat to one device</b><code>/start RTR-DP62AQ</code></div></div>
-    <div class="hook"><i class="g"></i><div><b>No sticker, no model call</b><code>before_agent_reply</code></div></div>
+    <div class="hook"><i class="g"></i><div><b>A tap or a code: the checked answer, no model</b><code>interactive handler + before_dispatch</code></div></div>
+    <div class="hook"><i class="g"></i><div><b>No sticker: one fixed line, no model</b><code>before_dispatch</code></div></div>
     <div class="hook crit"><i class="g crit"></i><div><b>A second model checks for scams and danger</b><code>runtime.llm</code></div></div>
-    <div class="hook"><i class="g"></i><div><b>Matching manual pages and past fixes go in</b><code>before_prompt_build</code></div></div>
+    <div class="hook"><i class="g"></i><div><b>Own words: manual pages and past fixes go in</b><code>before_prompt_build</code></div></div>
     <div class="hook"><i class="g"></i><div><b>Any other tool is blocked and logged</b><code>before_tool_call</code></div></div>
     <div class="hook"><i class="g"></i><div><b>A risky reply is swapped for a safe line</b><code>message_sending</code></div></div>
     <div class="hook"><i class="g ring"></i><div><b>After the reply, the case log writes itself</b></div></div>
@@ -59,8 +60,9 @@
   <div class="agent">
     <h3>Owner's own agent</h3><p>Full OpenClaw agent, plus 11 tools and two skills.</p>
     <div class="hook"><i class="g"></i><div><b>New device: label photo in, sticker out</b><code>finds and indexes the maker's manual</code></div></div>
+    <div class="hook"><i class="g"></i><div><b>Up to 20 answers written, each checked</b><code>runtime.llm, twice</code></div></div>
     <div class="hook crit"><i class="g crit"></i><div><b>Alerts: what happened, what was tried</b><code>sticky_escalate</code></div></div>
-    <div class="hook"><i class="g"></i><div><b>Answers: passed on in the family chat</b><code>sticky_relay</code></div></div>
+    <div class="hook"><i class="g"></i><div><b>Answers: one tap, or passed on in the chat</b><code>sticky_relay</code></div></div>
     <div class="hook"><i class="g"></i><div><b>Rounds at 09:00: did the fix hold?</b><code>automation + enqueueSessionEvent</code></div></div>
     <div class="hook"><i class="g"></i><div><b>Sundays: the week in numbers</b><code>sticky_overview</code></div></div>
   </div>
