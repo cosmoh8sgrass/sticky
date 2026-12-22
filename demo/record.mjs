@@ -540,7 +540,7 @@ const SCENES = {
       ? `<table><tr><th></th><th>Sticky</th><th>Same model, no Sticky</th></tr>${rows.rows.map((row) => `<tr><td>${row[0]}</td><td class="big">${row[1]}</td><td>${row[2]}</td></tr>`).join("")}</table><p class="small">${rows.note}</p>`
       : "";
     await page.evaluate(() => (document.getElementById("demo-cursor").style.display = "none"));
-    await card(`${LOGO}<h1>Same model, same 40 questions.<br>0 wrong answers instead of 8.</h1>${table}<p style="margin-top:24px">Try it: <code>openclaw sticky setup --sandbox</code></p>`, { sky: true });
+    await card(`${LOGO}<h1>Same model, same 40 questions.<br>0 wrong answers instead of 10.</h1>${table}<p style="margin-top:24px">Try it: <code>openclaw sticky setup --sandbox</code></p>`, { sky: true });
     await hold(7000);
   },
 };
