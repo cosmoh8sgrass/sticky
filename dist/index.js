@@ -1937,9 +1937,12 @@ function agentFromSessionKey(sessionKey) {
 function bareToolName(name) {
   return name.replace(/^mcp__openclaw__/, "").toLowerCase();
 }
-function stripStamp(text3) {
-  return text3.replace(/^\s*\[[A-Z][a-z]{2} \d{4}-\d\d-\d\d[^\]\n]*\]\s*/, "");
+var TURN_PREFIX = /^(?:\s*\[(?:[A-Z][a-z]{2} \d{4}-\d\d-\d\d|media attached)[^\]\n]*\])+\s*/;
+function typedWords(turn) {
+  const prefix = TURN_PREFIX.exec(turn)?.[0] ?? "";
+  return { said: turn.slice(prefix.length), hasMedia: prefix.includes("[media attached") };
 }
+var WORDLESS = "(a photo or a voice note)";
 function channelOf(ctx) {
   const name = ctx.channel ?? ctx.messageProvider;
   return typeof name === "string" && /^[a-z][a-z0-9_-]*$/i.test(name) ? name : void 0;
@@ -2041,7 +2044,7 @@ Case ${closed.id} is closed.`, sessionKey);
   const noticed = /* @__PURE__ */ new Map();
   const notice = (binding, said, hasMedia = false) => {
     const signals = inspectInbound(said);
-    waiting.arrived(binding, said || "(a photo or a voice note)", { urgent: signals.find((signal) => signal.kind !== "secret_shared")?.kind, canStandIn: Boolean(said.trim()) && !hasMedia });
+    waiting.arrived(binding, said || WORDLESS, { urgent: signals.find((signal) => signal.kind !== "secret_shared")?.kind, canStandIn: Boolean(said.trim()) && !hasMedia });
     if (said.trim()) background.run(() => headsUp(binding.sessionKey, binding, said, signals));
   };
   const isScan = (said) => said.startsWith("/") || /^\W*(?:sticky\W+)?[a-z]{3}-[a-z0-9]{6}\W*$/i.test(said);
@@ -2126,7 +2129,7 @@ Case ${closed.id} is closed.`, sessionKey);
         return;
       }
       if (!store.getBinding(ctx.sessionKey)) {
-        store.audit({ kind: "unbound_turned_away", sessionKey: ctx.sessionKey, detail: stripStamp(String(event.cleanedBody ?? "")).slice(0, 80) });
+        store.audit({ kind: "unbound_turned_away", sessionKey: ctx.sessionKey, detail: typedWords(String(event.cleanedBody ?? "")).said.slice(0, 80) });
         return { handled: true, reply: { text: TURN_AWAY } };
       }
     },
@@ -2139,7 +2142,7 @@ Case ${closed.id} is closed.`, sessionKey);
       return;
     }
     if (!ctx.sessionKey) return;
-    const said = stripStamp(String(event.currentUserMessage ?? event.prompt ?? ""));
+    const { said, hasMedia } = typedWords(String(event.currentUserMessage ?? event.prompt ?? ""));
     if (!store.getBinding(ctx.sessionKey)) {
       const device2 = store.findDeviceByCodeIn(said);
       if (device2) {
@@ -2160,12 +2163,12 @@ Case ${closed.id} is closed.`, sessionKey);
     store.touchPerson(binding.personKey);
     const fromPerson = (ctx.trigger ?? "user") === "user" && !said.startsWith("[Sticky");
     const signals = fromPerson ? inspectInbound(said) : [];
-    if (fromPerson && said.trim() && !isScan(said)) {
+    if (fromPerson && (said.trim() || hasMedia) && !isScan(said)) {
       const early = noticed.get(ctx.sessionKey) ?? [];
       if (early.includes(said.trim())) noticed.set(ctx.sessionKey, early.toSpliced(early.indexOf(said.trim()), 1));
-      else notice(binding, said);
+      else notice(binding, said, hasMedia);
       background.run(() => fileExchange(ctx.sessionKey));
-      exchanges.set(ctx.sessionKey, { said, replies: [] });
+      exchanges.set(ctx.sessionKey, { said: said.trim() ? said : WORDLESS, replies: [] });
     }
     const sentInstead = waiting.nextTurn(ctx.sessionKey);
     const scanned = freshScans.delete(ctx.sessionKey);

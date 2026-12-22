@@ -302,6 +302,34 @@ test("a stand-in cannot see a photo, and is held to the same rules as the helper
   assert.equal(secret.got().length, 1);
 });
 
+test("a photo with words is one message: checked once, logged as they wrote it, and never answered by a stand-in", async () => {
+  const checked: string[] = [];
+  const logged: string[] = [];
+  let stoodIn = 0;
+  const { store, handlers, delivered } = rig({
+    slowMs: 5,
+    screen: async (message) => { checked.push(message); return { alert: "none", reason: "" }; },
+    clerk: async (turn) => { logged.push(turn.said); return undefined; },
+    standIn: async () => { stoodIn++; return "Your screen looks fine."; },
+  });
+  const device = store.addDevice({ nickname: "Laptop", kind: "laptop" });
+  const ctx = helperTurn("23");
+  store.bind(ctx.sessionKey, device.id, "telegram:23", { channel: "telegram", to: "23" });
+  // OpenClaw puts the file in front of the words once the turn is built. Copied from a live gateway, path shortened.
+  const note = "[media attached: C:\\openclaw\\media\\inbound\\input-5e4e.jpg (image/jpeg) | media://inbound/5e4e.jpg]";
+  for (const words of ["Ravi here, is this ok?", ""]) {
+    handlers.get("message_received")!({ content: words, media: [{ kind: "image" }] }, { channelId: "telegram", sessionKey: ctx.sessionKey });
+    handlers.get("before_prompt_build")!({ prompt: `${note}\n${words}` }, ctx);
+    await settle();
+    handlers.get("message_sending")!({ to: "23", content: "Please do not call that number." }, ctx);
+    await settle();
+  }
+  assert.deepEqual(checked, ["Ravi here, is this ok?"]);
+  assert.deepEqual(logged, ["Ravi here, is this ok?", "(a photo or a voice note)"]);
+  assert.equal(stoodIn, 0);
+  assert.ok(delivered.every((message) => /One moment/.test(message.text)));
+});
+
 /** Someone at home whose message has arrived while the model does not answer. */
 function outage(timing: { slowMs?: number; giveUpMs?: number; rulesAfterMs?: number }, screen: Screen = () => new Promise(() => {})) {
   const setup = rig({ screen, ...timing });

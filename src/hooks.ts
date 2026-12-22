@@ -31,10 +31,16 @@ function bareToolName(name: string): string {
   return name.replace(/^mcp__openclaw__/, "").toLowerCase();
 }
 
-/** OpenClaw prefixes each inbound turn with a "[Mon 2026-12-21 16:16 GMT+4]" stamp. */
-function stripStamp(text: string): string {
-  return text.replace(/^\s*\[[A-Z][a-z]{2} \d{4}-\d\d-\d\d[^\]\n]*\]\s*/, "");
+/**
+ * What the person typed. OpenClaw puts a "[Mon 2026-12-21 16:16 GMT+4]" stamp in front of a turn,
+ * and one "[media attached: <path>]" line for each file they sent.
+ */
+const TURN_PREFIX = /^(?:\s*\[(?:[A-Z][a-z]{2} \d{4}-\d\d-\d\d|media attached)[^\]\n]*\])+\s*/;
+function typedWords(turn: string): { said: string; hasMedia: boolean } {
+  const prefix = TURN_PREFIX.exec(turn)?.[0] ?? "";
+  return { said: turn.slice(prefix.length), hasMedia: prefix.includes("[media attached") };
 }
+const WORDLESS = "(a photo or a voice note)";
 
 /**
  * The channel's name ("telegram") for a turn. In agent hooks `channelId` holds
@@ -162,7 +168,7 @@ export function registerHooks(api: any, deps: Deps): void {
   const notice = (binding: Binding, said: string, hasMedia = false): void => {
     const signals = inspectInbound(said);
     // A stand-in reads words only. Answering as if there were no photo would be worse than waiting.
-    waiting.arrived(binding, said || "(a photo or a voice note)", { urgent: signals.find((signal) => signal.kind !== "secret_shared")?.kind as Urgent | undefined, canStandIn: Boolean(said.trim()) && !hasMedia });
+    waiting.arrived(binding, said || WORDLESS, { urgent: signals.find((signal) => signal.kind !== "secret_shared")?.kind as Urgent | undefined, canStandIn: Boolean(said.trim()) && !hasMedia });
     if (said.trim()) background.run(() => headsUp(binding.sessionKey, binding, said, signals));
   };
   // A scan ("/start PRN-…", or only the code) is not something they said.
@@ -259,7 +265,7 @@ export function registerHooks(api: any, deps: Deps): void {
         return;
       }
       if (!store.getBinding(ctx.sessionKey)) {
-        store.audit({ kind: "unbound_turned_away", sessionKey: ctx.sessionKey, detail: stripStamp(String(event.cleanedBody ?? "")).slice(0, 80) });
+        store.audit({ kind: "unbound_turned_away", sessionKey: ctx.sessionKey, detail: typedWords(String(event.cleanedBody ?? "")).said.slice(0, 80) });
         return { handled: true, reply: { text: TURN_AWAY } };
       }
     },
@@ -273,7 +279,7 @@ export function registerHooks(api: any, deps: Deps): void {
       return;
     }
     if (!ctx.sessionKey) return;
-    const said = stripStamp(String(event.currentUserMessage ?? event.prompt ?? ""));
+    const { said, hasMedia } = typedWords(String(event.currentUserMessage ?? event.prompt ?? ""));
 
     if (!store.getBinding(ctx.sessionKey)) {
       const device = store.findDeviceByCodeIn(said);
@@ -298,14 +304,14 @@ export function registerHooks(api: any, deps: Deps): void {
     // Only what the person typed is checked. Notes from Sticky and from the owner arrive as events.
     const fromPerson = (ctx.trigger ?? "user") === "user" && !said.startsWith("[Sticky");
     const signals = fromPerson ? inspectInbound(said) : [];
-    if (fromPerson && said.trim() && !isScan(said)) {
+    if (fromPerson && (said.trim() || hasMedia) && !isScan(said)) {
       // A voice note only has words by now, so what was not noticed on arrival is noticed here.
       const early = noticed.get(ctx.sessionKey) ?? [];
       if (early.includes(said.trim())) noticed.set(ctx.sessionKey, early.toSpliced(early.indexOf(said.trim()), 1));
-      else notice(binding, said);
+      else notice(binding, said, hasMedia);
       // A quick second message must not swallow the first exchange.
       background.run(() => fileExchange(ctx.sessionKey));
-      exchanges.set(ctx.sessionKey, { said, replies: [] });
+      exchanges.set(ctx.sessionKey, { said: said.trim() ? said : WORDLESS, replies: [] });
     }
 
     const sentInstead = waiting.nextTurn(ctx.sessionKey);
