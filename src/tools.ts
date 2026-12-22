@@ -244,7 +244,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         const binding = requireBinding(ctx);
         if (!binding) return fail("This chat is not linked to a device yet.");
         const owner = settings().ownerName;
-        const { c, delivered } = await callOwner({ store, notifier, chase: taps.chase }, binding, { reason: params.reason, urgency: params.urgency, summary: String(params.summary) });
+        const { c, delivered } = await callOwner({ store, notifier, background, chase: taps.chase }, binding, { reason: params.reason, urgency: params.urgency, summary: String(params.summary) });
         return text(
           delivered
             ? `${owner} has been told just now. Tell the person that ${owner} knows and will get in touch, and what to do (or not do) until then.`

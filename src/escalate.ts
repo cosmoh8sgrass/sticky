@@ -1,5 +1,7 @@
 /** Calling the owner about a case, whether the helper decided to or a tap did. */
+import fs from "node:fs";
 import { clip } from "./activity.ts";
+import type { Background } from "./background.ts";
 import { quote } from "./guard.ts";
 import type { Buttons, Notifier } from "./notify.ts";
 import { nowIso, type Store } from "./store.ts";
@@ -16,6 +18,7 @@ export type Call = {
 export type Caller = {
   store: Store;
   notifier: Notifier;
+  background: Background;
   /** Asks the owner again when a call that can't wait gets no answer. */
   chase?: (c: Case) => void;
 };
@@ -26,20 +29,61 @@ const CALLS_AN_HOUR = 5;
 /** Scams and dangers. Nobody at home can close one, however well the printer works again. */
 export const isOwnersToClose = (c: Case | undefined): boolean => c?.escalation?.reason === "scam" || c?.escalation?.reason === "danger";
 
+/** A photo from before that is about something else. */
+const PHOTO_IS_FRESH_MS = 30 * 60_000;
+const PHOTOS_AN_HOUR = 10;
+const photosOf = (store: Store, c: Case) => {
+  const photos = store.getBinding(c.sessionKey)?.photos;
+  return photos && Date.now() - new Date(photos.at).getTime() < PHOTO_IS_FRESH_MS ? photos : undefined;
+};
+
+/** What the owner can have said to them, by the last part of the button. */
+export const OWNER_SAYS = {
+  call: { key: "sayCall", label: (name: string) => `Tell ${name}: I'll call in 10 minutes` },
+  tonight: { key: "sayTonight", label: (name: string) => `Tell ${name}: I'll look tonight` },
+  photo: { key: "sayPhoto", label: (name: string) => `Ask ${name} for a photo` },
+} as const;
+
 /** What the owner can answer with one tap. The words themselves are in words.ts. */
 export function ownerButtons(store: Store, c: Case, except?: string): Buttons {
   const name = store.speaker(c.personKey) ?? "them";
+  // Nobody goes back to a burning socket to photograph it, and a caller has nothing to photograph.
+  const says = (["call", "tonight", "photo"] as const).filter((what) => what !== "photo" || (!isOwnersToClose(c) && !photosOf(store, c)));
   return [
-    [{ text: `Tell ${name}: I'll call in 10 minutes`, tap: `say:${c.id}:call` }],
-    [{ text: `Tell ${name}: I'll look tonight`, tap: `say:${c.id}:tonight` }],
+    ...says.map((what) => [{ text: OWNER_SAYS[what].label(name), tap: `say:${c.id}:${what}` }]),
     [c.escalation?.reason === "danger" ? { text: "It's safe to use again", tap: `closed:${c.id}:safe` } : { text: "It's dealt with", tap: `closed:${c.id}` }],
   ].filter(([button]) => button.tap !== except);
 }
 
 const isAway = (store: Store): boolean => (store.getOwner()?.awayUntil ?? "") > nowIso();
 
+/** The owner gets what they photographed. A picture of the display says more than "it shows an error". */
+export async function showPhotos({ store, notifier }: Pick<Caller, "store" | "notifier">, c: Case, silent = false): Promise<void> {
+  const photos = photosOf(store, c);
+  if (!photos || photos.shown) return;
+  const anHourAgo = new Date(Date.now() - 3_600_000).toISOString();
+  const lately = store.read().audit.filter((event) => event.kind === "photo" && event.sessionKey === c.sessionKey && event.at > anHourAgo).length;
+  const mark = (shown: boolean) => store.update((db) => {
+    const found = db.bindings[c.sessionKey]?.photos;
+    if (found?.at !== photos.at) return;
+    if (shown) found.shown = true;
+    else delete found.shown;
+  });
+  mark(true);
+  const caption = `📷 ${store.speakerForOwner(c.personKey) ?? "Someone at home"} sent this. (${c.id})`;
+  for (const file of photos.files.filter((one) => fs.existsSync(one)).slice(0, Math.max(0, PHOTOS_AN_HOUR - lately))) {
+    if (!(await notifier.showOwner(file, caption, { session: c.sessionKey, backup: c.escalation?.urgency === "now" && isAway(store), silent }))) return mark(false);
+    store.audit({ kind: "photo", sessionKey: c.sessionKey, detail: `passed on for ${c.id}` });
+  }
+  // The owner asked to see it, and now it is the owner's turn again.
+  store.patchCase(c.id, (found) => {
+    if (found.ownerReply?.line === "sayPhoto") delete found.ownerReply;
+  });
+}
+
 /** Sends an alert about a case. When the owner said they are away, whoever stands in for them gets the urgent ones too. */
-async function alert({ store, notifier, chase }: Caller, c: Case, message: string): Promise<boolean> {
+async function alert(deps: Caller, c: Case, message: string): Promise<boolean> {
+  const { store, notifier, background, chase } = deps;
   const buttons = ownerButtons(store, c);
   const urgent = c.escalation?.urgency === "now";
   const [owner, backup] = await Promise.all([notifier.tellOwner(message, c.sessionKey, buttons, c.id), urgent && isAway(store) ? notifier.tellBackup(message, c.sessionKey, buttons) : false]);
@@ -48,6 +92,8 @@ async function alert({ store, notifier, chase }: Caller, c: Case, message: strin
     if (found.escalation) found.escalation.delivered = delivered;
   });
   if (delivered && urgent) chase?.(c);
+  // The person waits for their answer, not for a picture to upload.
+  if (delivered) background.run(() => showPhotos(deps, c, true));
   return delivered;
 }
 
@@ -80,7 +126,7 @@ export async function callOwner(deps: Caller, binding: Binding, call: Call): Pro
     summary,
     c.steps.length ? `\nAlready tried:\n${c.steps.map((step) => `• ${step}`).join("\n")}` : "",
     calls === CALLS_AN_HOUR - 1 && call.urgency !== "now" ? "\nThat is the fifth message from this chat in an hour. More of them go to the dashboard only. A scam or a danger still reaches you here." : "",
-    `\nTap an answer, or write one here and I will pass it on. (${c.id})`,
+    `\nYour answer goes straight to them: pick one, or write it here. (${c.id})`,
   ]
     .filter((line) => line !== "")
     .join("\n");

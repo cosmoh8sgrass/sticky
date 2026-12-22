@@ -4,7 +4,7 @@ import type { Activity } from "./activity.ts";
 import type { Background } from "./background.ts";
 import type { Store } from "./store.ts";
 import { nowIso } from "./store.ts";
-import type { Route, Undelivered } from "./types.ts";
+import type { Binding, Route, Undelivered } from "./types.ts";
 
 /** Rows of buttons. `tap` comes back to taps.ts when one is pressed. */
 export type Button = { text: string; tap: string };
@@ -12,21 +12,27 @@ export type Buttons = Button[][];
 
 export const TAP_NAMESPACE = "sticky";
 
-/** The part of an OpenClaw reply that carries buttons. Telegram draws them; other channels show the text alone. */
-export function withButtons(buttons: Buttons | undefined): { channelData?: { telegram: { buttons: { text: string; callback_data: string }[][] } } } {
+/** The part of an OpenClaw reply that carries buttons on Telegram. */
+function withButtons(buttons: Buttons | undefined): { channelData?: { telegram: { buttons: { text: string; callback_data: string }[][] } } } {
   if (!buttons?.length) return {};
   return { channelData: { telegram: { buttons: buttons.map((row) => row.map((button) => ({ text: button.text, callback_data: `${TAP_NAMESPACE}:${button.tap}` }))) } } };
 }
 
 export type Notifier = {
+  /** A message as this chat can show it. Without buttons, the choices are a list to answer with a number. */
+  asReply(channel: string | undefined, binding: Binding | undefined, message: { text: string; buttons?: Buttons }): { text: string; channelData?: object };
+  /** "Answer with a number", in the language of this chat. */
+  pickNumber?: (binding: Binding) => string;
   /** Sends plain text to a chat. Resolves false when there is no channel to send through. */
   send(route: Route | undefined, text: string, buttons?: Buttons): Promise<boolean>;
   /** Sends a picture file with a line and buttons under it. Resolves false when that chat cannot show one. */
-  sendPicture(route: Route | undefined, file: string, caption: string, buttons?: Buttons): Promise<boolean>;
+  sendPicture(route: Route | undefined, file: string, caption: string, buttons?: Buttons, silent?: boolean): Promise<boolean>;
   /** Tells the owner. Always recorded in the outbox. What does not go through is tried again, and `caseId` is the case that then counts as told. */
   tellOwner(text: string, aboutSession?: string, buttons?: Buttons, caseId?: string): Promise<boolean>;
   /** Tells whoever stands in for the owner, if there is somebody. */
   tellBackup(text: string, aboutSession?: string, buttons?: Buttons): Promise<boolean>;
+  /** A photo from a family chat for the owner, and with `backup` for whoever stands in too. `silent` when an alert has just rung. */
+  showOwner(file: string, caption: string, about: { session: string; backup: boolean; silent: boolean }): Promise<boolean>;
   /** Tries what did not go through once more, now and then later. */
   retry(): Promise<void>;
   /** Hears that an alert went through after all. */
@@ -69,13 +75,28 @@ export function createNotifier(api: any, store: Store, activity?: Activity, back
     }
   };
 
+  const asReply: Notifier["asReply"] = (channel, binding, { text, buttons }) => {
+    if (!buttons?.length) return { text };
+    if (channel === "telegram") return { text, ...withButtons(buttons) };
+    const choices = buttons.flat().filter((button) => button.tap !== "seen");
+    // The owner's chat is with their own agent, to whom a number could mean anything.
+    if (!binding) return { text: `${text}\n\nFor example:\n${choices.map((button) => `• ${button.text}`).join("\n")}` };
+    store.update((db) => {
+      const found = db.bindings[binding.sessionKey];
+      if (found) found.asking = { ...found.asking, choices: choices.map((button) => button.tap) };
+    });
+    return { text: [text, choices.map((button, at) => `${at + 1}. ${button.text}`).join("\n"), notifier.pickNumber?.(binding)].filter(Boolean).join("\n\n") };
+  };
+  const bindingAt = (route: Route): Binding | undefined => Object.values(store.read().bindings).find((entry) => entry.channel === route.channel && entry.to === route.to && (!entry.accountId || !route.accountId || entry.accountId === route.accountId));
+
   const send = async (route: Route | undefined, text: string, buttons?: Buttons, silent = false): Promise<boolean> => {
     if (!route?.channel || !route.to || route.channel === "webchat") return false;
     try {
       const adapter = await api.runtime.channel.outbound.loadAdapter(route.channel);
       if (!adapter?.sendText) return false;
-      const message = { cfg: api.runtime.config.current(), to: route.to, text, accountId: route.accountId ?? undefined, ...(silent ? { silent } : {}) };
-      if (buttons?.length && route.channel === "telegram" && adapter.sendPayload) await adapter.sendPayload({ ...message, payload: { text, ...withButtons(buttons) } });
+      const payload = asReply(route.channel, bindingAt(route), { text, buttons });
+      const message = { cfg: api.runtime.config.current(), to: route.to, text: payload.text, accountId: route.accountId ?? undefined, ...(silent ? { silent } : {}) };
+      if (payload.channelData) await adapter.sendPayload({ ...message, payload });
       else await adapter.sendText(message);
       return true;
     } catch (error) {
@@ -84,13 +105,14 @@ export function createNotifier(api: any, store: Store, activity?: Activity, back
     }
   };
 
-  const sendPicture = async (route: Route | undefined, file: string, caption: string, buttons?: Buttons): Promise<boolean> => {
+  const sendPicture = async (route: Route | undefined, file: string, caption: string, buttons?: Buttons, silent = false): Promise<boolean> => {
     if (!route?.channel || !route.to || route.channel === "webchat") return false;
     try {
       const adapter = await api.runtime.channel.outbound.loadAdapter(route.channel);
       if (!adapter?.sendMedia) return false;
-      const message = { cfg: api.runtime.config.current(), to: route.to, text: caption, mediaUrl: file, mediaLocalRoots: [path.dirname(file)], accountId: route.accountId ?? undefined };
-      if (buttons?.length && route.channel === "telegram" && adapter.sendPayload) await adapter.sendPayload({ ...message, payload: { text: caption, mediaUrl: file, ...withButtons(buttons) } });
+      const payload = asReply(route.channel, bindingAt(route), { text: caption, buttons });
+      const message = { cfg: api.runtime.config.current(), to: route.to, text: payload.text, mediaUrl: file, mediaLocalRoots: [path.dirname(file)], accountId: route.accountId ?? undefined, ...(silent ? { silent } : {}) };
+      if (payload.channelData) await adapter.sendPayload({ ...message, payload: { ...payload, mediaUrl: file } });
       else await adapter.sendMedia(message);
       return true;
     } catch (error) {
@@ -119,9 +141,24 @@ export function createNotifier(api: any, store: Store, activity?: Activity, back
     clock.unref?.();
   };
 
+  /** The chat of whoever stands in, unless the matter comes from there. */
+  const backupRoute = (aboutSession?: string): Route | undefined => {
+    const key = store.getOwner()?.backup;
+    return key ? Object.values(store.read().bindings).find((binding) => binding.personKey === key && binding.to && binding.sessionKey !== aboutSession) : undefined;
+  };
+
   const notifier: Notifier = {
+    asReply,
     send,
     sendPicture,
+
+    async showOwner(file, caption, { session, backup, silent }) {
+      const second = backup ? backupRoute(session) : undefined;
+      const [delivered] = await Promise.all([sendPicture(store.getOwner(), file, caption, undefined, silent || isQuiet(quietHours())), second && sendPicture(second, file, caption, undefined, silent)]);
+      record({ to: "owner", delivered, text: caption, picture: path.basename(file) });
+      activity?.add({ kind: "alert", session, title: delivered ? "their photo went to the owner's chat" : "their photo did NOT reach the owner's chat" });
+      return delivered;
+    },
 
     async tellOwner(text, aboutSession, buttons, caseId) {
       const owner = store.getOwner();
@@ -140,10 +177,9 @@ export function createNotifier(api: any, store: Store, activity?: Activity, back
     },
 
     async tellBackup(text, aboutSession, buttons) {
-      const { backup, name } = store.getOwner() ?? {};
-      const route = backup ? Object.values(store.read().bindings).find((binding) => binding.personKey === backup && binding.to && binding.sessionKey !== aboutSession) : undefined;
+      const route = backupRoute(aboutSession);
       if (!route) return false;
-      const delivered = await send(route, `${text}\n(You get this because you stand in for ${name ?? "the owner"}.)`, buttons);
+      const delivered = await send(route, `${text}\n(You get this because you stand in for ${store.getOwner()?.name ?? "the owner"}.)`, buttons);
       record({ to: "backup", delivered, text });
       activity?.add({ kind: "alert", session: aboutSession, title: delivered ? "delivered to the person who stands in" : "NOT delivered to the person who stands in", detail: text.split("\n")[0] });
       return delivered;

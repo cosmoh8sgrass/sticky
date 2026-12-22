@@ -572,8 +572,9 @@ function keyPages(pages, maxChars = 32e3) {
 // src/words.ts
 var ENGLISH = {
   hello: `Hello{name}! I'm Sticky, here to help with "{device}".`,
-  privacy: "{owner} set me up for you and can see what we write here.",
+  privacy: "{owner} set me up for you and can see what we write and send here.",
   whatSee: "What do you see? Tap one, or tell me in your own words, in any language. A photo works too.",
+  pickNumber: "Answer with a number, or in your own words.",
   whatNow: "What is it doing? Write in any language, or send a photo.",
   goOn: "Last time it was not fixed yet. How is it now?",
   goOnWith: `Last time it was "{see}", and it was not fixed yet. How is it now?`,
@@ -621,6 +622,7 @@ var ENGLISH = {
   fromOwner: `Message from {owner}: "{text}"`,
   sayCall: "I'll call you in 10 minutes. Please don't do anything until then.",
   sayTonight: "I'll look at it tonight. Please leave it as it is until then.",
+  sayPhoto: "Please take a photo of it and send it here, so I can see it too.",
   followUp: `Hello again{name}! Is "{device}" still working?`,
   notYet: `Hello again{name}! "{device}" was not fixed yet. How is it now?`,
   fine: "Yes, all good",
@@ -1280,6 +1282,8 @@ var Store = class {
         to: route.to ?? previous?.to,
         accountId: route.accountId ?? previous?.accountId,
         at: nowIso(),
+        photos: previous?.photos,
+        cited: previous?.cited,
         // The helper reads these at its next turn, by which time the chat is about another device.
         tapped: other ? previous?.tapped?.map((line) => line.startsWith("(about ") ? line : `(about "${other}") ${line}`) : previous?.tapped
       };
@@ -1409,22 +1413,79 @@ var Store = class {
 };
 
 // src/taps.ts
-import fs9 from "node:fs";
+import fs10 from "node:fs";
 import path7 from "node:path";
 
+// src/cite.ts
+var COMMON = new Set("the a an is are on in of to it its and or not for with no from your this that be when if at by".split(" "));
+var stem2 = (word) => word.replace(/^flash/, "blink").replace(/(?:ing|ed|es|s)$/, "").replace(/^(?:not|wont|cannot|cant|doesnt|does)$/, "");
+var wordsOf = (text3) => plainKey(text3).split(" ").filter((word) => word.length > 1 && !COMMON.has(word)).map(stem2).filter(Boolean);
+var LINE = /^[ \t*_>`-]*PAGE[ \t]+(\d{1,4})\b[ \t:.–-]*(.*)$/gm;
+function readCitation(reply) {
+  const found = [...reply.matchAll(LINE)].at(-1);
+  if (!found) return { text: reply };
+  return { text: reply.replace(LINE, "").trim(), page: Number(found[1]), quote: found[2].replace(/^["“'«\s]+|["”'»*_`\s]+$/g, "") };
+}
+function pageWith(pages, page, quote2) {
+  const words = [...new Set(wordsOf(quote2))];
+  if (words.length < 3) return void 0;
+  const says = (one) => {
+    if (!one) return false;
+    const here = new Set(wordsOf(one.text));
+    return words.filter((word) => here.has(word)).length >= words.length * 0.8;
+  };
+  if (says(pages.find((one) => one.page === page))) return page;
+  const copied = plainKey(quote2);
+  return pages.find((one) => ` ${plainKey(one.text)} `.includes(` ${copied} `))?.page;
+}
+
 // src/escalate.ts
+import fs4 from "node:fs";
 var CALLS_AN_HOUR = 5;
 var isOwnersToClose = (c) => c?.escalation?.reason === "scam" || c?.escalation?.reason === "danger";
+var PHOTO_IS_FRESH_MS = 30 * 6e4;
+var PHOTOS_AN_HOUR = 10;
+var photosOf = (store, c) => {
+  const photos = store.getBinding(c.sessionKey)?.photos;
+  return photos && Date.now() - new Date(photos.at).getTime() < PHOTO_IS_FRESH_MS ? photos : void 0;
+};
+var OWNER_SAYS = {
+  call: { key: "sayCall", label: (name) => `Tell ${name}: I'll call in 10 minutes` },
+  tonight: { key: "sayTonight", label: (name) => `Tell ${name}: I'll look tonight` },
+  photo: { key: "sayPhoto", label: (name) => `Ask ${name} for a photo` }
+};
 function ownerButtons(store, c, except) {
   const name = store.speaker(c.personKey) ?? "them";
+  const says = ["call", "tonight", "photo"].filter((what) => what !== "photo" || !isOwnersToClose(c) && !photosOf(store, c));
   return [
-    [{ text: `Tell ${name}: I'll call in 10 minutes`, tap: `say:${c.id}:call` }],
-    [{ text: `Tell ${name}: I'll look tonight`, tap: `say:${c.id}:tonight` }],
+    ...says.map((what) => [{ text: OWNER_SAYS[what].label(name), tap: `say:${c.id}:${what}` }]),
     [c.escalation?.reason === "danger" ? { text: "It's safe to use again", tap: `closed:${c.id}:safe` } : { text: "It's dealt with", tap: `closed:${c.id}` }]
   ].filter(([button]) => button.tap !== except);
 }
 var isAway = (store) => (store.getOwner()?.awayUntil ?? "") > nowIso();
-async function alert({ store, notifier, chase }, c, message) {
+async function showPhotos({ store, notifier }, c, silent = false) {
+  const photos = photosOf(store, c);
+  if (!photos || photos.shown) return;
+  const anHourAgo = new Date(Date.now() - 36e5).toISOString();
+  const lately = store.read().audit.filter((event) => event.kind === "photo" && event.sessionKey === c.sessionKey && event.at > anHourAgo).length;
+  const mark2 = (shown) => store.update((db) => {
+    const found = db.bindings[c.sessionKey]?.photos;
+    if (found?.at !== photos.at) return;
+    if (shown) found.shown = true;
+    else delete found.shown;
+  });
+  mark2(true);
+  const caption = `\u{1F4F7} ${store.speakerForOwner(c.personKey) ?? "Someone at home"} sent this. (${c.id})`;
+  for (const file of photos.files.filter((one) => fs4.existsSync(one)).slice(0, Math.max(0, PHOTOS_AN_HOUR - lately))) {
+    if (!await notifier.showOwner(file, caption, { session: c.sessionKey, backup: c.escalation?.urgency === "now" && isAway(store), silent })) return mark2(false);
+    store.audit({ kind: "photo", sessionKey: c.sessionKey, detail: `passed on for ${c.id}` });
+  }
+  store.patchCase(c.id, (found) => {
+    if (found.ownerReply?.line === "sayPhoto") delete found.ownerReply;
+  });
+}
+async function alert(deps, c, message) {
+  const { store, notifier, background, chase } = deps;
   const buttons = ownerButtons(store, c);
   const urgent = c.escalation?.urgency === "now";
   const [owner, backup] = await Promise.all([notifier.tellOwner(message, c.sessionKey, buttons, c.id), urgent && isAway(store) ? notifier.tellBackup(message, c.sessionKey, buttons) : false]);
@@ -1433,6 +1494,7 @@ async function alert({ store, notifier, chase }, c, message) {
     if (found.escalation) found.escalation.delivered = delivered;
   });
   if (delivered && urgent) chase?.(c);
+  if (delivered) background.run(() => showPhotos(deps, c, true));
   return delivered;
 }
 async function callOwner(deps, binding, call) {
@@ -1465,7 +1527,7 @@ Already tried:
 ${c.steps.map((step) => `\u2022 ${step}`).join("\n")}` : "",
     calls === CALLS_AN_HOUR - 1 && call.urgency !== "now" ? "\nThat is the fifth message from this chat in an hour. More of them go to the dashboard only. A scam or a danger still reaches you here." : "",
     `
-Tap an answer, or write one here and I will pass it on. (${c.id})`
+Your answer goes straight to them: pick one, or write it here. (${c.id})`
   ].filter((line) => line !== "").join("\n");
   return { c, delivered: await alert(deps, c, message) };
 }
@@ -1501,7 +1563,7 @@ Case ${closed.id} is closed.`, closed.sessionKey);
 }
 
 // src/notify.ts
-import fs4 from "node:fs";
+import fs5 from "node:fs";
 import path3 from "node:path";
 var TAP_NAMESPACE = "sticky";
 function withButtons(buttons) {
@@ -1527,24 +1589,40 @@ function createNotifier(api, store, activity, background, { retryMs = RETRY_MS, 
   const outbox = path3.join(store.dir, "outbox.jsonl");
   const record = (entry) => {
     try {
-      fs4.mkdirSync(store.dir, { recursive: true });
+      fs5.mkdirSync(store.dir, { recursive: true });
       const line = `${JSON.stringify({ at: nowIso(), ...entry })}
 `;
-      fs4.appendFileSync(outbox, line);
-      if (fs4.statSync(outbox).size < 1e6) return;
-      fs4.writeFileSync(outbox, `${fs4.readFileSync(outbox, "utf8").trimEnd().split("\n").slice(-OUTBOX_LINES).join("\n")}
+      fs5.appendFileSync(outbox, line);
+      if (fs5.statSync(outbox).size < 1e6) return;
+      fs5.writeFileSync(outbox, `${fs5.readFileSync(outbox, "utf8").trimEnd().split("\n").slice(-OUTBOX_LINES).join("\n")}
 `);
     } catch (error) {
       api.logger.warn(`[sticky] could not write the outbox: ${String(error)}`);
     }
   };
+  const asReply = (channel, binding, { text: text3, buttons }) => {
+    if (!buttons?.length) return { text: text3 };
+    if (channel === "telegram") return { text: text3, ...withButtons(buttons) };
+    const choices = buttons.flat().filter((button) => button.tap !== "seen");
+    if (!binding) return { text: `${text3}
+
+For example:
+${choices.map((button) => `\u2022 ${button.text}`).join("\n")}` };
+    store.update((db) => {
+      const found = db.bindings[binding.sessionKey];
+      if (found) found.asking = { ...found.asking, choices: choices.map((button) => button.tap) };
+    });
+    return { text: [text3, choices.map((button, at) => `${at + 1}. ${button.text}`).join("\n"), notifier.pickNumber?.(binding)].filter(Boolean).join("\n\n") };
+  };
+  const bindingAt = (route) => Object.values(store.read().bindings).find((entry) => entry.channel === route.channel && entry.to === route.to && (!entry.accountId || !route.accountId || entry.accountId === route.accountId));
   const send = async (route, text3, buttons, silent = false) => {
     if (!route?.channel || !route.to || route.channel === "webchat") return false;
     try {
       const adapter = await api.runtime.channel.outbound.loadAdapter(route.channel);
       if (!adapter?.sendText) return false;
-      const message = { cfg: api.runtime.config.current(), to: route.to, text: text3, accountId: route.accountId ?? void 0, ...silent ? { silent } : {} };
-      if (buttons?.length && route.channel === "telegram" && adapter.sendPayload) await adapter.sendPayload({ ...message, payload: { text: text3, ...withButtons(buttons) } });
+      const payload = asReply(route.channel, bindingAt(route), { text: text3, buttons });
+      const message = { cfg: api.runtime.config.current(), to: route.to, text: payload.text, accountId: route.accountId ?? void 0, ...silent ? { silent } : {} };
+      if (payload.channelData) await adapter.sendPayload({ ...message, payload });
       else await adapter.sendText(message);
       return true;
     } catch (error) {
@@ -1552,13 +1630,14 @@ function createNotifier(api, store, activity, background, { retryMs = RETRY_MS, 
       return false;
     }
   };
-  const sendPicture = async (route, file, caption, buttons) => {
+  const sendPicture = async (route, file, caption, buttons, silent = false) => {
     if (!route?.channel || !route.to || route.channel === "webchat") return false;
     try {
       const adapter = await api.runtime.channel.outbound.loadAdapter(route.channel);
       if (!adapter?.sendMedia) return false;
-      const message = { cfg: api.runtime.config.current(), to: route.to, text: caption, mediaUrl: file, mediaLocalRoots: [path3.dirname(file)], accountId: route.accountId ?? void 0 };
-      if (buttons?.length && route.channel === "telegram" && adapter.sendPayload) await adapter.sendPayload({ ...message, payload: { text: caption, mediaUrl: file, ...withButtons(buttons) } });
+      const payload = asReply(route.channel, bindingAt(route), { text: caption, buttons });
+      const message = { cfg: api.runtime.config.current(), to: route.to, text: payload.text, mediaUrl: file, mediaLocalRoots: [path3.dirname(file)], accountId: route.accountId ?? void 0, ...silent ? { silent } : {} };
+      if (payload.channelData) await adapter.sendPayload({ ...message, payload: { ...payload, mediaUrl: file } });
       else await adapter.sendMedia(message);
       return true;
     } catch (error) {
@@ -1584,9 +1663,21 @@ function createNotifier(api, store, activity, background, { retryMs = RETRY_MS, 
     });
     clock.unref?.();
   };
+  const backupRoute = (aboutSession) => {
+    const key = store.getOwner()?.backup;
+    return key ? Object.values(store.read().bindings).find((binding) => binding.personKey === key && binding.to && binding.sessionKey !== aboutSession) : void 0;
+  };
   const notifier = {
+    asReply,
     send,
     sendPicture,
+    async showOwner(file, caption, { session, backup, silent }) {
+      const second = backup ? backupRoute(session) : void 0;
+      const [delivered] = await Promise.all([sendPicture(store.getOwner(), file, caption, void 0, silent || isQuiet(quietHours())), second && sendPicture(second, file, caption, void 0, silent)]);
+      record({ to: "owner", delivered, text: caption, picture: path3.basename(file) });
+      activity?.add({ kind: "alert", session, title: delivered ? "their photo went to the owner's chat" : "their photo did NOT reach the owner's chat" });
+      return delivered;
+    },
     async tellOwner(text3, aboutSession, buttons, caseId) {
       const owner = store.getOwner();
       const delivered = await send(owner, text3, buttons, !LOUD.test(text3) && isQuiet(quietHours()));
@@ -1600,11 +1691,10 @@ function createNotifier(api, store, activity, background, { retryMs = RETRY_MS, 
       return delivered;
     },
     async tellBackup(text3, aboutSession, buttons) {
-      const { backup, name } = store.getOwner() ?? {};
-      const route = backup ? Object.values(store.read().bindings).find((binding) => binding.personKey === backup && binding.to && binding.sessionKey !== aboutSession) : void 0;
+      const route = backupRoute(aboutSession);
       if (!route) return false;
       const delivered = await send(route, `${text3}
-(You get this because you stand in for ${name ?? "the owner"}.)`, buttons);
+(You get this because you stand in for ${store.getOwner()?.name ?? "the owner"}.)`, buttons);
       record({ to: "backup", delivered, text: text3 });
       activity?.add({ kind: "alert", session: aboutSession, title: delivered ? "delivered to the person who stands in" : "NOT delivered to the person who stands in", detail: text3.split("\n")[0] });
       return delivered;
@@ -1633,11 +1723,10 @@ function createNotifier(api, store, activity, background, { retryMs = RETRY_MS, 
 }
 
 // src/page-picture.ts
-import fs5 from "node:fs";
+import fs6 from "node:fs";
 var LONGEST_SIDE = 1600;
 var MARGIN = 24;
 var TOO_TALL = 0.45;
-var COMMON = new Set("the a an is are on in of to it its and or not for with no from your this that be when if at by".split(" "));
 var isInk = ({ rgba }, at) => rgba[at] + rgba[at + 1] + rgba[at + 2] < 690;
 function printed(picture) {
   const { width, height } = picture;
@@ -1665,9 +1754,10 @@ function rulers(picture, left, right) {
   }
   return found;
 }
-var stem2 = (word) => word.replace(/^flash/, "blink").replace(/(?:ing|ed|es|s)$/, "").replace(/^(?:not|wont|cannot|cant|doesnt|does)$/, "");
-var wordsOf = (text3) => plainKey(text3).split(" ").filter((word) => word.length > 1 && !COMMON.has(word)).map(stem2).filter(Boolean);
 function partsFor(card, parts2) {
+  const copied = plainKey(card.see);
+  const holding = copied.split(" ").length >= 4 ? parts2.filter((part2) => ` ${plainKey(part2.text)} `.includes(` ${copied} `)) : [];
+  if (holding.length === 1) return holding;
   const codes = (card.code ?? "").split(/[/,]/).map(plainKey).filter(Boolean);
   const exact = parts2.filter((part2) => codes.some((code) => ` ${plainKey(part2.text)} `.includes(` ${code} `)));
   if (exact.length && exact.length <= codes.length) return exact;
@@ -1781,7 +1871,7 @@ async function linesOf(bytes, page, picture) {
 }
 async function pagePicture(file, page, card) {
   const { openPdf, encodePng } = await import("clawpdf");
-  const bytes = new Uint8Array(fs5.readFileSync(file));
+  const bytes = new Uint8Array(fs6.readFileSync(file));
   const pdf = await openPdf(bytes.slice());
   let picture;
   try {
@@ -1802,28 +1892,28 @@ async function pagePicture(file, page, card) {
 }
 
 // src/tools.ts
-import fs8 from "node:fs";
+import fs9 from "node:fs";
 import path6 from "node:path";
 
 // src/sticker-image.ts
-import fs7 from "node:fs";
+import fs8 from "node:fs";
 import path5 from "node:path";
 import { crc32, deflateSync, inflateSync } from "node:zlib";
 import qrcode from "qrcode-generator";
 
 // src/helper-files.ts
 import crypto2 from "node:crypto";
-import fs6 from "node:fs";
+import fs7 from "node:fs";
 import path4 from "node:path";
 import { fileURLToPath } from "node:url";
 var PLUGIN_ROOT = path4.resolve(path4.dirname(fileURLToPath(import.meta.url)), "..");
 var FILES = ["AGENTS.md", "SOUL.md", "IDENTITY.md"];
 var NOT_FOR_THE_HELPER = ["BOOTSTRAP.md", "USER.md", "HEARTBEAT.md", "TOOLS.md"];
 var hash = (text3) => crypto2.createHash("sha256").update(text3.replace(/\r\n/g, "\n")).digest("hex").slice(0, 16);
-var shipped = (name) => fs6.readFileSync(path4.join(PLUGIN_ROOT, "templates", "helper", name), "utf8");
+var shipped = (name) => fs7.readFileSync(path4.join(PLUGIN_ROOT, "templates", "helper", name), "utf8");
 var written = (workspace, name) => {
   try {
-    return fs6.readFileSync(path4.join(workspace, name), "utf8");
+    return fs7.readFileSync(path4.join(workspace, name), "utf8");
   } catch {
     return void 0;
   }
@@ -1839,9 +1929,9 @@ function helperFiles(workspace, store) {
 }
 function writeHelperFiles(workspace, store, all = false) {
   const done = helperFiles(workspace, store).filter(({ state }) => state === "outdated" || all && state !== "current").map(({ name }) => name);
-  if (done.length) fs6.mkdirSync(workspace, { recursive: true });
-  for (const name of done) fs6.writeFileSync(path4.join(workspace, name), shipped(name));
-  if (all) for (const name of NOT_FOR_THE_HELPER) fs6.rmSync(path4.join(workspace, name), { force: true });
+  if (done.length) fs7.mkdirSync(workspace, { recursive: true });
+  for (const name of done) fs7.writeFileSync(path4.join(workspace, name), shipped(name));
+  if (all) for (const name of NOT_FOR_THE_HELPER) fs7.rmSync(path4.join(workspace, name), { force: true });
   const marks = Object.fromEntries(helperFiles(workspace, store).filter(({ state }) => state === "current").map(({ name }) => [name, hash(shipped(name))]));
   if (JSON.stringify({ ...store.read().helperFiles, ...marks }) !== JSON.stringify(store.read().helperFiles)) store.update((db) => void (db.helperFiles = { ...db.helperFiles, ...marks }));
   return done;
@@ -1853,7 +1943,7 @@ var [WIDTH, HEIGHT] = [Math.round(60 * MM), Math.round(78 * MM)];
 var BLUE = [36, 73, 232];
 var [WHITE, BLACK] = [15, 16];
 var parts;
-var part = (name) => (parts ??= JSON.parse(fs7.readFileSync(path5.join(PLUGIN_ROOT, "assets", "sticker.json"), "utf8")))[name];
+var part = (name) => (parts ??= JSON.parse(fs8.readFileSync(path5.join(PLUGIN_ROOT, "assets", "sticker.json"), "utf8")))[name];
 var Picture = class {
   pixels = new Uint8Array(WIDTH * HEIGHT);
   set(x, y, colour) {
@@ -2032,8 +2122,8 @@ function registerTools(api, deps) {
   const sendSticker = async (device) => {
     if (!isLiveLink(settings())) return false;
     const file = path6.join(store.dir, "stickers", `${device.code}.png`);
-    fs8.mkdirSync(path6.dirname(file), { recursive: true });
-    fs8.writeFileSync(file, stickerPng(device, stickerLink(device, settings())));
+    fs9.mkdirSync(path6.dirname(file), { recursive: true });
+    fs9.writeFileSync(file, stickerPng(device, stickerLink(device, settings())));
     return notifier.sendPicture(store.getOwner(), file, `The sticker for "${device.nickname}". ${settings().sandbox ? "It is made for the sandbox: click it on the family's phone there. With a real bot, a phone's camera opens it." : "Print it 6 cm wide, cut it out and stick it on."}`);
   };
   const sheet = (device) => `[Sticker sheet](${settings().sheetUrl}&only=${device.code}), which opens on the computer that runs OpenClaw (send it as a link, never as a bare address)`;
@@ -2087,7 +2177,7 @@ ${passage.text}`);
         const binding = requireBinding(ctx);
         if (!binding) return fail("This chat is not linked to a device yet.");
         const owner = settings().ownerName;
-        const { c, delivered } = await callOwner({ store, notifier, chase: taps.chase }, binding, { reason: params.reason, urgency: params.urgency, summary: String(params.summary) });
+        const { c, delivered } = await callOwner({ store, notifier, background, chase: taps.chase }, binding, { reason: params.reason, urgency: params.urgency, summary: String(params.summary) });
         return text(
           delivered ? `${owner} has been told just now. Tell the person that ${owner} knows and will get in touch, and what to do (or not do) until then.` : `The alert for ${owner} is recorded but could not be delivered. Tell the person to call ${owner}${settings().ownerPhone ? ` on ${settings().ownerPhone}` : " directly"}.`,
           { caseId: c.id, delivered }
@@ -2686,6 +2776,10 @@ var ticked = (text3) => ({ text: `\u2713 ${text3}`, tap: "seen" });
 var RECENT_MS = 14 * 864e5;
 var DOUBLE_TAP_MS = 3e3;
 var recent = (iso, ms = RECENT_MS) => Date.now() - new Date(iso).getTime() < ms;
+function numberIn(said) {
+  const digits = new RegExp("^\\s*(\\p{Nd}{1,2})[\\s.)]*$", "u").exec(said.normalize("NFKC"))?.[1];
+  return digits ? Number([...digits].map((digit) => [48, 1632, 1776, 2406].map((zero) => digit.codePointAt(0) - zero).find((value) => value >= 0 && value < 10)).join("")) || 0 : 0;
+}
 var logged = (step) => clip(step, 160);
 function nextStep(c, steps, first = -1) {
   const tried = (index) => c.steps.some((line) => line.startsWith(logged(steps[index])));
@@ -2779,22 +2873,34 @@ function createTaps(deps) {
     const page = !shown && store.manualPdf(c.deviceId) && englishCard(store.getDevice(c.deviceId), c.card)?.page;
     return [[{ text: words.works, tap: yes }, { text: words.still, tap: no }], ...page ? [[{ text: words.seePage, tap: `page:${c.id}:${step}` }]] : [], [{ text: say(words.askOwner, { owner: settings().ownerName }), tap: `owner:${c.id}:${step}` }]];
   };
-  const showPage = async (binding, words, c, card, step) => {
-    const pdf = store.manualPdf(c.deviceId);
-    const buttons = stepButtons(binding, words, c, step, true);
+  const showPage = async (binding, words, at, about, buttons) => {
     try {
-      const { png, marked } = await pagePicture(pdf, card.page, card);
-      const file = path7.join(store.dir, "pages", `${c.deviceId}-${card.id}.png`);
-      fs9.mkdirSync(path7.dirname(file), { recursive: true });
-      fs9.writeFileSync(file, png);
+      const { png, marked } = await pagePicture(store.manualPdf(at.deviceId), at.page, about);
+      const file = path7.join(store.dir, "pages", `${at.deviceId}-${at.name}.png`);
+      fs10.mkdirSync(path7.dirname(file), { recursive: true });
+      fs10.writeFileSync(file, png);
       if (await notifier.sendPicture(binding, file, `${words.fromManual}${marked ? ` ${words.yellow}` : ""}`, buttons)) {
-        log(binding, `showed page ${card.page} of the manual${marked ? ", with the right part marked" : ""}`);
-        return { also: () => tellHelper(binding, "showed them", `a picture of page ${card.page} of the manual`) };
+        log(binding, `showed page ${at.page} of the manual${marked ? ", with the right part marked" : ""}`);
+        return { also: () => tellHelper(binding, "showed them", `a picture of page ${at.page} of the manual`) };
       }
     } catch (error) {
-      log(binding, `could not draw page ${card.page} of the manual: ${clip(String(error), 80)}`);
+      log(binding, `could not draw page ${at.page} of the manual: ${clip(String(error), 80)}`);
     }
     return { submit: words.seePage };
+  };
+  const withSource = (binding, reply) => {
+    const { text: text3, page, quote: quote2 } = readCitation(reply);
+    if (page === void 0 || !store.manualPdf(binding.deviceId)) return { text: text3 };
+    const at = pageWith(store.loadManual(binding.deviceId), page, quote2);
+    log(binding, at ? `checked the source of the answer: page ${at} says "${clip(quote2, 70)}"` : `could not find the source of the answer in the manual, so there is no button for it: "${clip(quote2, 70)}"`);
+    if (!at || binding.channel !== "telegram") return { text: text3 };
+    const id = store.update((db) => {
+      const found = db.bindings[binding.sessionKey];
+      const next = (found.cited?.at(-1)?.id ?? 0) + 1;
+      found.cited = [...(found.cited ?? []).slice(-7), { id: next, deviceId: binding.deviceId, page: at, quote: quote2 }];
+      return next;
+    });
+    return { text: text3, buttons: [[{ text: wordsFor(binding).seePage, tap: `cite:${id}` }]] };
   };
   const log = (binding, title) => activity.add({ kind: "tool", agent: settings().helperAgentId, session: binding.sessionKey, title });
   const told = (binding, words, delivered) => {
@@ -2830,11 +2936,13 @@ ${now.escalation.summary}
       if (await notifier.send(binding, text3)) tellHelper(binding, "told them", text3);
     }).unref?.();
   };
+  notifier.pickNumber = (binding) => wordsFor(binding).pickNumber;
   notifier.onLate = ({ caseId }) => {
     const c = store.read().cases.find((entry) => entry.id === caseId);
     if (!c?.escalation || c.status !== "escalated" || c.escalation.delivered) return;
     store.patchCase(c.id, (found) => found.escalation.delivered = true);
     if (c.escalation.urgency === "now") chase(c);
+    background.run(() => showPhotos({ store, notifier }, c, true));
     const binding = store.getBinding(c.sessionKey);
     if (binding) background.run(async () => void (await notifier.send(binding, told(binding, wordsFor(binding), true)) && tellHelper(binding, "told them", ENGLISH.ownerTold)));
   };
@@ -2845,7 +2953,7 @@ ${now.escalation.summary}
       chase(c, Math.max(6e4, new Date(c.escalation.at).getTime() + chaseMs - Date.now()));
     }
   };
-  const caller = { store, notifier, chase };
+  const caller = { store, notifier, background, chase };
   const showCard = async (binding, device, id) => {
     const { words, cards } = speakTo(binding, device);
     const card = cards.find((entry) => entry.id === id);
@@ -2884,18 +2992,24 @@ ${say(words.ownerKnows, { what: card.see, owner: settings().ownerName })}` };
 ${english.steps.length ? "" : `${words.notYours} `}${told(binding, words, delivered)}` };
   };
   const standsFor = (binding, said) => {
+    const asking = store.getBinding(binding.sessionKey)?.asking;
+    const chosen = asking?.choices?.[numberIn(said) - 1];
+    if (chosen) return chosen;
     const device = store.getDevice(binding.deviceId);
     const card = device && cardFor(said, speakTo(binding, device).cards);
     if (card) return `see:${device.code}:${card.id}`;
     const meant = packs.means(said);
     if (meant === "menu") return device && `home:${device.code}`;
-    return meant && store.getBinding(binding.sessionKey)?.asking?.[meant];
+    return meant && asking?.[meant];
   };
   const answerTyped = async (binding, said, button) => {
     const [verb, ...rest] = button.split(":");
     if (verb !== "see") activity.add({ kind: "ready", session: binding.sessionKey, title: "" });
-    const answer = await family(binding, verb, rest);
+    const standsIn = OWNER_VERBS.has(verb);
+    if (standsIn && (verb !== "say" && verb !== "closed" || binding.personKey !== store.getOwner()?.backup)) return void 0;
+    const answer = standsIn ? await owners(verb, rest, backup()?.name ?? "") : await family(binding, verb, rest);
     if (!answer?.text) return void 0;
+    if (standsIn) background.run(() => notifier.tellOwner(`Sticky: ${backup()?.name} answered for you: "${labelOf(verb, rest, binding)}". ${answer.text}`));
     after(binding, `they wrote "${clip(said, 80)}" and got`, said, answer);
     return { text: answer.text, buttons: answer.buttons };
   };
@@ -2971,6 +3085,10 @@ ${english.steps.length ? "" : `${words.notYours} `}${told(binding, words, delive
       });
       const device2 = store.getDevice(binding.deviceId);
       return device2 && { ...greet(binding, device2), also: () => learnFor(key, device2.id) };
+    }
+    if (verb === "cite") {
+      const cited = store.getBinding(binding.sessionKey)?.cited?.find((entry) => entry.id === Number(rest[0]));
+      return cited && showPage(binding, wordsFor(binding), { deviceId: cited.deviceId, page: cited.page, name: `p${cited.page}-${plainKey(cited.quote).replace(/[^a-z0-9]+/g, "-").slice(0, 60)}` }, { see: cited.quote, means: "", steps: [] });
     }
     if (["see", "more", "list", "home", "which", "ask", "danger", "scam"].includes(verb)) {
       const device2 = store.getDevice(rest[0]);
@@ -3079,7 +3197,7 @@ ${words.didHelp}`, buttons: stepButtons(here, words, c, next), also: correct };
       const { delivered } = await callOwner(caller, here, { reason: "stuck", urgency: "today", summary: `${english.see}. ${english.means} Everything the manual offers was tried and it still does not work.`, about: c });
       return { text: told(here, words, delivered) };
     }
-    if (verb === "page") return english?.page && Number.isInteger(step) ? showPage(here, words, c, english, step) : void 0;
+    if (verb === "page") return english?.page && Number.isInteger(step) ? showPage(here, words, { deviceId: c.deviceId, page: english.page, name: english.id }, english, stepButtons(here, words, c, step, true)) : void 0;
     if (verb === "owner") {
       const { delivered } = await callOwner(caller, here, { reason: "asked for you", urgency: "today", summary: c.problem, about: c });
       const more = Number.isInteger(step) && english && nextStep({ ...c, steps: [...c.steps, logged(english.steps[step] ?? "")] }, english.steps) >= 0;
@@ -3168,13 +3286,13 @@ I said: ${say(ENGLISH[gave.line], { owner })}
     }
     const binding = store.getBinding(c.sessionKey);
     if (!binding) return { text: "That chat is no longer linked." };
-    const key = rest[1] === "call" ? "sayCall" : "sayTonight";
+    const { key } = OWNER_SAYS[rest[1]] ?? OWNER_SAYS.tonight;
     const words = wordsFor(binding);
     const text3 = say(words.fromOwner, { owner: from, text: words[key] });
     if (!await notifier.send(binding, text3)) return { text: "I could not reach their chat." };
     store.patchCase(c.id, (found) => found.ownerReply = { text: ENGLISH[key], at: nowIso(), line: key });
     tellHelper(binding, `passed on from ${from}`, ENGLISH[key]);
-    return { text: `I told ${name}: "${ENGLISH[key]}"` };
+    return { text: key === "sayPhoto" ? `I asked ${name} for a photo. You get it here.` : `I told ${name}: "${ENGLISH[key]}"` };
   };
   const remindTomorrow = (deviceId, taskId) => void store.patchDevice(deviceId, (found) => {
     const at = found.maintenance.find((entry) => entry.id === taskId);
@@ -3240,7 +3358,7 @@ ${now.text}` };
       if (answer?.left) await ctx.respond.editButtons({ buttons: toTelegram(answer.left) }).catch(() => {
       });
       else if (!["see", "more", "list", "home", "which", "ask", "lang", "danger", "scam"].includes(verb)) {
-        const keep = isOwner && verb === "say" ? ownerButtons(store, db.cases.find((entry) => entry.id === rest[0])).slice(2) : [];
+        const keep = isOwner && verb === "say" ? ownerButtons(store, db.cases.find((entry) => entry.id === rest[0])).filter(([one]) => one.tap.startsWith("closed:") || rest[1] === "photo" && !one.tap.endsWith(":photo")) : [];
         await ctx.respond.editButtons({ buttons: toTelegram(pressed([[{ text: label, tap: ctx.callback.payload }]], ctx.callback.payload, keep)) ?? [] }).catch(() => {
         });
       }
@@ -3256,7 +3374,7 @@ ${now.text}` };
   };
   const labelOf = (verb, rest, binding) => {
     if (verb === "see") return englishCard(store.getDevice(rest[0]), rest[1])?.see ?? "an old button";
-    if (verb === "say") return ownerButtons(store, store.read().cases.find((entry) => entry.id === rest[0]) ?? { id: rest[0] }).flat().find((button) => button.tap === `say:${rest.join(":")}`)?.text ?? "an old button";
+    if (verb === "say") return OWNER_SAYS[rest[1]]?.label(store.speaker(store.read().cases.find((entry) => entry.id === rest[0])?.personKey ?? "") ?? "them") ?? "an old button";
     if (verb === "closed") return rest[1] === "safe" ? "It's safe to use again" : "It's dealt with";
     if (verb === "block") return "Shut this phone out";
     if (verb === "odone") return "Done";
@@ -3264,7 +3382,7 @@ ${now.text}` };
     if (verb === "lang") return LANGUAGES[rest.join(":")] ?? "Language";
     if (verb === "home") return store.getDevice(rest[0])?.nickname ?? "an old button";
     const words = speakTo(binding, store.getDevice(binding.deviceId)).words;
-    const key = { more: "other", list: "other", which: "anotherDevice", ask: "askOwner", oops: "byMistake", danger: "dangerButton", scam: "scamButton", works: "works", still: "still", owner: "askOwner", page: "seePage", "held:yes": "fine", "held:no": "back", "gave:code": "gaveCode", "gave:money": "gaveMoney", "gave:access": "gaveAccess", "gave:nothing": "gaveNothing", "job:done": "jobDone", "job:how": "jobHow", "job:later": "jobLater" }[["held", "gave", "job"].includes(verb) ? `${verb}:${rest.at(-1)}` : verb];
+    const key = { more: "other", list: "other", which: "anotherDevice", ask: "askOwner", oops: "byMistake", danger: "dangerButton", scam: "scamButton", works: "works", still: "still", owner: "askOwner", page: "seePage", cite: "seePage", "held:yes": "fine", "held:no": "back", "gave:code": "gaveCode", "gave:money": "gaveMoney", "gave:access": "gaveAccess", "gave:nothing": "gaveNothing", "job:done": "jobDone", "job:how": "jobHow", "job:later": "jobLater" }[["held", "gave", "job"].includes(verb) ? `${verb}:${rest.at(-1)}` : verb];
     return key ? say(words[key], { owner: settings().ownerName }) : "an old button";
   };
   const toTelegram = (buttons) => buttons?.map((row) => row.map((button) => ({ text: button.text, callback_data: `${TAP_NAMESPACE}:${button.tap}` })));
@@ -3299,7 +3417,7 @@ ${now.text}` };
       return sent;
     }
   };
-  return { greet, asks, standsFor, answerTyped, passOn, readyFor, sendReady, handle, askAboutScam, wordsFor, told, learnFor, tellClosed, chase, resume, relay, status, ownersView, remindTomorrow, ...tapTexts };
+  return { greet, asks, standsFor, answerTyped, passOn, readyFor, sendReady, withSource, handle, askAboutScam, wordsFor, told, learnFor, tellClosed, chase, resume, relay, status, ownersView, remindTomorrow, ...tapTexts };
 }
 
 // src/clerk.ts
@@ -3450,16 +3568,16 @@ function createClerk(api) {
 
 // src/cli.ts
 import { spawnSync } from "node:child_process";
-import fs11 from "node:fs";
+import fs12 from "node:fs";
 import path9 from "node:path";
 
 // src/sample.ts
-import fs10 from "node:fs";
+import fs11 from "node:fs";
 import path8 from "node:path";
 var MODEL = "2100 (made up)";
 var isSample = (device) => device.make === "BrightJet" && device.model === MODEL;
 async function addSample(store) {
-  const profile = JSON.parse(fs10.readFileSync(path8.join(PLUGIN_ROOT, "demo", "brightjet-2100-profile.json"), "utf8"));
+  const profile = JSON.parse(fs11.readFileSync(path8.join(PLUGIN_ROOT, "demo", "brightjet-2100-profile.json"), "utf8"));
   const manual = await fetchManual({ filePath: path8.join(PLUGIN_ROOT, "demo", "brightjet-2100-manual.pdf") });
   return putSample(store, profile, manual);
 }
@@ -4163,7 +4281,7 @@ Stickers:  ${settings().sheetUrl}`);
         log(gone.ok ? `\u2713 Agent ${helper} deleted` : `\u2022 Could not delete the agent ${helper}:
 ${gone.out}`);
         if (options.deleteData) {
-          fs11.rmSync(store.dir, { recursive: true, force: true });
+          fs12.rmSync(store.dir, { recursive: true, force: true });
           log(`\u2713 Deleted ${store.dir}`);
         }
         log("\nTo remove the plugin itself: openclaw plugins uninstall sticky");
@@ -4207,10 +4325,12 @@ var ago = (iso) => {
 };
 function describeCall(c, owner) {
   if (!c.escalation) return "";
+  if (ownerAnswered(c) && c.ownerReply.line === "sayPhoto") return `
+${owner} was told about this and asked them for a photo. ${owner} gets every photo they send here.`;
   if (ownerAnswered(c)) return `
 ${owner} answered ${ago(c.ownerReply.at)}, and they have read it: "${c.ownerReply.text}"`;
   return c.escalation.delivered ? `
-${owner} was told about this ${ago(c.escalation.at)} and has not answered yet. Do not call ${owner} again unless something new has happened.` : `
+${owner} was told about this ${ago(c.escalation.at)} and has not answered yet. Do not call ${owner} again unless something new has happened. ${owner} also gets the photos they send here.` : `
 The alert to ${owner} could NOT be delivered. Do not say that ${owner} knows: ask them to ring ${owner}.`;
 }
 function buildHelperContext(store, binding, signals, said = "", { sentInstead, ready, phones } = {}) {
@@ -4472,7 +4592,7 @@ function registerHooks(api, deps) {
     const escalatedAt = store.openCaseFor(sessionKey)?.escalation?.at;
     if (escalatedAt && escalatedAt >= askedAt) return;
     lastAlert.set(key, Date.now());
-    if (!await warnOwner({ store, notifier, chase: taps.chase }, binding, kind, reasons, said)) lastAlert.delete(key);
+    if (!await warnOwner({ store, notifier, background, chase: taps.chase }, binding, kind, reasons, said)) lastAlert.delete(key);
   };
   const noteCheck = (answered) => {
     const missed = store.read().checksMissed ?? 0;
@@ -4536,10 +4656,10 @@ function registerHooks(api, deps) {
     const { sessionKey } = binding;
     const ready = taps.readyFor(binding);
     const context = buildHelperContext(store, binding, inspectInbound(said), said, { ready, phones: { owner: settings().ownerPhone, emergency: settings().emergencyNumber } });
-    const reply = stripSelfNotes(await standIn({ owner: settings().ownerName, context, talk: talks.get(sessionKey) ?? [], said }) ?? "");
+    const { text: reply, buttons } = taps.withSource(binding, stripSelfNotes(await standIn({ owner: settings().ownerName, context, talk: talks.get(sessionKey) ?? [], said }) ?? ""));
     const chosen = READY.exec(reply)?.[1].toLowerCase();
     if (chosen) return ready?.cards.some((card) => card.id === chosen) ? () => taps.sendReady(binding, chosen) : void 0;
-    return reply && inspectOutbound(reply).ok ? async () => await notifier.send(binding, reply) ? reply : void 0 : void 0;
+    return reply && inspectOutbound(reply).ok ? async () => await notifier.send(binding, reply, buttons) ? reply : void 0 : void 0;
   };
   const stoodIn = (sessionKey, reply) => {
     activity.add({ kind: "nudge", agent: settings().helperAgentId, session: sessionKey, title: "the model was slow, so a second try answered" });
@@ -4564,6 +4684,12 @@ function registerHooks(api, deps) {
     const said = String(event.content ?? "").replace(PLACEHOLDER, "").trim();
     if (!binding || isBlocked(sessionKey)) return;
     store.setAppName(binding.personKey, event.metadata?.senderName);
+    const files = (event.media ?? []).filter((file2) => file2.path && (file2.kind === "image" || /^image\//.test(file2.contentType ?? ""))).map((file2) => String(file2.path));
+    if (files.length) {
+      store.update((db) => void (db.bindings[sessionKey].photos = { files: files.slice(0, 4), at: nowIso() }));
+      const open = store.openCaseFor(sessionKey, binding.deviceId);
+      if (open?.escalation?.delivered) background.run(() => showPhotos({ store, notifier }, open));
+    }
     if (isScan(said)) return;
     const button = hasMedia ? void 0 : taps.standsFor(binding, said);
     landed.set(sessionKey, [...(landed.get(sessionKey) ?? []).slice(-4), { said, button }]);
@@ -4582,7 +4708,6 @@ function registerHooks(api, deps) {
     if (owner?.to && owner.sessionKey === ctx.sessionKey) return;
     store.setOwner({ name: settings().ownerName, channel, to: String(to), accountId: ctx.accountId, sessionKey: ctx.sessionKey });
   };
-  const asReply = ({ text: text3, buttons }) => ({ text: text3, ...withButtons(buttons) });
   api.registerCommand({
     name: "start",
     description: "Open a Sticky sticker",
@@ -4601,13 +4726,14 @@ function registerHooks(api, deps) {
       if (!device || !ctx.sessionKey) {
         const binding = store.getBinding(ctx.sessionKey);
         const linked = store.getDevice(binding?.deviceId);
-        if (!code && binding && linked) return asReply(taps.greet(binding, linked));
+        if (!code && binding && linked) return notifier.asReply(ctx.channel, binding, taps.greet(binding, linked));
         store.audit({ kind: "unbound_turned_away", sessionKey: ctx.sessionKey, detail: `/start ${code.slice(0, 40)}` });
         const words = binding ? taps.wordsFor(binding) : ENGLISH;
         return { text: code ? words.notKnown : words.turnAway };
       }
       const route = { channel: ctx.channel, to: stripAddress(ctx.from) ?? ctx.senderId, accountId: ctx.accountId };
-      return asReply(taps.greet(bindScan(ctx.sessionKey, device, { channel: ctx.channel, senderId: ctx.senderId, route }), device));
+      const bound = bindScan(ctx.sessionKey, device, { channel: ctx.channel, senderId: ctx.senderId, route });
+      return notifier.asReply(ctx.channel, bound, taps.greet(bound, device));
     }
   });
   api.registerInteractiveHandler({ channel: "telegram", namespace: TAP_NAMESPACE, handler: taps.handle });
@@ -4619,7 +4745,7 @@ function registerHooks(api, deps) {
       const current = settings();
       if (ctx.agentId === current.helperAgentId) return { text: ENGLISH.turnAway };
       learnOwner(ctx);
-      return asReply(taps.status());
+      return notifier.asReply(ctx.channel, void 0, taps.status());
     }
   });
   const lastTurnedAway = /* @__PURE__ */ new Map();
@@ -4693,7 +4819,7 @@ function registerHooks(api, deps) {
 ${words.ifDanger}${dial(emergencyNumber)}` } };
       }
       const answer = await answerAtOnce(said, hasMedia, { sessionKey: ctx.sessionKey, senderId: ctx.senderId, route: { channel: channelOf(ctx), to: ctx.chatId ?? ctx.senderId, accountId: ctx.accountId } });
-      return answer && { handled: true, reply: asReply(answer.text ? answer : { text: ENGLISH.turnAway }) };
+      return answer && { handled: true, reply: notifier.asReply(channelOf(ctx), store.getBinding(ctx.sessionKey), answer.text ? answer : { text: ENGLISH.turnAway }) };
     },
     { eligibleTriggers: ["user"] }
   );
@@ -4764,7 +4890,13 @@ ${words.ifDanger}${dial(emergencyNumber)}` } };
     if (agentFromSessionKey(sessionKey) !== settings().helperAgentId) return;
     const payload = event.payload ?? {};
     if (payload.isCompactionNotice || payload.isFallbackNotice || payload.isStatusNotice) return { cancel: true, reason: "sticky_internal_notice" };
-    if (!payload.isError && !payload.failure) return;
+    if (!payload.isError && !payload.failure) {
+      const reply = String(payload.text ?? "");
+      const binding = store.getBinding(sessionKey);
+      if (!binding || readCitation(reply).text === reply) return;
+      const { text: text3, buttons } = taps.withSource(binding, reply);
+      return { payload: { ...payload, ...notifier.asReply(binding.channel, binding, { text: text3, buttons: inspectOutbound(text3).ok ? buttons : void 0 }) } };
+    }
     store.audit({ kind: "reply_replaced", sessionKey, detail: `the turn failed: ${String(payload.text ?? "").slice(0, 160)}` });
     waiting.failed(sessionKey);
     return { cancel: true, reason: "sticky_error_not_for_family" };
@@ -4792,7 +4924,7 @@ ${words.ifDanger}${dial(emergencyNumber)}` } };
       });
       return { cancel: true, cancelReason: "sticky_ready_answer_sent" };
     }
-    const content = stripSelfNotes(original);
+    const content = stripSelfNotes(readCitation(original).text);
     const verdict = inspectOutbound(content);
     if (verdict.ok) {
       noteReply(sessionKey, content);
@@ -4837,7 +4969,7 @@ ${words[urgent === "hurt" ? "ifHurt" : "ifDanger"].replace("{owner}", settings()
 
 // src/http.ts
 import crypto4 from "node:crypto";
-import fs12 from "node:fs";
+import fs13 from "node:fs";
 import path10 from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
@@ -5293,12 +5425,12 @@ function registerHttp(api, deps) {
       const asset2 = /^\/sticky\/assets\/((?:fonts\/|samples\/)?[A-Za-z0-9-]+(\.[a-z0-9]+))$/.exec(url.pathname);
       if (asset2) {
         const file = path10.join(ASSETS, asset2[1]);
-        if (!ASSET_TYPES[asset2[2]] || !fs12.existsSync(file)) return send(404, "text/plain; charset=utf-8", "Not found.");
+        if (!ASSET_TYPES[asset2[2]] || !fs13.existsSync(file)) return send(404, "text/plain; charset=utf-8", "Not found.");
         res.statusCode = 200;
         res.setHeader("Content-Type", ASSET_TYPES[asset2[2]]);
         res.setHeader("Cache-Control", asset2[2] === ".woff2" ? "private, max-age=86400" : "no-cache");
         res.setHeader("X-Content-Type-Options", "nosniff");
-        res.end(fs12.readFileSync(file));
+        res.end(fs13.readFileSync(file));
         return true;
       }
       const token = httpToken(store);
@@ -5307,7 +5439,7 @@ function registerHttp(api, deps) {
       const current = settings();
       if (route === "/sticky/try" || route.startsWith("/sticky/sim/")) {
         if (!current.sandbox) return send(404, "text/plain; charset=utf-8", "Sandbox mode is off. Turn it on with: openclaw sticky setup --sandbox");
-        if (route === "/sticky/try") return send(200, "text/html; charset=utf-8", fs12.readFileSync(path10.join(ASSETS, "try.html"), "utf8"));
+        if (route === "/sticky/try") return send(200, "text/html; charset=utf-8", fs13.readFileSync(path10.join(ASSETS, "try.html"), "utf8"));
         if (route === "/sticky/sim/state") {
           const devices = store.listDevices().map((device) => ({ code: device.code, nickname: device.nickname, kind: device.kind, forPerson: device.forPerson, sample: isSample(device) }));
           return send(200, "application/json; charset=utf-8", JSON.stringify({ ownerName: current.ownerName, devices, activity: activity.recent(80), ...sim.snapshot() }));
@@ -5431,7 +5563,7 @@ function createScreen(api) {
 }
 
 // src/stand-in.ts
-import fs13 from "node:fs";
+import fs14 from "node:fs";
 function standInPrompt(helperRules, owner) {
   return `${helperRules.trim()}
 
@@ -5456,7 +5588,7 @@ var readReply = (text3) => {
   return reply && !/^\W*NO_REPLY\W*$/i.test(reply) ? reply : void 0;
 };
 function createStandIn(api) {
-  const helperRules = fs13.readFileSync(new URL("../templates/helper/AGENTS.md", import.meta.url), "utf8");
+  const helperRules = fs14.readFileSync(new URL("../templates/helper/AGENTS.md", import.meta.url), "utf8");
   return (question) => askModel(api, { name: "stand-in", size: "main", systemPrompt: standInPrompt(helperRules, question.owner), input: standInInput(question), read: readReply, triesMs: [2e4, 25e3] });
 }
 

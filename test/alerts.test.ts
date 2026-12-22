@@ -1,5 +1,7 @@
 /** Whether the owner really hears it. */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import { addDays, nowIso } from "../src/store.ts";
 import { button, helperTurn, rig, scanned, settle } from "./rig.ts";
@@ -165,4 +167,91 @@ test("/sticky shows who is waiting, with the buttons to answer", async () => {
   assert.match(reply.text, /One person is waiting for you[^]*Asha, "Washing machine": tE on the display/);
   assert.ok(reply.channelData.telegram.buttons.length);
   assert.ok(rig);
+});
+
+const photoIn = (dir: string, name: string) => {
+  const file = path.join(dir, name);
+  fs.writeFileSync(file, "a photo");
+  return { path: file, kind: "image", contentType: "image/jpeg" };
+};
+
+test("the owner gets the photo behind an alert once, and later ones while it is open", async () => {
+  const { type, see, toOwner, store, only } = await scanned();
+  const first = photoIn(store.dir, "first.jpg");
+  await type("7", "look at this", [first]);
+  assert.equal(toOwner().length, 0, "a photo nobody needs help with stays in its chat");
+  await see("c3");
+  await settle();
+  assert.deepEqual(toOwner().map(({ picture, silent }) => [picture, silent]), [[undefined, undefined], [first.path, true]]);
+  assert.match(toOwner()[1].text, /Asha sent this\. \(case-1\)/);
+  await see("c3");
+  await settle();
+  assert.equal(toOwner().filter((message) => message.picture).length, 1);
+  const second = photoIn(store.dir, "second.jpg");
+  await type("7", "", [second, { path: path.join(store.dir, "voice.ogg"), kind: "audio" }]);
+  assert.deepEqual([toOwner().at(-1)!.picture, toOwner().at(-1)!.silent], [second.path, undefined]);
+  store.patchCase(only().id, (c) => void (c.status = "resolved"));
+  await type("7", "", [photoIn(store.dir, "third.jpg")]);
+  assert.equal(toOwner().at(-1)!.picture, second.path);
+});
+
+test("the owner can ask for a photo with one tap, and is waited for again once it is there", async () => {
+  const { type, see, tap, toOwner, toAsha, store, context, only, device } = await scanned({ words: JSON.parse(fs.readFileSync("assets/words.json", "utf8")) });
+  store.update((db) => void (db.people["telegram:7"].language = "german"));
+  await see("c3");
+  const answer = await tap("5550100", button(toOwner()[0], "Ask Asha for a photo"));
+  assert.match(answer.text, /I asked Asha for a photo/);
+  assert.match(toAsha().at(-1)!.text, /Bitte mach ein Foto davon/);
+  assert.ok(answer.left!.some((entry) => /call in 10 minutes/.test(entry.text)), "the other answers are still there");
+  assert.match(context("7", "ok"), /asked them for a photo/);
+  await type("7", "", [photoIn(store.dir, "lamp.jpg")]);
+  assert.match(toOwner().at(-1)!.picture!, /lamp\.jpg$/);
+  assert.equal(only().ownerReply, undefined);
+  await tap("7", `scam:${device.code}`);
+  assert.ok(!toOwner().at(-1)!.buttons.some((entry) => /photo/.test(entry.text)), "whoever is on the phone with a scammer hangs up first");
+});
+
+/** Asha on WhatsApp, which has no buttons. */
+async function onWhatsApp(options: Parameters<typeof scanned>[0] = {}) {
+  const setup = await scanned(options);
+  const at = { agentId: "helper", sessionKey: "agent:helper:whatsapp:direct:+15550107", channelId: "whatsapp", conversationId: "whatsapp:+15550107", senderId: "+15550107", accountId: "default" };
+  const write = async (content: string) => {
+    setup.handlers.get("message_received")!({ content }, at);
+    const turn = await setup.handlers.get("before_dispatch")!({ content, channel: "whatsapp" }, at);
+    await settle();
+    return turn?.handled ? setup.delivered.filter((message) => message.to === "+15550107").at(-1)!.text : undefined;
+  };
+  return { ...setup, at, write };
+}
+
+test("a chat without buttons gets a numbered list, and a number is as good as a tap", async () => {
+  const { write, device, only, store, handlers, at, toOwner } = await onWhatsApp();
+  const greeting = (await write(`Sticky ${device.code}`))!;
+  assert.match(greeting, /1\. OE on the display\n2\. LE on the display\n3\. tE on the display\n4\. Something else\n5\. Burning smell, sparks or gas\n6\. A strange call/);
+  assert.match(greeting, /Answer with a number, or in your own words\./);
+  assert.match((await write("1"))!, /Straighten the hose[^]*1\. It works now\n2\. Still not working/);
+  assert.match((await write("२."))!, /Clean the small filter/, "digits of their own script count too");
+  assert.match((await write("1"))!, /Wonderful/);
+  assert.equal(only().status, "resolved");
+  await write(`Sticky ${device.code}`);
+  assert.equal(await write("9"), undefined, "there is no such choice, so the helper looks at it");
+  handlers.get("before_prompt_build")!({ prompt: "it blinks" }, { ...at, channel: "whatsapp", trigger: "user" });
+  assert.equal(await write("3"), undefined, "after the helper spoke, a number answers the helper");
+  assert.equal(store.read().bindings[at.sessionKey].channel, "whatsapp");
+  assert.ok(toOwner().every((message) => !/Answer with a number/.test(message.text)));
+});
+
+test("an owner without buttons reads what can be answered, and the stand-in answers with a number", async () => {
+  const { write, device, delivered, store, at, toAsha, tap } = await onWhatsApp();
+  await write(`Sticky ${device.code}`);
+  store.update((db) => Object.assign(db.owner!, { channel: "whatsapp", to: "+15550100", backup: `whatsapp:${at.senderId}`, awayUntil: addDays(nowIso(), 3) }));
+  store.setPersonName(`whatsapp:${at.senderId}`, "Priya");
+  await tap("7", `scam:${device.code}`);
+  await settle();
+  const toOwner = delivered.filter((message) => message.to === "+15550100");
+  assert.match(toOwner.at(-1)!.text, /For example:\n• Tell Asha: I'll call in 10 minutes\n• Tell Asha: I'll look tonight\n• It's dealt with$/);
+  assert.match(delivered.filter((message) => message.to === "+15550107").at(-1)!.text, /1\. Tell Asha: I'll call in 10 minutes\n2\./);
+  assert.match((await write("1"))!, /I told Asha/);
+  assert.match(toAsha().at(-1)!.text, /Message from Priya: "I'll call you in 10 minutes/);
+  assert.match(delivered.filter((message) => message.to === "+15550100").at(-1)!.text, /Priya answered for you: "Tell Asha: I'll call/);
 });

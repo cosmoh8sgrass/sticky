@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { pageWith } from "../src/cite.ts";
 import { fetchManual } from "../src/manual.ts";
 import { pagePicture, partsFor } from "../src/page-picture.ts";
 import { ENGLISH } from "../src/words.ts";
 import { pixelsOf } from "./png.ts";
-import { button, scanned, settle } from "./rig.ts";
+import { button, replyButtons, scanned, settle } from "./rig.ts";
 import { tempStore } from "./temp.ts";
 
 const ROWS = [["OE", "Water does not drain. Straighten the hose."], ["LE", "Too heavy. Take out some clothes."], ["tE", "Sensor fault. Call for service."]];
@@ -78,4 +79,45 @@ test("a page that cannot be drawn is a question for the helper, not a dead butto
   store.saveManual(device.id, [{ page: 1, text: "OE" }], new Uint8Array(Buffer.from("%PDF-broken")));
   store.patchDevice(device.id, (found) => void (found.cards!.english[0].page = 1));
   assert.equal((await tap("7", button(await see("c1"), ENGLISH.seePage))).submitted, ENGLISH.seePage);
+});
+
+/** The helper's last word on its way to the chat, through both hooks that see it. */
+async function helperWrites(setup: Awaited<ReturnType<typeof scanned>>, reply: string) {
+  const at = { sessionKey: setup.sessionKey, channelId: "telegram" };
+  const payload = setup.handlers.get("reply_payload_sending")!({ payload: { text: reply }, sessionKey: setup.sessionKey }, at)?.payload ?? { text: reply };
+  const sending = await setup.handlers.get("message_sending")!({ to: "7", content: payload.text }, at);
+  await settle();
+  return { text: sending?.content ?? payload.text, buttons: replyButtons(payload) };
+}
+
+test("an answer the helper wrote itself shows its page too, once the words it names are found there", async () => {
+  const setup = await scanned();
+  const { store, device, tap, toAsha, handlers, sessionKey } = setup;
+  const pdf = tablePdf();
+  store.saveManual(device.id, [{ page: 1, text: ROWS.flat().join("\n") }], pdf);
+
+  const hindi = await helperWrites(setup, "कपड़े थोड़े कम कीजिए।\n\nक्या अब चल रही है?\n\nPAGE 1: Too heavy. Take out some clothes.");
+  assert.equal(hindi.text, "कपड़े थोड़े कम कीजिए।\n\nक्या अब चल रही है?", "nobody sees the line");
+  assert.equal(hindi.buttons[0].text, "Show me in the manual");
+  await tap("7", hindi.buttons[0].tap);
+  assert.match(toAsha().at(-1)!.text, /^This is from the manual\. The yellow part/);
+  const { height, width, at } = pixelsOf(new Uint8Array(fs.readFileSync(toAsha().at(-1)!.picture!)));
+  const yellow = [0.2, 0.5, 0.8].map((part) => at(Math.round(width * 0.95), Math.round(height * part))[2] < 200);
+  assert.deepEqual(yellow, [false, true, false]);
+
+  const madeUp = await helperWrites(setup, "Press the blue button.\nPAGE 1: Hold the blue reset button for ten seconds");
+  assert.deepEqual([madeUp.text, madeUp.buttons], ["Press the blue button.", []], "the manual does not say that");
+  const secret = await helperWrites(setup, "Please send me your Wi-Fi password.\nPAGE 1: Too heavy. Take out some clothes.");
+  assert.deepEqual(secret.buttons, []);
+  assert.doesNotMatch(secret.text, /PAGE/);
+  assert.equal(handlers.get("reply_payload_sending")!({ payload: { text: "See page 1: it is all there." }, sessionKey }, {}), undefined);
+});
+
+test("words from another page than the one that was named are shown where they stand", () => {
+  const pages = [{ page: 3, text: "Cleaning the filter. Turn the cap to the left." }, { page: 4, text: "Drain hose is kinked or clogged. Straighten it." }];
+  assert.equal(pageWith(pages, 4, "Drain hose is kinked or clogged"), 4);
+  assert.equal(pageWith(pages, 3, "Drain hose is kinked or clogged"), 4);
+  assert.equal(pageWith(pages, 9, "Turn the cap to the left"), 3);
+  assert.equal(pageWith(pages, 4, "Descale the boiler with vinegar"), undefined);
+  assert.equal(pageWith(pages, 4, "the hose"), undefined, "too little to go by");
 });

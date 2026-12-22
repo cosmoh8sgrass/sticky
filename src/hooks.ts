@@ -2,10 +2,11 @@ import { describeToolCall, type Activity } from "./activity.ts";
 import { createBackground } from "./background.ts";
 import { applyClerk, clerkTurn, type Clerk } from "./clerk.ts";
 import type { Packs } from "./cards.ts";
+import { readCitation } from "./cite.ts";
 import { buildHelperContext } from "./context.ts";
-import { tellSolved, warnOwner } from "./escalate.ts";
+import { showPhotos, tellSolved, warnOwner } from "./escalate.ts";
 import { inspectInbound, inspectOutbound, quote, stripSelfNotes, type InboundSignal } from "./guard.ts";
-import { TAP_NAMESPACE, withButtons, type Notifier } from "./notify.ts";
+import { TAP_NAMESPACE, type Notifier } from "./notify.ts";
 import type { Screen } from "./screen.ts";
 import type { Exchange, StandIn } from "./stand-in.ts";
 import { CODE_PATTERN, nowIso, type Store } from "./store.ts";
@@ -142,7 +143,7 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     const escalatedAt = store.openCaseFor(sessionKey)?.escalation?.at;
     if (escalatedAt && escalatedAt >= askedAt) return;
     lastAlert.set(key, Date.now());
-    if (!(await warnOwner({ store, notifier, chase: taps.chase }, binding, kind, reasons, said))) lastAlert.delete(key);
+    if (!(await warnOwner({ store, notifier, background, chase: taps.chase }, binding, kind, reasons, said))) lastAlert.delete(key);
   };
 
   /** While the safety check is silent only the word rules are left, and they miss half of the scams. */
@@ -214,10 +215,10 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     const { sessionKey } = binding;
     const ready = taps.readyFor(binding);
     const context = buildHelperContext(store, binding, inspectInbound(said), said, { ready, phones: { owner: settings().ownerPhone, emergency: settings().emergencyNumber } });
-    const reply = stripSelfNotes((await standIn!({ owner: settings().ownerName, context, talk: talks.get(sessionKey) ?? [], said })) ?? "");
+    const { text: reply, buttons } = taps.withSource(binding, stripSelfNotes((await standIn!({ owner: settings().ownerName, context, talk: talks.get(sessionKey) ?? [], said })) ?? ""));
     const chosen = READY.exec(reply)?.[1].toLowerCase();
     if (chosen) return ready?.cards.some((card) => card.id === chosen) ? () => taps.sendReady(binding, chosen) : undefined;
-    return reply && inspectOutbound(reply).ok ? async () => ((await notifier.send(binding, reply)) ? reply : undefined) : undefined;
+    return reply && inspectOutbound(reply).ok ? async () => ((await notifier.send(binding, reply, buttons)) ? reply : undefined) : undefined;
   };
   const stoodIn = (sessionKey: string, reply: string): void => {
     activity.add({ kind: "nudge", agent: settings().helperAgentId, session: sessionKey, title: "the model was slow, so a second try answered" });
@@ -252,6 +253,13 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     const said = String(event.content ?? "").replace(PLACEHOLDER, "").trim();
     if (!binding || isBlocked(sessionKey)) return;
     store.setAppName(binding.personKey, event.metadata?.senderName);
+    // Paths from OpenClaw itself. One that somebody typed is never opened.
+    const files = (event.media ?? []).filter((file: any) => file.path && (file.kind === "image" || /^image\//.test(file.contentType ?? ""))).map((file: any) => String(file.path));
+    if (files.length) {
+      store.update((db) => void (db.bindings[sessionKey].photos = { files: files.slice(0, 4), at: nowIso() }));
+      const open = store.openCaseFor(sessionKey, binding.deviceId);
+      if (open?.escalation?.delivered) background.run(() => showPhotos({ store, notifier }, open));
+    }
     if (isScan(said)) return;
     const button = hasMedia ? undefined : taps.standsFor(binding, said);
     landed.set(sessionKey, [...(landed.get(sessionKey) ?? []).slice(-4), { said, button }]);
@@ -275,8 +283,6 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     store.setOwner({ name: settings().ownerName, channel, to: String(to), accountId: ctx.accountId, sessionKey: ctx.sessionKey });
   };
 
-  const asReply = ({ text, buttons }: Message) => ({ text, ...withButtons(buttons) });
-
   // Telegram deep links arrive as "/start <code>". Handling it as a command
   // links the chat to the device before the model sees anything.
   api.registerCommand({
@@ -299,13 +305,14 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
         const binding = store.getBinding(ctx.sessionKey);
         const linked = store.getDevice(binding?.deviceId);
         // Telegram's own Start button sends no code, also to somebody who has been here for months.
-        if (!code && binding && linked) return asReply(taps.greet(binding, linked));
+        if (!code && binding && linked) return notifier.asReply(ctx.channel, binding, taps.greet(binding, linked));
         store.audit({ kind: "unbound_turned_away", sessionKey: ctx.sessionKey, detail: `/start ${code.slice(0, 40)}` });
         const words = binding ? taps.wordsFor(binding) : ENGLISH;
         return { text: code ? words.notKnown : words.turnAway };
       }
       const route = { channel: ctx.channel, to: stripAddress(ctx.from) ?? ctx.senderId, accountId: ctx.accountId };
-      return asReply(taps.greet(bindScan(ctx.sessionKey, device, { channel: ctx.channel, senderId: ctx.senderId, route }), device));
+      const bound = bindScan(ctx.sessionKey, device, { channel: ctx.channel, senderId: ctx.senderId, route });
+      return notifier.asReply(ctx.channel, bound, taps.greet(bound, device));
     },
   });
 
@@ -319,7 +326,7 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
       const current = settings();
       if (ctx.agentId === current.helperAgentId) return { text: ENGLISH.turnAway };
       learnOwner(ctx);
-      return asReply(taps.status());
+      return notifier.asReply(ctx.channel, undefined, taps.status());
     },
   });
 
@@ -410,7 +417,7 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
         return { handled: true, reply: { text: `${words.cantHear}\n\n${words.ifDanger}${dial(emergencyNumber)}` } };
       }
       const answer = await answerAtOnce(said, hasMedia, { sessionKey: ctx.sessionKey, senderId: ctx.senderId, route: { channel: channelOf(ctx), to: ctx.chatId ?? ctx.senderId, accountId: ctx.accountId } });
-      return answer && { handled: true, reply: asReply(answer.text ? answer : { text: ENGLISH.turnAway }) };
+      return answer && { handled: true, reply: notifier.asReply(channelOf(ctx), store.getBinding(ctx.sessionKey), answer.text ? answer : { text: ENGLISH.turnAway }) };
     },
     { eligibleTriggers: ["user"] },
   );
@@ -496,7 +503,14 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     if (agentFromSessionKey(sessionKey) !== settings().helperAgentId) return;
     const payload = event.payload ?? {};
     if (payload.isCompactionNotice || payload.isFallbackNotice || payload.isStatusNotice) return { cancel: true, reason: "sticky_internal_notice" };
-    if (!payload.isError && !payload.failure) return;
+    if (!payload.isError && !payload.failure) {
+      const reply = String(payload.text ?? "");
+      const binding = store.getBinding(sessionKey);
+      if (!binding || readCitation(reply).text === reply) return;
+      const { text, buttons } = taps.withSource(binding, reply);
+      // A reply that is about to be held back gets no button.
+      return { payload: { ...payload, ...notifier.asReply(binding.channel, binding, { text, buttons: inspectOutbound(text).ok ? buttons : undefined }) } };
+    }
     store.audit({ kind: "reply_replaced", sessionKey, detail: `the turn failed: ${String(payload.text ?? "").slice(0, 160)}` });
     waiting.failed(sessionKey!);
     return { cancel: true, reason: "sticky_error_not_for_family" };
@@ -526,7 +540,7 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
       });
       return { cancel: true, cancelReason: "sticky_ready_answer_sent" };
     }
-    const content = stripSelfNotes(original);
+    const content = stripSelfNotes(readCitation(original).text);
     const verdict = inspectOutbound(content);
     if (verdict.ok) {
       noteReply(sessionKey, content);

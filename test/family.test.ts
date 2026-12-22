@@ -11,7 +11,7 @@ const spanish = { ...ENGLISH, hello: 'Hola{name}, "{device}".', danger: "Olor a 
 
 test("the first greeting says who can read along, and no later one does", async () => {
   const { greeting, scan, device } = await scanned();
-  assert.match(greeting.text, /Sam set me up for you and can see what we write here/);
+  assert.match(greeting.text, /Sam set me up for you and can see what we write and send here/);
   assert.doesNotMatch((await scan("7", device.code)).text, /can see what we write/);
 });
 

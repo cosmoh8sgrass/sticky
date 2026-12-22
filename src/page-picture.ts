@@ -6,6 +6,7 @@
  */
 import fs from "node:fs";
 import { plainKey } from "./cards.ts";
+import { wordsOf } from "./cite.ts";
 import type { Card } from "./types.ts";
 
 /** Telegram makes a photo smaller than this anyway. */
@@ -13,8 +14,6 @@ const LONGEST_SIDE = 1600;
 const MARGIN = 24;
 /** Half a page in yellow points at nothing. */
 const TOO_TALL = 0.45;
-/** Words that stand on every page of a manual. */
-const COMMON = new Set("the a an is are on in of to it its and or not for with no from your this that be when if at by".split(" "));
 
 type Line = { top: number; bottom: number; left: number; right: number; text: string };
 type Picture = { width: number; height: number; rgba: Uint8Array };
@@ -54,16 +53,16 @@ function rulers(picture: Picture, left: number, right: number): Ruler[] {
   return found;
 }
 
-/** "Blinks" on the button is "is flashing" in the manual. */
-const stem = (word: string): string => word.replace(/^flash/, "blink").replace(/(?:ing|ed|es|s)$/, "").replace(/^(?:not|wont|cannot|cant|doesnt|does)$/, "");
-const wordsOf = (text: string): string[] => plainKey(text).split(" ").filter((word) => word.length > 1 && !COMMON.has(word)).map(stem).filter(Boolean);
-
 /** A row of a table or a paragraph: what the manual says about one thing. */
 export type Part = Band & { text: string };
-type Problem = Pick<Card, "see" | "means" | "code" | "steps">;
+export type Problem = Pick<Card, "see" | "means" | "code" | "steps">;
 
 /** The part that is about this problem, or one for each code on the button. Empty when no part is clearly the one: a wrong mark is worse than none. */
 export function partsFor(card: Problem, parts: Part[]): Part[] {
+  // Copied from the page word for word.
+  const copied = plainKey(card.see);
+  const holding = copied.split(" ").length >= 4 ? parts.filter((part) => ` ${plainKey(part.text)} `.includes(` ${copied} `)) : [];
+  if (holding.length === 1) return holding;
   // "E-12 / E-13" is two codes on one button.
   const codes = (card.code ?? "").split(/[/,]/).map(plainKey).filter(Boolean);
   const exact = parts.filter((part) => codes.some((code) => ` ${plainKey(part.text)} `.includes(` ${code} `)));

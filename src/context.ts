@@ -43,8 +43,9 @@ const ago = (iso: string): string => {
 /** Without this the helper says "Sam has been told" about an alert that never arrived, or promises an answer Sam gave an hour ago. */
 function describeCall(c: Case, owner: string): string {
   if (!c.escalation) return "";
+  if (ownerAnswered(c) && c.ownerReply!.line === "sayPhoto") return `\n${owner} was told about this and asked them for a photo. ${owner} gets every photo they send here.`;
   if (ownerAnswered(c)) return `\n${owner} answered ${ago(c.ownerReply!.at)}, and they have read it: "${c.ownerReply!.text}"`;
-  return c.escalation.delivered ? `\n${owner} was told about this ${ago(c.escalation.at)} and has not answered yet. Do not call ${owner} again unless something new has happened.` : `\nThe alert to ${owner} could NOT be delivered. Do not say that ${owner} knows: ask them to ring ${owner}.`;
+  return c.escalation.delivered ? `\n${owner} was told about this ${ago(c.escalation.at)} and has not answered yet. Do not call ${owner} again unless something new has happened. ${owner} also gets the photos they send here.` : `\nThe alert to ${owner} could NOT be delivered. Do not say that ${owner} knows: ask them to ring ${owner}.`;
 }
 
 /** What the helper can have sent in its place, and the language it is written in. */

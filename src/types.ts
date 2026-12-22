@@ -99,7 +99,9 @@ export type Route = {
 };
 
 /** `yes` and `no` are what the two buttons do. `see` is the question what they see on the device. */
-export type Asking = { yes?: string; no?: string; see?: true; /** What they write next is for the owner, word for word. Since when. */ tell?: string };
+export type Asking = { yes?: string; no?: string; see?: true; /** What they write next is for the owner, word for word. Since when. */ tell?: string; /** What each number does, where the choices are a numbered list. */ choices?: string[] };
+
+export type Cited = { id: number; deviceId: string; page: number; quote: string };
 
 export type Binding = Route & {
   sessionKey: string;
@@ -110,6 +112,10 @@ export type Binding = Route & {
   asking?: Asking;
   /** What went on through buttons since the helper's last turn. It was not there, so it is told. */
   tapped?: string[];
+  /** The last photos from this chat. `shown` once the owner has them. */
+  photos?: { files: string[]; at: string; shown?: true };
+  /** Places in the manual that answers in this chat rest on, newest last, for the buttons under them. */
+  cited?: Cited[];
   /** A message nobody has answered yet. A restart of the gateway would lose it. */
   waiting?: { said: string; at: string };
 };
@@ -135,14 +141,14 @@ export type Case = {
   resolution?: string;
   escalation?: { reason: string; urgency: string; summary: string; at: string; delivered: boolean; /** The owner was asked a second time. */ chased?: boolean; /** The word rules or the safety check found this, and the helper has not called about it. */ unconfirmed?: true };
   /** What the owner last had passed on to the person about this case. `line` names one of Sticky's own lines, which it can say in any language. */
-  ownerReply?: { text: string; at: string; line?: "sayCall" | "sayTonight" };
+  ownerReply?: { text: string; at: string; line?: "sayCall" | "sayTonight" | "sayPhoto" };
   followUpAt?: string;
   followUpDone?: boolean;
 };
 
 export type AuditEvent = {
   at: string;
-  kind: "tool_blocked" | "reply_replaced" | "tripwire" | "unbound_turned_away" | "escalation" | "scan" | "tap";
+  kind: "tool_blocked" | "reply_replaced" | "tripwire" | "unbound_turned_away" | "escalation" | "photo" | "scan" | "tap";
   sessionKey?: string;
   detail: string;
   /** The same thing from the same chat on one day is one entry. */

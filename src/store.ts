@@ -327,6 +327,8 @@ export class Store {
         to: route.to ?? previous?.to,
         accountId: route.accountId ?? previous?.accountId,
         at: nowIso(),
+        photos: previous?.photos,
+        cited: previous?.cited,
         // The helper reads these at its next turn, by which time the chat is about another device.
         tapped: other ? previous?.tapped?.map((line) => (line.startsWith("(about ") ? line : `(about "${other}") ${line}`)) : previous?.tapped,
       };

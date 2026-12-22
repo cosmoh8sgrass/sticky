@@ -116,8 +116,8 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, chaseMs, 
     return fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
   };
   /** Someone's own words, all the way to the point where the helper would take over. True when Sticky answered by itself. */
-  const type = async (chat: string, content: string) => {
-    handlers.get("message_received")!({ content }, { channelId: "telegram", sessionKey: helperTurn(chat).sessionKey });
+  const type = async (chat: string, content: string, media?: object[]) => {
+    handlers.get("message_received")!({ content, media }, { channelId: "telegram", sessionKey: helperTurn(chat).sessionKey });
     const turn = await handlers.get("before_dispatch")!({ content, channel: "telegram" }, { ...helperTurn(chat), channelId: "telegram", conversationId: chat });
     await settle();
     return Boolean(turn?.handled);

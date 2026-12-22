@@ -7,11 +7,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { clip, type Activity } from "./activity.ts";
 import type { Background } from "./background.ts";
-import { HOME_LANGUAGE, cardFor, type Packs } from "./cards.ts";
+import { HOME_LANGUAGE, cardFor, plainKey, type Packs } from "./cards.ts";
+import { pageWith, readCitation } from "./cite.ts";
 import type { Ready } from "./context.ts";
-import { callOwner, isOwnersToClose, ownerButtons, tellSolved } from "./escalate.ts";
+import { callOwner, isOwnersToClose, OWNER_SAYS, ownerButtons, showPhotos, tellSolved } from "./escalate.ts";
 import { TAP_NAMESPACE, type Button, type Buttons, type Notifier } from "./notify.ts";
-import { pagePicture } from "./page-picture.ts";
+import { pagePicture, type Problem } from "./page-picture.ts";
 import type { Exchange } from "./stand-in.ts";
 import { addDays, nowIso, type Store } from "./store.ts";
 import { describeDue, dueWork, markUpkeepDone, ownerAnswered, waitingCases, weekStats, type StickySettings } from "./tools.ts";
@@ -52,6 +53,12 @@ const RECENT_MS = 14 * 86_400_000;
 /** An unsteady finger taps twice. */
 const DOUBLE_TAP_MS = 3000;
 const recent = (iso: string, ms = RECENT_MS): boolean => Date.now() - new Date(iso).getTime() < ms;
+
+/** "2", "2." or "२" and nothing else. 0 for anything that is not a number from a list. */
+function numberIn(said: string): number {
+  const digits = /^\s*(\p{Nd}{1,2})[\s.)]*$/u.exec(said.normalize("NFKC"))?.[1];
+  return digits ? Number([...digits].map((digit) => [0x30, 0x660, 0x6f0, 0x966].map((zero) => digit.codePointAt(0)! - zero).find((value) => value >= 0 && value < 10)).join("")) || 0 : 0;
+}
 
 /** A step as the case log keeps it, so that it can be found there again. */
 const logged = (step: string): string => clip(step, 160);
@@ -170,23 +177,38 @@ export function createTaps(deps: Deps) {
   };
 
   /** The page of the manual behind an answer. It shows the symbol next to the light and the code the way the display writes it. */
-  const showPage = async (binding: Binding, words: Words, c: Case, card: Card, step: number): Promise<Answer> => {
-    const pdf = store.manualPdf(c.deviceId);
-    const buttons = stepButtons(binding, words, c, step, true);
+  const showPage = async (binding: Binding, words: Words, at: { deviceId: string; page: number; name: string }, about: Problem, buttons?: Buttons): Promise<Answer> => {
     try {
-      const { png, marked } = await pagePicture(pdf!, card.page!, card);
-      const file = path.join(store.dir, "pages", `${c.deviceId}-${card.id}.png`);
+      const { png, marked } = await pagePicture(store.manualPdf(at.deviceId)!, at.page, about);
+      const file = path.join(store.dir, "pages", `${at.deviceId}-${at.name}.png`);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, png);
       if (await notifier.sendPicture(binding, file, `${words.fromManual}${marked ? ` ${words.yellow}` : ""}`, buttons)) {
-        log(binding, `showed page ${card.page} of the manual${marked ? ", with the right part marked" : ""}`);
-        return { also: () => tellHelper(binding, "showed them", `a picture of page ${card.page} of the manual`) };
+        log(binding, `showed page ${at.page} of the manual${marked ? ", with the right part marked" : ""}`);
+        return { also: () => tellHelper(binding, "showed them", `a picture of page ${at.page} of the manual`) };
       }
     } catch (error) {
-      log(binding, `could not draw page ${card.page} of the manual: ${clip(String(error), 80)}`);
+      log(binding, `could not draw page ${at.page} of the manual: ${clip(String(error), 80)}`);
     }
     // The helper has the same page as text.
     return { submit: words.seePage };
+  };
+
+  /** Takes the helper's note of its source off a reply. When the manual says so, a button under the reply shows the page. */
+  const withSource = (binding: Binding, reply: string): Message => {
+    const { text, page, quote } = readCitation(reply);
+    if (page === undefined || !store.manualPdf(binding.deviceId)) return { text };
+    const at = pageWith(store.loadManual(binding.deviceId), page, quote!);
+    log(binding, at ? `checked the source of the answer: page ${at} says "${clip(quote!, 70)}"` : `could not find the source of the answer in the manual, so there is no button for it: "${clip(quote!, 70)}"`);
+    // A number would answer what the helper asked, not this button.
+    if (!at || binding.channel !== "telegram") return { text };
+    const id = store.update((db) => {
+      const found = db.bindings[binding.sessionKey];
+      const next = (found.cited?.at(-1)?.id ?? 0) + 1;
+      found.cited = [...(found.cited ?? []).slice(-7), { id: next, deviceId: binding.deviceId, page: at, quote: quote! }];
+      return next;
+    });
+    return { text, buttons: [[{ text: wordsFor(binding).seePage, tap: `cite:${id}` }]] };
   };
 
   const log = (binding: Binding, title: string): void => activity.add({ kind: "tool", agent: settings().helperAgentId, session: binding.sessionKey, title });
@@ -225,11 +247,13 @@ export function createTaps(deps: Deps) {
       })
       .unref?.();
   };
+  notifier.pickNumber = (binding) => wordsFor(binding).pickNumber;
   notifier.onLate = ({ caseId }) => {
     const c = store.read().cases.find((entry) => entry.id === caseId);
     if (!c?.escalation || c.status !== "escalated" || c.escalation.delivered) return;
     store.patchCase(c.id, (found) => (found.escalation!.delivered = true));
     if (c.escalation.urgency === "now") chase(c);
+    background.run(() => showPhotos({ store, notifier }, c, true));
     const binding = store.getBinding(c.sessionKey);
     // They were told that nobody could be reached.
     if (binding) background.run(async () => void ((await notifier.send(binding, told(binding, wordsFor(binding), true))) && tellHelper(binding, "told them", ENGLISH.ownerTold)));
@@ -242,7 +266,7 @@ export function createTaps(deps: Deps) {
       chase(c, Math.max(60_000, new Date(c.escalation.at).getTime() + chaseMs - Date.now()));
     }
   };
-  const caller = { store, notifier, chase };
+  const caller = { store, notifier, background, chase };
 
   const showCard = async (binding: Binding, device: Device, id: string): Promise<Answer | undefined> => {
     const { words, cards } = speakTo(binding, device);
@@ -276,22 +300,29 @@ export function createTaps(deps: Deps) {
   };
 
   /**
-   * The button that a typed message stands for: a code from the display, the words on a button, or
-   * a plain yes or no to what Sticky just asked. Anything with more to it is for the helper.
+   * The button that a typed message stands for: its number in a list, a code from the display, the
+   * words on a button, or a plain yes or no to what Sticky just asked. Anything with more to it is for the helper.
    */
   const standsFor = (binding: Binding, said: string): string | undefined => {
+    const asking = store.getBinding(binding.sessionKey)?.asking;
+    const chosen = asking?.choices?.[numberIn(said) - 1];
+    if (chosen) return chosen;
     const device = store.getDevice(binding.deviceId);
     const card = device && cardFor(said, speakTo(binding, device).cards);
     if (card) return `see:${device.code}:${card.id}`;
     const meant = packs.means(said);
     if (meant === "menu") return device && `home:${device.code}`;
-    return meant && store.getBinding(binding.sessionKey)?.asking?.[meant];
+    return meant && asking?.[meant];
   };
   const answerTyped = async (binding: Binding, said: string, button: string): Promise<Message | undefined> => {
     const [verb, ...rest] = button.split(":");
     if (verb !== "see") activity.add({ kind: "ready", session: binding.sessionKey, title: "" });
-    const answer = await family(binding, verb, rest);
+    // In a chat without buttons, whoever stands in for the owner answers with a number too.
+    const standsIn = OWNER_VERBS.has(verb);
+    if (standsIn && ((verb !== "say" && verb !== "closed") || binding.personKey !== store.getOwner()?.backup)) return undefined;
+    const answer = standsIn ? await owners(verb, rest, backup()?.name ?? "") : await family(binding, verb, rest);
     if (!answer?.text) return undefined;
+    if (standsIn) background.run(() => notifier.tellOwner(`Sticky: ${backup()?.name} answered for you: "${labelOf(verb, rest, binding)}". ${answer.text}`));
     after(binding, `they wrote "${clip(said, 80)}" and got`, said, answer);
     return { text: answer.text, buttons: answer.buttons };
   };
@@ -387,6 +418,11 @@ export function createTaps(deps: Deps) {
       });
       const device = store.getDevice(binding.deviceId);
       return device && { ...greet(binding, device), also: () => learnFor(key, device.id) };
+    }
+
+    if (verb === "cite") {
+      const cited = store.getBinding(binding.sessionKey)?.cited?.find((entry) => entry.id === Number(rest[0]));
+      return cited && showPage(binding, wordsFor(binding), { deviceId: cited.deviceId, page: cited.page, name: `p${cited.page}-${plainKey(cited.quote).replace(/[^a-z0-9]+/g, "-").slice(0, 60)}` }, { see: cited.quote, means: "", steps: [] });
     }
 
     if (["see", "more", "list", "home", "which", "ask", "danger", "scam"].includes(verb)) {
@@ -496,7 +532,7 @@ export function createTaps(deps: Deps) {
       const { delivered } = await callOwner(caller, here, { reason: "stuck", urgency: "today", summary: `${english.see}. ${english.means} Everything the manual offers was tried and it still does not work.`, about: c });
       return { text: told(here, words, delivered) };
     }
-    if (verb === "page") return english?.page && Number.isInteger(step) ? showPage(here, words, c, english, step) : undefined;
+    if (verb === "page") return english?.page && Number.isInteger(step) ? showPage(here, words, { deviceId: c.deviceId, page: english.page, name: english.id }, english, stepButtons(here, words, c, step, true)) : undefined;
     if (verb === "owner") {
       const { delivered } = await callOwner(caller, here, { reason: "asked for you", urgency: "today", summary: c.problem, about: c });
       // Waiting for the owner is no reason to stop trying.
@@ -592,13 +628,13 @@ export function createTaps(deps: Deps) {
     }
     const binding = store.getBinding(c.sessionKey);
     if (!binding) return { text: "That chat is no longer linked." };
-    const key = rest[1] === "call" ? "sayCall" : "sayTonight";
+    const { key } = OWNER_SAYS[rest[1] as keyof typeof OWNER_SAYS] ?? OWNER_SAYS.tonight;
     const words = wordsFor(binding);
     const text = say(words.fromOwner, { owner: from, text: words[key] });
     if (!(await notifier.send(binding, text))) return { text: "I could not reach their chat." };
     store.patchCase(c.id, (found) => (found.ownerReply = { text: ENGLISH[key], at: nowIso(), line: key }));
     tellHelper(binding, `passed on from ${from}`, ENGLISH[key]);
-    return { text: `I told ${name}: "${ENGLISH[key]}"` };
+    return { text: key === "sayPhoto" ? `I asked ${name} for a photo. You get it here.` : `I told ${name}: "${ENGLISH[key]}"` };
   };
 
   /** A reminder comes again after three days, so this one counts as two days old. */
@@ -676,7 +712,7 @@ export function createTaps(deps: Deps) {
       // More than one of these can be right: a list to choose from stays as it is.
       if (answer?.left) await ctx.respond.editButtons({ buttons: toTelegram(answer.left) }).catch(() => {});
       else if (!["see", "more", "list", "home", "which", "ask", "lang", "danger", "scam"].includes(verb)) {
-        const keep = isOwner && verb === "say" ? ownerButtons(store, db.cases.find((entry) => entry.id === rest[0])!).slice(2) : [];
+        const keep = isOwner && verb === "say" ? ownerButtons(store, db.cases.find((entry) => entry.id === rest[0])!).filter(([one]) => one.tap.startsWith("closed:") || (rest[1] === "photo" && !one.tap.endsWith(":photo"))) : [];
         await ctx.respond.editButtons({ buttons: toTelegram(pressed([[{ text: label, tap: ctx.callback.payload }]], ctx.callback.payload, keep)) ?? [] }).catch(() => {});
       }
       if (isOwner) {
@@ -693,7 +729,7 @@ export function createTaps(deps: Deps) {
   /** The words on the button that was pressed, in English, for the log. */
   const labelOf = (verb: string, rest: string[], binding: Binding | undefined): string => {
     if (verb === "see") return englishCard(store.getDevice(rest[0]), rest[1])?.see ?? "an old button";
-    if (verb === "say") return ownerButtons(store, store.read().cases.find((entry) => entry.id === rest[0]) ?? ({ id: rest[0] } as Case)).flat().find((button) => button.tap === `say:${rest.join(":")}`)?.text ?? "an old button";
+    if (verb === "say") return OWNER_SAYS[rest[1] as keyof typeof OWNER_SAYS]?.label(store.speaker(store.read().cases.find((entry) => entry.id === rest[0])?.personKey ?? "") ?? "them") ?? "an old button";
     if (verb === "closed") return rest[1] === "safe" ? "It's safe to use again" : "It's dealt with";
     if (verb === "block") return "Shut this phone out";
     if (verb === "odone") return "Done";
@@ -701,7 +737,7 @@ export function createTaps(deps: Deps) {
     if (verb === "lang") return LANGUAGES[rest.join(":")] ?? "Language";
     if (verb === "home") return store.getDevice(rest[0])?.nickname ?? "an old button";
     const words = speakTo(binding!, store.getDevice(binding!.deviceId)).words;
-    const key = ({ more: "other", list: "other", which: "anotherDevice", ask: "askOwner", oops: "byMistake", danger: "dangerButton", scam: "scamButton", works: "works", still: "still", owner: "askOwner", page: "seePage", "held:yes": "fine", "held:no": "back", "gave:code": "gaveCode", "gave:money": "gaveMoney", "gave:access": "gaveAccess", "gave:nothing": "gaveNothing", "job:done": "jobDone", "job:how": "jobHow", "job:later": "jobLater" } as Record<string, keyof Words>)[["held", "gave", "job"].includes(verb) ? `${verb}:${rest.at(-1)}` : verb];
+    const key = ({ more: "other", list: "other", which: "anotherDevice", ask: "askOwner", oops: "byMistake", danger: "dangerButton", scam: "scamButton", works: "works", still: "still", owner: "askOwner", page: "seePage", cite: "seePage", "held:yes": "fine", "held:no": "back", "gave:code": "gaveCode", "gave:money": "gaveMoney", "gave:access": "gaveAccess", "gave:nothing": "gaveNothing", "job:done": "jobDone", "job:how": "jobHow", "job:later": "jobLater" } as Record<string, keyof Words>)[["held", "gave", "job"].includes(verb) ? `${verb}:${rest.at(-1)}` : verb];
     return key ? say(words[key], { owner: settings().ownerName }) : "an old button";
   };
 
@@ -739,5 +775,5 @@ export function createTaps(deps: Deps) {
     },
   };
 
-  return { greet, asks, standsFor, answerTyped, passOn, readyFor, sendReady, handle, askAboutScam, wordsFor, told, learnFor, tellClosed, chase, resume, relay, status, ownersView, remindTomorrow, ...tapTexts };
+  return { greet, asks, standsFor, answerTyped, passOn, readyFor, sendReady, withSource, handle, askAboutScam, wordsFor, told, learnFor, tellClosed, chase, resume, relay, status, ownersView, remindTomorrow, ...tapTexts };
 }

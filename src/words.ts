@@ -9,8 +9,9 @@ import { inspectOutbound } from "./guard.ts";
  */
 export const ENGLISH = {
   hello: `Hello{name}! I'm Sticky, here to help with "{device}".`,
-  privacy: "{owner} set me up for you and can see what we write here.",
+  privacy: "{owner} set me up for you and can see what we write and send here.",
   whatSee: "What do you see? Tap one, or tell me in your own words, in any language. A photo works too.",
+  pickNumber: "Answer with a number, or in your own words.",
   whatNow: "What is it doing? Write in any language, or send a photo.",
   goOn: "Last time it was not fixed yet. How is it now?",
   goOnWith: `Last time it was "{see}", and it was not fixed yet. How is it now?`,
@@ -58,6 +59,7 @@ export const ENGLISH = {
   fromOwner: `Message from {owner}: "{text}"`,
   sayCall: "I'll call you in 10 minutes. Please don't do anything until then.",
   sayTonight: "I'll look at it tonight. Please leave it as it is until then.",
+  sayPhoto: "Please take a photo of it and send it here, so I can see it too.",
   followUp: `Hello again{name}! Is "{device}" still working?`,
   notYet: `Hello again{name}! "{device}" was not fixed yet. How is it now?`,
   fine: "Yes, all good",
