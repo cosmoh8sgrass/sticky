@@ -1228,6 +1228,124 @@
       ],
       "page": 29
      }
+    ],
+    "portuguese": [
+     {
+      "id": "c1",
+      "see": "Luz do papel acesa, sem piscar",
+      "means": "A impressora está sem papel, ou entraram várias folhas de uma vez.",
+      "steps": [
+       "Coloque papel na impressora e depois aperte o botão de cópia em preto e branco ou o botão de cópia colorida para apagar a luz."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c2",
+      "see": "Luz do papel piscando",
+      "means": "Tem papel preso na impressora.",
+      "steps": [
+       "Tire o papel preso da impressora.",
+       "Aperte o botão de cópia em preto e branco ou o botão de cópia colorida para apagar a luz."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c3",
+      "see": "Impressão fraca ou com falhas",
+      "means": "Os furinhos por onde sai a tinta, na cabeça de impressão, podem estar entupidos.",
+      "steps": [
+       "Coloque algumas folhas de papel comum. Desligue a impressora no botão de ligar. Segure o botão de parar e aperte o botão de ligar, depois solte os dois quando ela ligar. Ela imprime uma página de teste.",
+       "Se o teste sair fraco ou com falhas, segure o botão de parar por 5 segundos para limpar a cabeça de impressão. A luz do botão de ligar pisca durante a limpeza. Não desligue a impressora nem abra a tampa da frente até essa luz ficar acesa sem piscar.",
+       "Se 3 limpezas não resolverem, desligue a impressora e deixe desligada por pelo menos 12 horas. Depois imprima a página de teste de novo e limpe a cabeça de impressão mais uma vez."
+      ],
+      "page": 139
+     },
+     {
+      "id": "c4",
+      "see": "Todas as luzes piscando",
+      "means": "Tem papel ou material da embalagem preso dentro da impressora.",
+      "steps": [
+       "Abra a tampa da frente e tire o papel ou o material da embalagem que estiver preso.",
+       "Desligue a impressora no botão de ligar e depois ligue de novo."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c5",
+      "see": "As duas luzes do Wi-Fi piscando",
+      "means": "A impressora não conseguiu se conectar ao Wi-Fi.",
+      "steps": [
+       "Aperte o botão do Wi-Fi na impressora para apagar as luzes e depois tente de novo."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c6",
+      "see": "Luzes da tinta e do papel acesas",
+      "means": "Da última vez, a impressora não foi desligada pelo botão de ligar dela.",
+      "steps": [
+       "Aperte o botão de cópia em preto e branco ou o botão de cópia colorida para apagar as luzes.",
+       "Coloque algumas folhas de papel comum. Desligue a impressora no botão de ligar. Segure o botão de parar e aperte o botão de ligar, depois solte os dois quando ela ligar. Ela imprime uma página de teste.",
+       "Cancele as impressões que ainda estiverem esperando no computador. Daqui para a frente, desligue a impressora sempre pelo botão de ligar dela."
+      ],
+      "page": 159
+     },
+     {
+      "id": "c7",
+      "see": "Tinta e papel piscam juntas",
+      "means": "Uma almofada de tinta dentro da impressora está quase ou totalmente gasta.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c8",
+      "see": "Tinta e papel piscam uma por vez",
+      "means": "A almofada de tinta usada para imprimir sem bordas está quase ou totalmente gasta.",
+      "steps": [],
+      "page": 159
+     },
+     {
+      "id": "c9",
+      "see": "E-2, E-3 ou E-7 no relatório",
+      "code": "E-2 / E-3 / E-7",
+      "means": "A impressora pode não estar achando a sua rede Wi-Fi, ou a senha do Wi-Fi pode estar errada.",
+      "steps": [
+       "Veja se o roteador está ligado. Desligue o roteador, espere uns 10 segundos e ligue de novo.",
+       "Coloque a impressora mais perto do roteador e tire o que estiver entre os dois. Deixe a impressora longe de telefones sem fio e de micro-ondas.",
+       "Confira se o nome do Wi-Fi no relatório é igual ao nome na etiqueta do roteador, e se a senha usada é a que está nessa etiqueta."
+      ],
+      "page": 28
+     },
+     {
+      "id": "c10",
+      "see": "Relatório: melhorar o Wi-Fi",
+      "means": "O sinal do Wi-Fi está chegando fraco na impressora.",
+      "steps": [
+       "Coloque a impressora mais perto do roteador e tire o que estiver entre os dois.",
+       "Desligue o roteador, espere uns 10 segundos e ligue de novo."
+      ],
+      "page": 32
+     },
+     {
+      "id": "c11",
+      "see": "E-1 no relatório de rede",
+      "code": "E-1",
+      "means": "Um cabo de rede pode estar solto, ou o roteador pode estar desligado.",
+      "steps": [
+       "Veja se o roteador está ligado e se o cabo de rede está bem encaixado na impressora e no roteador."
+      ],
+      "page": 27
+     },
+     {
+      "id": "c12",
+      "see": "E-8 no relatório de rede",
+      "code": "E-8",
+      "means": "A impressora recebeu um endereço de rede errado do roteador.",
+      "steps": [
+       "Desligue a impressora e o roteador, espere uns 10 segundos e depois ligue os dois de novo."
+      ],
+      "page": 29
+     }
     ]
    }
   },
@@ -1252,7 +1370,13 @@
      "says": {
       "hindi in latin letters": "Khaali drum mein anti-limescale powder ke saath Tub Clean programme chalaiye, phir sookhne ke liye darwaza khula chhod dijiye.",
       "arabic": "شغّل برنامج Tub Clean مع مسحوق إزالة الكلس والحلة فارغة، ثم اترك الباب مفتوحًا ليجف الداخل.",
-      "chinese": "放入除水垢粉，在滚筒空着的情况下运行 Tub Clean 程序，然后让门开着晾干。"
+      "chinese": "放入除水垢粉，在滚筒空着的情况下运行 Tub Clean 程序，然后让门开着晾干。",
+      "french": "Lancez le programme Tub Clean avec de la poudre anticalcaire et le tambour vide, puis laissez la porte ouverte pour que ça sèche.",
+      "german": "Lass das Programm Tub Clean mit Entkalkerpulver und leerer Trommel laufen und lass danach die Tür zum Trocknen offen.",
+      "italian": "Fai il programma Tub Clean con l'anticalcare in polvere e il cestello vuoto, poi lascia l'oblò aperto per far asciugare.",
+      "hindi": "ड्रम खाली रखकर, लाइमस्केल हटाने वाले पाउडर के साथ Tub Clean प्रोग्राम चलाइए, फिर सूखने के लिए दरवाज़ा खुला छोड़ दीजिए।",
+      "portuguese": "Fazer o programa Tub Clean com pó anticalcário e o tambor vazio, e depois deixar a porta aberta para secar.",
+      "spanish": "Ponga el programa Tub Clean con antical en polvo y el tambor vacío, y luego deje la puerta abierta para que se seque."
      }
     },
     {
@@ -1265,7 +1389,13 @@
      "says": {
       "hindi in latin letters": "Detergent drawer bahar nikaaliye aur jami hui gandagi sirf garam paani se dho dijiye.",
       "arabic": "أخرج درج المسحوق واشطف الرواسب عنه بالماء الدافئ فقط.",
-      "chinese": "取出洗涤剂盒，只用温水把积垢冲洗掉。"
+      "chinese": "取出洗涤剂盒，只用温水把积垢冲洗掉。",
+      "french": "Sortez le bac à lessive et rincez les dépôts à l'eau tiède uniquement.",
+      "german": "Nimm die Waschmittelschublade heraus und spül die Ablagerungen nur mit warmem Wasser ab.",
+      "italian": "Togli il cassetto del detersivo e sciacqua via i residui solo con acqua tiepida.",
+      "hindi": "डिटर्जेंट की दराज़ बाहर निकालिए और उस पर जमी परत को सिर्फ़ गुनगुने पानी से धो दीजिए।",
+      "portuguese": "Tirar a gaveta do detergente e passá-la só por água morna para tirar os restos acumulados.",
+      "spanish": "Saque el cajón del detergente y quite los restos pegados enjuagándolo solo con agua templada."
      }
     },
     {
@@ -1278,7 +1408,13 @@
      "says": {
       "hindi in latin letters": "Aage ke chhote dhakkan ke peeche wala drain pump filter saaf kijiye. Pehle plug nikaaliye aur neeche ek tray rakhiye, kyunki paani niklega.",
       "arabic": "نظف فلتر مضخة التصريف خلف الغطاء الأمامي. افصل الكهرباء أولًا وضع صينية تحته لأن الماء سيخرج منه.",
-      "chinese": "清洗正面小盖子后面的排水泵过滤器。先拔掉插头，再在下面放个托盘，因为会有水流出来。"
+      "chinese": "清洗正面小盖子后面的排水泵过滤器。先拔掉插头，再在下面放个托盘，因为会有水流出来。",
+      "french": "Nettoyez le filtre de la pompe de vidange derrière le cache à l'avant. Débranchez d'abord la machine et posez un bac plat par terre, car de l'eau va couler.",
+      "german": "Mach das Sieb der Ablaufpumpe hinter der vorderen Klappe sauber. Zieh vorher den Stecker und stell eine flache Schale darunter, weil Wasser herausläuft.",
+      "italian": "Pulisci il filtro della pompa di scarico dietro lo sportellino davanti. Prima stacca la spina e metti sotto una bacinella, perché esce acqua.",
+      "hindi": "सामने वाले छोटे ढक्कन के पीछे लगा ड्रेन पंप फ़िल्टर साफ़ कीजिए। पहले प्लग निकाल दीजिए और नीचे एक ट्रे रख दीजिए, क्योंकि पानी निकलता है।",
+      "portuguese": "Limpar o filtro da bomba de esgoto, atrás da tampinha da frente. Primeiro desligar da tomada e pôr um tabuleiro por baixo, porque sai água.",
+      "spanish": "Limpie el filtro de la bomba de desagüe, que está detrás de la tapita delantera. Antes desenchufe la lavadora y ponga una bandeja debajo, porque sale agua."
      }
     },
     {
@@ -1291,7 +1427,13 @@
      "says": {
       "hindi in latin letters": "Paani aane wala filter saaf kijiye: nal band kijiye, paani aane wala pipe kholiye, chhote pliers se filter bahar kheenchiye aur brush se saaf kijiye.",
       "arabic": "نظف فلتر دخول الماء: أغلق الحنفية، وفك خرطوم دخول الماء، واسحب الفلتر بكماشة صغيرة ونظفه بالفرشاة.",
-      "chinese": "清洗进水过滤网：关上水龙头，拧下进水管，用小钳子把过滤网拔出来，再刷干净。"
+      "chinese": "清洗进水过滤网：关上水龙头，拧下进水管，用小钳子把过滤网拔出来，再刷干净。",
+      "french": "Nettoyez le filtre d'arrivée d'eau : fermez le robinet, dévissez le tuyau d'arrivée d'eau, sortez le filtre avec une petite pince et nettoyez-le à la brosse.",
+      "german": "Mach das Sieb am Wasserzulauf sauber: Wasserhahn zudrehen, Zulaufschlauch abschrauben, das Sieb mit einer kleinen Zange herausziehen und sauber bürsten.",
+      "italian": "Pulisci il filtro di ingresso dell'acqua: chiudi il rubinetto, svita il tubo di carico, tira fuori il filtro con una pinza piccola e puliscilo con uno spazzolino.",
+      "hindi": "पानी आने वाला फ़िल्टर साफ़ कीजिए: नल बंद कीजिए, पानी आने वाला पाइप घुमाकर खोलिए, छोटे प्लायर से फ़िल्टर बाहर खींचिए और ब्रश से साफ़ कर लीजिए।",
+      "portuguese": "Limpar o filtro da entrada da água: fechar a torneira, desenroscar a mangueira de entrada, puxar o filtro para fora com um alicate pequeno e limpá-lo com uma escova.",
+      "spanish": "Limpie el filtro de entrada del agua: cierre el grifo, desenrosque la manguera de entrada, saque el filtro con unos alicates pequeños y límpielo con un cepillo."
      }
     }
    ],
@@ -1911,6 +2053,780 @@
       ],
       "page": 44
      }
+    ],
+    "french": [
+     {
+      "id": "c1",
+      "see": "1E sur l'écran",
+      "code": "1E",
+      "means": "L'eau n'arrive pas dans la machine, ou elle arrive trop lentement.",
+      "steps": [
+       "Ouvrez un autre robinet dans la maison et vérifiez que l'eau coule.",
+       "Ouvrez à fond le robinet d'eau de la machine à laver.",
+       "Regardez tout le long du tuyau d'eau à l'arrière de la machine et redressez-le s'il est plié ou pincé."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c2",
+      "see": "OE sur l'écran",
+      "code": "OE",
+      "means": "L'eau ne s'évacue pas de la machine. Le tuyau de vidange ou le filtre de vidange est peut-être bouché.",
+      "steps": [
+       "Regardez tout le long du tuyau de vidange à l'arrière de la machine. Redressez-le s'il est plié et enlevez ce qui le bouche.",
+       "Laissez l'eau refroidir et débranchez la machine. Ouvrez le petit cache en bas à l'avant, videz l'eau avec le petit tuyau, puis dévissez le filtre lentement et nettoyez-le.",
+       "Revissez le filtre avec soin dans le sens des aiguilles d'une montre, remettez le bouchon sur le petit tuyau, replacez le tuyau dans son support et refermez le cache."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c3",
+      "see": "UE sur l'écran",
+      "code": "UE",
+      "means": "Le linge est mal réparti dans le tambour, alors la machine ne peut pas essorer correctement.",
+      "steps": [
+       "Ouvrez la porte, répartissez bien le linge dans le tambour, fermez la porte et appuyez sur Start/Pause. L'essorage peut mettre quelques instants à démarrer.",
+       "S'il n'y a qu'une seule pièce lourde, comme un tapis de bain ou un peignoir, ajoutez 1 ou 2 pièces semblables. Fermez la porte et appuyez sur Start/Pause."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c4",
+      "see": "CL sur l'écran",
+      "code": "CL",
+      "means": "La sécurité enfant (Child Lock) est activée, donc tous les boutons sauf Power sont bloqués.",
+      "steps": [
+       "Vérifiez que la machine est allumée. Appuyez en même temps sur les boutons Delay End et Add Item et gardez-les enfoncés 3 secondes, jusqu'à ce que CL disparaisse."
+      ],
+      "page": 34
+     },
+     {
+      "id": "c5",
+      "see": "tcL sur l'écran",
+      "code": "tcL",
+      "means": "La machine vous rappelle de lancer un Tub Clean pour nettoyer l'intérieur du tambour.",
+      "steps": [
+       "Sortez tout le linge du tambour et fermez la porte. Ouvrez le bac à lessive, mettez de la poudre anticalcaire dans le compartiment du lavage principal et refermez le bac lentement.",
+       "Allumez la machine, choisissez Tub Clean et appuyez sur Start/Pause.",
+       "Quand c'est terminé, laissez la porte ouverte pour que l'intérieur sèche complètement. Ne le faites que si les enfants présents à la maison sont surveillés."
+      ],
+      "page": 40
+     },
+     {
+      "id": "c6",
+      "see": "PF sur l'écran",
+      "code": "PF",
+      "means": "Le courant a été coupé ou était trop faible pendant le lavage.",
+      "steps": [
+       "Appuyez sur le bouton Start/Pause pour relancer le lavage."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c7",
+      "see": "La machine ne démarre pas",
+      "means": "La machine est peut-être débranchée ou éteinte, l'eau est peut-être coupée, ou la porte n'est peut-être pas bien fermée.",
+      "steps": [
+       "Vérifiez que la fiche est bien enfoncée dans une prise qui marche, puis appuyez sur le bouton Power.",
+       "Ouvrez à fond le robinet d'eau de la machine à laver.",
+       "Choisissez à nouveau votre programme. Fermez bien la porte, en vérifiant qu'aucun vêtement n'est coincé, puis appuyez sur Start/Pause."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c8",
+      "see": "De l'eau coule par terre",
+      "means": "La fuite peut venir d'un tuyau de vidange plié ou bouché, ou d'un bouchon de filtre de vidange mal remis.",
+      "steps": [
+       "Regardez tout le long du tuyau de vidange à l'arrière de la machine. Redressez-le s'il est plié et enlevez ce qui le bouche.",
+       "Ouvrez le petit cache en bas à l'avant et vissez le filtre de vidange dans le sens des aiguilles d'une montre, avec soin et à fond. Refermez le cache."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c9",
+      "see": "Elle cogne ou tremble",
+      "means": "Le linge lourd peut cogner, c'est normal en général, mais le linge est peut-être aussi mal réparti dans le tambour.",
+      "steps": [
+       "Appuyez sur Start/Pause pour mettre le lavage en pause. Quand la porte se déverrouille, ouvrez-la, répartissez bien le linge, fermez la porte et appuyez sur Start/Pause."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c10",
+      "see": "Bruit de cliquetis ou de métal",
+      "means": "Il y a peut-être quelque chose dans le tambour, comme des clés, des pièces ou des épingles à nourrice.",
+      "steps": [
+       "Arrêtez la machine. Quand la porte se déverrouille, regardez dans le tambour et enlevez les clés, les pièces ou autres petits objets, puis relancez-la."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c11",
+      "see": "LE sur l'écran",
+      "code": "LE",
+      "means": "Le moteur est en surcharge et doit refroidir.",
+      "steps": [
+       "Laissez la machine au repos 30 minutes pour que le moteur refroidisse, puis relancez le lavage."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c12",
+      "see": "FF sur l'écran",
+      "code": "FF",
+      "means": "Un tuyau ou la pompe de vidange est peut-être gelé.",
+      "steps": [
+       "Versez de l'eau tiède dans le tambour pour dégeler le tuyau et la pompe de vidange.",
+       "Enveloppez le tuyau d'arrivée d'eau, à l'arrière de la machine, dans une serviette chaude et mouillée."
+      ],
+      "page": 44
+     }
+    ],
+    "german": [
+     {
+      "id": "c1",
+      "see": "1E auf der Anzeige",
+      "code": "1E",
+      "means": "Es kommt kein Wasser in die Maschine, oder es läuft zu langsam ein.",
+      "steps": [
+       "Dreh einen anderen Wasserhahn im Haus auf und schau, ob dort Wasser kommt.",
+       "Dreh den Wasserhahn für die Waschmaschine ganz auf.",
+       "Schau dir den Wasserschlauch hinten an der Maschine an und zieh ihn gerade, falls er verbogen oder geknickt ist."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c2",
+      "see": "OE auf der Anzeige",
+      "code": "OE",
+      "means": "Das Wasser läuft nicht aus der Maschine ab. Vielleicht ist der Ablaufschlauch oder das Ablaufsieb verstopft.",
+      "steps": [
+       "Schau dir den Ablaufschlauch hinten an der Maschine an. Zieh ihn gerade, falls er verbogen ist, und entferne alles, was ihn verstopft.",
+       "Lass das Wasser abkühlen und zieh den Stecker der Maschine. Öffne die kleine Klappe vorne unten, lass das Wasser über den kleinen Schlauch ab, dreh dann das Sieb langsam heraus und mach es sauber.",
+       "Dreh das Sieb vorsichtig im Uhrzeigersinn wieder hinein, steck den Stöpsel wieder in den kleinen Schlauch, setz den Schlauch in seine Halterung und schließ die Klappe."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c3",
+      "see": "UE auf der Anzeige",
+      "code": "UE",
+      "means": "Die Wäsche ist ungleichmäßig in der Trommel verteilt, deshalb kann die Maschine nicht richtig schleudern.",
+      "steps": [
+       "Öffne die Tür, verteile die Wäsche gleichmäßig in der Trommel, schließ die Tür und drück Start/Pause. Es kann einen Moment dauern, bis das Schleudern beginnt.",
+       "Wenn nur ein einzelnes schweres Teil drin ist, zum Beispiel eine Badematte oder ein Bademantel, leg 1 oder 2 ähnliche Teile dazu. Schließ die Tür und drück Start/Pause."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c4",
+      "see": "CL auf der Anzeige",
+      "code": "CL",
+      "means": "Die Kindersicherung ist an, deshalb sind alle Tasten außer Power gesperrt.",
+      "steps": [
+       "Schau, dass die Maschine eingeschaltet ist. Halte die Tasten Delay End und Add Item zusammen 3 Sekunden lang gedrückt, bis CL verschwindet."
+      ],
+      "page": 34
+     },
+     {
+      "id": "c5",
+      "see": "tcL auf der Anzeige",
+      "code": "tcL",
+      "means": "Die Maschine erinnert dich daran, Tub Clean laufen zu lassen, damit die Trommel innen sauber wird.",
+      "steps": [
+       "Nimm die ganze Wäsche aus der Trommel und schließ die Tür. Öffne die Waschmittelschublade, gib Entkalkerpulver in das Fach für die Hauptwäsche und schließ die Schublade langsam.",
+       "Schalte die Maschine ein, wähle Tub Clean und drück Start/Pause.",
+       "Wenn sie fertig ist, lass die Tür offen, damit innen alles ganz trocknet. Mach das nur, wenn auf Kinder im Haus aufgepasst wird."
+      ],
+      "page": 40
+     },
+     {
+      "id": "c6",
+      "see": "PF auf der Anzeige",
+      "code": "PF",
+      "means": "Während des Waschens ist der Strom ausgefallen oder war zu schwach.",
+      "steps": [
+       "Drück die Taste Start/Pause, um die Wäsche wieder zu starten."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c7",
+      "see": "Waschmaschine startet nicht",
+      "means": "Vielleicht ist der Stecker nicht drin, die Maschine ausgeschaltet, das Wasser abgedreht oder die Tür nicht ganz zu.",
+      "steps": [
+       "Schau, ob der Stecker fest in einer Steckdose steckt, die funktioniert, und drück dann die Taste Power.",
+       "Dreh den Wasserhahn für die Waschmaschine ganz auf.",
+       "Wähle dein Programm noch einmal. Mach die Tür fest zu und achte darauf, dass keine Wäsche eingeklemmt ist. Drück dann Start/Pause."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c8",
+      "see": "Wasser läuft auf den Boden",
+      "means": "Wasser kann auslaufen, wenn der Ablaufschlauch verbogen oder verstopft ist oder wenn der Deckel vom Ablaufsieb nicht richtig sitzt.",
+      "steps": [
+       "Schau dir den Ablaufschlauch hinten an der Maschine an. Zieh ihn gerade, falls er verbogen ist, und entferne alles, was ihn verstopft.",
+       "Öffne die kleine Klappe vorne unten und dreh das Ablaufsieb vorsichtig und ganz im Uhrzeigersinn hinein. Schließ die Klappe."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c9",
+      "see": "Maschine rumpelt oder wackelt",
+      "means": "Schwere Wäsche kann rumpeln, das ist meistens normal. Vielleicht ist die Wäsche aber auch ungleichmäßig in der Trommel verteilt.",
+      "steps": [
+       "Drück Start/Pause, um die Wäsche anzuhalten. Wenn die Tür entriegelt ist, öffne sie, verteile die Wäsche gleichmäßig, schließ die Tür und drück Start/Pause."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c10",
+      "see": "Maschine klappert oder scheppert",
+      "means": "Vielleicht ist etwas in der Trommel, zum Beispiel Schlüssel, Münzen oder Sicherheitsnadeln.",
+      "steps": [
+       "Halte die Maschine an. Wenn die Tür entriegelt ist, schau in die Trommel und nimm Schlüssel, Münzen oder andere kleine Dinge heraus. Starte sie dann wieder."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c11",
+      "see": "LE auf der Anzeige",
+      "code": "LE",
+      "means": "Der Motor ist überlastet und muss abkühlen.",
+      "steps": [
+       "Lass die Maschine 30 Minuten stehen, damit der Motor abkühlt, und starte die Wäsche dann wieder."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c12",
+      "see": "FF auf der Anzeige",
+      "code": "FF",
+      "means": "Vielleicht ist ein Schlauch oder die Ablaufpumpe eingefroren.",
+      "steps": [
+       "Gieß warmes Wasser in die Trommel, damit der Ablaufschlauch und die Ablaufpumpe auftauen.",
+       "Wickle ein warmes, nasses Handtuch um den Zulaufschlauch hinten an der Maschine."
+      ],
+      "page": 44
+     }
+    ],
+    "italian": [
+     {
+      "id": "c1",
+      "see": "1E sul display",
+      "code": "1E",
+      "means": "L'acqua non entra nella lavatrice, oppure entra troppo lentamente.",
+      "steps": [
+       "Apri un altro rubinetto in casa e controlla che esca l'acqua.",
+       "Apri del tutto il rubinetto dell'acqua della lavatrice.",
+       "Controlla il tubo dell'acqua dietro la lavatrice e raddrizzalo se è piegato o schiacciato."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c2",
+      "see": "OE sul display",
+      "code": "OE",
+      "means": "L'acqua non si scarica dalla lavatrice. Il tubo di scarico o il filtro di scarico potrebbe essere intasato.",
+      "steps": [
+       "Controlla il tubo di scarico dietro la lavatrice. Raddrizzalo se è piegato e togli tutto quello che lo blocca.",
+       "Lascia raffreddare l'acqua e stacca la spina. Apri lo sportellino in basso davanti, fai uscire l'acqua dal tubicino, poi svita piano il filtro e puliscilo.",
+       "Riavvita con cura il filtro in senso orario, rimetti il tappo al tubicino, rimetti il tubicino al suo posto e chiudi lo sportellino."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c3",
+      "see": "UE sul display",
+      "code": "UE",
+      "means": "I panni non sono distribuiti bene nel cestello, quindi la lavatrice non riesce a centrifugare come si deve.",
+      "steps": [
+       "Apri l'oblò, distribuisci bene i panni nel cestello, chiudi l'oblò e premi Start/Pause. Può volerci qualche momento prima che parta la centrifuga.",
+       "Se c'è un solo capo pesante, come un tappetino da bagno o un accappatoio, aggiungi 1 o 2 capi simili. Chiudi l'oblò e premi Start/Pause."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c4",
+      "see": "CL sul display",
+      "code": "CL",
+      "means": "È attivo il blocco bambini, quindi tutti i tasti tranne Power sono bloccati.",
+      "steps": [
+       "Controlla che la lavatrice sia accesa. Tieni premuti insieme i tasti Delay End e Add Item per 3 secondi, finché CL non sparisce."
+      ],
+      "page": 34
+     },
+     {
+      "id": "c5",
+      "see": "tcL sul display",
+      "code": "tcL",
+      "means": "La lavatrice ti ricorda di fare un Tub Clean per pulire l'interno del cestello.",
+      "steps": [
+       "Togli tutti i panni dal cestello e chiudi l'oblò. Apri il cassetto del detersivo, metti l'anticalcare in polvere nella vaschetta del lavaggio principale e chiudi piano il cassetto.",
+       "Accendi la lavatrice, scegli Tub Clean e premi Start/Pause.",
+       "Quando ha finito, lascia l'oblò aperto così l'interno si asciuga del tutto. Fallo solo se i bambini in casa sono sorvegliati."
+      ],
+      "page": 40
+     },
+     {
+      "id": "c6",
+      "see": "PF sul display",
+      "code": "PF",
+      "means": "Durante il lavaggio è mancata la corrente, oppure era troppo debole.",
+      "steps": [
+       "Premi il tasto Start/Pause per far ripartire il lavaggio."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c7",
+      "see": "La lavatrice non parte",
+      "means": "Forse la spina è staccata, la lavatrice è spenta, l'acqua è chiusa oppure l'oblò non è chiuso bene.",
+      "steps": [
+       "Controlla che la spina sia ben inserita in una presa che funziona, poi premi il tasto Power.",
+       "Apri del tutto il rubinetto dell'acqua della lavatrice.",
+       "Scegli di nuovo il programma. Chiudi bene l'oblò, controllando che non ci restino impigliati dei panni, poi premi Start/Pause."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c8",
+      "see": "Perde acqua sul pavimento",
+      "means": "L'acqua può uscire da un tubo di scarico piegato o intasato, oppure dal tappo del filtro di scarico se non è messo bene.",
+      "steps": [
+       "Controlla il tubo di scarico dietro la lavatrice. Raddrizzalo se è piegato e togli tutto quello che lo blocca.",
+       "Apri lo sportellino in basso davanti e avvita il filtro di scarico in senso orario, con cura e fino in fondo. Chiudi lo sportellino."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c9",
+      "see": "Fa dei tonfi o trema",
+      "means": "I panni pesanti possono fare dei tonfi, e di solito è normale, ma può anche darsi che i panni non siano distribuiti bene nel cestello.",
+      "steps": [
+       "Premi Start/Pause per mettere in pausa il lavaggio. Quando l'oblò si sblocca, aprilo, distribuisci bene i panni, chiudi l'oblò e premi Start/Pause."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c10",
+      "see": "Rumore metallico o di ferraglia",
+      "means": "Nel cestello potrebbe esserci qualcosa come chiavi, monete o spille da balia.",
+      "steps": [
+       "Ferma la lavatrice. Quando l'oblò si sblocca, guarda nel cestello e togli chiavi, monete o altri piccoli oggetti, poi falla ripartire."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c11",
+      "see": "LE sul display",
+      "code": "LE",
+      "means": "Il motore è sovraccarico e deve raffreddarsi.",
+      "steps": [
+       "Lascia ferma la lavatrice per 30 minuti così il motore si raffredda, poi fai ripartire il lavaggio."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c12",
+      "see": "FF sul display",
+      "code": "FF",
+      "means": "Un tubo o la pompa di scarico potrebbe essere ghiacciato.",
+      "steps": [
+       "Versa dell'acqua tiepida nel cestello per scongelare il tubo di scarico e la pompa di scarico.",
+       "Avvolgi il tubo di carico dell'acqua, dietro la lavatrice, con un asciugamano caldo e bagnato."
+      ],
+      "page": 44
+     }
+    ],
+    "hindi": [
+     {
+      "id": "c1",
+      "see": "डिस्प्ले पर 1E",
+      "code": "1E",
+      "means": "मशीन में पानी नहीं आ रहा है, या बहुत धीरे आ रहा है।",
+      "steps": [
+       "घर का कोई दूसरा नल खोलकर देखिए कि पानी आ रहा है या नहीं।",
+       "वॉशिंग मशीन वाला पानी का नल पूरा खोल दीजिए।",
+       "मशीन के पीछे पानी का पाइप देखिए। अगर वह मुड़ा या दबा हुआ हो, तो उसे सीधा कर दीजिए।"
+      ],
+      "page": 43
+     },
+     {
+      "id": "c2",
+      "see": "डिस्प्ले पर OE",
+      "code": "OE",
+      "means": "मशीन से पानी बाहर नहीं निकल रहा है। हो सकता है कि पानी निकलने वाला पाइप या ड्रेन फ़िल्टर जाम हो।",
+      "steps": [
+       "मशीन के पीछे पानी निकलने वाला पाइप देखिए। अगर वह मुड़ा हो तो सीधा कर दीजिए, और उसमें कुछ फँसा हो तो निकाल दीजिए।",
+       "पानी ठंडा होने दीजिए और मशीन का प्लग निकाल दीजिए। सामने नीचे वाला छोटा ढक्कन खोलिए, छोटी नली से पानी निकालिए, फिर फ़िल्टर को धीरे-धीरे घुमाकर खोलिए और साफ़ कर लीजिए।",
+       "फ़िल्टर को घड़ी की सुई की दिशा में घुमाकर ध्यान से वापस कस दीजिए, छोटी नली का ढक्कन वापस लगाइए, नली को उसकी जगह पर रखिए और छोटा ढक्कन बंद कर दीजिए।"
+      ],
+      "page": 43
+     },
+     {
+      "id": "c3",
+      "see": "डिस्प्ले पर UE",
+      "code": "UE",
+      "means": "ड्रम में कपड़े बराबर फैले हुए नहीं हैं, इसलिए मशीन ठीक से स्पिन नहीं कर पा रही है।",
+      "steps": [
+       "दरवाज़ा खोलिए, कपड़ों को ड्रम में बराबर फैला दीजिए, दरवाज़ा बंद कीजिए और Start/Pause दबाइए। स्पिन शुरू होने में थोड़ा समय लग सकता है।",
+       "अगर सिर्फ़ एक ही भारी चीज़ है, जैसे बाथ मैट या बाथरोब, तो वैसी ही 1 या 2 चीज़ें और डाल दीजिए। दरवाज़ा बंद कीजिए और Start/Pause दबाइए।"
+      ],
+      "page": 43
+     },
+     {
+      "id": "c4",
+      "see": "डिस्प्ले पर CL",
+      "code": "CL",
+      "means": "Child Lock चालू है, इसलिए Power को छोड़कर सारे बटन लॉक हैं।",
+      "steps": [
+       "देख लीजिए कि मशीन चालू है। Delay End और Add Item बटन एक साथ 3 सेकंड तक दबाकर रखिए, जब तक CL हट न जाए।"
+      ],
+      "page": 34
+     },
+     {
+      "id": "c5",
+      "see": "डिस्प्ले पर tcL",
+      "code": "tcL",
+      "means": "मशीन याद दिला रही है कि ड्रम को अंदर से साफ़ करने के लिए Tub Clean चलाना है।",
+      "steps": [
+       "ड्रम से सारे कपड़े निकाल लीजिए और दरवाज़ा बंद कर दीजिए। डिटर्जेंट की दराज़ खोलिए, मेन वॉश वाले खाने में लाइमस्केल हटाने वाला पाउडर डालिए और दराज़ धीरे से बंद कर दीजिए।",
+       "मशीन चालू कीजिए, Tub Clean चुनिए और Start/Pause दबाइए।",
+       "पूरा होने के बाद दरवाज़ा खुला छोड़ दीजिए, ताकि अंदर से पूरी तरह सूख जाए। ऐसा तभी कीजिए जब घर के बच्चों पर किसी की नज़र हो।"
+      ],
+      "page": 40
+     },
+     {
+      "id": "c6",
+      "see": "डिस्प्ले पर PF",
+      "code": "PF",
+      "means": "धुलाई के दौरान बिजली चली गई थी या बहुत कम आ रही थी।",
+      "steps": [
+       "धुलाई फिर से शुरू करने के लिए Start/Pause बटन दबाइए।"
+      ],
+      "page": 44
+     },
+     {
+      "id": "c7",
+      "see": "मशीन चालू नहीं हो रही",
+      "means": "हो सकता है कि मशीन का प्लग निकला हो, मशीन बंद हो, पानी का नल बंद हो, या दरवाज़ा पूरी तरह बंद न हो।",
+      "steps": [
+       "देखिए कि प्लग किसी चालू सॉकेट में अच्छी तरह लगा है, फिर Power बटन दबाइए।",
+       "वॉशिंग मशीन वाला पानी का नल पूरा खोल दीजिए।",
+       "अपना प्रोग्राम फिर से चुनिए। दरवाज़ा अच्छी तरह बंद कीजिए, ध्यान रखिए कि उसमें कोई कपड़ा न फँसा हो, फिर Start/Pause दबाइए।"
+      ],
+      "page": 45
+     },
+     {
+      "id": "c8",
+      "see": "फ़र्श पर पानी रिस रहा है",
+      "means": "पानी निकलने वाला पाइप मुड़ा या जाम हो, या ड्रेन फ़िल्टर का ढक्कन ठीक से न लगा हो, तो पानी रिस सकता है।",
+      "steps": [
+       "मशीन के पीछे पानी निकलने वाला पाइप देखिए। अगर वह मुड़ा हो तो सीधा कर दीजिए, और उसमें कुछ फँसा हो तो निकाल दीजिए।",
+       "सामने नीचे वाला छोटा ढक्कन खोलिए और ड्रेन फ़िल्टर को घड़ी की सुई की दिशा में ध्यान से पूरा कस दीजिए। फिर छोटा ढक्कन बंद कर दीजिए।"
+      ],
+      "page": 45
+     },
+     {
+      "id": "c9",
+      "see": "धम-धम या हिलने की आवाज़",
+      "means": "भारी कपड़ों से धम-धम की आवाज़ आ सकती है, जो आम तौर पर सामान्य है। पर यह भी हो सकता है कि ड्रम में कपड़े बराबर फैले न हों।",
+      "steps": [
+       "धुलाई रोकने के लिए Start/Pause दबाइए। जब दरवाज़ा अनलॉक हो जाए, तो उसे खोलिए, कपड़े बराबर फैला दीजिए, दरवाज़ा बंद कीजिए और Start/Pause दबाइए।"
+      ],
+      "page": 44
+     },
+     {
+      "id": "c10",
+      "see": "खड़खड़ या खनखन की आवाज़",
+      "means": "हो सकता है कि ड्रम में चाबी, सिक्के या सेफ़्टी पिन जैसी कोई चीज़ हो।",
+      "steps": [
+       "मशीन रोक दीजिए। जब दरवाज़ा अनलॉक हो जाए, तो ड्रम में देखिए और चाबी, सिक्के या कोई और छोटी चीज़ हो तो निकाल लीजिए, फिर मशीन दोबारा चालू कीजिए।"
+      ],
+      "page": 44
+     },
+     {
+      "id": "c11",
+      "see": "डिस्प्ले पर LE",
+      "code": "LE",
+      "means": "मोटर पर ज़्यादा लोड पड़ गया है और उसे ठंडा होने की ज़रूरत है।",
+      "steps": [
+       "मशीन को 30 मिनट के लिए छोड़ दीजिए ताकि मोटर ठंडी हो जाए, फिर धुलाई दोबारा शुरू कीजिए।"
+      ],
+      "page": 44
+     },
+     {
+      "id": "c12",
+      "see": "डिस्प्ले पर FF",
+      "code": "FF",
+      "means": "हो सकता है कि कोई पाइप या ड्रेन पंप ठंड से जम गया हो।",
+      "steps": [
+       "ड्रम में गुनगुना पानी डालिए, ताकि पानी निकलने वाले पाइप और ड्रेन पंप में जमी बर्फ़ पिघल जाए।",
+       "मशीन के पीछे पानी आने वाले पाइप पर गर्म, गीला तौलिया लपेट दीजिए।"
+      ],
+      "page": 44
+     }
+    ],
+    "portuguese": [
+     {
+      "id": "c1",
+      "see": "1E no visor",
+      "code": "1E",
+      "means": "A água não está a entrar na máquina, ou entra muito devagar.",
+      "steps": [
+       "Abra outra torneira da casa e veja se sai água.",
+       "Abra completamente a torneira da água da máquina de lavar.",
+       "Veja a mangueira da água ao longo da parte de trás da máquina e endireite-a se estiver dobrada ou torcida."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c2",
+      "see": "OE no visor",
+      "code": "OE",
+      "means": "A água não está a sair da máquina. A mangueira de esgoto ou o filtro de esgoto podem estar entupidos.",
+      "steps": [
+       "Veja a mangueira de esgoto ao longo da parte de trás da máquina. Endireite-a se estiver dobrada e retire o que a estiver a entupir.",
+       "Deixe a água arrefecer e desligue a máquina da tomada. Abra a tampinha em baixo, à frente, deixe sair a água pelo tubo pequeno, depois desenrosque o filtro devagar e limpe-o.",
+       "Volte a enroscar o filtro com cuidado, no sentido dos ponteiros do relógio, ponha de novo a tampa no tubo pequeno, encaixe o tubo no suporte e feche a tampinha."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c3",
+      "see": "UE no visor",
+      "code": "UE",
+      "means": "A roupa está mal distribuída no tambor, por isso a máquina não consegue centrifugar bem.",
+      "steps": [
+       "Abra a porta, espalhe bem a roupa no tambor, feche a porta e carregue em Start/Pause. Pode demorar um pouco até começar a centrifugar.",
+       "Se houver só uma peça pesada, como um tapete de banho ou um roupão, junte 1 ou 2 peças parecidas. Feche a porta e carregue em Start/Pause."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c4",
+      "see": "CL no visor",
+      "code": "CL",
+      "means": "O bloqueio para crianças está ligado, por isso todos os botões estão bloqueados, menos o Power.",
+      "steps": [
+       "Veja se a máquina está ligada. Carregue nos botões Delay End e Add Item ao mesmo tempo e segure durante 3 segundos, até o CL desaparecer."
+      ],
+      "page": 34
+     },
+     {
+      "id": "c5",
+      "see": "tcL no visor",
+      "code": "tcL",
+      "means": "A máquina está a lembrar que é preciso fazer um Tub Clean para limpar o interior do tambor.",
+      "steps": [
+       "Tire toda a roupa do tambor e feche a porta. Abra a gaveta do detergente, ponha pó anticalcário no compartimento da lavagem principal e feche a gaveta devagar.",
+       "Ligue a máquina, escolha Tub Clean e carregue em Start/Pause.",
+       "Quando acabar, deixe a porta aberta para o interior secar completamente. Faça isto só se as crianças que estiverem em casa estiverem vigiadas."
+      ],
+      "page": 40
+     },
+     {
+      "id": "c6",
+      "see": "PF no visor",
+      "code": "PF",
+      "means": "A luz falhou ou esteve muito fraca enquanto a máquina estava a lavar.",
+      "steps": [
+       "Carregue no botão Start/Pause para recomeçar a lavagem."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c7",
+      "see": "A máquina não começa a lavar",
+      "means": "A máquina pode estar fora da tomada, desligada ou com a água fechada, ou a porta pode não estar bem fechada.",
+      "steps": [
+       "Veja se a ficha está bem metida numa tomada que funcione e depois carregue no botão Power.",
+       "Abra completamente a torneira da água da máquina de lavar.",
+       "Escolha outra vez o programa. Feche bem a porta, sem deixar roupa presa, e depois carregue em Start/Pause."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c8",
+      "see": "Água a verter para o chão",
+      "means": "A água pode verter por a mangueira de esgoto estar dobrada ou entupida, ou por a tampa do filtro de esgoto não estar bem posta.",
+      "steps": [
+       "Veja a mangueira de esgoto ao longo da parte de trás da máquina. Endireite-a se estiver dobrada e retire o que a estiver a entupir.",
+       "Abra a tampinha em baixo, à frente, e enrosque o filtro de esgoto no sentido dos ponteiros do relógio, com cuidado e até ao fim. Feche a tampinha."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c9",
+      "see": "Barulho de pancadas ou a abanar",
+      "means": "A roupa pesada pode dar pancadas, o que normalmente não é problema, mas a roupa também pode estar mal distribuída no tambor.",
+      "steps": [
+       "Carregue em Start/Pause para pôr a lavagem em pausa. Quando a porta destrancar, abra-a, espalhe bem a roupa, feche a porta e carregue em Start/Pause."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c10",
+      "see": "Barulho de chocalhar ou metálico",
+      "means": "Pode haver alguma coisa no tambor, como chaves, moedas ou alfinetes de segurança.",
+      "steps": [
+       "Pare a máquina. Quando a porta destrancar, veja dentro do tambor e tire chaves, moedas ou outros objetos pequenos. Depois volte a pôr a máquina a trabalhar."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c11",
+      "see": "LE no visor",
+      "code": "LE",
+      "means": "O motor está em sobrecarga e precisa de arrefecer.",
+      "steps": [
+       "Deixe a máquina parada durante 30 minutos para o motor arrefecer e depois recomece a lavagem."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c12",
+      "see": "FF no visor",
+      "code": "FF",
+      "means": "Uma mangueira ou a bomba de esgoto podem estar congeladas.",
+      "steps": [
+       "Ponha água morna no tambor para descongelar a mangueira de esgoto e a bomba de esgoto.",
+       "Enrole uma toalha molhada e morna à volta da mangueira de entrada da água, atrás da máquina."
+      ],
+      "page": 44
+     }
+    ],
+    "spanish": [
+     {
+      "id": "c1",
+      "see": "1E en la pantalla",
+      "code": "1E",
+      "means": "No entra agua en la lavadora, o entra demasiado despacio.",
+      "steps": [
+       "Abra otro grifo de la casa y compruebe que sale agua.",
+       "Abra del todo el grifo del agua de la lavadora.",
+       "Revise la manguera del agua por detrás de la lavadora y enderécela si está doblada o retorcida."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c2",
+      "see": "OE en la pantalla",
+      "code": "OE",
+      "means": "El agua no sale de la lavadora. Puede que la manguera de desagüe o el filtro de desagüe estén atascados.",
+      "steps": [
+       "Revise la manguera de desagüe por detrás de la lavadora. Enderécela si está doblada y quite lo que la esté atascando.",
+       "Deje que el agua se enfríe y desenchufe la lavadora. Abra la tapita de abajo, en la parte delantera, vacíe el agua con el tubito y luego desenrosque el filtro despacio y límpielo.",
+       "Vuelva a enroscar el filtro con cuidado, hacia la derecha, ponga otra vez el tapón en el tubito, coloque el tubito en su soporte y cierre la tapita."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c3",
+      "see": "UE en la pantalla",
+      "code": "UE",
+      "means": "La ropa está mal repartida en el tambor y por eso la lavadora no puede centrifugar bien.",
+      "steps": [
+       "Abra la puerta, reparta bien la ropa en el tambor, cierre la puerta y pulse Start/Pause. Puede tardar un poquito en empezar a centrifugar.",
+       "Si solo hay una prenda pesada, como una alfombrilla de baño o un albornoz, añada 1 o 2 prendas parecidas. Cierre la puerta y pulse Start/Pause."
+      ],
+      "page": 43
+     },
+     {
+      "id": "c4",
+      "see": "CL en la pantalla",
+      "code": "CL",
+      "means": "El bloqueo para niños está puesto, por eso todos los botones están bloqueados menos Power.",
+      "steps": [
+       "Compruebe que la lavadora está encendida. Mantenga pulsados a la vez los botones Delay End y Add Item durante 3 segundos, hasta que desaparezca CL."
+      ],
+      "page": 34
+     },
+     {
+      "id": "c5",
+      "see": "tcL en la pantalla",
+      "code": "tcL",
+      "means": "La lavadora le recuerda que toca hacer un Tub Clean para limpiar el tambor por dentro.",
+      "steps": [
+       "Saque toda la ropa del tambor y cierre la puerta. Abra el cajón del detergente, ponga antical en polvo en el compartimento del lavado principal y cierre el cajón despacio.",
+       "Encienda la lavadora, elija Tub Clean y pulse Start/Pause.",
+       "Cuando termine, deje la puerta abierta para que se seque del todo por dentro. Hágalo solo si los niños que haya en casa están vigilados."
+      ],
+      "page": 40
+     },
+     {
+      "id": "c6",
+      "see": "PF en la pantalla",
+      "code": "PF",
+      "means": "Se fue la luz o la corriente llegó muy floja mientras la lavadora estaba lavando.",
+      "steps": [
+       "Pulse el botón Start/Pause para volver a poner en marcha el lavado."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c7",
+      "see": "La lavadora no arranca",
+      "means": "Puede que la lavadora esté desenchufada o apagada, que el agua esté cerrada o que la puerta no esté bien cerrada.",
+      "steps": [
+       "Compruebe que el enchufe está bien metido en una toma que funcione y luego pulse el botón Power.",
+       "Abra del todo el grifo del agua de la lavadora.",
+       "Elija otra vez su programa. Cierre bien la puerta, con cuidado de que no quede ropa pillada, y luego pulse Start/Pause."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c8",
+      "see": "Sale agua al suelo",
+      "means": "El agua puede salirse por una manguera de desagüe doblada o atascada, o por un tapón del filtro de desagüe mal puesto.",
+      "steps": [
+       "Revise la manguera de desagüe por detrás de la lavadora. Enderécela si está doblada y quite lo que la esté atascando.",
+       "Abra la tapita de abajo, en la parte delantera, y enrosque el filtro de desagüe hacia la derecha, con cuidado y hasta el final. Cierre la tapita."
+      ],
+      "page": 45
+     },
+     {
+      "id": "c9",
+      "see": "Da golpes o tiembla con ruido",
+      "means": "La ropa pesada puede dar golpes, y suele ser normal, pero también puede que la ropa esté mal repartida en el tambor.",
+      "steps": [
+       "Pulse Start/Pause para parar un momento el lavado. Cuando se desbloquee la puerta, ábrala, reparta bien la ropa, cierre la puerta y pulse Start/Pause."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c10",
+      "see": "Ruido metálico o de traqueteo",
+      "means": "Puede que haya algo en el tambor, como llaves, monedas o imperdibles.",
+      "steps": [
+       "Pare la lavadora. Cuando se desbloquee la puerta, mire en el tambor y saque las llaves, monedas u otros objetos pequeños que haya. Luego vuelva a ponerla en marcha."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c11",
+      "see": "LE en la pantalla",
+      "code": "LE",
+      "means": "El motor está sobrecargado y necesita enfriarse.",
+      "steps": [
+       "Deje la lavadora parada 30 minutos para que se enfríe el motor y luego vuelva a poner en marcha el lavado."
+      ],
+      "page": 44
+     },
+     {
+      "id": "c12",
+      "see": "FF en la pantalla",
+      "code": "FF",
+      "means": "Puede que se haya congelado una manguera o la bomba de desagüe.",
+      "steps": [
+       "Eche agua templada en el tambor para descongelar la manguera y la bomba de desagüe.",
+       "Envuelva la manguera de entrada del agua, por detrás de la lavadora, con una toalla mojada y templada."
+      ],
+      "page": 44
+     }
     ]
    }
   },
@@ -2044,6 +2960,465 @@
       "steps": [
        "Check that the cable is pushed firmly into one of the Ethernet ports, numbered 1 to 4, on the back of the router, and into your device.",
        "Make sure the device connected by the cable is switched on."
+      ],
+      "page": 9
+     }
+    ],
+    "arabic": [
+     {
+      "id": "c1",
+      "see": "ضوء الإنترنت برتقالي",
+      "means": "كابل الإنترنت موصول بالراوتر، لكن خدمة الإنترنت لا تصل.",
+      "steps": [
+       "أطفئ المودم والراوتر معًا وانتظر دقيقة واحدة (1). زر التشغيل في الراوتر موجود في الخلف.",
+       "شغّل المودم من جديد وانتظر حوالي 2 دقيقة.",
+       "شغّل الراوتر من جديد من زر التشغيل الموجود في الخلف، ثم انتظر من 1 إلى 2 دقيقة."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c2",
+      "see": "ضوءا Wi-Fi مطفآن",
+      "means": "ضوء 2.4GHz وضوء 5GHz مطفآن، وهذا يعني أن Wi-Fi الراوتر مغلق.",
+      "steps": [
+       "اضغط على زر WPS/Wi-Fi في خلف الراوتر واستمر بالضغط حوالي 3 ثوانٍ، ثم اتركه. يجب أن يضيء ضوءا Wi-Fi ويبقيا مضاءين."
+      ],
+      "page": 13
+     },
+     {
+      "id": "c3",
+      "see": "ضوء الإنترنت مطفأ",
+      "means": "الكابل القادم من المودم غير موصول بمنفذ Internet في الراوتر.",
+      "steps": [
+       "تأكد أن الكابل القادم من المودم مدخل جيدًا في منفذ Internet في خلف الراوتر."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c4",
+      "see": "ضوء التشغيل مطفأ",
+      "means": "الكهرباء لا تصل إلى الراوتر.",
+      "steps": [
+       "تأكد أن محوّل كهرباء الراوتر موصول بمقبس الحائط وبمنفذ الكهرباء في خلف الراوتر.",
+       "اضغط على زر التشغيل في خلف الراوتر."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c5",
+      "see": "ضوء Ethernet مطفأ",
+      "means": "لا يوجد جهاز مشغّل موصول بالراوتر عن طريق كابل. هذا طبيعي إذا لم يكن هناك شيء موصول بمنافذ Ethernet.",
+      "steps": [
+       "تأكد أن الكابل مدخل جيدًا في أحد منافذ Ethernet، المرقمة من 1 إلى 4، في خلف الراوتر، وفي جهازك أيضًا.",
+       "تأكد أن الجهاز الموصول بالكابل مشغّل."
+      ],
+      "page": 9
+     }
+    ],
+    "chinese": [
+     {
+      "id": "c1",
+      "see": "网络灯亮橙色",
+      "means": "网线已经接到路由器上了，但是没有网络信号进来。",
+      "steps": [
+       "把光猫（调制解调器）和路由器都关掉，等1分钟。路由器的电源按钮在它的背面。",
+       "先把光猫重新打开，等大约2分钟。",
+       "再按路由器背面的电源按钮，把路由器打开，然后等1到2分钟。"
+      ],
+      "page": 9
+     },
+     {
+      "id": "c2",
+      "see": "两个Wi-Fi灯都不亮",
+      "means": "2.4GHz和5GHz这两个灯都不亮，说明路由器的Wi-Fi关掉了。",
+      "steps": [
+       "按住路由器背面的WPS/Wi-Fi按钮大约3秒，然后松开。两个Wi-Fi灯应该会亮起来，并且一直亮着。"
+      ],
+      "page": 13
+     },
+     {
+      "id": "c3",
+      "see": "网络灯不亮",
+      "means": "从光猫（调制解调器）出来的网线没有接到路由器的Internet接口上。",
+      "steps": [
+       "请看一下，从光猫出来的网线有没有插紧在路由器背面的Internet接口里。"
+      ],
+      "page": 9
+     },
+     {
+      "id": "c4",
+      "see": "电源灯不亮",
+      "means": "路由器没有通电。",
+      "steps": [
+       "请看一下，路由器的电源适配器有没有插在墙上的插座里，另一头有没有插在路由器背面的电源接口里。",
+       "按一下路由器背面的电源按钮。"
+      ],
+      "page": 9
+     },
+     {
+      "id": "c5",
+      "see": "Ethernet灯不亮",
+      "means": "没有已开机的设备用网线连着路由器。如果Ethernet接口上本来就没插东西，这是正常的。",
+      "steps": [
+       "请看一下，网线的一头有没有插紧在路由器背面的Ethernet接口里（编号1到4，插哪个都行），另一头有没有插紧在您的设备上。",
+       "请确认用网线连接的那台设备已经开机。"
+      ],
+      "page": 9
+     }
+    ],
+    "french": [
+     {
+      "id": "c1",
+      "see": "Voyant Internet orange",
+      "means": "Le câble Internet est bien branché à la box Wi-Fi (le routeur), mais Internet n'arrive pas.",
+      "steps": [
+       "Éteignez le modem et le routeur, puis attendez 1 minute. Le bouton marche/arrêt du routeur est à l'arrière.",
+       "Rallumez le modem et attendez environ 2 minutes.",
+       "Rallumez le routeur avec le bouton marche/arrêt à l'arrière, puis attendez 1 à 2 minutes."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c2",
+      "see": "Les 2 voyants Wi-Fi sont éteints",
+      "means": "Les voyants 2.4GHz et 5GHz sont éteints tous les deux : le Wi-Fi du routeur est donc désactivé.",
+      "steps": [
+       "Appuyez sur le bouton WPS/Wi-Fi à l'arrière du routeur pendant environ 3 secondes, puis relâchez. Les deux voyants Wi-Fi devraient s'allumer et rester allumés."
+      ],
+      "page": 13
+     },
+     {
+      "id": "c3",
+      "see": "Voyant Internet éteint",
+      "means": "Le câble qui vient du modem n'est pas branché à la prise Internet du routeur.",
+      "steps": [
+       "Vérifiez que le câble qui vient du modem est bien enfoncé dans la prise Internet à l'arrière du routeur."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c4",
+      "see": "Voyant d'alimentation éteint",
+      "means": "Le routeur ne reçoit pas de courant.",
+      "steps": [
+       "Vérifiez que le chargeur du routeur est bien branché à la prise murale et à la prise d'alimentation à l'arrière du routeur.",
+       "Appuyez sur le bouton marche/arrêt à l'arrière du routeur."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c5",
+      "see": "Voyant Ethernet éteint",
+      "means": "Aucun appareil allumé n'est relié au routeur par un câble. C'est normal si rien n'est branché sur ses prises Ethernet.",
+      "steps": [
+       "Vérifiez que le câble est bien enfoncé dans l'une des prises Ethernet, numérotées de 1 à 4, à l'arrière du routeur, et dans votre appareil.",
+       "Vérifiez que l'appareil relié par le câble est bien allumé."
+      ],
+      "page": 9
+     }
+    ],
+    "german": [
+     {
+      "id": "c1",
+      "see": "Internet-Licht leuchtet orange",
+      "means": "Das Internetkabel ist am Router angeschlossen, aber es kommt kein Internet an.",
+      "steps": [
+       "Schalte das Modem und den Router aus und warte 1 Minute. Der Ein-/Ausschalter vom Router ist auf der Rückseite.",
+       "Schalte das Modem wieder ein und warte etwa 2 Minuten.",
+       "Schalte den Router mit dem Ein-/Ausschalter auf der Rückseite wieder ein und warte dann 1 bis 2 Minuten."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c2",
+      "see": "Beide WLAN-Lichter sind aus",
+      "means": "Die Lichter für 2.4GHz und 5GHz sind beide aus. Das heißt, das WLAN am Router ist ausgeschaltet.",
+      "steps": [
+       "Halte die Taste WPS/Wi-Fi auf der Rückseite vom Router etwa 3 Sekunden lang gedrückt und lass sie dann los. Beide WLAN-Lichter sollten angehen und anbleiben."
+      ],
+      "page": 13
+     },
+     {
+      "id": "c3",
+      "see": "Internet-Licht ist aus",
+      "means": "Das Kabel vom Modem ist nicht mit dem Internet-Anschluss am Router verbunden.",
+      "steps": [
+       "Schau nach, ob das Kabel vom Modem fest im Internet-Anschluss auf der Rückseite vom Router steckt."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c4",
+      "see": "Power-Licht ist aus",
+      "means": "Der Router hat keinen Strom.",
+      "steps": [
+       "Schau nach, ob das Netzteil vom Router in der Steckdose und im Stromanschluss auf der Rückseite vom Router steckt.",
+       "Drücke den Ein-/Ausschalter auf der Rückseite vom Router."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c5",
+      "see": "Ethernet-Licht ist aus",
+      "means": "Es ist kein eingeschaltetes Gerät per Kabel mit dem Router verbunden. Das ist normal, wenn in den Ethernet-Anschlüssen nichts steckt.",
+      "steps": [
+       "Schau nach, ob das Kabel fest in einem der Ethernet-Anschlüsse mit den Nummern 1 bis 4 auf der Rückseite vom Router steckt und auch fest in deinem Gerät.",
+       "Achte darauf, dass das Gerät, das am Kabel hängt, eingeschaltet ist."
+      ],
+      "page": 9
+     }
+    ],
+    "hindi": [
+     {
+      "id": "c1",
+      "see": "इंटरनेट की लाइट नारंगी है",
+      "means": "इंटरनेट की केबल राउटर से जुड़ी है, लेकिन इंटरनेट नहीं आ रहा है।",
+      "steps": [
+       "मॉडेम और राउटर दोनों को बंद कर दीजिए और 1 मिनट रुकिए। राउटर का पावर बटन उसके पीछे है।",
+       "मॉडेम को फिर से चालू कीजिए और करीब 2 मिनट रुकिए।",
+       "अब राउटर को उसके पीछे वाले पावर बटन से फिर चालू कीजिए, फिर 1 से 2 मिनट रुकिए।"
+      ],
+      "page": 9
+     },
+     {
+      "id": "c2",
+      "see": "Wi-Fi की दोनों लाइटें बंद हैं",
+      "means": "2.4GHz और 5GHz दोनों लाइटें बंद हैं, यानी राउटर का Wi-Fi बंद है।",
+      "steps": [
+       "राउटर के पीछे WPS/Wi-Fi बटन को करीब 3 सेकंड दबाकर रखिए, फिर छोड़ दीजिए। Wi-Fi की दोनों लाइटें जल जानी चाहिए और जलती रहनी चाहिए।"
+      ],
+      "page": 13
+     },
+     {
+      "id": "c3",
+      "see": "इंटरनेट की लाइट बंद है",
+      "means": "मॉडेम से आने वाली केबल राउटर के Internet पोर्ट से जुड़ी नहीं है।",
+      "steps": [
+       "देख लीजिए कि मॉडेम से आने वाली केबल राउटर के पीछे Internet पोर्ट में कसकर लगी है।"
+      ],
+      "page": 9
+     },
+     {
+      "id": "c4",
+      "see": "पावर की लाइट बंद है",
+      "means": "राउटर में बिजली नहीं आ रही है।",
+      "steps": [
+       "देख लीजिए कि राउटर का पावर अडैप्टर दीवार के सॉकेट में और राउटर के पीछे पावर पोर्ट में लगा है।",
+       "राउटर के पीछे वाला पावर बटन दबाइए।"
+      ],
+      "page": 9
+     },
+     {
+      "id": "c5",
+      "see": "Ethernet की लाइट बंद है",
+      "means": "राउटर से केबल के ज़रिए कोई चालू डिवाइस नहीं जुड़ा है। अगर इसके Ethernet पोर्ट में कुछ नहीं लगा है, तो यह सामान्य बात है।",
+      "steps": [
+       "देख लीजिए कि केबल राउटर के पीछे 1 से 4 नंबर वाले किसी एक Ethernet पोर्ट में और आपके डिवाइस में कसकर लगी है।",
+       "देख लीजिए कि केबल से जुड़ा डिवाइस चालू है।"
+      ],
+      "page": 9
+     }
+    ],
+    "hindi in latin letters": [
+     {
+      "id": "c1",
+      "see": "Internet light orange hai",
+      "means": "Internet ka cable router se juda hua hai, lekin internet service nahi aa rahi hai.",
+      "steps": [
+       "Modem aur router dono ko band kar dijiye aur 1 minute rukiye. Router ka power button uske peeche hai.",
+       "Modem ko phir se on kijiye aur lagbhag 2 minute rukiye.",
+       "Router ko uske peeche wale power button se phir se on kijiye, phir 1 se 2 minute rukiye."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c2",
+      "see": "Dono Wi-Fi lights band hain",
+      "means": "2.4GHz aur 5GHz ki lights dono band hain, iska matlab hai ki router ka Wi-Fi band hai.",
+      "steps": [
+       "Router ke peeche WPS/Wi-Fi button ko lagbhag 3 second tak dabaकर rakhiye, phir chhod dijiye. Dono Wi-Fi lights jal jaani chahiye aur jalti rehni chahiye."
+      ],
+      "page": 13
+     },
+     {
+      "id": "c3",
+      "see": "Internet light band hai",
+      "means": "Modem se aane wala cable router ke Internet port mein nahi laga hai.",
+      "steps": [
+       "Dekh lijiye ki modem se aane wala cable router ke peeche Internet port mein achhe se andar tak laga hai."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c4",
+      "see": "Power light band hai",
+      "means": "Router ko bijli nahi mil rahi hai.",
+      "steps": [
+       "Dekh lijiye ki router ka power adapter deewar ke socket mein aur router ke peeche power port mein laga hai.",
+       "Router ke peeche wala power button dabaiye."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c5",
+      "see": "Ethernet light band hai",
+      "means": "Koi bhi chalu device cable se router se juda nahi hai. Agar Ethernet ports mein kuch nahi laga hai, to yeh normal hai.",
+      "steps": [
+       "Dekh lijiye ki cable router ke peeche 1 se 4 number wale Ethernet ports mein se kisi ek mein, aur aapke device mein, achhe se andar tak laga hai.",
+       "Dekh lijiye ki cable se juda hua device on hai."
+      ],
+      "page": 9
+     }
+    ],
+    "italian": [
+     {
+      "id": "c1",
+      "see": "Luce Internet arancione",
+      "means": "Il cavo Internet è collegato al router, ma la linea Internet non arriva.",
+      "steps": [
+       "Spegni sia il modem sia il router e aspetta 1 minuto. Il tasto di accensione del router è sul retro.",
+       "Riaccendi il modem e aspetta circa 2 minuti.",
+       "Riaccendi il router con il tasto di accensione sul retro, poi aspetta da 1 a 2 minuti."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c2",
+      "see": "Le due luci Wi-Fi sono spente",
+      "means": "Le luci 2.4GHz e 5GHz sono tutte e due spente: vuol dire che il Wi-Fi del router è disattivato.",
+      "steps": [
+       "Tieni premuto il tasto WPS/Wi-Fi sul retro del router per circa 3 secondi, poi lascialo. Le due luci Wi-Fi dovrebbero accendersi e restare accese."
+      ],
+      "page": 13
+     },
+     {
+      "id": "c3",
+      "see": "La luce Internet è spenta",
+      "means": "Il cavo che arriva dal modem non è collegato alla porta Internet del router.",
+      "steps": [
+       "Controlla che il cavo che arriva dal modem sia inserito bene fino in fondo nella porta Internet sul retro del router."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c4",
+      "see": "La luce Power è spenta",
+      "means": "Al router non arriva corrente.",
+      "steps": [
+       "Controlla che l'alimentatore del router sia inserito nella presa di corrente a muro e nella presa di alimentazione sul retro del router.",
+       "Premi il tasto di accensione sul retro del router."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c5",
+      "see": "La luce Ethernet è spenta",
+      "means": "Nessun dispositivo acceso è collegato al router con il cavo. È normale se non c'è niente collegato alle sue porte Ethernet.",
+      "steps": [
+       "Controlla che il cavo sia inserito bene fino in fondo in una delle porte Ethernet, numerate da 1 a 4, sul retro del router, e nel tuo dispositivo.",
+       "Assicurati che il dispositivo collegato con il cavo sia acceso."
+      ],
+      "page": 9
+     }
+    ],
+    "portuguese": [
+     {
+      "id": "c1",
+      "see": "Luz da internet laranja",
+      "means": "O cabo da internet está ligado ao router, mas o serviço de internet não está a chegar.",
+      "steps": [
+       "Desligue o modem e o router e espere 1 minuto. O botão de ligar do router fica na parte de trás.",
+       "Volte a ligar o modem e espere cerca de 2 minutos.",
+       "Volte a ligar o router no botão de ligar, na parte de trás, e depois espere 1 a 2 minutos."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c2",
+      "see": "As duas luzes do Wi-Fi apagadas",
+      "means": "As luzes 2.4GHz e 5GHz estão as duas apagadas, o que quer dizer que o Wi-Fi do router está desligado.",
+      "steps": [
+       "Carregue no botão WPS/Wi-Fi, na parte de trás do router, durante cerca de 3 segundos e depois solte. As duas luzes do Wi-Fi devem acender e ficar acesas."
+      ],
+      "page": 13
+     },
+     {
+      "id": "c3",
+      "see": "Luz da internet apagada",
+      "means": "O cabo que vem do modem não está ligado à entrada Internet do router.",
+      "steps": [
+       "Veja se o cabo que vem do modem está bem encaixado na entrada Internet, na parte de trás do router."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c4",
+      "see": "Luz de energia apagada",
+      "means": "O router não está a receber energia.",
+      "steps": [
+       "Veja se o transformador do router está ligado à tomada da parede e à entrada de energia, na parte de trás do router.",
+       "Carregue no botão de ligar, na parte de trás do router."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c5",
+      "see": "Luz Ethernet apagada",
+      "means": "Não há nenhum aparelho aceso ligado por cabo ao router. Isto é normal se não houver nada ligado às entradas Ethernet.",
+      "steps": [
+       "Veja se o cabo está bem encaixado numa das entradas Ethernet, numeradas de 1 a 4, na parte de trás do router, e também no seu aparelho.",
+       "Confirme que o aparelho ligado pelo cabo está aceso."
+      ],
+      "page": 9
+     }
+    ],
+    "spanish": [
+     {
+      "id": "c1",
+      "see": "Luz de internet en naranja",
+      "means": "El cable de internet está conectado al router, pero no está llegando el servicio de internet.",
+      "steps": [
+       "Apaga el módem y el router y espera 1 minuto. El botón de encendido del router está en la parte de atrás.",
+       "Vuelve a encender el módem y espera unos 2 minutos.",
+       "Vuelve a encender el router con el botón de encendido de la parte de atrás y espera de 1 a 2 minutos."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c2",
+      "see": "Las dos luces de Wi-Fi apagadas",
+      "means": "Las luces de 2.4GHz y 5GHz están apagadas las dos, y eso quiere decir que el Wi-Fi del router está apagado.",
+      "steps": [
+       "Mantén presionado el botón WPS/Wi-Fi de la parte de atrás del router unos 3 segundos y suéltalo. Las dos luces de Wi-Fi deberían encenderse y quedarse encendidas."
+      ],
+      "page": 13
+     },
+     {
+      "id": "c3",
+      "see": "Luz de internet apagada",
+      "means": "El cable que viene del módem no está conectado al puerto Internet del router.",
+      "steps": [
+       "Revisa que el cable que viene del módem esté bien metido en el puerto Internet, en la parte de atrás del router."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c4",
+      "see": "Luz de encendido apagada",
+      "means": "Al router no le llega corriente.",
+      "steps": [
+       "Revisa que el adaptador de corriente del router esté enchufado a la pared y a la entrada de corriente en la parte de atrás del router.",
+       "Presiona el botón de encendido en la parte de atrás del router."
+      ],
+      "page": 9
+     },
+     {
+      "id": "c5",
+      "see": "Luz Ethernet apagada",
+      "means": "No hay ningún aparato encendido conectado por cable al router. Es normal si no hay nada enchufado en sus puertos Ethernet.",
+      "steps": [
+       "Revisa que el cable esté bien metido en uno de los puertos Ethernet, numerados del 1 al 4, en la parte de atrás del router, y también en tu aparato.",
+       "Asegúrate de que el aparato conectado con el cable esté encendido."
       ],
       "page": 9
      }
