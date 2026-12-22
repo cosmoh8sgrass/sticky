@@ -321,6 +321,12 @@ export function registerTools(api: any, deps: ToolDeps): void {
           url: str("Direct link to the manual (PDF or HTML)."),
           file_path: str("Or a local file path to the manual."),
           text: str("Or the manual text itself, pasted."),
+          page_photos: {
+            type: "array",
+            maxItems: 40,
+            items: obj({ path: str("The photo's file path, from [media attached: ...]."), text: str("Everything written on that page, word for word, with tables row by row, and what each drawing or symbol shows.") }, ["path", "text"]),
+            description: "Or photos of a paper manual the owner sent, one page each, all in one call. You read them: the helper can only search the text you write down. The family can be shown the photo.",
+          },
           title: str("Manual title, if known."),
         },
         ["device"],
@@ -329,7 +335,7 @@ export function registerTools(api: any, deps: ToolDeps): void {
         const device = store.getDevice(params.device);
         if (!device) return fail("Unknown device. Call sticky_adopt first.");
         try {
-          const { pages, paged, pdf } = await fetchManual({ url: params.url, filePath: params.file_path, text: params.text }, { keepOut: path.dirname(store.dir) });
+          const { pages, paged, pdf } = await fetchManual({ url: params.url, filePath: params.file_path, text: params.text, photos: params.page_photos }, { keepOut: path.dirname(store.dir) });
           store.saveManual(device.id, pages, pdf);
           const chars = pages.reduce((sum, page) => sum + page.text.length, 0);
           store.patchDevice(device.id, (d) => {
@@ -337,12 +343,12 @@ export function registerTools(api: any, deps: ToolDeps): void {
             delete d.manualWanted;
           });
           const count = `${pages.length} page${pages.length === 1 ? "" : "s"}`;
-          activity?.add({ kind: "tool", session: ctx?.sessionKey, title: chars < SHORT_MANUAL_CHARS ? `only ${count}: that can't be the whole manual, so it keeps looking` : `the manual has ${count}, all searchable now` });
+          activity?.add({ kind: "tool", session: ctx?.sessionKey, title: params.page_photos ? `read ${count} of the paper manual from photos` : chars < SHORT_MANUAL_CHARS ? `only ${count}: that can't be the whole manual, so it keeps looking` : `the manual has ${count}, all searchable now` });
           const key = keyPages(pages);
           const rest = pages.length - key.length;
           return text(
             `Indexed ${pages.length} pages (${chars} characters) for ${device.nickname}.\n` +
-              (chars < SHORT_MANUAL_CHARS ? "That is very short, so it is probably one chapter or a quick start leaflet and not the whole manual. Look for the complete user guide as a PDF and attach that: it replaces this one. Go on with this one only if there is no longer one.\n" : "") +
+              (chars < SHORT_MANUAL_CHARS && !params.page_photos ? "That is very short, so it is probably one chapter or a quick start leaflet and not the whole manual. Look for the complete user guide as a PDF and attach that: it replaces this one. Go on with this one only if there is no longer one.\n" : "") +
               `The pages that matter most for a profile are below. If a table of codes or lights is cut off, or something is missing, get those pages in one sticky_manual_read call (${rest} pages are not shown). ` +
               `Then call sticky_profile_set. Only record codes and schedules you actually saw in the manual.\n\n${pageText(key)}`,
             { pages: pages.length, chars },

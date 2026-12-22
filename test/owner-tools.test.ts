@@ -1,9 +1,13 @@
 /** What the owner's agent can change afterwards. */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
+import { pagePicture } from "../src/page-picture.ts";
 import { addDays, nowIso } from "../src/store.ts";
 import { dueWork } from "../src/tools.ts";
 import { button, CARDS, helperTurn, scanned, settle } from "./rig.ts";
+import { pixelsOf } from "./png.ts";
 
 async function owned(options = {}) {
   const setup = await scanned(options);
@@ -131,4 +135,28 @@ test("a leaflet of two pages is seen for what it is, in the engine room too", as
   const { call, device, activity } = await owned();
   assert.match(await call("sticky_manual_attach", { device: device.id, text: "Quick start. Plug in the washing machine and press the start button to begin. ".repeat(4) }), /very short/);
   assert.match(activity.recent(300).at(-1)!.title, /only 1 page: that can't be the whole manual/);
+});
+
+test("photos of a paper manual are a manual: searched by what was read off them, shown as they are", async () => {
+  const { call, callTool, sessionKey, store, device, see, tap, toAsha } = await owned();
+  const photos = ["washer-display.jpg", "router-label.jpg"].map((name) => path.resolve("assets/samples", name));
+  const page_photos = [{ path: photos[0], text: "Care. Clean the filter every month." }, { path: photos[1], text: "Error codes. OE: the drain hose is kinked. Straighten it." }];
+  const answer = await call("sticky_manual_attach", { device: device.id, page_photos });
+  assert.match(answer, /Indexed 2 pages[^]*\[manual p\.2\]\nError codes\. OE/);
+  assert.doesNotMatch(answer, /very short/, "a paper manual is as long as it is");
+  assert.match(await callTool(sessionKey, "sticky_manual_search", { query: "drain hose kinked" }), /p\.2/);
+  store.patchDevice(device.id, (found) => void (found.cards!.english[0].page = 2));
+  await tap("7", button(await see("c1"), "Show me in the manual"));
+  const shown = pixelsOf(new Uint8Array(fs.readFileSync(toAsha().at(-1)!.picture!)));
+  const whole = pixelsOf((await pagePicture(store.manualPdf(device.id)!, 2, CARDS[0])).png);
+  assert.deepEqual([shown.width, shown.height], [whole.width, whole.height]);
+  assert.ok(Math.max(shown.width, shown.height) > 1200);
+  const colours = [0.2, 0.4, 0.6, 0.8].flatMap((part) => shown.at(Math.round(shown.width * part), Math.round(shown.height * part)).slice(0, 3));
+  assert.ok(new Set(colours).size > 4, "the photo is on the page, not an empty sheet");
+
+  const fake = path.join(store.dir, "media", "fake.jpg");
+  fs.mkdirSync(path.dirname(fake));
+  fs.writeFileSync(fake, "not a photo");
+  assert.match(await call("sticky_manual_attach", { device: device.id, page_photos: [{ path: fake, text: "x" }] }), /not a photo[^]*still in use/);
+  assert.match(await call("sticky_manual_attach", { device: device.id, page_photos: [{ path: path.resolve("package.json"), text: "x" }] }), /JPEG/);
 });

@@ -316,6 +316,59 @@ function stripSelfNotes(text3) {
 // src/manual.ts
 import fs from "node:fs";
 import path from "node:path";
+
+// src/photo-pdf.ts
+function readJpeg(bytes) {
+  if (bytes[0] !== 255 || bytes[1] !== 216) return void 0;
+  for (let at = 2; at + 9 < bytes.length; ) {
+    if (bytes[at] !== 255) return void 0;
+    const kind = bytes[at + 1];
+    if (kind >= 192 && kind <= 207 && ![196, 200, 204].includes(kind)) return { bytes, height: bytes[at + 5] * 256 + bytes[at + 6], width: bytes[at + 7] * 256 + bytes[at + 8], colours: bytes[at + 9] };
+    at += 2 + bytes[at + 2] * 256 + bytes[at + 3];
+  }
+  return void 0;
+}
+function photosToPdf(photos) {
+  const parts2 = [];
+  const starts = [];
+  let size = 0;
+  const add = (piece) => {
+    const bytes = typeof piece === "string" ? new Uint8Array(Buffer.from(piece, "latin1")) : piece;
+    parts2.push(bytes);
+    size += bytes.length;
+  };
+  const object = (...pieces) => {
+    starts.push(size);
+    add(`${starts.length} 0 obj`);
+    pieces.forEach(add);
+    add("endobj\n");
+  };
+  add("%PDF-1.4\n");
+  object("<</Type/Catalog/Pages 2 0 R>>");
+  object(`<</Type/Pages/Count ${photos.length}/Kids[${photos.map((_, at) => `${3 + at * 3} 0 R`).join(" ")}]>>`);
+  photos.forEach(({ bytes, width, height, colours }, at) => {
+    const [content, image] = [4 + at * 3, 5 + at * 3];
+    const draw = `q ${width} 0 0 ${height} 0 0 cm /P Do Q`;
+    object(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${width} ${height}]/Contents ${content} 0 R/Resources<</XObject<</P ${image} 0 R>>>>>>`);
+    object(`<</Length ${draw.length}>>stream
+${draw}
+endstream`);
+    object(`<</Type/XObject/Subtype/Image/Width ${width}/Height ${height}/ColorSpace/Device${{ 1: "Gray", 4: "CMYK" }[colours] ?? "RGB"}/BitsPerComponent 8/Filter/DCTDecode/Length ${bytes.length}>>stream
+`, bytes, "\nendstream");
+  });
+  const table = size;
+  add(`xref
+0 ${starts.length + 1}
+0000000000 65535 f 
+${starts.map((start) => `${String(start).padStart(10, "0")} 00000 n 
+`).join("")}trailer<</Size ${starts.length + 1}/Root 1 0 R>>
+startxref
+${table}
+%%EOF`);
+  return new Uint8Array(Buffer.concat(parts2));
+}
+
+// src/manual.ts
 var MAX_BYTES = 60 * 1024 * 1024;
 var MAX_HTML_BYTES = 5 * 1024 * 1024;
 var CHUNK_CHARS = 1400;
@@ -412,10 +465,11 @@ var guarded = async (request) => {
   return fetchWithSsrFGuard({ ...request, auditContext: "sticky manual" });
 };
 var MANUAL_FILES = /* @__PURE__ */ new Set([".pdf", ".html", ".htm", ".txt", ".md"]);
-function readFile(filePath, keepOut) {
+var PHOTO_FILES = /* @__PURE__ */ new Set([".jpg", ".jpeg"]);
+function readFile(filePath, keepOut, allowed = MANUAL_FILES) {
   const file = path.resolve(filePath);
   if (/^[\\/]{2}/.test(filePath)) throw new Error("That is a network path. Copy the manual to this computer first.");
-  if (!MANUAL_FILES.has(path.extname(file).toLowerCase())) throw new Error("Only a PDF, HTML, TXT or MD file can be a manual.");
+  if (!allowed.has(path.extname(file).toLowerCase())) throw new Error(allowed === PHOTO_FILES ? "Photos of a manual have to be JPEG files, as a phone takes them." : "Only a PDF, HTML, TXT or MD file can be a manual.");
   const real = fs.realpathSync(file);
   if (keepOut && !path.relative(fs.realpathSync(keepOut), real).startsWith("..") && !real.split(path.sep).includes("media")) throw new Error("That file belongs to OpenClaw itself.");
   if (fs.statSync(real).size > MAX_BYTES) throw new Error("That file is larger than 60 MB.");
@@ -423,6 +477,11 @@ function readFile(filePath, keepOut) {
 }
 async function fetchManual(source2, { get = guarded, keepOut } = {}) {
   const read = async () => {
+    if (source2.photos?.length) {
+      const photos = source2.photos.map((photo) => readJpeg(readFile(String(photo.path), keepOut, PHOTO_FILES)));
+      if (!photos.every((photo) => photo !== void 0)) throw new Error("One of those files is not a photo.");
+      return { pages: source2.photos.map((photo, at) => ({ page: at + 1, text: cleanText(String(photo.text ?? "")) })), paged: true, pdf: photosToPdf(photos) };
+    }
     if (source2.text) return { pages: splitIntoPages(cleanText(source2.text)), paged: false };
     if (source2.filePath) return bytesToPages(readFile(source2.filePath, keepOut), source2.filePath);
     if (!source2.url) throw new Error("Give a url, a file_path or text.");
@@ -443,7 +502,7 @@ async function fetchManual(source2, { get = guarded, keepOut } = {}) {
     }
   };
   const manual = await read();
-  if (!manual.pages.some((page) => /[\p{L}\p{N}]{3}/u.test(page.text))) throw new Error("No text could be read from that manual. It may be a scan, which is only pictures of pages. Look for another edition of the PDF.");
+  if (!manual.pages.some((page) => /[\p{L}\p{N}]{3}/u.test(page.text))) throw new Error("No text could be read from that manual. It may be a scan, which is only pictures of pages. Look for another edition of the PDF. If there is none, ask the owner for photos of the pages with lights, error codes and cleaning, and pass them as page_photos.");
   return manual;
 }
 var ASK_FOR_FILE = " The site refuses programs. Give the owner this link and ask them to open it, save the PDF and send it here.";
@@ -2267,6 +2326,12 @@ ${passage.text}`);
           url: str("Direct link to the manual (PDF or HTML)."),
           file_path: str("Or a local file path to the manual."),
           text: str("Or the manual text itself, pasted."),
+          page_photos: {
+            type: "array",
+            maxItems: 40,
+            items: obj({ path: str("The photo's file path, from [media attached: ...]."), text: str("Everything written on that page, word for word, with tables row by row, and what each drawing or symbol shows.") }, ["path", "text"]),
+            description: "Or photos of a paper manual the owner sent, one page each, all in one call. You read them: the helper can only search the text you write down. The family can be shown the photo."
+          },
           title: str("Manual title, if known.")
         },
         ["device"]
@@ -2275,7 +2340,7 @@ ${passage.text}`);
         const device = store.getDevice(params.device);
         if (!device) return fail("Unknown device. Call sticky_adopt first.");
         try {
-          const { pages, paged, pdf } = await fetchManual({ url: params.url, filePath: params.file_path, text: params.text }, { keepOut: path6.dirname(store.dir) });
+          const { pages, paged, pdf } = await fetchManual({ url: params.url, filePath: params.file_path, text: params.text, photos: params.page_photos }, { keepOut: path6.dirname(store.dir) });
           store.saveManual(device.id, pages, pdf);
           const chars = pages.reduce((sum, page) => sum + page.text.length, 0);
           store.patchDevice(device.id, (d) => {
@@ -2283,12 +2348,12 @@ ${passage.text}`);
             delete d.manualWanted;
           });
           const count2 = `${pages.length} page${pages.length === 1 ? "" : "s"}`;
-          activity?.add({ kind: "tool", session: ctx?.sessionKey, title: chars < SHORT_MANUAL_CHARS ? `only ${count2}: that can't be the whole manual, so it keeps looking` : `the manual has ${count2}, all searchable now` });
+          activity?.add({ kind: "tool", session: ctx?.sessionKey, title: params.page_photos ? `read ${count2} of the paper manual from photos` : chars < SHORT_MANUAL_CHARS ? `only ${count2}: that can't be the whole manual, so it keeps looking` : `the manual has ${count2}, all searchable now` });
           const key = keyPages(pages);
           const rest = pages.length - key.length;
           return text(
             `Indexed ${pages.length} pages (${chars} characters) for ${device.nickname}.
-` + (chars < SHORT_MANUAL_CHARS ? "That is very short, so it is probably one chapter or a quick start leaflet and not the whole manual. Look for the complete user guide as a PDF and attach that: it replaces this one. Go on with this one only if there is no longer one.\n" : "") + `The pages that matter most for a profile are below. If a table of codes or lights is cut off, or something is missing, get those pages in one sticky_manual_read call (${rest} pages are not shown). Then call sticky_profile_set. Only record codes and schedules you actually saw in the manual.
+` + (chars < SHORT_MANUAL_CHARS && !params.page_photos ? "That is very short, so it is probably one chapter or a quick start leaflet and not the whole manual. Look for the complete user guide as a PDF and attach that: it replaces this one. Go on with this one only if there is no longer one.\n" : "") + `The pages that matter most for a profile are below. If a table of codes or lights is cut off, or something is missing, get those pages in one sticky_manual_read call (${rest} pages are not shown). Then call sticky_profile_set. Only record codes and schedules you actually saw in the manual.
 
 ${pageText(key)}`,
             { pages: pages.length, chars }

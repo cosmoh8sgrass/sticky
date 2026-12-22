@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { photosToPdf, readJpeg } from "./photo-pdf.ts";
 import type { ManualPage } from "./types.ts";
 
 const MAX_BYTES = 60 * 1024 * 1024;
@@ -121,12 +122,13 @@ const guarded: Get = async (request) => {
 };
 
 const MANUAL_FILES = new Set([".pdf", ".html", ".htm", ".txt", ".md"]);
+const PHOTO_FILES = new Set([".jpg", ".jpeg"]);
 
-function readFile(filePath: string, keepOut?: string): Uint8Array {
+function readFile(filePath: string, keepOut?: string, allowed = MANUAL_FILES): Uint8Array {
   const file = path.resolve(filePath);
   // What is indexed here can be asked for by anybody who holds a sticker.
   if (/^[\\/]{2}/.test(filePath)) throw new Error("That is a network path. Copy the manual to this computer first.");
-  if (!MANUAL_FILES.has(path.extname(file).toLowerCase())) throw new Error("Only a PDF, HTML, TXT or MD file can be a manual.");
+  if (!allowed.has(path.extname(file).toLowerCase())) throw new Error(allowed === PHOTO_FILES ? "Photos of a manual have to be JPEG files, as a phone takes them." : "Only a PDF, HTML, TXT or MD file can be a manual.");
   const real = fs.realpathSync(file);
   if (keepOut && !path.relative(fs.realpathSync(keepOut), real).startsWith("..") && !real.split(path.sep).includes("media")) throw new Error("That file belongs to OpenClaw itself.");
   if (fs.statSync(real).size > MAX_BYTES) throw new Error("That file is larger than 60 MB.");
@@ -134,8 +136,13 @@ function readFile(filePath: string, keepOut?: string): Uint8Array {
 }
 
 /** `keepOut` is OpenClaw's own folder. Files that came in through a chat are in its media folder, and are fine. */
-export async function fetchManual(source: { url?: string; filePath?: string; text?: string }, { get = guarded, keepOut }: { get?: Get; keepOut?: string } = {}): Promise<Manual> {
+export async function fetchManual(source: { url?: string; filePath?: string; text?: string; photos?: { path: string; text: string }[] }, { get = guarded, keepOut }: { get?: Get; keepOut?: string } = {}): Promise<Manual> {
   const read = async (): Promise<Manual> => {
+    if (source.photos?.length) {
+      const photos = source.photos.map((photo) => readJpeg(readFile(String(photo.path), keepOut, PHOTO_FILES)));
+      if (!photos.every((photo) => photo !== undefined)) throw new Error("One of those files is not a photo.");
+      return { pages: source.photos.map((photo, at) => ({ page: at + 1, text: cleanText(String(photo.text ?? "")) })), paged: true, pdf: photosToPdf(photos) };
+    }
     if (source.text) return { pages: splitIntoPages(cleanText(source.text)), paged: false };
     if (source.filePath) return bytesToPages(readFile(source.filePath, keepOut), source.filePath);
     if (!source.url) throw new Error("Give a url, a file_path or text.");
@@ -157,7 +164,7 @@ export async function fetchManual(source: { url?: string; filePath?: string; tex
   };
   const manual = await read();
   // Saved over a good manual, an empty one would leave the helper with nothing.
-  if (!manual.pages.some((page) => /[\p{L}\p{N}]{3}/u.test(page.text))) throw new Error("No text could be read from that manual. It may be a scan, which is only pictures of pages. Look for another edition of the PDF.");
+  if (!manual.pages.some((page) => /[\p{L}\p{N}]{3}/u.test(page.text))) throw new Error("No text could be read from that manual. It may be a scan, which is only pictures of pages. Look for another edition of the PDF. If there is none, ask the owner for photos of the pages with lights, error codes and cleaning, and pass them as page_photos.");
   return manual;
 }
 /** Some makers refuse programs, and a person's browser gets the same file at once. */
