@@ -83,6 +83,19 @@ test("the owner answers an alert with one tap, and the family hears it in the la
   assert.equal(only().status, "resolved");
 });
 
+test("an answer that did not reach the family is never shown to the owner as sent", async () => {
+  const { see, tap, toOwner, store, sessionKey, only } = await scanned();
+  await see("c3");
+  store.update((db) => void delete db.bindings[sessionKey].to);
+  const said = await tap("5550100", button(toOwner()[0], "Tell Asha: I'll look tonight"));
+  assert.match(said.text, /could not reach Asha[^]*call/);
+  assert.deepEqual(said.left, toOwner()[0].buttons, "no tick, and every answer can still be tried");
+  assert.equal(only().ownerReply, undefined);
+  const closed = await tap("5550100", button(toOwner()[0], "It's dealt with"));
+  assert.match(closed.text, /Closed[^]*could not reach Asha/);
+  assert.equal(only().status, "resolved");
+});
+
 test("a button only works in the chat it was sent to", async () => {
   const { see, tap, store, device, toOwner, only } = await scanned();
   const answer = await see("c1");

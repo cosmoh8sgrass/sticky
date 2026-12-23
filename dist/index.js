@@ -3468,9 +3468,11 @@ I said: ${say(ENGLISH[gave.line], { owner })}
   };
   const tellClosed = async (c, safe = false) => {
     const binding = c.escalation ? store.getBinding(c.sessionKey) : void 0;
-    if (!binding || isWish(c)) return;
+    if (!binding || isWish(c)) return void 0;
     const text3 = say(wordsFor(binding)[safe ? "ownerSafe" : "ownerDone"], { owner: settings().ownerName, device: store.getDevice(c.deviceId)?.nickname });
-    if (await notifier.send(binding, text3)) tellHelper(binding, "told them", text3);
+    const sent = await notifier.send(binding, text3);
+    if (sent) tellHelper(binding, "told them", text3);
+    return sent;
   };
   const relay = async (binding, words, from = settings().ownerName) => {
     const said = await packs.sayIn(languageOf(binding), words) ?? words;
@@ -3506,7 +3508,8 @@ I said: ${say(ENGLISH[gave.line], { owner })}
         found.status = "resolved";
         found.resolution = `${from} ${safe ? "says it is safe" : "dealt with it"}.`;
       });
-      return { text: `Closed. ${name === "them" ? "They hear" : `${name} hears`} it now. (${c.id})`, also: () => tellClosed(c, safe) };
+      const told2 = await tellClosed(c, safe);
+      return { text: `Closed. ${told2 ? `I told ${name}. ` : told2 === false ? `But I could not reach ${name}, so please call. ` : ""}(${c.id})` };
     }
     const binding = store.getBinding(c.sessionKey);
     if (!binding) return { text: "That chat is no longer linked." };
@@ -3528,7 +3531,7 @@ I said: ${say(ENGLISH[gave.line], { owner })}
     const { key } = OWNER_SAYS[rest[1]] ?? OWNER_SAYS.tonight;
     const words = wordsFor(binding);
     const text3 = say(words.fromOwner, { owner: from, text: words[key] });
-    if (!await notifier.send(binding, text3)) return { text: "I could not reach their chat." };
+    if (!await notifier.send(binding, text3)) return { text: `Not sent: I could not reach ${name}. Please call instead. (${c.id})`, left: ownerButtons(store, c) };
     store.patchCase(c.id, (found) => found.ownerReply = { text: ENGLISH[key], at: nowIso(), line: key });
     tellHelper(binding, `passed on from ${from}`, ENGLISH[key]);
     return { text: key === "sayPhoto" ? `I asked ${name} for a photo. You get it here.` : `I told ${name}: "${ENGLISH[key]}"` };

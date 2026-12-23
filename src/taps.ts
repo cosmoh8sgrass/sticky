@@ -617,13 +617,15 @@ export function createTaps(deps: Deps) {
     for (const device of store.listDevices()) if (device.id !== deviceId) await packs.learn(language, device.id, sessionKey);
   };
 
-  /** They were told that the owner will get in touch, or to leave it off, so they hear when that is over. */
-  const tellClosed = async (c: Case, safe = false): Promise<void> => {
+  /** They were told that the owner will get in touch, or to leave it off, so they hear when that is over. Gives nothing back when there is nobody to tell. */
+  const tellClosed = async (c: Case, safe = false): Promise<boolean | undefined> => {
     const binding = c.escalation ? store.getBinding(c.sessionKey) : undefined;
     // The washing machine they scanned is not what they asked for.
-    if (!binding || isWish(c)) return;
+    if (!binding || isWish(c)) return undefined;
     const text = say(wordsFor(binding)[safe ? "ownerSafe" : "ownerDone"], { owner: settings().ownerName, device: store.getDevice(c.deviceId)?.nickname });
-    if (await notifier.send(binding, text)) tellHelper(binding, "told them", text);
+    const sent = await notifier.send(binding, text);
+    if (sent) tellHelper(binding, "told them", text);
+    return sent;
   };
 
   /** Somebody's own words, in the language of whoever they are for. Without a translator they go out as they were written. */
@@ -663,7 +665,8 @@ export function createTaps(deps: Deps) {
         found.status = "resolved";
         found.resolution = `${from} ${safe ? "says it is safe" : "dealt with it"}.`;
       });
-      return { text: `Closed. ${name === "them" ? "They hear" : `${name} hears`} it now. (${c.id})`, also: () => tellClosed(c, safe) };
+      const told = await tellClosed(c, safe);
+      return { text: `Closed. ${told ? `I told ${name}. ` : told === false ? `But I could not reach ${name}, so please call. ` : ""}(${c.id})` };
     }
     const binding = store.getBinding(c.sessionKey);
     if (!binding) return { text: "That chat is no longer linked." };
@@ -686,7 +689,8 @@ export function createTaps(deps: Deps) {
     const { key } = OWNER_SAYS[rest[1] as keyof typeof OWNER_SAYS] ?? OWNER_SAYS.tonight;
     const words = wordsFor(binding);
     const text = say(words.fromOwner, { owner: from, text: words[key] });
-    if (!(await notifier.send(binding, text))) return { text: "I could not reach their chat." };
+    // A tick on that button would read as "sent".
+    if (!(await notifier.send(binding, text))) return { text: `Not sent: I could not reach ${name}. Please call instead. (${c.id})`, left: ownerButtons(store, c) };
     store.patchCase(c.id, (found) => (found.ownerReply = { text: ENGLISH[key], at: nowIso(), line: key }));
     tellHelper(binding, `passed on from ${from}`, ENGLISH[key]);
     return { text: key === "sayPhoto" ? `I asked ${name} for a photo. You get it here.` : `I told ${name}: "${ENGLISH[key]}"` };
