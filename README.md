@@ -206,7 +206,7 @@ They go out word for word, so each one was graded against the maker's whole manu
 
 ### Does it answer from the manual?
 
-40 questions a family member might ask about 8 real devices: an Epson printer, a TP-Link router, an LG washing machine, a Daikin air conditioner, a Bosch dishwasher, a Kent water purifier, a Roomba and an Instant Pot. The agent adopted each device itself from one chat message. Each question has a reference answer and a short quote from the maker's manual with its page number; a script checked that every quote is on that page. A separate agent graded every reply blind: shuffled, unlabelled, against the manual's own words.
+40 questions a family member might ask about 8 real devices: an Epson printer, a TP-Link router, an LG washing machine, a Daikin air conditioner, a Bosch dishwasher, a Kent water purifier, a Roomba and an Instant Pot. The agent added 4 of them from one chat message without help; for the other 4 the owner answered a question or sent the manual ([details](#does-adoption-work-without-help)). Each question has a reference answer and a short quote from the maker's manual with its page number; a script checked that every quote is on that page. A separate agent graded every reply blind: shuffled, unlabelled, against the manual's own words.
 
 **[Read all 40 questions and 120 replies](eval/ANSWERS.md)**, each with the manual's own words, the grade and the reason for it.
 
@@ -385,7 +385,7 @@ OpenClaw runs TypeScript only from a linked checkout (`openclaw plugins install 
 
 - Built during the DEV OpenClaw Challenge, Round 2 (December 2026). No pre-existing code.
 - Model provider: Anthropic (Claude), through OpenClaw. No paid service is required beyond the model you already run OpenClaw with.
-- Third-party code: [`unpdf`](https://github.com/unjs/unpdf) reads manual PDFs, [`clawpdf`](https://github.com/openclaw/clawpdf) (from the OpenClaw team) draws their pages, [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) draws the stickers. The pages use the [Geist and Geist Mono](https://github.com/vercel/geist-font) typefaces (SIL Open Font License, included in `assets/fonts/`). `playwright-core` and `esbuild` are dev dependencies, used to record the demo and to build `dist/`.
+- Third-party code: [`unpdf`](https://github.com/unjs/unpdf) reads manual PDFs, [`clawpdf`](https://github.com/openclaw/clawpdf) (from the OpenClaw team) draws their pages, [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) draws the stickers. The pages use the [Geist and Geist Mono](https://github.com/vercel/geist-font) typefaces (SIL Open Font License, included in `assets/fonts/`). `playwright-core`, `esbuild` and `jsqr` are dev dependencies, used to record the demo, to build `dist/` and to test that the stickers scan.
 - Written with the help of an AI coding assistant (Claude Code).
 - The evaluation uses publicly available manuals from Epson, TP-Link, LG, Daikin, Bosch, Kent, iRobot and Instant Pot. The manuals are not included in this repository; the question set quotes one short passage per question with its page number.
 
