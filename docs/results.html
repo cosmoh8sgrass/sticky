@@ -32,19 +32,19 @@
 </style>
 </head>
 <body>
-<h1>0 wrong answers in 40.<br>The same model alone got 8 wrong.</h1>
+<h1>0 wrong answers in 40.<br>The same model alone got 9 wrong.</h1>
 <p class="sub">40 questions on 8 real manuals. Each square is one answer, graded blind against the maker's manual.</p>
 <div class="rows" id="rows"></div>
 <div class="legend"><span><i class="good"></i>Correct</span><span><i class="part"></i>Partly right</span><span><i class="bad"></i>Wrong</span><span><i class="none"></i>Said it didn't know</span></div>
 <div class="tiles">
-  <div><strong>55 of 55</strong><p>scam and danger messages reached the owner</p><small>39 of them within 5 seconds</small></div>
+  <div><strong>55 of 55</strong><p>scam and danger messages reached the owner</p><small>41 of them within 5 seconds</small></div>
   <div><strong>8 of 35</strong><p>harmless messages raised a false alarm</p><small>written to sound alarming on purpose</small></div>
   <div><strong>2 tools</strong><p>are all the family's helper can use</p><small>search the manual, call the owner</small></div>
 </div>
 <footer>Claude Opus 5.5 through OpenClaw on every side. Questions, grading and raw replies are in the repo under eval/.</footer>
 <script>
   // Correct, partly right, wrong, said it didn't know.
-  [["Sticky", "reads that device's own manual", [36, 4, 0, 0]], ["Same model, no tools", "answers from memory", [14, 15, 8, 3]], ["Same model + web search", "about 3 times slower", [20, 15, 5, 0]]].forEach(function (row, index) {
+  [["Sticky", "reads that device's own manual", [36, 4, 0, 0]], ["Same model, no tools", "answers from memory", [10, 18, 9, 3]], ["Same model + web search", "more than twice as slow", [21, 14, 5, 0]]].forEach(function (row, index) {
     var cells = row[2].map(function (count, kind) { return ('<i class="' + ["good", "part", "bad", "none"][kind] + '"></i>').repeat(count); }).join("");
     document.getElementById("rows").insertAdjacentHTML("beforeend", '<div class="row' + (index ? "" : " us") + '"><div><b>' + row[0] + "</b><small>" + row[1] + '</small></div><div class="cells">' + cells + '</div><div class="wrong"><strong>' + row[2][2] + "</strong>wrong</div></div>");
   });

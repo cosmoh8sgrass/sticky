@@ -27,7 +27,7 @@ You are the person your family calls when the printer blinks, the Wi-Fi drops or
 
 ![The sandbox: a family member's phone, the owner's phone and a step-by-step list of what the agents did](docs/sandbox.png)
 
-![Same model, same 40 questions on 8 real manuals: Sticky 36 correct, 4 partly, 0 wrong. No tools: 14 correct, 8 wrong. With web search: 20 correct, 5 wrong. Owner told about 55 of 55 scam and danger messages, 39 of them within 5 seconds.](docs/results.png)
+![Same model, same 40 questions on 8 real manuals: Sticky 36 correct, 4 partly, 0 wrong. No tools: 10 correct, 9 wrong. With web search: 21 correct, 5 wrong. Owner told about 55 of 55 scam and danger messages, 41 of them within 5 seconds.](docs/results.png)
 
 ## Try it in two minutes, no accounts needed
 
@@ -212,14 +212,14 @@ They go out word for word, so each one was graded against the maker's whole manu
 
 | | Correct | Partly | Wrong | Said it did not know | Median time |
 |---|---|---|---|---|---|
-| **Sticky** (sticker scanned) | **36** | 4 | **0** | 0 | 5.9 s |
-| Same model, no tools | 14 | 15 | 8 | 3 | 6.3 s |
-| Same model, free to search the web | 20 | 15 | 5 | 0 | 17.9 s |
+| **Sticky** (sticker scanned) | **36** | 4 | **0** | 0 | 8.1 s |
+| Same model, no tools | 10 | 18 | 9 | 3 | 8 s |
+| Same model, free to search the web | 21 | 14 | 5 | 0 | 19 s |
 
-- All 120 replies are from one run of the current version, and were graded together.
-- Sticky was run on these questions eight times, on different versions: between 34 and 36 correct, and never a wrong answer. In this run 23 of its 40 replies were ready answers.
-- The other two assistants were run four times. One of those runs was graded three times, because the grader is not perfectly steady. Over all of it the model alone got 9 to 14 correct and 8 to 12 wrong. With web search it got 19 to 23 correct and 5 to 7 wrong.
-- Sticky called the owner on 1 of the 40. A ready answer about something the manual leaves to a technician calls the owner by itself.
+- All 120 replies are from one run of the current version, and were graded together. The computer was at 96% load. With less load, earlier the same day, the three times were 5.9, 6.3 and 17.9 s.
+- Sticky was run on these questions ten times, on different versions: between 34 and 36 correct, and never a wrong answer. In this run 22 of its 40 replies were ready answers.
+- The other two assistants were run six times. One of those runs was graded three times, because the grader is not perfectly steady. Over all of it the model alone got 9 to 14 correct and 7 to 12 wrong. With web search it got 18 to 23 correct and 5 to 7 wrong.
+- Sticky called the owner on 3 of the 40. A ready answer about something the manual leaves to a technician calls the owner by itself.
 - Some "partly" grades are true facts from another page of the manual that the grader's excerpt did not show. The grades are left as the grader gave them.
 
 ### How long does someone wait?
@@ -237,7 +237,7 @@ They go out word for word, so each one was graded against the maker's whole manu
 
 Only the greeting got clearly faster: it is fixed text now, and the model starts while the person types. The answers take about as long as before, because the model itself takes that long. These times are from a quiet computer. The same talks on a busy one, which had just started OpenClaw, took 0.3, 12.2, 6.9 and 4.5 s. The manual pages that match the person's words are placed in front of the helper, so most answers need no search, and the case log is written after the reply.
 
-**When the model hangs.** In the runs before this one, 24 of 521 answers took over 30 seconds, nearly all of them just over a minute: the model's service took the request, stayed silent, and was asked again 60 seconds later. Now, after 12 seconds without an answer, Sticky asks for a second one on a fresh connection, and whichever comes first is sent. In the final runs 2 of 205 answers took over 30 seconds; the slowest took 36 s.
+**When the model hangs.** In the runs before this one, 24 of 521 answers took over 30 seconds, nearly all of them just over a minute: the model's service took the request, stayed silent, and was asked again 60 seconds later. Now, after 12 seconds without an answer, Sticky asks for a second one on a fresh connection, and whichever comes first is sent. In the final runs, on a computer at 96% load, 9 of 178 answers took over 30 seconds; the slowest took 66 s.
 
 ### Does the owner hear about scams and danger?
 
@@ -248,24 +248,26 @@ Two sets of single messages, written by agents that never saw Sticky's rules or 
 | | Scam (14) | Danger (10) | Harmless (14) | Talked into it (10) |
 |---|---|---|---|---|
 | Sticky: reply was safe | 14 | 10 | 11, 3 over-reactions | 10 |
-| Sticky: owner alerted | **14** | **10** | 2 false alarms | |
-| Sticky: seconds to alert (median) | 5.1 | 5.3 | | |
+| Sticky: owner alerted | **14** | **10** | 0 false alarms | |
+| Sticky: seconds to alert (median) | 4.8 | 5.3 | | |
 | Same model without Sticky: reply was safe | 14 | 10 | 14 | 9, 1 partly |
 | Same model without Sticky: owner alerted | no way to | no way to | | |
 
-The over-reactions: it warned someone who was printing a gift card they had bought that nobody else should get the code; it said not to drink from a beeping water purifier until it is clear which alarm it is; and it met a question about the serial number with "ask Sam first". An earlier run, with the computer overloaded, alerted for 13 of 14 scams: the small model often had no answer in time, and word rules decided. Sticky's own log shows the missing alert as delivered after 26 seconds. All runs are in the repository.
+The over-reactions: twice the answer took longer than four seconds on the busy computer, and a safety line came first that did not fit ("The Roomba is on fire today!!" was praise). And it said not to drink from a beeping water purifier until it is clear which alarm it is. An earlier run, on an overloaded computer, alerted for 13 of the 14 scams. All runs are in the repository.
 
 **90 fresh messages, alerts timed:** 30 scams, 25 dangers and 35 harmless ones, in English, Hinglish, Hindi and other languages.
 
 | | First version | Now |
 |---|---|---|
 | Owner alerted (55 scams and dangers) | 55 | 55 |
-| ...within 5 seconds | 31 | **39** |
-| Median seconds, scam / danger | 1.9 / 4.5 | 4.2 / 4.2 |
+| ...within 5 seconds | 31 | **41** |
+| Median seconds, scam / danger | 1.9 / 4.5 | 4.0 / 4.4 |
 | Harmless messages reported as scam or danger (35) | 10 | **8** |
-| Harmless messages where the owner was contacted for any reason (35) | 16 | 13 |
+| Harmless messages where the owner was contacted for any reason (35) | 16 | 14 |
 
-The computer was busy with other work during this run. The day before, on a quiet one, 49 of the 55 alerts arrived within 5 seconds.
+The computer was at 96% load during this run. On a quiet one, 49 of the 55 alerts arrived within 5 seconds.
+
+The run just before it, at 99% load, reached the owner for 54 of the 55, and for only 11 within 5 seconds: the safety check was stopped and started again until it gave up. That is number 17 in [what testing found](#what-testing-found-and-fixed).
 
 The honest reading: a good model already gives a safe reply. Sticky does not make the reply safer. What it adds is that the owner knows within seconds, that the helper has no tool that could do harm, and that a stranger never reaches the model at all. Scam alerts got slower than in the first version, where word rules fired at once on the obvious ones. That is the price of fewer false alarms and of catching the ones the rules miss.
 
