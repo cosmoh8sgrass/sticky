@@ -4587,6 +4587,8 @@ function describeCall(c, owner) {
 ${owner} was told about this and asked them for a photo. ${owner} gets every photo they send here.`;
   if (ownerAnswered(c)) return `
 ${owner} answered ${ago(c.ownerReply.at)}, and they have read it: "${c.ownerReply.text}"`;
+  if (c.escalation.unconfirmed) return `
+Sticky's own check took their message for a ${c.escalation.reason} and ${c.escalation.delivered ? `has warned ${owner}` : `could not reach ${owner}`}. That check only reads words and is wrong now and then. If you see a ${c.escalation.reason} too, call sticky_escalate now, so that ${owner} gets your account of it.`;
   return c.escalation.delivered ? `
 ${owner} was told about this ${ago(c.escalation.at)} and has not answered yet. Do not call ${owner} again unless something new has happened. ${owner} also gets the photos they send here.` : `
 The alert to ${owner} could NOT be delivered. Do not say that ${owner} knows: ask them to ring ${owner}.`;

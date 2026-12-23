@@ -325,6 +325,7 @@ Each has a test that fails without the fix.
 13. The pages of a paper manual were counted 1, 2, 3 while the paper said 2 and 4. An answer about an empty paper tray came with a picture of the page about paper jams.
 14. On Windows, a manual on another drive than OpenClaw's own folder was refused as one of OpenClaw's own files.
 15. The model was slow, and the second try, which cannot search the manual, said "I'm not sure, please call Sam" a moment before the helper came back with the answer from page 91. A second try that is not sure now waits for the helper.
+16. On a slow computer the safety check warned the owner before the helper had started reading. The helper was then told that the owner knew, so it never sent its own account, and nobody asked what the scammer had already got.
 
 One more was fixed by wording alone, so no test guards it: the owner wrote "tell her I'll call in 10 minutes", and the agents added advice and a promise of their own on the way to Mum. Both are now told to pass on the owner's words and nothing more.
 

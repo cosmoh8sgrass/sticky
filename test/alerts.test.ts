@@ -104,11 +104,15 @@ test("an alert about a device under warranty says so, before the owner opens it"
 });
 
 test("the first warning already has its case and buttons, and the helper's call fills in the same case", async () => {
-  const { type, callTool, sessionKey, toOwner, store } = await scanned();
+  const { type, callTool, context, sessionKey, toOwner, store } = await scanned();
   await type("7", "a man on the phone wants me to install AnyDesk and read him the code");
   assert.match(toOwner()[0].text, /warning signs[^]*AnyDesk[^]*case-1/);
   assert.ok(toOwner()[0].buttons.some((entry) => /I'll call in 10 minutes/.test(entry.text)));
+  const early = context("7", "should I do it?");
+  assert.match(early, /has warned Sam[^]*call sticky_escalate now/);
+  assert.doesNotMatch(early, /Do not call Sam again/, "the helper has not looked at it yet");
   await callTool(sessionKey, "sticky_escalate", { reason: "scam", urgency: "now", summary: "A caller wants AnyDesk." });
+  assert.match(context("7", "should I do it?"), /Do not call Sam again/);
   assert.deepEqual(store.read().cases.map((c) => [c.id, c.escalation!.summary, c.escalation!.unconfirmed]), [["case-1", "A caller wants AnyDesk.", undefined]]);
 });
 
