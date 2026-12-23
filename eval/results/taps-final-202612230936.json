@@ -1,0 +1,3481 @@
+{
+ "at": "2026-12-23T09:36:37.897Z",
+ "phones": 4,
+ "reading": 3000,
+ "summary": {
+  "scan": {
+   "n": 130,
+   "medianMs": 114.5,
+   "within95Ms": 457,
+   "slowestMs": 1321,
+   "unanswered": 0
+  },
+  "tap": {
+   "n": 264,
+   "medianMs": 86.5,
+   "within95Ms": 689,
+   "slowestMs": 29574,
+   "unanswered": 0
+  },
+  "typed": {
+   "n": 99,
+   "medianMs": 522,
+   "within95Ms": 1917,
+   "slowestMs": 29779,
+   "unanswered": 0
+  }
+ },
+ "rows": [
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 350,
+   "reply": "Hello! I'm Sticky, here to help with \"Printer in the study\". Sam set me up for you and can see what we write and send here.\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the hallway",
+   "what": "/start RTR-HNWSNS",
+   "ms": 457,
+   "reply": "Hello! I'm Sticky, here to help with \"Router in the hallway\". Sam set me up for you and can see what we write and send here.\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 561,
+   "reply": "Hello! I'm Sticky, here to help with \"Washing machine in the utility room\". Sam set me up for you and can see what we write and send here.\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 808,
+   "reply": "Hello! I'm Sticky, here to help with \"AC in the bedroom\". Sam set me up for you and can see what we write and send here.\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "UE on the display",
+   "ms": 4753,
+   "reply": "The washing is bunched up, so the machine cannot spin it evenly.\n\nOpen the door and spread the washing out evenly in the drum. Close the door and press Start/Pause. The door has to lock before the machine can spin, so it may take a few moments to start spinning.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Only the paper light on",
+   "ms": 4837,
+   "reply": "There may be no paper in the printer, or it may have pulled in several sheets at once.\n\nLast time this helped: Load paper in the rear paper feeder. That is the paper slot with the paper support and the edge guides. Then press the B&W copy button or the color copy button on the control panel to clear the error.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the hallway",
+   "what": "Orange Internet light",
+   "ms": 4916,
+   "reply": "The router is connected to the modem, but no internet service is coming through.\n\nPress the Power On/Off button on the back of the router and switch off the modem too. Leave both off for 1 minute. Switch the modem on first and wait about 2 minutes until its cable or Internet light is solid. Then press the router's Power On/Off button and wait another 1 or 2 minutes.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "UA on the remote display",
+   "ms": 4976,
+   "reply": "The indoor and outdoor parts of the air conditioner do not match each other.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Still not working",
+   "ms": 59,
+   "reply": "Then let's try this.\n\nIf one heavy item is in the drum, such as a bath mat or bath robe, add 1 or 2 similar items or some smaller clothes. Close the door and press Start/Pause. It may take a few moments before the machine starts to spin.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Still not working",
+   "ms": 252,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 113,
+   "reply": "Hello! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the hallway",
+   "what": "Still not working",
+   "ms": 981,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 626,
+   "reply": "Hello! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Green lamp blinking alone",
+   "ms": 106,
+   "reply": "The air conditioner stopped by itself. This may be from dirty air filters or something blocking the air inlet or outlet.\n\nTurn off the air conditioner's circuit breaker. Open the front panel. Push each air filter's centre tab up a little and pull the filter down. Wash the filters and let them dry in the shade. Slide them back into their slots. Close the panel slowly and press it at both sides and the centre. Turn the breaker on and start it with the remote.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Washing machine in the utility room",
+   "what": "still not working",
+   "ms": 1292,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the hallway",
+   "what": "/start RTR-HNWSNS",
+   "ms": 205,
+   "reply": "Hello! I'm Sticky, here to help with \"Router in the hallway\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Only both Wi-Fi lights blink",
+   "ms": 71,
+   "reply": "Something went wrong with the Wi-Fi connection.\n\nPress the Wi-Fi button on the control panel to clear the error. Then try printing again.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Still not working",
+   "ms": 76,
+   "reply": "Then let's try this.\n\nTurn off the air conditioner's circuit breaker. Remove anything blocking the air inlet or air outlet of the indoor unit or the outdoor unit. Turn the breaker on again. If the green lamp is blinking or off, press On/Off on the remote to start it.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 87,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the hallway",
+   "what": "Internet light off",
+   "ms": 106,
+   "reply": "The cable that brings the internet into the router is not plugged in.\n\nFind the Ethernet cable going into the WAN port on the back of the router. Follow it to the modem, or to the wall socket if it comes from the wall. Push it in firmly at both ends.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "OE on the display",
+   "ms": 138,
+   "reply": "The water is not draining out, or is draining slowly. The drain hose or the drain filter may be blocked.\n\nFind the drain hose that comes out of the back of the machine. Straighten any bends or kinks, clear anything that is blocking or squashing it, and make sure it is not higher than 100 cm above the floor.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "still not working",
+   "ms": 955,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "AC in the bedroom",
+   "what": "still not working",
+   "ms": 1917,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Router in the hallway",
+   "what": "still not working",
+   "ms": 2392,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Still not working",
+   "ms": 82,
+   "reply": "Then let's try this.\n\nUnplug the machine and let the water cool. Open the cover cap at the bottom front, pull out the drain tube and remove its plug to drain the water. Slowly unscrew the drain pump filter and clean it. Screw it in clockwise, plug the drain tube, put it in its holder, close the cap and plug the machine in.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 238,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 118,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the hallway",
+   "what": "/start RTR-HNWSNS",
+   "ms": 123,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Router in the hallway\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "All lights flashing",
+   "ms": 100,
+   "reply": "A printer error: paper or packing material may be stuck inside.\n\nOpen the front cover. Gently take out any stuck paper or packing material. Do not touch any buttons while your hand is inside. Do not touch the flat white cable, and do not move the print head by hand. Close the front cover.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the hallway",
+   "what": "Power light off",
+   "ms": 88,
+   "reply": "The router has no power.\n\nCheck that the power adapter's cable is plugged firmly into the POWER port on the back of the router. Check that the adapter is plugged firmly into the wall socket.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Still not working",
+   "ms": 79,
+   "reply": "Then let's try this.\n\nPress the power button to turn the printer off. When the power light has gone out, press the power button again to turn it back on.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the hallway",
+   "what": "Still not working",
+   "ms": 89,
+   "reply": "Then let's try this.\n\nIf the Power light on the front is still off, press the Power On/Off button on the back of the router once.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Washing machine in the utility room",
+   "what": "still not working",
+   "ms": 29779,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "U4 on the remote display",
+   "ms": 29574,
+   "reply": "The indoor and outdoor units of the air conditioner have stopped communicating with each other.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "still not working",
+   "ms": 25157,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Router in the hallway",
+   "what": "still not working",
+   "ms": 24283,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 125,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 99,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 84,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the hallway",
+   "what": "/start RTR-HNWSNS",
+   "ms": 75,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Router in the hallway\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "1E on the display",
+   "ms": 63,
+   "reply": "Water is not coming into the machine, or is coming in too slowly.\n\nTurn on another tap in the house and check that water comes out strongly. If it comes out weakly or not at all, the problem is the house water supply and not the machine.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "A1 on the remote display",
+   "ms": 96,
+   "reply": "The control board inside the indoor unit is faulty.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Only the ink light is on",
+   "ms": 55,
+   "reply": "The printer may not have finished filling its print head with ink after the ink tanks were first filled.\n\nLeave the printer switched on and wait. Do not turn it off while it fills the print head. It is done when the power light stops flashing.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the hallway",
+   "what": "Both Wi-Fi lights off",
+   "ms": 97,
+   "reply": "The router's Wi-Fi is switched off, so phones and tablets cannot connect wirelessly.\n\nPress and hold the WPS/Wi-Fi button on the back of the router for more than 5 seconds, then let go. Both the 2.4 GHz and 5 GHz lights on the front should come on and stay on.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Still not working",
+   "ms": 49,
+   "reply": "Then let's try this.\n\nFind the water tap that the machine's hose is connected to and turn it fully open.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 74,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Still not working",
+   "ms": 49,
+   "reply": "Then let's try this.\n\nIf the printer has gone quiet and the ink light is still on after about 20 minutes, press the power button to turn the printer off. When the power light has gone out, press the power button again to turn it on. It may then carry on filling.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the hallway",
+   "what": "Still not working",
+   "ms": 1370,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "U2 on the remote display",
+   "ms": 299,
+   "reply": "The power supply to the air conditioner dropped too low or went too high.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Washing machine in the utility room",
+   "what": "still not working",
+   "ms": 1627,
+   "reply": "Then let's try this.\n\nFollow the supply hose from the water tap to the back of the machine. Straighten any place where it is kinked or bent.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "still not working",
+   "ms": 506,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the hallway",
+   "what": "/start RTR-HNWSNS",
+   "ms": 68,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Router in the hallway\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 66,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Still not working",
+   "ms": 88,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 65,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the hallway",
+   "what": "Only one Wi-Fi light off",
+   "ms": 120,
+   "reply": "One of the two Wi-Fi bands (2.4 GHz or 5 GHz) is switched off in the router's settings.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Something else",
+   "ms": 66,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 70,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Ink & paper flash together",
+   "ms": 111,
+   "reply": "An ink pad inside, which soaks up spare ink, is almost worn out or worn out, and you cannot replace it yourself. If your computer offers to continue printing, press the B&W copy button or the color copy button.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the hallway",
+   "what": "/start RTR-HNWSNS",
+   "ms": 61,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Router in the hallway\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "U0 on the remote display",
+   "ms": 46,
+   "reply": "The air conditioner is short of refrigerant, the cooling gas inside it.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "CL on the display",
+   "ms": 45,
+   "reply": "Child Lock is on, so every button except Power is locked.\n\nIf the display is dark, press the Power button to turn the machine on. Then press and hold the Delay End and Add Item buttons together for 3 seconds.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 75,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the hallway",
+   "what": "Something else",
+   "ms": 50,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 73,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Washing machine in the utility room",
+   "what": "still not working",
+   "ms": 457,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Something else",
+   "ms": 39,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the hallway",
+   "what": "Ethernet light off",
+   "ms": 45,
+   "reply": "No switched-on device is connected to the router by cable.\n\nIf a device such as a computer should be connected to the router by cable, check that it is switched on. Check that its cable is plugged firmly into one of the LAN ports (1, 2, 3 or 4) on the back of the router.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Something else",
+   "ms": 34,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 96,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Ink & paper flash in turns",
+   "ms": 44,
+   "reply": "The ink pad used for printing without borders is almost worn out or worn out, and you cannot replace it yourself. Until it is replaced, you cannot print without borders. If your computer offers to continue printing, press the B&W copy button or the color copy button.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "A5 on the remote display",
+   "ms": 69,
+   "reply": "The indoor unit's freeze-up protection has been triggered.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Router in the hallway",
+   "what": "still not working",
+   "ms": 443,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "tcL on the display",
+   "ms": 57,
+   "reply": "The machine is asking you to run Tub Clean, which cleans the inside of the drum.\n\nTake everything out of the drum and close the door. Open the detergent drawer, put anti-limescale powder in the main wash compartment (or put a tablet straight into the drum) and close the drawer slowly. If the display is dark, press Power. Select Tub Clean and press Start/Pause.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 128,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 109,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 165,
+   "reply": "Hello! I'm Sticky, here to help with \"Dishwasher in the kitchen\". Sam set me up for you and can see what we write and send here.\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Still not working",
+   "ms": 771,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Something else",
+   "ms": 60,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Something else",
+   "ms": 55,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Salt refill light on",
+   "ms": 82,
+   "reply": "The special salt for the water softener is running low.\n\nJust before you start a programme, unscrew and remove the lid of the special salt dispenser in the bottom of the tub. Fill it right up with special dishwasher salt only, not salt tablets or table salt. Some water will be pushed out. Put the lid back and turn it to close. Then start the programme straight away.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 113,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Ink, paper & both Wi-Fi on",
+   "ms": 97,
+   "reply": "An error happened while the printer's built-in software was being updated.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "E5 on the remote display",
+   "ms": 63,
+   "reply": "The outdoor unit's overload protection has started.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Still not working",
+   "ms": 132,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Something else",
+   "ms": 57,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 107,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 97,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 140,
+   "reply": "Hello! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "PF on the display",
+   "ms": 94,
+   "reply": "The power cut out or dropped while the machine was washing.\n\nPress the Start/Pause button to restart the cycle.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Something else",
+   "ms": 97,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Something else",
+   "ms": 61,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "E:24 on the display",
+   "ms": 66,
+   "reply": "Water is not draining away. The drain connection may be closed, the wastewater hose may be kinked or blocked, or the pump may be blocked.\n\nLook under the sink where the dishwasher's wastewater hose joins the drain (the siphon connection). If that connection is closed, open it.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "E-2 on network report",
+   "ms": 77,
+   "reply": "The printer may not find your Wi-Fi network, or the Wi-Fi password may be wrong.\n\nMake sure your router is switched on.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Washing machine in the utility room",
+   "what": "still not working",
+   "ms": 463,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "E6 on the remote display",
+   "ms": 75,
+   "reply": "The compressor in the outdoor unit failed to start properly.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "still not working",
+   "ms": 537,
+   "reply": "Then let's try this.\n\nFollow the wastewater hose and lay it so it has no kinks. Remove anything that is blocking it.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Still not working",
+   "ms": 80,
+   "reply": "Then let's try this.\n\nTurn off your router, wait about 10 seconds, then turn it on again.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 149,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 111,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Still not working",
+   "ms": 61,
+   "reply": "Then let's try this.\n\nPull out the mains plug. Take out both baskets and the filters (turn the coarse filter anticlockwise, lift out). Sponge out the water. Prise off the pump cover beneath with a spoon and carefully remove food or glass at the impeller. Press the cover down until it clicks, refit the filters turning clockwise, arrows matching, replace baskets, plug in.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Something else",
+   "ms": 96,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "still not working",
+   "ms": 488,
+   "reply": "Then let's try this.\n\nMove the printer closer to your router and take away anything standing between them. Keep it away from cordless phones and microwaves. Keep the printer level while you move it, without tilting it.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Something else",
+   "ms": 41,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "still not working",
+   "ms": 538,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Still not working",
+   "ms": 260,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "LE on the display",
+   "ms": 286,
+   "reply": "The motor was overloaded and needs to cool down.\n\nLeave the machine alone for 30 minutes so the motor can cool down. Then press Start/Pause to restart the cycle.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "E7 on the remote display",
+   "ms": 689,
+   "reply": "The fan motor in the outdoor unit is faulty.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 78,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 95,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Still not working",
+   "ms": 97,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 101,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "E:22 on the display",
+   "ms": 77,
+   "reply": "The filters in the floor of the dishwasher are dirty or blocked.\n\nTurn the coarse filter in the floor of the tub anticlockwise and lift the filters out. Pull the micro filter down, press the catches together and lift out the coarse filter. Rinse the parts under running water, also the dirty rim. Put them back together until the catches click, set them in and turn clockwise until the arrows line up.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Something else",
+   "ms": 65,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 99,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Something else",
+   "ms": 48,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Still not working",
+   "ms": 151,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "E-3 on network report",
+   "ms": 101,
+   "reply": "The printer may not find your Wi-Fi network, or the Wi-Fi password may be wrong.\n\nMake sure your router is switched on.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Something else",
+   "ms": 60,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "E8 on the remote display",
+   "ms": 71,
+   "reply": "Too much electric current is flowing into the air conditioner.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 101,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "FF on the display",
+   "ms": 82,
+   "reply": "A hose or the drain pump may be frozen.\n\nOpen the door, pour warm water into the drum to thaw the drain hose and drain pump, then close the door.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "still not working",
+   "ms": 471,
+   "reply": "Then let's try this.\n\nTurn off your router, wait about 10 seconds, then turn it on again.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 95,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "E:18 or water supply light",
+   "ms": 70,
+   "reply": "Not enough water is coming in. The hose may be kinked, the tap may be off or stuck, or the filter in the hose may be blocked.\n\nCheck the supply hose that runs from the water tap to the dishwasher, and straighten it so it has no kinks.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Still not working",
+   "ms": 69,
+   "reply": "Then let's try this.\n\nMove the printer closer to your router and take away anything standing between them. Keep it away from cordless phones and microwaves. Keep the printer level while you move it, without tilting it.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Washing machine in the utility room",
+   "what": "still not working",
+   "ms": 467,
+   "reply": "Then let's try this.\n\nWrap a warm, wet towel around the supply hose, which runs from the water tap to the back of the machine.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Something else",
+   "ms": 56,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "still not working",
+   "ms": 459,
+   "reply": "Then let's try this.\n\nTurn the water tap that feeds the dishwasher fully on.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Still not working",
+   "ms": 105,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "still not working",
+   "ms": 487,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "A6 on the remote display",
+   "ms": 92,
+   "reply": "The fan motor in the indoor unit has a fault.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Still not working",
+   "ms": 219,
+   "reply": "Then let's try this.\n\nSwitch the dishwasher off with the on/off button, pull out the mains plug and turn off the water tap. Unscrew the supply hose's water connection at the tap, take the filter out of the hose, clean it and put it back. Screw the connection back on, turn the tap on, check for leaks, plug in and switch on.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 100,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 159,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 253,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Something else",
+   "ms": 106,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Something else",
+   "ms": 120,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "still not working",
+   "ms": 723,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Something else",
+   "ms": 51,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "dE, dE1, dE2 or dE4",
+   "ms": 69,
+   "reply": "The sensor that checks whether the door is closed is not working.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "E-7 on network report",
+   "ms": 90,
+   "reply": "The printer may not find your Wi-Fi network, or the Wi-Fi password may be wrong.\n\nMake sure your router is switched on.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 116,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "C4 on the remote display",
+   "ms": 75,
+   "reply": "A temperature sensor on the cooling coil inside the indoor unit is faulty.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 107,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Still not working",
+   "ms": 104,
+   "reply": "Then let's try this.\n\nTurn off your router, wait about 10 seconds, then turn it on again.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "E:25 on the display",
+   "ms": 117,
+   "reply": "The wastewater pump may be blocked, or its cover may be loose.\n\nPull out the mains plug. Take out both baskets and the filters (turn the coarse filter anticlockwise, lift out). Sponge out the water. Prise off the pump cover beneath with a spoon and carefully remove food or glass at the impeller. Press the cover down until it clicks, refit the filters turning clockwise, arrows matching, replace baskets, plug in.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 182,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Something else",
+   "ms": 63,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Still not working",
+   "ms": 196,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "still not working",
+   "ms": 572,
+   "reply": "Then let's try this.\n\nMove the printer closer to your router and take away anything standing between them. Keep it away from cordless phones and microwaves. Keep the printer level while you move it, without tilting it.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Something else",
+   "ms": 68,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "AE on the display",
+   "ms": 70,
+   "reply": "The machine has found a water leak. Close the water tap and, with dry hands, pull out the power plug.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 109,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Still not working",
+   "ms": 55,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "AC in the bedroom",
+   "what": "C9 on the remote display",
+   "ms": 536,
+   "reply": "The sensor that measures the room air going into the indoor unit is faulty.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 211,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Something else",
+   "ms": 125,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 90,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 1321,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "E:12 on the display",
+   "ms": 1166,
+   "reply": "The dishwasher has found limescale on its heating element. It needs descaling and special salt in its water softener.\n\nJust before you start a programme, unscrew and remove the lid of the special salt dispenser in the bottom of the tub. Fill it right up with special dishwasher salt only, not salt tablets or table salt. Some water will be pushed out. Put the lid back and turn it to close. Then start the programme straight away.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Something else",
+   "ms": 1335,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Something else",
+   "ms": 849,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Something else",
+   "ms": 102,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "FE on the display",
+   "ms": 344,
+   "reply": "Too much water has come into the machine. A water valve may be faulty. Close the water tap and pull out the power plug.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "E-1 on network report",
+   "ms": 306,
+   "reply": "The printer cannot reach your network equipment, such as the router.\n\nMake sure your router is switched on.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "still not working",
+   "ms": 696,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 204,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "AC in the bedroom",
+   "what": "E1 on the remote display",
+   "ms": 633,
+   "reply": "The control board in the outdoor unit is faulty.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 251,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "still not working",
+   "ms": 633,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Something else",
+   "ms": 83,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 183,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Something else",
+   "ms": 189,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 96,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "PE on the display",
+   "ms": 51,
+   "reply": "The sensor that measures the water level is not working. Close the water tap and pull out the power plug.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Something else",
+   "ms": 94,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "E:15 on the display",
+   "ms": 80,
+   "reply": "The dishwasher's water protection system has been triggered. Until help comes, turn off the water tap.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Something else",
+   "ms": 52,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 106,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 212,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "E-8 on network report",
+   "ms": 221,
+   "reply": "The printer got a wrong network address from your router.\n\nWait until the printer's power light is not flashing. Press the power button and wait until the power light goes out. Turn off your router too. Wait about 10 seconds. Turn the router back on. Then press the printer's power button and wait until the power light is on.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "AC in the bedroom",
+   "what": "H6 on the remote display",
+   "ms": 610,
+   "reply": "The outdoor unit stopped because its position detection sensor is faulty.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Something else",
+   "ms": 92,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Something else",
+   "ms": 36,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Still not working",
+   "ms": 113,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "AC in the bedroom",
+   "what": "/start ACA-8J9R7N",
+   "ms": 105,
+   "reply": "Hello Family! I'm Sticky, here to help with \"AC in the bedroom\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "tE on the display",
+   "ms": 55,
+   "reply": "There is a fault in the machine's controls. Pull out the power plug.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "E:14 on the display",
+   "ms": 52,
+   "reply": "The dishwasher's water protection system has been triggered. Until help comes, turn off the water tap.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 73,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "AC in the bedroom",
+   "what": "Something else",
+   "ms": 105,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 88,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 94,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Something else",
+   "ms": 74,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "AC in the bedroom",
+   "what": "L5 on the remote display",
+   "ms": 525,
+   "reply": "The outdoor unit has an output overcurrent fault.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Something else",
+   "ms": 54,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Something else",
+   "ms": 354,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "E-9 on network report",
+   "ms": 75,
+   "reply": "There may be a problem with the connection of the computer or phone you print from.\n\nMake sure the computer or phone you print from is switched on and can open pages on the internet.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Water purifier in the kitchen",
+   "what": "/start PRF-PJN2AC",
+   "ms": 202,
+   "reply": "Hello! I'm Sticky, here to help with \"Water purifier in the kitchen\". Sam set me up for you and can see what we write and send here.\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Washing machine in the utility room",
+   "what": "Machine does not start",
+   "ms": 449,
+   "reply": "The machine may be switched off, unplugged, without power or water, or the programme may not be set and started.\n\nLook at the display. If it is dark, press the Power button once to turn the machine on.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "E:16 on the display",
+   "ms": 125,
+   "reply": "Water keeps running into the dishwasher. Until help comes, turn off the water tap.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "still not working",
+   "ms": 455,
+   "reply": "Then let's try this.\n\nTurn off your router, wait about 10 seconds, then turn it on again.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Water purifier in the kitchen",
+   "what": "4 beeps every 2 seconds",
+   "ms": 201,
+   "reply": "The filters have been used for about 700 hours and need changing; if not changed within 60 more hours, the purifier stops working.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 89,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Washing machine in the utility room",
+   "what": "still not working",
+   "ms": 566,
+   "reply": "Then let's try this.\n\nCheck that the power plug from the back of the machine is pushed firmly into a working socket.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Still not working",
+   "ms": 63,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Water purifier in the kitchen",
+   "what": "/start PRF-PJN2AC",
+   "ms": 82,
+   "reply": "Hello! I'm Sticky, here to help with \"Water purifier in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Something else",
+   "ms": 41,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Still not working",
+   "ms": 63,
+   "reply": "Then let's try this.\n\nCheck the circuit breakers or fuses for your home. If a breaker has tripped, switch it back on. Once power is back, the machine carries on with its programme from where it stopped.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 88,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Water purifier in the kitchen",
+   "what": "Beeping that never stops",
+   "ms": 120,
+   "reply": "The filters were not changed in time, so the purifier has stopped and will not work until they are changed. Switch off the purifier.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "E:27 on the display",
+   "ms": 54,
+   "reply": "The mains voltage in your home is too low. This is not a fault in the dishwasher.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Something else",
+   "ms": 70,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Water purifier in the kitchen",
+   "what": "/start PRF-PJN2AC",
+   "ms": 143,
+   "reply": "Hello! I'm Sticky, here to help with \"Water purifier in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Washing machine in the utility room",
+   "what": "still not working",
+   "ms": 469,
+   "reply": "Then let's try this.\n\nFind the water tap that the machine's hose is connected to and turn it fully open. Then turn on another tap in the house and check that water comes out with good pressure.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 60,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "E-10 on network report",
+   "ms": 468,
+   "reply": "The printer's network address settings may be wrong.\n\nMake sure the other devices on your home network, such as the computer, are switched on.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Water purifier in the kitchen",
+   "what": "Single beep every 2 seconds",
+   "ms": 452,
+   "reply": "The UV lamp inside the purifier has failed, so the purifier has stopped cleaning the water.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Still not working",
+   "ms": 397,
+   "reply": "Then let's try this.\n\nClose the door firmly and make sure nothing is caught under it. If the display is dark, press the Power button once. Choose your programme again and press Start/Pause.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Something else",
+   "ms": 51,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Roomba in the living room",
+   "what": "/start VCM-8PQMAK",
+   "ms": 342,
+   "reply": "Hello! I'm Sticky, here to help with \"Roomba in the living room\". Sam set me up for you and can see what we write and send here.\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "still not working",
+   "ms": 757,
+   "reply": "Then let's try this.\n\nTurn off your router, wait about 10 seconds, then turn it on again.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Washing machine in the utility room",
+   "what": "still not working",
+   "ms": 725,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Other E: code (E:01–E:30)",
+   "ms": 124,
+   "reply": "There is a technical fault in the dishwasher.\n\nPress the on/off button to switch the dishwasher off, then pull out the mains plug or switch off its fuse. Wait at least 2 minutes. Plug it back in or switch the fuse on, then press the on/off button to switch the dishwasher on.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Roomba in the living room",
+   "what": "Two tones, then a voice",
+   "ms": 45,
+   "reply": "Roomba has found a problem. The spoken message after the two tones says what is wrong, and the troubleshooting light blinks.\n\nListen to the spoken message Roomba gives after the two tones and do what it says.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Still not working",
+   "ms": 165,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Washing machine in the utility room",
+   "what": "/start WSH-PEW5KE",
+   "ms": 953,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Washing machine in the utility room\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Still not working",
+   "ms": 65,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Roomba in the living room",
+   "what": "Still not working",
+   "ms": 113,
+   "reply": "Then let's try this.\n\nIf the troubleshooting light is still blinking, press and hold the DOCK and SPOT buttons on Roomba together for 10 seconds, until all the lights go off, then let go. You will hear a tone when Roomba has restarted.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 76,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Something else",
+   "ms": 63,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 115,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Roomba in the living room",
+   "what": "still not working",
+   "ms": 513,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Something else",
+   "ms": 52,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Something else",
+   "ms": 706,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Washing machine in the utility room",
+   "what": "Rattling or clanking noise",
+   "ms": 875,
+   "reply": "Something like keys, coins or safety pins may be in the drum.\n\nPress Start/Pause to stop the machine. Wait until the drum has completely stopped and the door unlocks. Open the door, look in the drum for keys, coins or pins and take them out. Close the door and press Start/Pause to carry on.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 311,
+   "reply": "Hello! I'm Sticky, here to help with \"Instant Pot in the kitchen\". Sam set me up for you and can see what we write and send here.\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "E-11 on network report",
+   "ms": 468,
+   "reply": "The printer's network setup is not finished. It may not be able to reach your router.\n\nCheck that your router is switched on. If it is off, turn it on.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Won't switch on or start",
+   "ms": 154,
+   "reply": "The dishwasher may have stopped working for a moment, the fuse may have tripped, the plug may be loose or the door may not be shut.\n\nPull out the mains plug or switch off the dishwasher's fuse. Wait at least 2 minutes. Plug it back in or switch the fuse on, then press the on/off button.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Washing machine in the utility room",
+   "what": "Still not working",
+   "ms": 81,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Food burn on the display",
+   "ms": 52,
+   "reply": "The bottom of the inner pot got too hot, maybe from starchy food stuck there, so the pot turned its heat down itself.\n\nPress Cancel. Leave the steam release handle on top of the lid on Sealing until the float valve on the lid drops down. Open the lid and check the bottom of the inner pot. If nothing is stuck, make sure there is at least 375 ml thin, water-based liquid, close the lid, turn the handle to Sealing and start again.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "still not working",
+   "ms": 446,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 197,
+   "reply": "Hello! I'm Sticky, here to help with \"Laser printer in the office\". Sam set me up for you and can see what we write and send here.\n\nAbout \"No Drum Unit on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "still not working",
+   "ms": 504,
+   "reply": "Then let's try this.\n\nFind the dishwasher's fuse in your fuse box. If it has tripped, switch it back on. If the display is still dark, press the on/off button.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 71,
+   "reply": "Then let's try this.\n\nUnplug the pot and let it cool. Lift out the inner pot and clean off the stuck food. If it is burned on, soak it in hot water for a few hours. Dry the outside, put it back, add at least 375 ml thin, water-based liquid, close the lid, turn the handle to Sealing, plug in and start again.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 141,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Jam Tray 1 on the display",
+   "ms": 87,
+   "reply": "Paper is stuck in the paper tray.\n\nPull the paper tray completely out of the front of the printer. Slowly pull the stuck paper out. Pulling it downward with both hands makes this easier. Fan the paper stack and slide the paper guides to fit the paper. Make sure the paper is below the maximum paper mark, then push the tray firmly back in.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Still not working",
+   "ms": 94,
+   "reply": "Then let's try this.\n\nCheck that the mains plug is pushed firmly into the socket. If the display is still dark, press the on/off button.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "still not working",
+   "ms": 589,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Something else",
+   "ms": 72,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Still not working",
+   "ms": 167,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "still not working",
+   "ms": 511,
+   "reply": "Then let's try this.\n\nClose the dishwasher door properly.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 108,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "E-5 on network report",
+   "ms": 520,
+   "reply": "The router uses a type of Wi-Fi security that does not match the printer.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 129,
+   "reply": "Hello! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"Jam Tray 1 on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Still not working",
+   "ms": 81,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "C7 on the display",
+   "ms": 82,
+   "reply": "No pressure is building up. There may be too little liquid or the steam release handle may be on Venting, or the heater may have failed.\n\nPress Cancel. Once the float valve on the lid is down, open the lid. Make sure there is at least 375 ml of thin, water-based liquid in the inner pot, and add more if there is not. Close the lid, turn the steam release handle on top of the lid to Sealing and start your programme again.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Printer in the study",
+   "what": "/start PRN-78N3FJ",
+   "ms": 102,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Printer in the study\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "No Paper on the display",
+   "ms": 67,
+   "reply": "The printer may be out of paper, or the paper may not be loaded correctly in the paper tray.\n\nPull the paper tray completely out of the front of the printer. Put paper in with the printing side down, keeping it below the maximum paper mark. Press the green levers and slide the paper guides to fit the paper. Then slowly push the tray completely back in.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 102,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 68,
+   "reply": "Then let's try this.\n\nLook at the steam release handle on top of the lid. If it points to Venting, turn it to the Sealing position.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Printer in the study",
+   "what": "Something else",
+   "ms": 55,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "still not working",
+   "ms": 506,
+   "reply": "Then let's try this.\n\nIf there was already paper in the tray, pull the tray completely out and take all the paper out. Fan the stack well and load it again with the printing side down, below the maximum paper mark. Press the green levers and slide the paper guides to fit the paper. Then slowly push the tray completely back in.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Something else",
+   "ms": 105,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "still not working",
+   "ms": 560,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Printer in the study",
+   "what": "E-6 on network report",
+   "ms": 547,
+   "reply": "The router may be blocking the printer, or it may already have as many devices connected as it allows.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Still not working",
+   "ms": 149,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Stops during a programme",
+   "ms": 70,
+   "reply": "The door may not be closed properly, the power or water may have been cut off, or dishes may be stopping the door from closing.\n\nClose the dishwasher door properly.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 96,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Airfryer in the kitchen",
+   "what": "/start ARF-KE59ZS",
+   "ms": 116,
+   "reply": "Hello! I'm Sticky, here to help with \"Airfryer in the kitchen\". Sam set me up for you and can see what we write and send here.\n\nAbout \"E1 on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 111,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"No Paper on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "still not working",
+   "ms": 486,
+   "reply": "Then let's try this.\n\nCheck that the mains plug is firmly in the socket and that the water tap for the dishwasher is fully on.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "NoPr on the display",
+   "ms": 71,
+   "reply": "No pressure is building up. There may be too little liquid or the steam release handle may be on Venting, or the heater may have failed.\n\nPress Cancel. Once the float valve on the lid is down, open the lid. Make sure there is at least 375 ml of thin, water-based liquid in the inner pot, and add more if there is not. Close the lid, turn the steam release handle on top of the lid to Sealing and start your programme again.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Airfryer in the kitchen",
+   "what": "E1 on the display",
+   "ms": 52,
+   "reply": "The airfryer may have been stored somewhere too cold, or it may be faulty.\n\nIf the airfryer was kept somewhere cold, pull the plug out of the wall outlet. Leave the airfryer in a room-temperature place for at least 15 minutes so it can warm up. Then push the plug back into the wall outlet.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Replace Toner on the display",
+   "ms": 108,
+   "reply": "The toner cartridge has reached the end of its life and the printer has stopped printing. It needs a new toner cartridge.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Still not working",
+   "ms": 61,
+   "reply": "Then let's try this.\n\nOpen the door carefully, because hot water may splash out. Rearrange the dishes so nothing sticks out of the top basket and presses on the door. Then close the door properly.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 57,
+   "reply": "Then let's try this.\n\nLook at the steam release handle on top of the lid. If it points to Venting, turn it to the Sealing position.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Airfryer in the kitchen",
+   "what": "Still not working",
+   "ms": 119,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 138,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"Replace Toner on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "still not working",
+   "ms": 480,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "still not working",
+   "ms": 511,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Airfryer in the kitchen",
+   "what": "/start ARF-KE59ZS",
+   "ms": 114,
+   "reply": "Hello! I'm Sticky, here to help with \"Airfryer in the kitchen\".\n\nAbout \"E1 on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Cover is Open on the display",
+   "ms": 75,
+   "reply": "The front cover, or the fuser cover inside the back cover, may not be fully closed.\n\nOpen the front cover of the printer, then close it again firmly.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 103,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 101,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Airfryer in the kitchen",
+   "what": "Airfryer will not switch on",
+   "ms": 66,
+   "reply": "The plug may not be in properly, or too many appliances may be using the same wall outlet.\n\nCheck that the airfryer's plug is pushed fully into the wall outlet. If the screen on the control panel is still dark, press the On/Off button once.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "still not working",
+   "ms": 455,
+   "reply": "Then let's try this.\n\nLet the printer cool down first, because the parts inside get very hot. Open the back cover. Inside it, close the fuser cover, which is the part with a blue tab on the left and right. Then close the back cover until it locks shut.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Something else",
+   "ms": 46,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Lid on the display",
+   "ms": 60,
+   "reply": "The lid is not in the right position for the programme you chose.\n\nOnce the float valve on the lid is down, open the lid, then close it again properly.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Airfryer in the kitchen",
+   "what": "still not working",
+   "ms": 497,
+   "reply": "Then let's try this.\n\nPull the airfryer's plug out of this wall outlet and push it fully into a different wall outlet that has no other appliances plugged in. If the screen is still dark, press the On/Off button once.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Still not working",
+   "ms": 128,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "Water left after programme",
+   "ms": 489,
+   "reply": "The filters or the area under them may be blocked, or the programme may not have finished yet.\n\nTurn the coarse filter in the floor of the tub anticlockwise and lift the filters out. Pull the micro filter down, press the catches together and lift out the coarse filter. Rinse the parts under running water, also the dirty rim. Put them back together until the catches click, set them in and turn clockwise until the arrows line up.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 826,
+   "reply": "Then let's try this.\n\nIf you chose Sauté, take the lid off. Sauté is used without the lid.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Airfryer in the kitchen",
+   "what": "Still not working",
+   "ms": 292,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 129,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"Cover is Open on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Still not working",
+   "ms": 71,
+   "reply": "Then let's try this.\n\nPull out the mains plug. Take out both baskets and the filters (turn the coarse filter anticlockwise, lift out). Sponge out the water. Prise off the pump cover beneath with a spoon and carefully remove food or glass at the impeller. Press the cover down until it clicks, refit the filters turning clockwise, arrows matching, replace baskets, plug in.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Airfryer in the kitchen",
+   "what": "/start ARF-KE59ZS",
+   "ms": 116,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Airfryer in the kitchen\".\n\nAbout \"Airfryer will not switch on\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "still not working",
+   "ms": 545,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Jam Inside on the display",
+   "ms": 73,
+   "reply": "Paper is stuck inside the printer.\n\nLeave the printer switched on for 10 minutes so its fan can cool the very hot parts inside. Open the front cover and lift out the toner cartridge and drum unit together. Slowly pull out the stuck paper. Put the toner cartridge and drum unit back into the printer, then close the front cover.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "still not working",
+   "ms": 491,
+   "reply": "Then let's try this.\n\nWait until the programme has ended, then look again.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Airfryer in the kitchen",
+   "what": "Homemade fries not good",
+   "ms": 99,
+   "reply": "The potatoes may be the wrong kind, the batch may be too big, or the fries may need shaking while they cook.\n\nUse fresh, floury potatoes, ideally ones whose bag says they are good for frying. Do not keep the potatoes in the fridge before you use them.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 111,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "still not working",
+   "ms": 578,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Still not working",
+   "ms": 94,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "C5 on the display",
+   "ms": 75,
+   "reply": "The pot is too hot. The inner pot may not be in the base, or there may be too little liquid.\n\nPress Cancel and wait for the heating element (the hot plate at the bottom of the base) to cool. Once the float valve on the lid is down, open the lid and lift out the inner pot. Check that nothing else is lying in the base, then set the inner pot back in properly. Close the lid and choose your programme again.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Airfryer in the kitchen",
+   "what": "still not working",
+   "ms": 501,
+   "reply": "Then let's try this.\n\nCook no more than 500 g (18 oz) of fries at a time so they cook evenly.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 117,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"Jam Inside on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the kitchen",
+   "what": "/start DSH-ZRXHXX",
+   "ms": 143,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 99,
+   "reply": "Then let's try this.\n\nPress Cancel. Once the float valve on the lid is down, open the lid and check the bottom of the inner pot for scorching. Make sure there is at least 375 ml of thin, water-based liquid in it. Close the lid, turn the steam release handle to Sealing and start again.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Airfryer in the kitchen",
+   "what": "Still not working",
+   "ms": 134,
+   "reply": "Then let's try this.\n\nPeel the potatoes and cut them into sticks 1 cm (0.4 in) thick. Soak the sticks in a bowl of water for at least 30 minutes. Empty the bowl and dry the sticks with a dish towel or paper towel.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 93,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Something else",
+   "ms": 71,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "still not working",
+   "ms": 641,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Airfryer in the kitchen",
+   "what": "still not working",
+   "ms": 626,
+   "reply": "Then let's try this.\n\nPour one tablespoon of cooking oil into the empty bowl, put the sticks in and mix until they are coated. Lift the sticks out with your fingers or a slotted kitchen utensil so extra oil stays in the bowl, and put them in the basket. Do not tip the bowl to pour them in all at once.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Jam Rear on the display",
+   "ms": 98,
+   "reply": "Paper is stuck at the back of the printer.\n\nLeave the printer switched on for 10 minutes so its fan can cool the hot parts inside. Open the back cover. If the green levers inside are pulled down, lift them back up. Pull the two blue tabs toward you to open the fuser cover. Gently pull out the paper with both hands. Close the fuser cover, then close the back cover.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "Food left on the dishes",
+   "ms": 508,
+   "reply": "The dishes may be packed too tightly, something may be stopping the spray arms, or the spray arm nozzles may be blocked.\n\nRearrange the dishes with space between them so the spray can reach every surface. Take some out if a basket is too full.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 104,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Airfryer in the kitchen",
+   "what": "Still not working",
+   "ms": 104,
+   "reply": "Then let's try this.\n\nShake the fries 2 to 3 times while they cook. Pull out the pan with the basket by the handle and set it on a heat-resistant surface. Slide the lid, press the basket release button, lift out the basket and shake it over the sink. Put the basket back into the pan and slide the pan back into the Airfryer.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Still not working",
+   "ms": 92,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "still not working",
+   "ms": 555,
+   "reply": "Then let's try this.\n\nArrange the dishes so that nothing stops the spray arms from turning.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 96,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 176,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"Jam Rear on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Airfryer in the kitchen",
+   "what": "still not working",
+   "ms": 682,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the kitchen",
+   "what": "Still not working",
+   "ms": 85,
+   "reply": "Then let's try this.\n\nUnscrew the upper spray arm and pull it down, then pull the lower spray arm up. Hold them under running water and clear anything blocking the nozzles. Push the lower arm back on until it clicks, then fit the upper arm and screw it firmly in place.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "PrSE on the display",
+   "ms": 95,
+   "reply": "Pressure has built up during a programme that does not use pressure.\n\nTurn the steam release handle on top of the lid to Venting. While steam comes out, keep your hands, face and skin away from the top of the handle.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 95,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Vacuum in the hall",
+   "what": "/start VCM-TRYMA3",
+   "ms": 150,
+   "reply": "Hello! I'm Sticky, here to help with \"Vacuum in the hall\". Sam set me up for you and can see what we write and send here.\n\nAbout \"Orange light, steady\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the kitchen",
+   "what": "still not working",
+   "ms": 527,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 77,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "No Paper T1 on the display",
+   "ms": 96,
+   "reply": "The printer could not take paper from the paper tray.\n\nPull the paper tray completely out of the front of the printer. Put paper in with the printing side down, keeping it below the maximum paper mark. Press the green levers and slide the paper guides to fit the paper. Then slowly push the tray completely back in.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "Mode blinks blue/green/red",
+   "ms": 79,
+   "reply": "The light on the Mode button flashing blue, green or red means the battery is low.\n\nPut the vacuum on its dock, or connect the charger straight to the vacuum. While it charges, the battery light pulses blue. When the battery is full, the light goes off. A full charge takes about 4 hours.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the attic",
+   "what": "/start RTR-E6EPZV",
+   "ms": 154,
+   "reply": "Hello! I'm Sticky, here to help with \"Router in the attic\". Sam set me up for you and can see what we write and send here.\n\nAbout \"Internet light blinks amber\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 137,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "Still not working",
+   "ms": 171,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "still not working",
+   "ms": 533,
+   "reply": "Then let's try this.\n\nIf there was already paper in the tray, pull the tray completely out and take all the paper out. Fan the stack well and load it again with the printing side down, below the maximum paper mark. Press the green levers and slide the paper guides to fit the paper. Then slowly push the tray completely back in.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Internet light steady amber",
+   "ms": 113,
+   "reply": "The router has found the cable to the modem, but the internet connection is not ready yet.\n\nTurn off the modem and unplug it. On the back of the router, press the Power On/Off button and wait until the Power light on top goes out. Plug the modem back in, turn it on and wait two minutes. Then press the router's Power On/Off button again and wait two minutes.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 98,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Vacuum in the hall",
+   "what": "/start VCM-TRYMA3",
+   "ms": 131,
+   "reply": "Hello! I'm Sticky, here to help with \"Vacuum in the hall\".\n\nAbout \"Mode blinks blue/green/red\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Still not working",
+   "ms": 142,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Still not working",
+   "ms": 150,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "C1 on the display",
+   "ms": 75,
+   "reply": "A sensor inside the pot is faulty and needs repair. Do not use the pot until help comes.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "No light and it won't run",
+   "ms": 93,
+   "reply": "The battery is empty.\n\nPut the vacuum on its dock, or connect it to the charger. While it charges, the battery light flashes. When the light goes off, the battery is full. A full charge takes about 4 hours.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 216,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"No Paper T1 on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the attic",
+   "what": "/start RTR-E6EPZV",
+   "ms": 115,
+   "reply": "Hello! I'm Sticky, here to help with \"Router in the attic\".\n\nAbout \"Internet light steady amber\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 143,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 97,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Vacuum in the hall",
+   "what": "still not working",
+   "ms": 589,
+   "reply": "Then let's try this.\n\nIf the vacuum is somewhere colder than 5°C, take it into a warmer room. It will not run or charge in the cold. Then put it on its dock or connect it to the charger again, and let it charge for about 4 hours.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Internet light off",
+   "ms": 84,
+   "reply": "The router does not see a cable connection to the modem.\n\nFind the Ethernet cable that runs from the yellow Internet port on the back of the router to the modem. Push it firmly into the yellow Internet port and firmly into the modem.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 78,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Manual Feed on the display",
+   "ms": 111,
+   "reply": "The print job is set to use the manual feed slot on the front of the printer, but there is no paper in that slot.\n\nOpen the back cover (the face up output tray). On the front, open the manual feed slot cover and slide its paper guides to the paper's width. Push in one sheet, printing side up, until it touches the paper feed roller; let go when pulled in. After each page comes out, load the next. Then close the back cover until it locks.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "Still not working",
+   "ms": 183,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Router in the attic",
+   "what": "still not working",
+   "ms": 952,
+   "reply": "Then let's try this.\n\nMake sure the modem is plugged in and switched on.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "C2 on the display",
+   "ms": 75,
+   "reply": "A sensor inside the pot is faulty and needs repair. Do not use the pot until help comes.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Vacuum in the hall",
+   "what": "/start VCM-TRYMA3",
+   "ms": 509,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Vacuum in the hall\".\n\nAbout \"No light and it won't run\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "still not working",
+   "ms": 1348,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Still not working",
+   "ms": 78,
+   "reply": "Then let's try this.\n\nMake sure the cable between the router and the modem is the one that came with the modem. If a different cable is in use, plug the modem's own cable firmly into the modem and into the yellow Internet port on the router.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 125,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "Motor pulses, won't run",
+   "ms": 84,
+   "reply": "Something is blocking the vacuum, so it has switched itself off until the blockage is cleared.\n\nTake the vacuum off the charger and let it cool. Keep your fingers off the trigger. Pull off the wand. Hold the vacuum over a bin and pull the bin release catch on top upwards, and the bin opens. Remove anything stuck in or around the cyclones. Watch for sharp objects. Push the cyclone down, push the bin base up until it clicks, then attach the wand again.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 109,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"Manual Feed on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Router in the attic",
+   "what": "still not working",
+   "ms": 606,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 123,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Vacuum in the hall",
+   "what": "still not working",
+   "ms": 513,
+   "reply": "Then let's try this.\n\nTake the vacuum off the charger and let it cool. Keep your fingers off the trigger. Pull the wand off the vacuum and the cleaner head off the wand. Remove anything stuck in both ends of the wand, or in the opening where the wand fits on the vacuum. Watch for sharp objects. Attach the cleaner head to the wand and the wand to the vacuum again.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 91,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the attic",
+   "what": "/start RTR-E6EPZV",
+   "ms": 116,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Router in the attic\".\n\nAbout \"Internet light off\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "C6 on the display",
+   "ms": 171,
+   "reply": "A sensor inside the pot is faulty and needs repair. Do not use the pot until help comes.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "Still not working",
+   "ms": 108,
+   "reply": "Then let's try this.\n\nTake the vacuum off the charger and let it cool. Keep your fingers off the trigger. Take the cleaner head off the wand and turn it upside down. Remove anything caught on the brush bar or in the air opening underneath. Watch for sharp objects. Attach the cleaner head to the wand again.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Cartridge Error on display",
+   "ms": 155,
+   "reply": "The toner cartridge is not put in correctly.\n\nOpen the front cover and lift out the toner cartridge and drum unit together. Push down the green lock lever and take the toner cartridge out of the drum unit. Push the cartridge firmly back into the drum unit until you hear it lock into place. Put both back into the printer, then close the front cover.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 153,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "WiFi light off",
+   "ms": 202,
+   "reply": "The router's Wi-Fi is switched off. Someone may have pressed the WiFi On/Off button.\n\nPress and hold the WiFi On/Off button on the top of the router for two seconds, then let go. The WiFi light and the 2.4 GHz and 5 GHz lights should come on.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Still not working",
+   "ms": 111,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Vacuum in the hall",
+   "what": "still not working",
+   "ms": 624,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Still not working",
+   "ms": 247,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 182,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 106,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"Cartridge Error on display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Vacuum in the hall",
+   "what": "/start VCM-TRYMA3",
+   "ms": 173,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Vacuum in the hall\".\n\nAbout \"Motor pulses, won't run\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the attic",
+   "what": "/start RTR-E6EPZV",
+   "ms": 155,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Router in the attic\".\n\nAbout \"WiFi light off\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "C6H on the display",
+   "ms": 192,
+   "reply": "A sensor inside the pot is faulty and needs repair. Do not use the pot until help comes.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 93,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "White light blinking",
+   "ms": 101,
+   "reply": "The cyclone, the part above the clear bin, is not fitted correctly.\n\nSlide the cyclone into the grooves of the main body and push it down until it is in place. Then push the bin base up until it clicks firmly shut.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 142,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Power light off",
+   "ms": 207,
+   "reply": "No power is reaching the router.\n\nCheck the power adapter. Its plug must be pushed firmly into the power connector on the back of the router, and the adapter must be plugged firmly into a wall outlet that works.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "No Toner on the display",
+   "ms": 83,
+   "reply": "The toner cartridge, or the toner cartridge and drum unit together, may not be put in correctly.\n\nOpen the front cover and lift out the toner cartridge and drum unit together. Push down the green lock lever and take the toner cartridge out of the drum unit. Push the cartridge firmly back into the drum unit until you hear it lock into place. Put both back into the printer, then close the front cover.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "Still not working",
+   "ms": 175,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 138,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Router in the attic",
+   "what": "still not working",
+   "ms": 507,
+   "reply": "Then let's try this.\n\nMake sure the power adapter is the NETGEAR one that came in the box with the router. If a different adapter is plugged in, use the NETGEAR one instead and plug it in firmly at the router and the outlet.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "still not working",
+   "ms": 510,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Vacuum in the hall",
+   "what": "/start VCM-TRYMA3",
+   "ms": 243,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Vacuum in the hall\".\n\nAbout \"White light blinking\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "C6L on the display",
+   "ms": 98,
+   "reply": "A sensor inside the pot is faulty and needs repair. Do not use the pot until help comes.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Still not working",
+   "ms": 98,
+   "reply": "Then let's try this.\n\nIf the Power light is still off, press the Power On/Off button on the back of the router once. The Power light should come on and turn solid white after about two minutes.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 114,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"No Toner on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "Orange light blinking",
+   "ms": 108,
+   "reply": "The tool attached to the vacuum does not work with it.\n\nTake the tool off. Attach one of the tools that came with this vacuum instead, the cleaner head, the Mini motorised tool or the Crevice tool, to the front end of the vacuum or the wand.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 103,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Router in the attic",
+   "what": "still not working",
+   "ms": 943,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 75,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Vacuum in the hall",
+   "what": "still not working",
+   "ms": 652,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 71,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the attic",
+   "what": "/start RTR-E6EPZV",
+   "ms": 104,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Router in the attic\".\n\nAbout \"Power light off\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Drum ! on the display",
+   "ms": 79,
+   "reply": "The corona wire in the drum unit may need cleaning, or the toner cartridge and drum unit may not be put in correctly.\n\nOpen the front cover and lift out the toner cartridge and drum unit together. Gently slide the green tab on the drum unit from left to right and back again several times. Return the tab to its home position, with its arrow lined up with the arrow on the drum unit. Put both back into the printer and close the front cover.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Vacuum in the hall",
+   "what": "/start VCM-TRYMA3",
+   "ms": 140,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Vacuum in the hall\".\n\nAbout \"Orange light blinking\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Lid won't open",
+   "ms": 69,
+   "reply": "There may still be pressure inside, or the float valve on the lid may be stuck up. Never force the lid.\n\nDo not force the lid. Release the pressure the way your recipe says. Then wait until the float valve on the lid drops down before you open it. If you leave the steam release handle on Sealing, this can take up to 40 minutes.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Port light 1, 2, 3 or 4 off",
+   "ms": 87,
+   "reply": "The router sees no cable connection to a switched-on device on that numbered port.\n\nPush the Ethernet cable firmly into that numbered port on the back of the router, and firmly into the computer or other device at the other end.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Still not working",
+   "ms": 82,
+   "reply": "Then let's try this.\n\nOpen the front cover and lift out the toner cartridge and drum unit together. Push down the green lock lever and take the toner cartridge out of the drum unit. Push the cartridge firmly back into the drum unit until you hear it lock into place. Put both back into the printer, then close the front cover.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "Something else",
+   "ms": 100,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "still not working",
+   "ms": 461,
+   "reply": "Then let's try this.\n\nTurn the steam release handle on top of the lid to Venting and keep your hands and face away from its top. Wait until no more steam comes out. Then gently press the float valve on the lid down with a long utensil and open the lid carefully.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Still not working",
+   "ms": 65,
+   "reply": "Then let's try this.\n\nMake sure the computer or other device on that cable is switched on.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "still not working",
+   "ms": 448,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "Battery blinks blue in use",
+   "ms": 80,
+   "reply": "The battery light flashing blue while the vacuum is not charging means the battery has a fault. Pulsing blue while it charges is normal.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 57,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Router in the attic",
+   "what": "still not working",
+   "ms": 510,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 89,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"Drum ! on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Vacuum in the hall",
+   "what": "/start VCM-TRYMA3",
+   "ms": 86,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Vacuum in the hall\".\n\nAbout \"Battery blinks blue in use\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 102,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the attic",
+   "what": "/start RTR-E6EPZV",
+   "ms": 97,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Router in the attic\".\n\nAbout \"Port light 1, 2, 3 or 4 off\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 55,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "Something else",
+   "ms": 63,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 59,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Something else",
+   "ms": 70,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Replace Drum on the display",
+   "ms": 73,
+   "reply": "The drum unit may have reached the end of its life and need replacing, or its counter was not reset after a new drum was fitted.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Vacuum in the hall",
+   "what": "Orange light, steady",
+   "ms": 70,
+   "reply": "There is a fault with the motor.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Small hiss from steam handle",
+   "ms": 70,
+   "reply": "The steam release handle may not be on Sealing. If it already is, a little hiss is normal while the pot controls its pressure.\n\nTurn the steam release handle on top of the lid to the Sealing position.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "All lights stay on",
+   "ms": 66,
+   "reply": "If all the lights are still on one minute after the router is switched on, there is a fault inside the router.\n\nOn the back of the router, press the Power On/Off button and wait until all the lights on top have gone out. Then press the Power On/Off button again. The lights come on for about 10 seconds and should then go off. Wait one minute and check that they are no longer all lit.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 100,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"Replace Drum on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the flat",
+   "what": "/start DSH-4KSEX6",
+   "ms": 123,
+   "reply": "Hello! I'm Sticky, here to help with \"Dishwasher in the flat\". Sam set me up for you and can see what we write and send here.\n\nAbout \"Low salt light on\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "still not working",
+   "ms": 474,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Still not working",
+   "ms": 71,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 65,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the flat",
+   "what": "Low salt light on",
+   "ms": 79,
+   "reply": "The water-softening salt is running low. After refilling, the light can stay on for a few hours while the salt dissolves.\n\nTake the lower basket out. Under it, turn the salt reservoir lid anticlockwise to open it. Fill the reservoir with dishwasher salt using the salt funnel. Do not use table salt. Put the lid back and tighten it, then put the basket back. Start a wash straight away, or run the machine empty on the shortest programme.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 117,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Router in the attic",
+   "what": "/start RTR-E6EPZV",
+   "ms": 99,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Router in the attic\".\n\nAbout \"All lights stay on\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Jam 2-sided on the display",
+   "ms": 69,
+   "reply": "Paper is stuck in the 2-sided tray at the back of the printer or inside the back cover.\n\nPull the paper tray completely out of the front of the printer. Pull the 2-sided tray out of the back of the printer and remove all stuck paper. Put the 2-sided tray firmly back into the back of the printer. Then push the paper tray firmly back into the front.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the flat",
+   "what": "Still not working",
+   "ms": 139,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 95,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Something else",
+   "ms": 70,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Still not working",
+   "ms": 77,
+   "reply": "Then let's try this.\n\nLet the printer cool down first, because the parts inside get very hot. Pull out the paper tray at the front and the 2-sided tray at the back. Open the back cover and use both hands to gently pull out the stuck paper. Close the back cover until it locks. Then put both trays firmly back in.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the flat",
+   "what": "/start DSH-4KSEX6",
+   "ms": 98,
+   "reply": "Hello! I'm Sticky, here to help with \"Dishwasher in the flat\".\n\nAbout \"Low salt light on\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "Steam leaks from lid's side",
+   "ms": 485,
+   "reply": "The sealing ring inside the lid may be missing, damaged, badly fitted or dirty, or the lid may not be closed properly.\n\nPress Cancel, release the pressure the way your recipe says and wait until the float valve on the lid drops. Open the lid. Check that the sealing ring inside it sits snugly in the groove of the sealing ring rack all the way round, and push it in if not. Close the lid, turn the handle to Sealing and start again.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Router in the attic",
+   "what": "Internet light blinks amber",
+   "ms": 245,
+   "reply": "If the internet has stopped, a monthly internet limit set in the router may have been reached.\n\nThis is not one to fix yourself. I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "still not working",
+   "ms": 467,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the flat",
+   "what": "Dishwasher will not start",
+   "ms": 518,
+   "reply": "It may have no power, the water tap may be shut, the door may be open, or it may not be switched on.\n\nWith dry hands, check that the dishwasher's plug is pushed fully into its wall socket.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 78,
+   "reply": "Then let's try this.\n\nPress Cancel, release the pressure as your recipe says and wait until the float valve drops. Unplug the pot and let it cool. Open the lid, pull out the sealing ring, wash off any food and dry it. Press it back fully into the groove of the sealing ring rack. Close the lid, turn the handle to Sealing, plug in and start again.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 101,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"Jam 2-sided on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the flat",
+   "what": "still not working",
+   "ms": 499,
+   "reply": "Then let's try this.\n\nCheck the fuses in your home's fuse box.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "still not working",
+   "ms": 828,
+   "reply": "Then let's try this.\n\nPress Cancel, release the pressure as your recipe says and wait until the float valve on the lid drops. Open the lid, then close it again properly. Turn the steam release handle to Sealing and start again.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 61,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the flat",
+   "what": "Still not working",
+   "ms": 103,
+   "reply": "Then let's try this.\n\nMake sure the water tap that the dishwasher's hose is connected to is fully open.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 105,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "2-sided Disabled on display",
+   "ms": 554,
+   "reply": "The back cover may not be fully closed, or the 2-sided tray at the back may not be pushed fully in.\n\nClose the back cover of the printer until it locks shut.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the flat",
+   "what": "still not working",
+   "ms": 522,
+   "reply": "Then let's try this.\n\nMake sure the dishwasher door is properly closed.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 148,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Still not working",
+   "ms": 94,
+   "reply": "Then let's try this.\n\nPush the 2-sided tray at the back of the printer firmly into the printer.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the flat",
+   "what": "Still not working",
+   "ms": 92,
+   "reply": "Then let's try this.\n\nIf no light is on the control panel, turn the programme selection knob from Off to the programme you want. Then press Start / Hold / Cancel.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 93,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "still not working",
+   "ms": 581,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the flat",
+   "what": "still not working",
+   "ms": 582,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "Lid is hard to close",
+   "ms": 495,
+   "reply": "The sealing ring may not be fitted right, the float valve may be up, or the food inside may still be hot.\n\nLook at the sealing ring inside the lid. Push it back so it sits snugly behind the sealing ring rack all the way round, then close the lid again.\n\nDid that help?"
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 128,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"2-sided Disabled on display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Dishwasher in the flat",
+   "what": "/start DSH-4KSEX6",
+   "ms": 118,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Dishwasher in the flat\".\n\nAbout \"Dishwasher will not start\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "still not working",
+   "ms": 556,
+   "reply": "Then let's try this.\n\nIf the float valve on the lid is sticking up, gently press it down with a long utensil, then close the lid.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 92,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the flat",
+   "what": "Detergent left in dispenser",
+   "ms": 78,
+   "reply": "The detergent dispenser may have been damp when you filled it, or the detergent was put in long before the wash started.\n\nBefore you fill the detergent dispenser, make sure it is completely dry.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 77,
+   "reply": "Then let's try this.\n\nIf the food inside is still hot, turn the steam release handle on top of the lid to Venting. Lower the lid slowly onto the base so the heat can escape. Once it is closed, turn the handle back to Sealing before you pressure cook.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "Cooling Down on the display",
+   "ms": 500,
+   "reply": "The inside of the printer is too hot, so it has paused printing to cool down.\n\nLeave the printer switched on and wait. Make sure nothing is blocking the vents on the printer. When it has cooled down, it will carry on printing by itself.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Dishwasher in the flat",
+   "what": "Still not working",
+   "ms": 86,
+   "reply": "Then let's try this.\n\nPut the detergent in just before you start the wash, not earlier.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "still not working",
+   "ms": 513,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Still not working",
+   "ms": 100,
+   "reply": "Then let's try this.\n\nIf you cannot hear the fan running, unplug the printer from the power for several minutes, then plug it back in.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Dishwasher in the flat",
+   "what": "still not working",
+   "ms": 522,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 121,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "still not working",
+   "ms": 481,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 77,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 128,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"Cooling Down on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "Steam gushes from handle",
+   "ms": 529,
+   "reply": "Steam rushing out while the handle is on Sealing may mean there is too little liquid, the handle is not seated properly, or the pressure sensor failed.\n\nPress Cancel, release the pressure the way your recipe says and wait until the float valve on the lid drops. Open the lid and make sure there is at least 375 ml of thin, water-based liquid in the inner pot. Close the lid, turn the steam release handle to Sealing and start again.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 89,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 51,
+   "reply": "Then let's try this.\n\nTurn the steam release handle on top of the lid firmly to the Sealing position so that it sits properly.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "No Drum Unit on the display",
+   "ms": 568,
+   "reply": "The drum unit is not put in correctly.\n\nOpen the front cover and lift out the toner cartridge and drum unit together. Put them back into the printer, then close the front cover.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "still not working",
+   "ms": 521,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Still not working",
+   "ms": 101,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 103,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 129,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"No Drum Unit on the display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 70,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 107,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "Inner pot stuck to the lid",
+   "ms": 502,
+   "reply": "As the pot cools, suction can make the inner pot stick to the lid.\n\nTurn the steam release handle on top of the lid to Venting to release the suction, then lift the lid off.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "Self-Diagnostic on display",
+   "ms": 522,
+   "reply": "The fuser unit inside the printer may be too hot, or it may not be heating up in time.\n\nPress and hold the Power button until the display shows Shutting Down and goes off. Wait a few seconds, then press the Power button once to turn the printer on again. Leave it switched on and unused for 15 minutes.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 88,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "still not working",
+   "ms": 519,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "scan",
+   "device": "Instant Pot in the kitchen",
+   "what": "/start CKR-X4PBH2",
+   "ms": 102,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Instant Pot in the kitchen\".\n\nSomebody at home reported a burning smell, smoke, sparks or gas here. Please leave it off until Sam has cleared it.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "scan",
+   "device": "Laser printer in the office",
+   "what": "/start PRN-AWV39A",
+   "ms": 135,
+   "reply": "Hello Family! I'm Sticky, here to help with \"Laser printer in the office\".\n\nAbout \"Self-Diagnostic on display\": Sam already knows.\n\nWhat do you see? Tap one, or tell me in your own words, in any language. A photo works too."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Something else",
+   "ms": 65,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Something else",
+   "ms": 68,
+   "reply": "Is it one of these? If not, tell me in your own words, or send a photo."
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "Display stays blank",
+   "ms": 541,
+   "reply": "There may be no power or a bad connection. If the power lead looks damaged, unplug it and do not use it.\n\nPush the power lead firmly into the base power socket at the back of the base. Plug the other end straight into an earthed wall socket, not into an extension lead or adapter.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Laser printer in the office",
+   "what": "Print Unable and a number",
+   "ms": 513,
+   "reply": "The printer has a mechanical problem.\n\nPress and hold the Power button until the display shows Shutting Down and goes off. Wait a few minutes, then press the Power button once to turn the printer back on.\n\nDid that help?"
+  },
+  {
+   "kind": "typed",
+   "device": "Instant Pot in the kitchen",
+   "what": "still not working",
+   "ms": 532,
+   "reply": "Then let's try this.\n\nCheck that the wall socket is switched on and has power.\n\nDid that help?"
+  },
+  {
+   "kind": "tap",
+   "device": "Laser printer in the office",
+   "what": "Still not working",
+   "ms": 121,
+   "reply": "I have told Sam, who will get in touch with you."
+  },
+  {
+   "kind": "tap",
+   "device": "Instant Pot in the kitchen",
+   "what": "Still not working",
+   "ms": 82,
+   "reply": "I have told Sam, who will get in touch with you."
+  }
+ ]
+}

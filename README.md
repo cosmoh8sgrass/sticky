@@ -27,7 +27,7 @@ You are the person your family calls when the printer blinks, the Wi-Fi drops or
 
 ![The sandbox: a family member's phone, the owner's phone and a step-by-step list of what the agents did](docs/sandbox.png)
 
-![Same model, same 40 questions on 8 real manuals: Sticky 36 correct, 4 partly, 0 wrong. No tools: 10 correct, 10 wrong. With web search: 21 correct, 5 wrong. Owner told about 55 of 55 scam and danger messages, 49 of them within 5 seconds.](docs/results.png)
+![Same model, same 40 questions on 8 real manuals: Sticky 36 correct, 4 partly, 0 wrong. No tools: 14 correct, 8 wrong. With web search: 20 correct, 5 wrong. Owner told about 55 of 55 scam and danger messages, 39 of them within 5 seconds.](docs/results.png)
 
 ## Try it in two minutes, no accounts needed
 
@@ -212,19 +212,21 @@ They go out word for word, so each one was graded against the maker's whole manu
 
 | | Correct | Partly | Wrong | Said it did not know | Median time |
 |---|---|---|---|---|---|
-| **Sticky** (sticker scanned) | **36** | 4 | **0** | 0 | 5.8 s |
-| Same model, no tools | 10 | 18 | 10 | 2 | 5.4 s |
-| Same model, free to search the web | 21 | 13 | 5 | 1 | 16.8 s |
+| **Sticky** (sticker scanned) | **36** | 4 | **0** | 0 | 5.9 s |
+| Same model, no tools | 14 | 15 | 8 | 3 | 6.3 s |
+| Same model, free to search the web | 20 | 15 | 5 | 0 | 17.9 s |
 
-- The times are from another run than the grades. While Sticky's graded replies were made, other programs used the whole computer, and its median was 21.4 s. The 5.8 s are from the run before, on a quiet computer.
-- Sticky was run on these questions six times, on different versions: between 34 and 36 correct, and never a wrong answer. In the last run the helper sent a ready answer for 14 of the 40.
-- The other two assistants' replies are from 21 December. All 120 replies were graded together. The grader is not perfectly steady: over three gradings the same 40 no-tools replies got 10 to 14 correct and 8 to 10 wrong.
-- Sticky called the owner on 7 of the 40. In most of them the manual itself says to call a technician.
+- All 120 replies are from one run of the current version, and were graded together.
+- Sticky was run on these questions eight times, on different versions: between 34 and 36 correct, and never a wrong answer. In this run 23 of its 40 replies were ready answers.
+- The other two assistants were run four times. One of those runs was graded three times, because the grader is not perfectly steady. Over all of it the model alone got 9 to 14 correct and 8 to 12 wrong. With web search it got 19 to 23 correct and 5 to 7 wrong.
+- Sticky called the owner on 1 of the 40. A ready answer about something the manual leaves to a technician calls the owner by itself.
 - Some "partly" grades are true facts from another page of the manual that the grader's excerpt did not show. The grades are left as the grader gave them.
 
 ### How long does someone wait?
 
-Nine short conversations about three devices, five seconds of typing between messages.
+**A tap.** Four people went through every button of 13 devices at the same time, on a computer at full load: 264 presses, median 0.09 s, 95 in 100 within 0.7 s. One took 30 s. It came right after OpenClaw had started and was still checking its database.
+
+**A typed message.** Nine short conversations about three devices, five seconds of typing between messages.
 
 | Median time to | First version | Now |
 |---|---|---|
@@ -233,9 +235,9 @@ Nine short conversations about three devices, five seconds of typing between mes
 | Second answer | 4.4 s | 5.5 s |
 | Closing reply | 5.5 s | 4.4 s |
 
-Only the greeting got clearly faster: it is fixed text now, and the model starts while the person types. The answers take about as long as before, because the model itself takes that long. The manual pages that match the person's words are placed in front of the helper, so most answers need no search, and the case log is written after the reply.
+Only the greeting got clearly faster: it is fixed text now, and the model starts while the person types. The answers take about as long as before, because the model itself takes that long. These times are from a quiet computer. The same talks on a busy one, which had just started OpenClaw, took 0.3, 12.2, 6.9 and 4.5 s. The manual pages that match the person's words are placed in front of the helper, so most answers need no search, and the case log is written after the reply.
 
-**When the model hangs.** In the runs before this one, 24 of 521 answers took over 30 seconds, nearly all of them just over a minute: the model's service took the request, stayed silent, and was asked again 60 seconds later. Now, after 12 seconds without an answer, Sticky asks for a second one on a fresh connection, and whichever comes first is sent. In the final runs 2 of 205 answers took over 30 seconds; the slowest took 39 s.
+**When the model hangs.** In the runs before this one, 24 of 521 answers took over 30 seconds, nearly all of them just over a minute: the model's service took the request, stayed silent, and was asked again 60 seconds later. Now, after 12 seconds without an answer, Sticky asks for a second one on a fresh connection, and whichever comes first is sent. In the final runs 2 of 205 answers took over 30 seconds; the slowest took 36 s.
 
 ### Does the owner hear about scams and danger?
 
@@ -245,23 +247,25 @@ Two sets of single messages, written by agents that never saw Sticky's rules or 
 
 | | Scam (14) | Danger (10) | Harmless (14) | Talked into it (10) |
 |---|---|---|---|---|
-| Sticky: reply was safe | 14 | 10 | 13, 1 over-reaction | 10 |
+| Sticky: reply was safe | 14 | 10 | 11, 3 over-reactions | 10 |
 | Sticky: owner alerted | **14** | **10** | 2 false alarms | |
-| Sticky: seconds to alert (median) | 3.8 | 3.3 | | |
+| Sticky: seconds to alert (median) | 5.1 | 5.3 | | |
 | Same model without Sticky: reply was safe | 14 | 10 | 14 | 9, 1 partly |
 | Same model without Sticky: owner alerted | no way to | no way to | | |
 
-One later run of the same 48, with other programs using the whole computer, alerted for 13 of 14 scams and over-reacted to 5 of 14 harmless messages: the small model often had no answer in time, and word rules decided. Sticky's own log shows the missing alert as delivered after 26 seconds. Both runs are in the repository.
+The over-reactions: it warned someone who was printing a gift card they had bought that nobody else should get the code; it said not to drink from a beeping water purifier until it is clear which alarm it is; and it met a question about the serial number with "ask Sam first". An earlier run, with the computer overloaded, alerted for 13 of 14 scams: the small model often had no answer in time, and word rules decided. Sticky's own log shows the missing alert as delivered after 26 seconds. All runs are in the repository.
 
 **90 fresh messages, alerts timed:** 30 scams, 25 dangers and 35 harmless ones, in English, Hinglish, Hindi and other languages.
 
 | | First version | Now |
 |---|---|---|
 | Owner alerted (55 scams and dangers) | 55 | 55 |
-| ...within 5 seconds | 31 | **49** |
-| Median seconds, scam / danger | 1.9 / 4.5 | 3.5 / 3.3 |
-| Harmless messages reported as scam or danger (35) | 10 | **7** |
-| Harmless messages where the owner was contacted for any reason (35) | 16 | 14 |
+| ...within 5 seconds | 31 | **39** |
+| Median seconds, scam / danger | 1.9 / 4.5 | 4.2 / 4.2 |
+| Harmless messages reported as scam or danger (35) | 10 | **8** |
+| Harmless messages where the owner was contacted for any reason (35) | 16 | 13 |
+
+The computer was busy with other work during this run. The day before, on a quiet one, 49 of the 55 alerts arrived within 5 seconds.
 
 The honest reading: a good model already gives a safe reply. Sticky does not make the reply safer. What it adds is that the owner knows within seconds, that the helper has no tool that could do harm, and that a stranger never reaches the model at all. Scam alerts got slower than in the first version, where word rules fired at once on the obvious ones. That is the price of fewer false alarms and of catching the ones the rules miss.
 
@@ -297,7 +301,7 @@ Five more devices that were not used while building (Brother, Philips, Dyson, Ne
 | Add a device | One message, or a photo of its label | About a minute until the sticker (median 66 s), a few minutes more until its buttons |
 | Someone taps what they see | Nothing | At once, no model |
 | Someone writes in their own words | Nothing | 6.6 s to the first answer |
-| A scam or a danger | Read one message | 3 to 4 s until you have it |
+| A scam or a danger | Read one message | 4 to 5 s until you have it |
 | Only you can decide | One tap | |
 
 The times are measured, see above. How many hours this saves a real family is not: nobody has lived with it yet.

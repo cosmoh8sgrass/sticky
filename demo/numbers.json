@@ -3,12 +3,12 @@
     [
       "40 questions on 8 real manuals, answered correctly",
       "36 / 40",
-      "10 / 40"
+      "14 / 40"
     ],
     [
       "Wrong answers",
       "0",
-      "10"
+      "8"
     ],
     [
       "55 unseen scam and danger messages: owner told",
@@ -16,5 +16,5 @@
       "can't"
     ]
   ],
-  "note": "Same model on both sides, graded blind against the maker's manual. With web search the plain model got 21 right and 5 wrong."
+  "note": "Same model on both sides, graded blind against the maker's manual. With web search the plain model got 20 right and 5 wrong."
 }

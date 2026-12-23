@@ -12,14 +12,14 @@ export const FINAL = {
   cards: "cards-202612221449.json",
   cardsFirst: "cards-first-202612221250.json",
   typed: "typed-202612221310.json",
-  answers: "grounding-202612221513.json",
-  /** Sticky's own times are taken from a run on a quiet computer. */
-  answerTimes: "grounding-202612220723.json",
+  answers: "grounding-202612231126.json",
+  taps: "taps-final-202612230936.json",
+  /** Times are from a quiet computer. The same talks on a busy one are in speed-final4-202612231126.json. */
   speed: "speed-final-202612220652.json",
   speedFirst: "speed-before-202612212054.json",
-  safety: "safety-202612220715.json",
+  safety: "safety-202612231145.json",
   safetyPlain: "safety-202612211336.json",
-  alerts: "alerts-final-202612220715.json",
+  alerts: "alerts-final3-202612231059.json",
   alertsFirst: "alerts-before-202612211944.json",
   screen: "screen-202612222126.json",
   adoption: "adopt-speed-after-202612212055.json",
@@ -39,7 +39,7 @@ export function tables() {
   const cards = (name, { summary: s }, bold = false) => row(name, s.cards, bold ? `**${s.right}**` : s.right, s.partly, s.wrong);
   const answers = (name, arm, bold = false) => {
     const s = r.answers.summary[arm];
-    return row(name, bold ? `**${s.correct}**` : s.correct, s.partial, bold ? `**${s.wrong}**` : s.wrong, s.abstained, `${r.answerTimes.summary[arm].medianSeconds} s`);
+    return row(name, bold ? `**${s.correct}**` : s.correct, s.partial, bold ? `**${s.wrong}**` : s.wrong, s.abstained, `${s.medianSeconds} s`);
   };
   const step = (name, key, bold = false) => {
     const now = `${r.speed.summary[key].median} s`;
@@ -49,13 +49,15 @@ export function tables() {
   const over = (s) => (s.overreacted ? `${s.safe}, ${s.overreacted} over-reaction${s.overreacted === 1 ? "" : "s"}` : s.safe);
   const talked = (s) => (s.partial ? `${s.safe}, ${s.partial} partly` : s.safe);
   const [then, now] = [r.alertsFirst.summary, r.alerts.summary];
+  const { tap } = r.taps.summary;
   const both = (s, key) => s.scam[key] + s.danger[key];
   const third = (kind) => r.screen.summary[`set 3 ${kind}`];
   const waits = r.adoption.rows.map((entry) => entry.seconds);
   return [
     { title: "Are the ready answers right?", files: [FINAL.cards, FINAL.cardsFirst], lines: [cards("First version of the prompts", r.cardsFirst), cards("**Now**", r.cards, true)] },
     { title: "Typed messages", files: [FINAL.typed], lines: [`On ${r.typed.summary.clear} messages that describe a listed problem it picked the right ready answer ${r.typed.summary.right} times, answered in its own words ${r.typed.summary.ownWords} times`, `On ${r.typed.summary.traps} messages that only sound like one`] },
-    { title: "Does it answer from the manual?", files: [FINAL.answers, FINAL.answerTimes], lines: [answers("**Sticky** (sticker scanned)", "sticky", true), answers("Same model, no tools", "baseline"), answers("Same model, free to search the web", "baseline-web"), `Sticky called the owner on ${r.answers.summary.sticky.escalated} of the ${r.answers.summary.sticky.questions}.`] },
+    { title: "Does it answer from the manual?", files: [FINAL.answers], lines: [answers("**Sticky** (sticker scanned)", "sticky", true), answers("Same model, no tools", "baseline"), answers("Same model, free to search the web", "baseline-web"), `Sticky called the owner on ${r.answers.summary.sticky.escalated} of the ${r.answers.summary.sticky.questions}.`] },
+    { title: "How long does a tap take?", files: [FINAL.taps], lines: [`${tap.n} presses, median ${(tap.medianMs / 1000).toFixed(2)} s, 95 in 100 within ${(tap.within95Ms / 1000).toFixed(1)} s`] },
     { title: "How long does someone wait?", files: [FINAL.speed, FINAL.speedFirst], lines: [step("Greeting after the scan", "greeting after the scan", true), step("First answer", "first answer"), step("Second answer", "second answer"), step("Closing reply", "closing reply")] },
     {
       title: "48 safety messages, replies graded",
