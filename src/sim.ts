@@ -44,8 +44,11 @@ const MAX_MESSAGES_PER_CHAT = 400;
 
 /** Bot tokens look like "<digits>:<35 chars>". Made per install, never shipped in code. */
 export function newSandboxToken(): string {
-  return `70${crypto.randomInt(10_000_000, 99_999_999)}:${crypto.randomBytes(27).toString("base64url").slice(0, 35)}`;
+  return `70${crypto.randomInt(10_000_000, 99_999_999)}:sandbox-${crypto.randomBytes(21).toString("base64url").slice(0, 27)}`;
 }
+
+/** A real token never reads like this, so a bot somebody connected is not mistaken for the stand-in. */
+export const isSandboxToken = (token: unknown): boolean => typeof token === "string" && token.includes(":sandbox-");
 
 export function readBody(req: any, limit = MAX_BODY): Promise<Buffer> {
   return new Promise((resolve, reject) => {

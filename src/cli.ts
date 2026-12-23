@@ -5,7 +5,7 @@ import { HOME_LANGUAGE } from "./cards.ts";
 import { helperFiles, writeHelperFiles } from "./helper-files.ts";
 import { addSample, isSample } from "./sample.ts";
 import { doctorChecks, helperIdOf, isSandboxed, rememberBefore, setupPlan, setupProblem, undoPlan, type SetupOptions } from "./setup.ts";
-import { newSandboxToken } from "./sim.ts";
+import { isSandboxToken, newSandboxToken } from "./sim.ts";
 import type { Store } from "./store.ts";
 import { sleepsAfter, STAY_AWAKE } from "./sleep.ts";
 import { stickerLink, weekStats, type StickySettings } from "./tools.ts";
@@ -52,10 +52,18 @@ export function roundsEdits(job: Job, wanted: { cron?: string; tz?: string; owne
   return edits;
 }
 
+/** `openclaw channels add` keeps the token in a store of its own. The config only says where it is. */
+async function storedToken(config: any, value: unknown, path: string): Promise<string | undefined> {
+  const { resolveConfiguredSecretInputString } = await import("openclaw/plugin-sdk/secret-input-runtime");
+  return (await resolveConfiguredSecretInputString({ config, env: process.env, value, path })).value;
+}
+
 /** Asks Telegram what the bot is called, so nobody prints stickers for a bot that does not exist. */
-export async function askBotName(config: any, account = "default", fetcher: typeof fetch = fetch): Promise<{ name?: string; problem?: string }> {
+export async function askBotName(config: any, account = "default", fetcher: typeof fetch = fetch, unlock = storedToken): Promise<{ name?: string; problem?: string }> {
   const telegram = config?.channels?.telegram ?? {};
-  const token = telegram.accounts?.[account]?.botToken ?? telegram.botToken ?? (account === "default" ? process.env.TELEGRAM_BOT_TOKEN : undefined);
+  const own = telegram.accounts?.[account]?.botToken;
+  const kept = own ?? telegram.botToken ?? (account === "default" ? process.env.TELEGRAM_BOT_TOKEN : undefined);
+  const token = kept && typeof kept === "object" ? await unlock(config, kept, own ? `channels.telegram.accounts.${account}.botToken` : "channels.telegram.botToken").catch(() => undefined) : kept;
   if (typeof token !== "string" || !token) return { problem: "no bot token to ask with" };
   try {
     const answer: any = await (await fetcher(`${String(telegram.apiRoot ?? "https://api.telegram.org").replace(/\/$/, "")}/bot${token}/getMe`, { signal: AbortSignal.timeout(8000) })).json();
@@ -144,9 +152,11 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
           const files = writeHelperFiles(workspace, store, true);
           log(`✓ Helper rules in ${workspace}${files.length ? `: wrote ${files.join(", ")}` : " are current"}`);
 
-          const wasSandbox = isSandboxed(config);
-          if (!options.sandbox && !options.telegramBot && !wasSandbox && config?.channels?.telegram) {
-            const { name, problem: why } = await askBotName(config, account);
+          // Somebody who tried the sandbox first may have connected the real bot already.
+          const telegram = config?.channels?.telegram;
+          const ownBot = Boolean(telegram) && !(isSandboxed(config) && (!telegram.botToken || isSandboxToken(telegram.botToken)));
+          if (!options.sandbox && !options.telegramBot && ownBot) {
+            const { name, problem: why } = await askBotName(isSandboxed(config) ? { ...config, channels: { ...config.channels, telegram: { ...telegram, apiRoot: undefined } } } : config, account);
             if (name) options.telegramBot = name;
             log(name ? `✓ Your bot is @${name}. The stickers open it.` : `• I could not ask Telegram for the bot's name (${why}). Pass --telegram-bot, or the stickers have no link.`);
           }
@@ -181,7 +191,7 @@ export function registerCli(api: any, deps: { store: Store; settings: () => Stic
           }
 
           if (options.sandbox && !store.listDevices().length) log(`✓ Added a made-up printer to try: "${(await addSample(store)).nickname}"`);
-          if (plan.leavesSandbox) log("\nNow connect your own bot, then run this setup once more so the stickers get its name:\n  openclaw channels add --channel telegram --token <the token from @BotFather>");
+          if (plan.leavesSandbox && !ownBot) log("\nNow connect your own bot, then run this setup once more so the stickers get its name:\n  openclaw channels add --channel telegram --token <the token from @BotFather>");
           log(options.sandbox ? "\nNext: open the sandbox link and click a sticker. On your own phone there, send a photo of a device label." : "\nNext: send your agent a photo of a device label.");
           log("Check everything: openclaw sticky doctor --test-alert      Take it all back: openclaw sticky remove");
           log(`Dashboard: ${settings().dashboardUrl}`);

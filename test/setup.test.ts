@@ -8,6 +8,7 @@ import { sleepsAfter } from "../src/sleep.ts";
 import { askBotName, ROUNDS_PROMPT, roundsEdits } from "../src/cli.ts";
 import { helperFiles, writeHelperFiles } from "../src/helper-files.ts";
 import { doctorChecks, rememberBefore, setupPlan, setupProblem, undoPlan } from "../src/setup.ts";
+import { newSandboxToken } from "../src/sim.ts";
 import { tempStore } from "./temp.ts";
 
 const OPEN_BOT = { channels: { telegram: { botToken: "123:abc", dmPolicy: "open", allowFrom: ["*"] } } };
@@ -86,7 +87,7 @@ test("a new owner's id takes the way to the owner's agent away from the old one"
 });
 
 test("leaving the sandbox takes its stand-in bot out, so that a real one can be connected", () => {
-  const sandbox = applied({}, setupPlan({ sandbox: true }, {}, { sandboxToken: "70:x" }).patch);
+  const sandbox = applied({}, setupPlan({ sandbox: true }, {}, { sandboxToken: newSandboxToken() }).patch);
   assert.equal(sandbox.channels.telegram.apiRoot, "http://127.0.0.1:18789/sticky/sim");
   const { patch, leavesSandbox } = setupPlan({ ownerTelegram: "4242", openTelegram: true }, sandbox, { oldOwner: "5550100" });
   const after = applied(sandbox, patch);
@@ -94,6 +95,16 @@ test("leaving the sandbox takes its stand-in bot out, so that a real one can be 
   assert.deepEqual([after.channels.telegram.apiRoot, after.channels.telegram.botToken, after.plugins.entries.sticky.config.sandbox], [undefined, undefined, false]);
   assert.deepEqual(after.bindings.map((one: any) => one.match.peer?.id), ["4242", undefined]);
   assert.deepEqual(after.commands.allowFrom.telegram, ["4242"]);
+});
+
+test("leaving the sandbox keeps a real bot that was connected before setup ran again", () => {
+  const sandbox = applied({}, setupPlan({ sandbox: true }, {}, { sandboxToken: newSandboxToken() }).patch);
+  const stored = { source: "store", provider: "default", id: "CHANNEL_SETUP_1" };
+  for (const botToken of [stored, "8012345678:a-token-from-BotFather"]) {
+    const connected = { ...sandbox, channels: { telegram: { ...sandbox.channels.telegram, botToken } } };
+    const after = applied(connected, setupPlan({ ownerTelegram: "4242", openTelegram: true }, connected, { oldOwner: "5550100" }).patch);
+    assert.deepEqual([after.channels.telegram.apiRoot, after.channels.telegram.botToken], [undefined, botToken]);
+  }
 });
 
 test("remove puts everything back as it was, and never leaves an open bot behind", () => {
@@ -128,6 +139,15 @@ test("the bot's name comes from Telegram, and a failure never shows the token", 
     throw new Error("connect https://api.telegram.org/bot123:secret/getMe");
   };
   assert.doesNotMatch(JSON.stringify(await askBotName(config, "default", down as unknown as typeof fetch)), /secret/);
+  // "openclaw channels add" keeps the token in a store of its own. The config only says where it is.
+  const botToken = { source: "store", provider: "default", id: "CHANNEL_SETUP_1" };
+  const asked: string[] = [];
+  const listening = (async (url: string) => (asked.push(url), new Response(JSON.stringify({ ok: true, result: { username: "nani_home_bot" } })))) as unknown as typeof fetch;
+  const store = async (_: any, value: any, at: string) => (value === botToken ? `456:kept at ${at}` : undefined);
+  assert.deepEqual(await askBotName({ channels: { telegram: { botToken } } }, "default", listening, store), { name: "nani_home_bot" });
+  assert.deepEqual(await askBotName({ channels: { telegram: { accounts: { family: { botToken } } } } }, "family", listening, store), { name: "nani_home_bot" });
+  assert.deepEqual(asked.map((url) => url.match(/456:kept at (.*)\/getMe/)?.[1]), ["channels.telegram.botToken", "channels.telegram.accounts.family.botToken"]);
+  assert.match((await askBotName({ channels: { telegram: { botToken } } }, "default", listening, async () => { throw new Error("locked"); })).problem!, /no bot token/);
 });
 
 test("doctor passes a home that setup made", () => {

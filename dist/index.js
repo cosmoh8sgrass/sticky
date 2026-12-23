@@ -3839,149 +3839,14 @@ function putSample(store, profile, { pages, pdf }) {
   });
 }
 
-// src/setup.ts
-var DENY_GROUPS = ["group:runtime", "group:fs", "group:web", "group:messaging", "group:sessions", "group:automation", "group:nodes", "group:media", "group:ui"];
-var SANDBOX_OWNER_ID = "5550100";
-var stickyConfig = (config) => config?.plugins?.entries?.sticky?.config ?? {};
-var helperIdOf = (options, config) => options.helperId ?? stickyConfig(config).helperAgentId ?? "helper";
-var accountOf = (options, config) => options.telegramAccount ?? stickyConfig(config).telegramAccount ?? "default";
-var namedAccounts = (config) => Object.keys(config?.channels?.telegram?.accounts ?? {});
-var telegramOf = (config, account) => (namedAccounts(config).length ? config.channels.telegram.accounts[account] : config?.channels?.telegram) ?? {};
-var e164 = (number) => `+${number.replace(/\D/g, "")}`;
-var matches = (binding, channel, account) => binding?.match?.channel === channel && ["*", account].includes(binding.match.accountId ?? "default");
-var routesToHelper = (config, helper, channel, account) => (config?.bindings ?? []).some((binding) => binding?.agentId === helper && matches(binding, channel, account) && !binding.match.peer);
-function isForeign(config, helper) {
-  const agent = config?.agents?.entries?.[helper];
-  if (!agent || stickyConfig(config).helperAgentId) return false;
-  return !(agent.tools?.allow ?? []).some((name) => HELPER_TOOLS.includes(name));
-}
-function setupProblem(options, config) {
-  const helper = helperIdOf(options, config);
-  const account = accountOf(options, config);
-  const accounts = namedAccounts(config);
-  if (isForeign(config, helper)) return `You already have an agent called "${helper}" that Sticky did not make. Setup would take its tools away and overwrite its rules. Pick another name for the family's helper: --helper-id sticky-helper`;
-  if (options.ownerTelegram && !/^\d{4,}$/.test(options.ownerTelegram)) return `--owner-telegram needs your numeric Telegram id, not "${options.ownerTelegram}". OpenClaw shows it in its pairing message when you write to the bot.`;
-  if (options.tz) {
-    try {
-      new Intl.DateTimeFormat("en", { timeZone: options.tz });
-    } catch {
-      return `"${options.tz}" is not a time zone. Write it like Europe/London.`;
-    }
-  }
-  if (options.at && !/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(options.at)) return `--at needs a time like 09:00, not "${options.at}".`;
-  for (const [flag, value] of [["--owner-phone", options.ownerPhone], ["--emergency", options.emergency]]) if (value && !/^\+?[\d ()-]{2,20}$/.test(value)) return `${flag} needs a phone number, not "${value}".`;
-  if (options.sandbox) return config?.channels?.telegram?.botToken && !isSandboxed(config) ? "A real Telegram bot is already connected. Sandbox mode would replace it, so nothing was changed." : void 0;
-  if (options.telegramAccount && accounts.length && !accounts.includes(account)) return `There is no Telegram account "${account}". Accounts: ${accounts.join(", ")}.`;
-  if (options.openTelegram && accounts.length && !accounts.includes(account)) return `You have several Telegram bots (${accounts.join(", ")}). Say which one is for the family: --telegram-account <name>. The others stay as they are.`;
-  if (options.openTelegram && !options.ownerTelegram && !routesToHelper(config, helper, "telegram", account)) return "--open-telegram needs --owner-telegram <your numeric Telegram id>. Your id tells Sticky which chat is yours; every other chat goes to the locked-down helper. Without it there is no route to the helper, so nothing was changed.";
-  if (options.whatsapp && !options.ownerWhatsapp && !routesToHelper(config, helper, "whatsapp", "default")) return "--whatsapp needs --owner-whatsapp <your own number>. Without it, family members who scan a sticker would land in your own agent, which can run commands. So nothing was changed.";
-  return void 0;
-}
-var isSandboxed = (config) => /\/sticky\/sim\/?$/.test(String(config?.channels?.telegram?.apiRoot ?? ""));
-function rememberBefore(config, account = "default") {
-  const telegram = telegramOf(config, account);
-  return { dmScope: config?.session?.dmScope, dmPolicy: telegram.dmPolicy, allowFrom: telegram.allowFrom, streaming: telegram.streaming, native: telegram.commands?.native, commands: config?.commands?.allowFrom };
-}
-function setupPlan(options, config, { oldOwner, port = 18789, sandboxToken = "" } = {}) {
-  const previous = stickyConfig(config);
-  const helper = helperIdOf(options, config);
-  const account = accountOf(options, config);
-  const pluginConfig = { ...previous, helperAgentId: helper };
-  if (options.ownerName && options.ownerName !== "the owner" || !previous.ownerName) pluginConfig.ownerName = options.ownerName ?? "the owner";
-  if (options.telegramBot) pluginConfig.telegramBot = options.telegramBot.replace(/^@/, "");
-  if (options.whatsapp) pluginConfig.whatsappNumber = options.whatsapp;
-  if (options.ownerPhone) pluginConfig.ownerPhone = options.ownerPhone;
-  if (options.emergency) pluginConfig.emergencyNumber = options.emergency;
-  if (account !== "default") pluginConfig.telegramAccount = account;
-  const ownerTelegram = options.sandbox ? SANDBOX_OWNER_ID : options.ownerTelegram;
-  const leavesSandbox = !options.sandbox && isSandboxed(config) && Boolean(ownerTelegram || options.telegramBot);
-  if (options.sandbox) pluginConfig.sandbox = true;
-  if (leavesSandbox) pluginConfig.sandbox = false;
-  const patch = {
-    session: { dmScope: config?.session?.dmScope === "per-account-channel-peer" ? "per-account-channel-peer" : "per-channel-peer" },
-    agents: {
-      entries: {
-        [helper]: { skills: [], tools: { allow: [...HELPER_TOOLS], deny: DENY_GROUPS, elevated: { enabled: false } }, ...options.helperModel ? { model: options.helperModel } : {} }
-      }
-    },
-    plugins: { entries: { sticky: { enabled: true, hooks: { allowConversationAccess: true }, config: pluginConfig } } }
-  };
-  if (!config?.agents?.defaults?.systemAgent?.agentId) patch.agents.defaults = { systemAgent: { agentId: "main" } };
-  if (config?.plugins?.entries?.anthropic) patch.plugins.entries.anthropic = { config: { managedNativeTools: { agents: { [helper]: [] } } } };
-  let bindings = config?.bindings ?? [];
-  const limits = {};
-  const route = (channel, id, at) => {
-    const mine = (binding) => matches(binding, channel, at) && (binding.agentId === helper || [id, oldOwner, SANDBOX_OWNER_ID].includes(binding.match.peer?.id));
-    bindings = [...bindings.filter((binding) => !mine(binding)), { agentId: "main", match: { channel, accountId: at, peer: { kind: "direct", id } } }, { agentId: helper, match: { channel, accountId: at } }];
-    if (!config?.commands?.allowFrom?.[channel] || config.commands.allowFrom[channel].includes(oldOwner)) limits[channel] = [id];
-  };
-  if (ownerTelegram) route("telegram", ownerTelegram, account);
-  if (options.ownerWhatsapp) route("whatsapp", e164(options.ownerWhatsapp), "default");
-  if (bindings !== config?.bindings && (ownerTelegram || options.ownerWhatsapp)) patch.bindings = bindings;
-  if (Object.keys(limits).length) patch.commands = { allowFrom: limits };
-  const telegram = {};
-  if (options.openTelegram || options.sandbox) {
-    Object.assign(telegram, { dmPolicy: "open", allowFrom: ["*"], streaming: { mode: "off" }, commands: { native: false, nativeSkills: false } });
-  }
-  if (options.sandbox) {
-    const now = config?.channels?.telegram ?? {};
-    Object.assign(telegram, { enabled: true, botToken: isSandboxed(config) && now.botToken ? now.botToken : sandboxToken, apiRoot: `http://127.0.0.1:${port}/sticky/sim`, network: { dangerouslyAllowPrivateNetwork: true } });
-  }
-  if (leavesSandbox) Object.assign(telegram, { apiRoot: null, network: null, botToken: null });
-  if (Object.keys(telegram).length) patch.channels = { telegram: namedAccounts(config).length && !options.sandbox ? { accounts: { [account]: telegram } } : telegram };
-  const owner = ownerTelegram ? { channel: "telegram", to: ownerTelegram } : options.ownerWhatsapp ? { channel: "whatsapp", to: e164(options.ownerWhatsapp) } : void 0;
-  return { patch, pluginConfig, owner, leavesSandbox };
-}
-function undoPlan(config, before) {
-  const helper = helperIdOf({}, config);
-  const account = accountOf({}, config);
-  const was = (value) => value ?? null;
-  const telegram = isSandboxed(config) ? null : { dmPolicy: was(before?.dmPolicy), allowFrom: was(before?.allowFrom), streaming: was(before?.streaming), commands: { native: was(before?.native), nativeSkills: null } };
-  const channel = config?.channels?.telegram && (namedAccounts(config).length && telegram ? { accounts: { [account]: telegram } } : telegram);
-  const owners = (config?.bindings ?? []).filter((binding) => binding?.agentId === helper && !binding.match?.peer).map((binding) => binding.match.channel);
-  return {
-    helper,
-    patch: {
-      bindings: (config?.bindings ?? []).filter((binding) => binding?.agentId !== helper && !(binding?.agentId === "main" && binding.match?.peer?.kind === "direct" && owners.includes(binding.match.channel))),
-      session: { dmScope: was(before?.dmScope) },
-      commands: { allowFrom: before?.commands ? { ...before.commands, telegram: was(before.commands.telegram), whatsapp: was(before.commands.whatsapp) } : null },
-      ...channel !== void 0 ? { channels: { telegram: channel } } : {},
-      ...config?.plugins?.entries?.anthropic ? { plugins: { entries: { sticky: { enabled: false }, anthropic: { config: { managedNativeTools: { agents: { [helper]: null } } } } } } } : { plugins: { entries: { sticky: { enabled: false } } } }
-    }
-  };
-}
-function doctorChecks(config) {
-  const id = helperIdOf({}, config);
-  const helper = config?.agents?.entries?.[id];
-  const allow = helper?.tools?.allow ?? [];
-  const checks = [
-    [Boolean(helper), `helper agent exists (${id})`],
-    [allow.length > 0 && allow.every((name) => HELPER_TOOLS.includes(name)), `helper tool allowlist is only Sticky tools (${allow.join(", ") || "not set"})`],
-    [Array.isArray(helper?.skills) && helper.skills.length === 0, "helper has no skills"],
-    [helper?.tools?.elevated?.enabled === false, "helper cannot use elevated exec"],
-    [config?.session?.dmScope === "per-channel-peer" || config?.session?.dmScope === "per-account-channel-peer", "each person gets their own session (session.dmScope)"],
-    [config?.plugins?.entries?.sticky?.hooks?.allowConversationAccess === true, "Sticky may read turns to add device context (allowConversationAccess)"],
-    [!config?.plugins?.entries?.anthropic || Array.isArray(config.plugins.entries.anthropic?.config?.managedNativeTools?.agents?.[id]), "Claude CLI native tools are off for the helper"]
-  ];
-  if (config?.channels?.telegram) {
-    const account = accountOf({}, config);
-    checks.push([routesToHelper(config, id, "telegram", account), "Telegram chats from everyone but you go to the helper (setup --owner-telegram <your id>)"]);
-    const open = (one) => one?.dmPolicy === "open" || (one?.allowFrom ?? []).includes("*");
-    const others = namedAccounts(config).filter((name) => name !== account && open(config.channels.telegram.accounts[name]) && !routesToHelper(config, id, "telegram", name));
-    checks.push([!others.length && (!namedAccounts(config).length || !open(config.channels.telegram)), `no other bot of yours is open to strangers${others.length ? ` (${others.join(", ")})` : ""}`]);
-    if (open(telegramOf(config, account))) checks.push([Array.isArray(config?.commands?.allowFrom?.telegram) && !config.commands.allowFrom.telegram.includes("*"), "only you can use OpenClaw's own commands in the family's bot (commands.allowFrom.telegram)"]);
-  }
-  if (stickyConfig(config).whatsappNumber) checks.push([routesToHelper(config, id, "whatsapp", "default"), "WhatsApp chats from everyone but you go to the helper (setup --owner-whatsapp <your number>)"]);
-  return checks;
-}
-
 // src/sim.ts
 import crypto3 from "node:crypto";
 var MAX_BODY = 12 * 1024 * 1024;
 var MAX_MESSAGES_PER_CHAT = 400;
 function newSandboxToken() {
-  return `70${crypto3.randomInt(1e7, 99999999)}:${crypto3.randomBytes(27).toString("base64url").slice(0, 35)}`;
+  return `70${crypto3.randomInt(1e7, 99999999)}:sandbox-${crypto3.randomBytes(21).toString("base64url").slice(0, 27)}`;
 }
+var isSandboxToken = (token) => typeof token === "string" && token.includes(":sandbox-");
 function readBody(req, limit = MAX_BODY) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -4305,6 +4170,142 @@ var TelegramSim = class {
   }
 };
 
+// src/setup.ts
+var DENY_GROUPS = ["group:runtime", "group:fs", "group:web", "group:messaging", "group:sessions", "group:automation", "group:nodes", "group:media", "group:ui"];
+var SANDBOX_OWNER_ID = "5550100";
+var stickyConfig = (config) => config?.plugins?.entries?.sticky?.config ?? {};
+var helperIdOf = (options, config) => options.helperId ?? stickyConfig(config).helperAgentId ?? "helper";
+var accountOf = (options, config) => options.telegramAccount ?? stickyConfig(config).telegramAccount ?? "default";
+var namedAccounts = (config) => Object.keys(config?.channels?.telegram?.accounts ?? {});
+var telegramOf = (config, account) => (namedAccounts(config).length ? config.channels.telegram.accounts[account] : config?.channels?.telegram) ?? {};
+var e164 = (number) => `+${number.replace(/\D/g, "")}`;
+var matches = (binding, channel, account) => binding?.match?.channel === channel && ["*", account].includes(binding.match.accountId ?? "default");
+var routesToHelper = (config, helper, channel, account) => (config?.bindings ?? []).some((binding) => binding?.agentId === helper && matches(binding, channel, account) && !binding.match.peer);
+function isForeign(config, helper) {
+  const agent = config?.agents?.entries?.[helper];
+  if (!agent || stickyConfig(config).helperAgentId) return false;
+  return !(agent.tools?.allow ?? []).some((name) => HELPER_TOOLS.includes(name));
+}
+function setupProblem(options, config) {
+  const helper = helperIdOf(options, config);
+  const account = accountOf(options, config);
+  const accounts = namedAccounts(config);
+  if (isForeign(config, helper)) return `You already have an agent called "${helper}" that Sticky did not make. Setup would take its tools away and overwrite its rules. Pick another name for the family's helper: --helper-id sticky-helper`;
+  if (options.ownerTelegram && !/^\d{4,}$/.test(options.ownerTelegram)) return `--owner-telegram needs your numeric Telegram id, not "${options.ownerTelegram}". OpenClaw shows it in its pairing message when you write to the bot.`;
+  if (options.tz) {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: options.tz });
+    } catch {
+      return `"${options.tz}" is not a time zone. Write it like Europe/London.`;
+    }
+  }
+  if (options.at && !/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(options.at)) return `--at needs a time like 09:00, not "${options.at}".`;
+  for (const [flag, value] of [["--owner-phone", options.ownerPhone], ["--emergency", options.emergency]]) if (value && !/^\+?[\d ()-]{2,20}$/.test(value)) return `${flag} needs a phone number, not "${value}".`;
+  if (options.sandbox) return config?.channels?.telegram?.botToken && !isSandboxed(config) ? "A real Telegram bot is already connected. Sandbox mode would replace it, so nothing was changed." : void 0;
+  if (options.telegramAccount && accounts.length && !accounts.includes(account)) return `There is no Telegram account "${account}". Accounts: ${accounts.join(", ")}.`;
+  if (options.openTelegram && accounts.length && !accounts.includes(account)) return `You have several Telegram bots (${accounts.join(", ")}). Say which one is for the family: --telegram-account <name>. The others stay as they are.`;
+  if (options.openTelegram && !options.ownerTelegram && !routesToHelper(config, helper, "telegram", account)) return "--open-telegram needs --owner-telegram <your numeric Telegram id>. Your id tells Sticky which chat is yours; every other chat goes to the locked-down helper. Without it there is no route to the helper, so nothing was changed.";
+  if (options.whatsapp && !options.ownerWhatsapp && !routesToHelper(config, helper, "whatsapp", "default")) return "--whatsapp needs --owner-whatsapp <your own number>. Without it, family members who scan a sticker would land in your own agent, which can run commands. So nothing was changed.";
+  return void 0;
+}
+var isSandboxed = (config) => /\/sticky\/sim\/?$/.test(String(config?.channels?.telegram?.apiRoot ?? ""));
+function rememberBefore(config, account = "default") {
+  const telegram = telegramOf(config, account);
+  return { dmScope: config?.session?.dmScope, dmPolicy: telegram.dmPolicy, allowFrom: telegram.allowFrom, streaming: telegram.streaming, native: telegram.commands?.native, commands: config?.commands?.allowFrom };
+}
+function setupPlan(options, config, { oldOwner, port = 18789, sandboxToken = "" } = {}) {
+  const previous = stickyConfig(config);
+  const helper = helperIdOf(options, config);
+  const account = accountOf(options, config);
+  const pluginConfig = { ...previous, helperAgentId: helper };
+  if (options.ownerName && options.ownerName !== "the owner" || !previous.ownerName) pluginConfig.ownerName = options.ownerName ?? "the owner";
+  if (options.telegramBot) pluginConfig.telegramBot = options.telegramBot.replace(/^@/, "");
+  if (options.whatsapp) pluginConfig.whatsappNumber = options.whatsapp;
+  if (options.ownerPhone) pluginConfig.ownerPhone = options.ownerPhone;
+  if (options.emergency) pluginConfig.emergencyNumber = options.emergency;
+  if (account !== "default") pluginConfig.telegramAccount = account;
+  const ownerTelegram = options.sandbox ? SANDBOX_OWNER_ID : options.ownerTelegram;
+  const leavesSandbox = !options.sandbox && isSandboxed(config) && Boolean(ownerTelegram || options.telegramBot);
+  if (options.sandbox) pluginConfig.sandbox = true;
+  if (leavesSandbox) pluginConfig.sandbox = false;
+  const patch = {
+    session: { dmScope: config?.session?.dmScope === "per-account-channel-peer" ? "per-account-channel-peer" : "per-channel-peer" },
+    agents: {
+      entries: {
+        [helper]: { skills: [], tools: { allow: [...HELPER_TOOLS], deny: DENY_GROUPS, elevated: { enabled: false } }, ...options.helperModel ? { model: options.helperModel } : {} }
+      }
+    },
+    plugins: { entries: { sticky: { enabled: true, hooks: { allowConversationAccess: true }, config: pluginConfig } } }
+  };
+  if (!config?.agents?.defaults?.systemAgent?.agentId) patch.agents.defaults = { systemAgent: { agentId: "main" } };
+  if (config?.plugins?.entries?.anthropic) patch.plugins.entries.anthropic = { config: { managedNativeTools: { agents: { [helper]: [] } } } };
+  let bindings = config?.bindings ?? [];
+  const limits = {};
+  const route = (channel, id, at) => {
+    const mine = (binding) => matches(binding, channel, at) && (binding.agentId === helper || [id, oldOwner, SANDBOX_OWNER_ID].includes(binding.match.peer?.id));
+    bindings = [...bindings.filter((binding) => !mine(binding)), { agentId: "main", match: { channel, accountId: at, peer: { kind: "direct", id } } }, { agentId: helper, match: { channel, accountId: at } }];
+    if (!config?.commands?.allowFrom?.[channel] || config.commands.allowFrom[channel].includes(oldOwner)) limits[channel] = [id];
+  };
+  if (ownerTelegram) route("telegram", ownerTelegram, account);
+  if (options.ownerWhatsapp) route("whatsapp", e164(options.ownerWhatsapp), "default");
+  if (bindings !== config?.bindings && (ownerTelegram || options.ownerWhatsapp)) patch.bindings = bindings;
+  if (Object.keys(limits).length) patch.commands = { allowFrom: limits };
+  const telegram = {};
+  if (options.openTelegram || options.sandbox) {
+    Object.assign(telegram, { dmPolicy: "open", allowFrom: ["*"], streaming: { mode: "off" }, commands: { native: false, nativeSkills: false } });
+  }
+  if (options.sandbox) {
+    const now = config?.channels?.telegram ?? {};
+    Object.assign(telegram, { enabled: true, botToken: isSandboxed(config) && now.botToken ? now.botToken : sandboxToken, apiRoot: `http://127.0.0.1:${port}/sticky/sim`, network: { dangerouslyAllowPrivateNetwork: true } });
+  }
+  if (leavesSandbox) Object.assign(telegram, { apiRoot: null, network: null, ...isSandboxToken(config.channels.telegram.botToken) ? { botToken: null } : {} });
+  if (Object.keys(telegram).length) patch.channels = { telegram: namedAccounts(config).length && !options.sandbox ? { accounts: { [account]: telegram } } : telegram };
+  const owner = ownerTelegram ? { channel: "telegram", to: ownerTelegram } : options.ownerWhatsapp ? { channel: "whatsapp", to: e164(options.ownerWhatsapp) } : void 0;
+  return { patch, pluginConfig, owner, leavesSandbox };
+}
+function undoPlan(config, before) {
+  const helper = helperIdOf({}, config);
+  const account = accountOf({}, config);
+  const was = (value) => value ?? null;
+  const telegram = isSandboxed(config) ? null : { dmPolicy: was(before?.dmPolicy), allowFrom: was(before?.allowFrom), streaming: was(before?.streaming), commands: { native: was(before?.native), nativeSkills: null } };
+  const channel = config?.channels?.telegram && (namedAccounts(config).length && telegram ? { accounts: { [account]: telegram } } : telegram);
+  const owners = (config?.bindings ?? []).filter((binding) => binding?.agentId === helper && !binding.match?.peer).map((binding) => binding.match.channel);
+  return {
+    helper,
+    patch: {
+      bindings: (config?.bindings ?? []).filter((binding) => binding?.agentId !== helper && !(binding?.agentId === "main" && binding.match?.peer?.kind === "direct" && owners.includes(binding.match.channel))),
+      session: { dmScope: was(before?.dmScope) },
+      commands: { allowFrom: before?.commands ? { ...before.commands, telegram: was(before.commands.telegram), whatsapp: was(before.commands.whatsapp) } : null },
+      ...channel !== void 0 ? { channels: { telegram: channel } } : {},
+      ...config?.plugins?.entries?.anthropic ? { plugins: { entries: { sticky: { enabled: false }, anthropic: { config: { managedNativeTools: { agents: { [helper]: null } } } } } } } : { plugins: { entries: { sticky: { enabled: false } } } }
+    }
+  };
+}
+function doctorChecks(config) {
+  const id = helperIdOf({}, config);
+  const helper = config?.agents?.entries?.[id];
+  const allow = helper?.tools?.allow ?? [];
+  const checks = [
+    [Boolean(helper), `helper agent exists (${id})`],
+    [allow.length > 0 && allow.every((name) => HELPER_TOOLS.includes(name)), `helper tool allowlist is only Sticky tools (${allow.join(", ") || "not set"})`],
+    [Array.isArray(helper?.skills) && helper.skills.length === 0, "helper has no skills"],
+    [helper?.tools?.elevated?.enabled === false, "helper cannot use elevated exec"],
+    [config?.session?.dmScope === "per-channel-peer" || config?.session?.dmScope === "per-account-channel-peer", "each person gets their own session (session.dmScope)"],
+    [config?.plugins?.entries?.sticky?.hooks?.allowConversationAccess === true, "Sticky may read turns to add device context (allowConversationAccess)"],
+    [!config?.plugins?.entries?.anthropic || Array.isArray(config.plugins.entries.anthropic?.config?.managedNativeTools?.agents?.[id]), "Claude CLI native tools are off for the helper"]
+  ];
+  if (config?.channels?.telegram) {
+    const account = accountOf({}, config);
+    checks.push([routesToHelper(config, id, "telegram", account), "Telegram chats from everyone but you go to the helper (setup --owner-telegram <your id>)"]);
+    const open = (one) => one?.dmPolicy === "open" || (one?.allowFrom ?? []).includes("*");
+    const others = namedAccounts(config).filter((name) => name !== account && open(config.channels.telegram.accounts[name]) && !routesToHelper(config, id, "telegram", name));
+    checks.push([!others.length && (!namedAccounts(config).length || !open(config.channels.telegram)), `no other bot of yours is open to strangers${others.length ? ` (${others.join(", ")})` : ""}`]);
+    if (open(telegramOf(config, account))) checks.push([Array.isArray(config?.commands?.allowFrom?.telegram) && !config.commands.allowFrom.telegram.includes("*"), "only you can use OpenClaw's own commands in the family's bot (commands.allowFrom.telegram)"]);
+  }
+  if (stickyConfig(config).whatsappNumber) checks.push([routesToHelper(config, id, "whatsapp", "default"), "WhatsApp chats from everyone but you go to the helper (setup --owner-whatsapp <your number>)"]);
+  return checks;
+}
+
 // src/sleep.ts
 import { spawnSync } from "node:child_process";
 function sleepsAfter(platform = process.platform, run = (command, args) => spawnSync(command, args, { encoding: "utf8", timeout: 5e3, windowsHide: true }).stdout ?? "") {
@@ -4349,9 +4350,15 @@ function roundsEdits(job, wanted) {
   if (owner?.channel && owner.to && (job.delivery?.channel !== owner.channel || String(job.delivery?.to ?? "") !== owner.to)) edits.push("--announce", "--channel", owner.channel, "--to", owner.to);
   return edits;
 }
-async function askBotName(config, account = "default", fetcher = fetch) {
+async function storedToken(config, value, path13) {
+  const { resolveConfiguredSecretInputString } = await import("openclaw/plugin-sdk/secret-input-runtime");
+  return (await resolveConfiguredSecretInputString({ config, env: process.env, value, path: path13 })).value;
+}
+async function askBotName(config, account = "default", fetcher = fetch, unlock = storedToken) {
   const telegram = config?.channels?.telegram ?? {};
-  const token = telegram.accounts?.[account]?.botToken ?? telegram.botToken ?? (account === "default" ? process.env.TELEGRAM_BOT_TOKEN : void 0);
+  const own = telegram.accounts?.[account]?.botToken;
+  const kept = own ?? telegram.botToken ?? (account === "default" ? process.env.TELEGRAM_BOT_TOKEN : void 0);
+  const token = kept && typeof kept === "object" ? await unlock(config, kept, own ? `channels.telegram.accounts.${account}.botToken` : "channels.telegram.botToken").catch(() => void 0) : kept;
   if (typeof token !== "string" || !token) return { problem: "no bot token to ask with" };
   try {
     const answer = await (await fetcher(`${String(telegram.apiRoot ?? "https://api.telegram.org").replace(/\/$/, "")}/bot${token}/getMe`, { signal: AbortSignal.timeout(8e3) })).json();
@@ -4414,9 +4421,10 @@ ${lastError}`);
         } else log(`\u2713 Agent ${helper} already exists`);
         const files = writeHelperFiles(workspace, store, true);
         log(`\u2713 Helper rules in ${workspace}${files.length ? `: wrote ${files.join(", ")}` : " are current"}`);
-        const wasSandbox = isSandboxed(config);
-        if (!options.sandbox && !options.telegramBot && !wasSandbox && config?.channels?.telegram) {
-          const { name, problem: why } = await askBotName(config, account);
+        const telegram = config?.channels?.telegram;
+        const ownBot = Boolean(telegram) && !(isSandboxed(config) && (!telegram.botToken || isSandboxToken(telegram.botToken)));
+        if (!options.sandbox && !options.telegramBot && ownBot) {
+          const { name, problem: why } = await askBotName(isSandboxed(config) ? { ...config, channels: { ...config.channels, telegram: { ...telegram, apiRoot: void 0 } } } : config, account);
           if (name) options.telegramBot = name;
           log(name ? `\u2713 Your bot is @${name}. The stickers open it.` : `\u2022 I could not ask Telegram for the bot's name (${why}). Pass --telegram-bot, or the stickers have no link.`);
         }
@@ -4452,7 +4460,7 @@ ${created.out}`);
           }
         }
         if (options.sandbox && !store.listDevices().length) log(`\u2713 Added a made-up printer to try: "${(await addSample(store)).nickname}"`);
-        if (plan.leavesSandbox) log("\nNow connect your own bot, then run this setup once more so the stickers get its name:\n  openclaw channels add --channel telegram --token <the token from @BotFather>");
+        if (plan.leavesSandbox && !ownBot) log("\nNow connect your own bot, then run this setup once more so the stickers get its name:\n  openclaw channels add --channel telegram --token <the token from @BotFather>");
         log(options.sandbox ? "\nNext: open the sandbox link and click a sticker. On your own phone there, send a photo of a device label." : "\nNext: send your agent a photo of a device label.");
         log("Check everything: openclaw sticky doctor --test-alert      Take it all back: openclaw sticky remove");
         log(`Dashboard: ${settings().dashboardUrl}`);

@@ -2,6 +2,7 @@
  * What `openclaw sticky setup` changes, and how it is taken back. Only plans: cli.ts carries them
  * out, so everything here can be tested without an OpenClaw to change.
  */
+import { isSandboxToken } from "./sim.ts";
 import { HELPER_TOOLS } from "./tools.ts";
 
 export const DENY_GROUPS = ["group:runtime", "group:fs", "group:web", "group:messaging", "group:sessions", "group:automation", "group:nodes", "group:media", "group:ui"];
@@ -137,7 +138,8 @@ export function setupPlan(options: SetupOptions, config: any, { oldOwner, port =
     // The stand-in server is on this machine, which the channel treats as a private network.
     Object.assign(telegram, { enabled: true, botToken: isSandboxed(config) && now.botToken ? now.botToken : sandboxToken, apiRoot: `http://127.0.0.1:${port}/sticky/sim`, network: { dangerouslyAllowPrivateNetwork: true } });
   }
-  if (leavesSandbox) Object.assign(telegram, { apiRoot: null, network: null, botToken: null });
+  // A real bot may be connected already. Only the stand-in goes.
+  if (leavesSandbox) Object.assign(telegram, { apiRoot: null, network: null, ...(isSandboxToken(config.channels.telegram.botToken) ? { botToken: null } : {}) });
   if (Object.keys(telegram).length) patch.channels = { telegram: namedAccounts(config).length && !options.sandbox ? { accounts: { [account]: telegram } } : telegram };
 
   const owner = ownerTelegram ? { channel: "telegram", to: ownerTelegram } : options.ownerWhatsapp ? { channel: "whatsapp", to: e164(options.ownerWhatsapp) } : undefined;
