@@ -224,7 +224,7 @@ They go out word for word, so each one was graded against the maker's whole manu
 
 ### How long does someone wait?
 
-**A tap.** Four people went through every button of 13 devices at the same time, on a computer at full load: 264 presses, median 0.09 s, 95 in 100 within 0.7 s. One took 30 s: OpenClaw had received it and kept it that long before Sticky saw it. That happened twice in a day on this overloaded computer. I did not find out why, and 171 more taps did not bring it back.
+**A tap.** Four people went through every button of 13 devices at the same time, on a computer at full load: 264 presses, median 0.09 s, 95 in 100 within 0.7 s. One took 30 s, and so did what the other three phones had just sent: OpenClaw had received all four, but its whole message queue stood still before Sticky saw them. I have seen such a pause three times in two days, always on this overloaded computer. I did not find out why, and 171 more taps did not bring it back.
 
 **A typed message.** Nine short conversations about three devices, five seconds of typing between messages.
 
