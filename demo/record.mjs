@@ -33,7 +33,7 @@ const SHOWN_FIRST = ["fix"];
 const SLOWEST_TAP_MS = Number(option("slowest-tap", "1500"));
 const scenes = option("scenes", ALL_SCENES.join(",")).split(",");
 const outDir = path.resolve(option("out", "demo-out"));
-const numbers = option("numbers", "");
+const { rows: results, note: resultsNote } = JSON.parse(fs.readFileSync(option("numbers", path.join(HERE, "numbers.json")), "utf8"));
 
 const MUM = { id: 5550001, name: "Meena" };
 const DAD = { id: 5550002, name: "Ravi" };
@@ -629,11 +629,8 @@ const SCENES = {
   async outro() {
     await caption("", "");
     await page.mouse.move(1910, 1070);
-    const rows = numbers && fs.existsSync(numbers) ? JSON.parse(fs.readFileSync(numbers, "utf8")) : null;
-    const table = rows
-      ? `<table><tr><th></th><th>Sticky</th><th>Same model, no Sticky</th></tr>${rows.rows.map((row) => `<tr><td>${row[0]}</td><td class="big">${row[1]}</td><td>${row[2]}</td></tr>`).join("")}</table><p class="small">${rows.note}</p>`
-      : "";
-    const plainWrong = rows?.plainWrong ?? 10;
+    const table = `<table><tr><th></th><th>Sticky</th><th>Same model, no Sticky</th></tr>${results.map((row) => `<tr><td>${row[0]}</td><td class="big">${row[1]}</td><td>${row[2]}</td></tr>`).join("")}</table><p class="small">${resultsNote}</p>`;
+    const [, , plainWrong] = results.find(([what]) => what === "Wrong answers");
     await page.evaluate(() => (document.getElementById("demo-cursor").style.display = "none"));
     await card(`${LOGO}<h1>Same model, same 40 questions.<br>0 wrong answers instead of ${plainWrong}.</h1>${table}<p style="margin-top:24px">Try it: <code>openclaw sticky setup --sandbox</code></p>`, { sky: true });
     captions.at(-1).text = `Same model, same 40 questions: 0 wrong answers instead of ${plainWrong}.\nTry it: openclaw sticky setup --sandbox`;

@@ -19,7 +19,7 @@ export function standInPrompt(helperRules: string, owner: string): string {
 
 You are writing this one reply without your tools. You cannot search the manual or call the owner now, and Sticky will not do it for you. Do not mention that.
 
-- Answer only from \`<sticky_context>\`. If the answer is not there, say you are not sure, and ask them to call ${owner}.
+- Answer only from \`<sticky_context>\`. If the answer is not there, write NOT SURE as the first two words, in capitals and in English. After them, say in their language that you are not sure, and ask them to call ${owner}.
 - If this is one for the owner (see "When to call the owner"), give the one safe thing to do and ask them to call ${owner} themselves. Say that ${owner} has been told only if \`<sticky_context>\` shows an escalated case.
 - Write the message to the person, or the READY line of a ready answer that fits, and nothing else.`;
 }
@@ -27,6 +27,12 @@ You are writing this one reply without your tools. You cannot search the manual 
 export function standInInput({ context, talk, said }: StandInQuestion): string {
   const before = talk.flatMap((exchange) => [`They wrote: ${exchange.said}`, `You answered: ${exchange.reply}`]);
   return [context, before.length ? `The chat so far:\n${before.join("\n")}` : "This is their first message. You have greeted them already.", `Their new message:\n<<<\n${said}\n>>>`].join("\n\n");
+}
+
+const NOT_SURE = /^[\s*_"]*NOT SURE\b[\s*_":.,–-]*/;
+/** Takes the mark off an answer that is only "I am not sure". */
+export function readDoubt(reply: string): { text: string; unsure: boolean } {
+  return { text: reply.replace(NOT_SURE, ""), unsure: NOT_SURE.test(reply) };
 }
 
 const readReply = (text: string): string | undefined => {

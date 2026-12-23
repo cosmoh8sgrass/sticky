@@ -10,15 +10,15 @@ import { TAP_NAMESPACE, type Notifier } from "./notify.ts";
 import { createLate } from "./late.ts";
 import { sayIfItRepeats } from "./repeats.ts";
 import type { Screen } from "./screen.ts";
-import type { Exchange, StandIn } from "./stand-in.ts";
+import { readDoubt, type Exchange, type StandIn } from "./stand-in.ts";
 import { CODE_PATTERN, nowIso, type Store } from "./store.ts";
 import type { Message, Taps } from "./taps.ts";
 import { HELPER_TOOLS, dueWork, weekStats, type StickySettings } from "./tools.ts";
 import type { Binding, Device, Route } from "./types.ts";
-import { createWaiting, type Urgent } from "./waiting.ts";
+import { createWaiting, type Substitute, type Urgent } from "./waiting.ts";
 import { dial, ENGLISH, languageIn, LANGUAGES, say, type Words } from "./words.ts";
 
-type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; taps: Taps; packs: Packs; talks: Map<string, Exchange[]>; screen?: Screen; clerk?: Clerk; standIn?: StandIn; clerkDelayMs?: number; slowMs?: number; urgentMs?: number; giveUpMs?: number; rulesAfterMs?: number; gatherMs?: number };
+type Deps = { store: Store; notifier: Notifier; settings: () => StickySettings; activity: Activity; taps: Taps; packs: Packs; talks: Map<string, Exchange[]>; screen?: Screen; clerk?: Clerk; standIn?: StandIn; clerkDelayMs?: number; slowMs?: number; urgentMs?: number; giveUpMs?: number; unsureMs?: number; rulesAfterMs?: number; gatherMs?: number };
 
 const OWNER_HELP =
   "Sticky is set up. Send me a photo of a device's label (or its make and model) and say whose it is, and I will find its manual and make a sticker. Send /sticky for a status check.";
@@ -82,9 +82,9 @@ function stripAddress(value: string | undefined): string | undefined {
 }
 
 export function registerHooks(api: any, deps: Deps): { resume: () => void } {
-  const { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs = 1500, slowMs, urgentMs, giveUpMs, gatherMs, rulesAfterMs = 7000 } = deps;
+  const { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs = 1500, slowMs, urgentMs, giveUpMs, unsureMs, gatherMs, rulesAfterMs = 7000 } = deps;
   const background = createBackground(api);
-  const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, wordsFor: (binding, said) => wordsInAnswerTo(binding, said), standIn: standIn && ((binding, said) => answerInstead(binding, said)), stoodIn: (sessionKey, reply) => stoodIn(sessionKey, reply), phones: () => ({ owner: settings().ownerPhone, emergency: settings().emergencyNumber }), unanswered: (binding, urgent) => void (urgent === "scam" && scamCase(binding)), slowMs, urgentMs, giveUpMs });
+  const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, wordsFor: (binding, said) => wordsInAnswerTo(binding, said), standIn: standIn && ((binding, said) => answerInstead(binding, said)), stoodIn: (sessionKey, reply) => stoodIn(sessionKey, reply), phones: () => ({ owner: settings().ownerPhone, emergency: settings().emergencyNumber }), unanswered: (binding, urgent) => void (urgent === "scam" && scamCase(binding)), slowMs, urgentMs, giveUpMs, unsureMs });
   /** For a stranger, the letters they write in are the only hint. */
   const wordsForStranger = (said = ""): Words => packs.speak(languageIn(said)).words;
   const wordsInAnswerTo = (binding: Binding, said: string): Words => {
@@ -215,14 +215,15 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     await taps.askAboutScam(binding);
   };
 
-  const answerInstead = async (binding: Binding, said: string): Promise<(() => Promise<string | undefined>) | undefined> => {
+  const answerInstead = async (binding: Binding, said: string): Promise<Substitute | undefined> => {
     const { sessionKey } = binding;
     const ready = taps.readyFor(binding);
     const context = buildHelperContext(store, binding, inspectInbound(said), said, { ready, phones: { owner: settings().ownerPhone, emergency: settings().emergencyNumber } });
-    const { text: reply, buttons } = taps.withSource(binding, stripSelfNotes((await standIn!({ owner: settings().ownerName, context, talk: talks.get(sessionKey) ?? [], said })) ?? ""));
+    const { text, unsure } = readDoubt((await standIn!({ owner: settings().ownerName, context, talk: talks.get(sessionKey) ?? [], said })) ?? "");
+    const { text: reply, buttons } = taps.withSource(binding, stripSelfNotes(text));
     const chosen = READY.exec(reply)?.[1].toLowerCase();
-    if (chosen) return ready?.cards.some((card) => card.id === chosen) ? () => taps.sendReady(binding, chosen) : undefined;
-    return reply && inspectOutbound(reply).ok ? async () => ((await notifier.send(binding, reply, buttons)) ? reply : undefined) : undefined;
+    if (chosen) return ready?.cards.some((card) => card.id === chosen) ? { send: () => taps.sendReady(binding, chosen) } : undefined;
+    return reply && inspectOutbound(reply).ok ? { unsure, send: async () => ((await notifier.send(binding, reply, buttons)) ? reply : undefined) } : undefined;
   };
   const stoodIn = (sessionKey: string, reply: string): void => {
     activity.add({ kind: "nudge", agent: settings().helperAgentId, session: sessionKey, title: "the model was slow, so a second try answered" });

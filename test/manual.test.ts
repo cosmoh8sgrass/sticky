@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { fetchManual, htmlToText, keyPages, pageNumbers, passagesFor, searchManual } from "../src/manual.ts";
+import { fetchManual, htmlToText, isInside, keyPages, pageNumbers, passagesFor, searchManual } from "../src/manual.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sample = path.join(here, "..", "demo", "brightjet-2100-manual.pdf");
@@ -107,4 +107,12 @@ test("a broken web page cannot hold up everything else, and a normal one reads a
 test("pages that are only pieces of a text are not called pages", async () => {
   assert.equal((await fetchManual({ text: "The orange light means a paper jam. ".repeat(200) })).paged, false);
   assert.equal((await fetchManual({ filePath: sample })).paged, true);
+});
+
+test("a manual on another drive than OpenClaw does not count as one of OpenClaw's own files", () => {
+  const home = "C:\\Users\\sam\\.openclaw";
+  assert.equal(isInside(home, "D:\\manuals\\printer.pdf", path.win32), false);
+  assert.equal(isInside(home, "C:\\Users\\sam\\Downloads\\printer.pdf", path.win32), false);
+  assert.equal(isInside(home, "C:\\Users\\sam\\.openclaw\\secrets.txt", path.win32), true);
+  assert.equal(isInside("/home/sam/.openclaw", "/home/sam/.openclaw/secrets.txt", path.posix), true);
 });

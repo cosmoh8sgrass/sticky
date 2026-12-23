@@ -8,7 +8,7 @@ import path from "node:path";
 import { clip, type Activity } from "./activity.ts";
 import type { Background } from "./background.ts";
 import { HOME_LANGUAGE, cardFor, plainKey, type Packs } from "./cards.ts";
-import { pageWith, readCitation } from "./cite.ts";
+import { noteWith, pageWith, readCitation } from "./cite.ts";
 import type { Ready } from "./context.ts";
 import { callOwner, isOwnersToClose, OWNER_SAYS, ownerButtons, showMedia, tellSolved } from "./escalate.ts";
 import { quote } from "./guard.ts";
@@ -228,11 +228,14 @@ export function createTaps(deps: Deps) {
   const withSource = (binding: Binding, reply: string): Message => {
     const { text, page, quote } = readCitation(reply);
     if (page === undefined || !store.manualPdf(binding.deviceId)) return { text };
-    const at = pageWith(store.loadManual(binding.deviceId), page, quote!);
-    log(binding, at ? `checked the source of the answer: page ${at} says "${clip(quote!, 70)}"` : `could not find the source of the answer in the manual, so there is no button for it: "${clip(quote!, 70)}"`);
+    const pages = store.loadManual(binding.deviceId);
+    const said = pageWith(pages, page, quote!);
+    const note = said ? undefined : noteWith(store.getDevice(binding.deviceId), pages, page, quote!);
+    const at = said ?? note?.page;
+    log(binding, said ? `checked the source of the answer: page ${at} says "${clip(quote!, 70)}"` : note ? `checked the source of the answer: Sticky's note on "${clip(note.see, 50)}", from page ${at}` : `could not find the source of the answer in the manual, so there is no button for it: "${clip(quote!, 70)}"`);
     // A number would answer what the helper asked, not this button.
     if (!at || binding.channel !== "telegram") return { text };
-    return { text, buttons: [[{ text: wordsFor(binding).seePage, tap: `cite:${keep(binding, { source: { deviceId: binding.deviceId, page: at, quote: quote! } })}` }]] };
+    return { text, buttons: [[{ text: wordsFor(binding).seePage, tap: `cite:${keep(binding, { source: { deviceId: binding.deviceId, page: at, quote: quote!, note } })}` }]] };
   };
 
   const log = (binding: Binding, title: string): void => activity.add({ kind: "tool", agent: settings().helperAgentId, session: binding.sessionKey, title });
@@ -457,7 +460,7 @@ export function createTaps(deps: Deps) {
 
     if (verb === "cite") {
       const source = kept(binding, rest[0])?.source;
-      return source && showPage(binding, wordsFor(binding), { deviceId: source.deviceId, page: source.page, name: `p${source.page}-${plainKey(source.quote).replace(/[^a-z0-9]+/g, "-").slice(0, 60)}` }, { see: source.quote, means: "", steps: [] });
+      return source && showPage(binding, wordsFor(binding), { deviceId: source.deviceId, page: source.page, name: `p${source.page}-${plainKey(source.quote).replace(/[^a-z0-9]+/g, "-").slice(0, 60)}` }, source.note ?? { see: source.quote, means: "", steps: [] });
     }
 
     if (["see", "more", "list", "home", "which", "ask", "danger", "scam"].includes(verb)) {

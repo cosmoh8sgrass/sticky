@@ -40,6 +40,7 @@ type Options = {
   /** Loses the first messages of this many, the way Telegram does when the line drops. */
   losing?: number;
   giveUpMs?: number;
+  unsureMs?: number;
   rulesAfterMs?: number;
   gatherMs?: number;
 };

@@ -113,6 +113,21 @@ test("an answer the helper wrote itself shows its page too, once the words it na
   assert.equal(handlers.get("reply_payload_sending")!({ payload: { text: "See page 1: it is all there." }, sessionKey }, {}), undefined);
 });
 
+test("words copied from Sticky's own notes show the page of that note, when the page is about it", async () => {
+  const setup = await scanned();
+  const { store, device, tap, toAsha } = setup;
+  store.saveManual(device.id, [{ page: 1, text: ROWS.flat().join("\n") }], tablePdf());
+  const note = { code: "LE", meaning: "The load weighs too much", fix: "Lift half of the load out by hand", page: 1 };
+  store.patchDevice(device.id, (found) => void (found.profile = { summary: "", quickFacts: [], errorCodes: [note, { code: "ZZ9", meaning: "Motor fault", fix: "Hold the blue reset button ten seconds", page: 1 }] }));
+
+  const { text, buttons } = await helperWrites(setup, "Aadhe kapde nikaal dijiye.\nPAGE 1: Lift half of the load out by hand");
+  assert.equal(text, "Aadhe kapde nikaal dijiye.");
+  assert.equal(buttons[0]?.text, ENGLISH.seePage);
+  await tap("7", buttons[0].tap);
+  assert.match(toAsha().at(-1)!.text, /^This is from the manual\. The yellow part/);
+  assert.deepEqual((await helperWrites(setup, "Press the blue button.\nPAGE 1: Hold the blue reset button ten seconds")).buttons, [], "that page never mentions ZZ9");
+});
+
 test("words from another page than the one that was named are shown where they stand", () => {
   const pages = [{ page: 3, text: "Cleaning the filter. Turn the cap to the left." }, { page: 4, text: "Drain hose is kinked or clogged. Straighten it." }];
   assert.equal(pageWith(pages, 4, "Drain hose is kinked or clogged"), 4);

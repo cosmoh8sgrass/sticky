@@ -222,7 +222,7 @@ test("whoever waits is spoken to in the language of the message they just sent",
 });
 
 /** Someone who wrote while the helper's turn hangs, with a stand-in that can be asked instead. */
-function hanging(standIn: StandIn, timing: { slowMs?: number } = { slowMs: 5 }) {
+function hanging(standIn: StandIn, timing: { slowMs?: number; unsureMs?: number } = { slowMs: 5 }) {
   const setup = rig({ standIn, ...timing });
   const device = setup.store.addDevice({ nickname: "Printer", kind: "printer" });
   const ctx = helperTurn("21");
@@ -321,6 +321,28 @@ test("a stand-in that is slower than the helper is not sent", async () => {
   await settle();
   assert.equal(got().length, 1);
   assert.match(got()[0], /One moment/);
+});
+
+test("a stand-in that is not sure leaves the helper time for a real answer, and is heard only when none comes", async () => {
+  const unsure: StandIn = async () => "NOT SURE I am not sure about that. Please call Sam.";
+  const inTime = hanging(unsure, { slowMs: 5, unsureMs: 60 });
+  inTime.writes("wifi is slow upstairs");
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  assert.equal(inTime.helperSays("Move the router closer."), undefined, "the helper's answer goes out");
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  assert.deepEqual(inTime.got().length, 1);
+
+  const alone = hanging(unsure, { slowMs: 5, unsureMs: 10 });
+  alone.writes("wifi is slow upstairs");
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(alone.got().at(-1), "I am not sure about that. Please call Sam.");
+
+  const broken = hanging(unsure, { slowMs: 5, unsureMs: 60_000 });
+  broken.writes("wifi is slow upstairs");
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  broken.handlers.get("reply_payload_sending")!({ payload: { isError: true, text: "server_error" }, sessionKey: broken.ctx.sessionKey }, { channelId: "telegram" });
+  await settle();
+  assert.equal(broken.got().at(-1), "I am not sure about that. Please call Sam.", "nothing better is coming");
 });
 
 test("a stand-in cannot see a photo, and is held to the same rules as the helper", async () => {

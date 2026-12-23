@@ -23,7 +23,10 @@ const SAFETY_LINE = { hurt: "ifHurt", danger: "ifDanger", scam: "ifScam" } as co
 
 const SEPARATOR = " / ";
 
-type Wait = { binding: Binding; /** Empty after a scan, when they wait for a greeting. */ said: string; urgent?: Urgent; canStandIn: boolean; toldToKeepSafe: boolean; gaveUp: boolean; since: number; standIn?: Promise<boolean>; timers: ReturnType<typeof setTimeout>[] };
+/** An answer from outside the helper's turn. `send` returns its text once it is out. */
+export type Substitute = { send: () => Promise<string | undefined>; /** It only says "I am not sure". */ unsure?: boolean };
+
+type Wait = { binding: Binding; /** Empty after a scan, when they wait for a greeting. */ said: string; urgent?: Urgent; canStandIn: boolean; toldToKeepSafe: boolean; gaveUp: boolean; /** The helper's turn ended in an error. */ failed?: boolean; since: number; standIn?: Promise<boolean>; /** Nothing better is coming, or it is here. */ stopHoping?: () => void; timers: ReturnType<typeof setTimeout>[] };
 
 export type Waiting = {
   /** Someone scanned (`said` is empty) or wrote, and now expects an answer. `canStandIn` is false when the words alone are not the whole message. */
@@ -47,8 +50,8 @@ type Deps = {
   phones?: () => { owner?: string; emergency?: string };
   /** The fixed lines, in the language this person writes in. What they just wrote says more than what they wrote last week. */
   wordsFor: (binding: Binding, said: string) => Words;
-  /** Asks for an answer outside the helper's turn. What comes back sends it and returns its text. */
-  standIn?: (binding: Binding, said: string) => Promise<(() => Promise<string | undefined>) | undefined>;
+  /** Asks for an answer outside the helper's turn. */
+  standIn?: (binding: Binding, said: string) => Promise<Substitute | undefined>;
   /** A stand-in's answer went out. */
   stoodIn?: (sessionKey: string, reply: string) => void;
   /** Nobody answered someone who may be talking to a scammer or be in danger. The owner has been told. */
@@ -57,17 +60,21 @@ type Deps = {
   /** Someone in danger does not wait as long for the safe thing to do. */
   urgentMs?: number;
   giveUpMs?: number;
+  /** The helper can search the manual and a stand-in cannot. So "I am not sure" waits this long for something better. */
+  unsureMs?: number;
 };
 
 export function createWaiting(deps: Deps): Waiting {
-  const { store, notifier, background, ownerName, wordsFor, phones = () => ({}), slowMs = 12_000, urgentMs = Math.min(4000, slowMs), giveUpMs = 75_000 } = deps;
+  const { store, notifier, background, ownerName, wordsFor, phones = () => ({}), slowMs = 12_000, urgentMs = Math.min(4000, slowMs), giveUpMs = 75_000, unsureMs = 20_000 } = deps;
   const waits = new Map<string, Wait>();
   const instead = new Map<string, string>();
 
   const stopClock = (wait: Wait | undefined): void => wait?.timers.forEach((timer) => clearTimeout(timer));
   const end = (sessionKey: string): void => {
-    stopClock(waits.get(sessionKey));
+    const wait = waits.get(sessionKey);
+    stopClock(wait);
     waits.delete(sessionKey);
+    wait?.stopHoping?.();
     if (store.getBinding(sessionKey)?.waiting) store.update((db) => void delete db.bindings[sessionKey]?.waiting);
   };
   const safetyLine = (words: Words, urgent: Urgent): string => `${say(words[SAFETY_LINE[urgent]], { owner: ownerName() })}${urgent === "scam" ? dial(phones().owner, ownerName()) : dial(phones().emergency)}`;
@@ -102,13 +109,19 @@ export function createWaiting(deps: Deps): Waiting {
     (wait.standIn ??= (async () => {
       const { sessionKey } = wait.binding;
       const asked = wait.said;
-      const deliver = wait.canStandIn ? await deps.standIn?.(wait.binding, asked) : undefined;
-      if (!deliver) return false;
+      const answer = wait.canStandIn ? await deps.standIn?.(wait.binding, asked) : undefined;
+      if (!answer) return false;
+      if (answer.unsure && stillWaiting(wait) && !wait.failed) {
+        await new Promise<void>((resolve) => {
+          wait.stopHoping = resolve;
+          wait.timers.push(background.later(unsureMs, async () => resolve()));
+        });
+      }
       if (!stillWaiting(wait)) return true;
       end(sessionKey);
       // Set before it is out: the helper's own answer may come in this very moment.
       instead.set(sessionKey, "");
-      const reply = (await deliver()) ?? "";
+      const reply = (await answer.send()) ?? "";
       if (instead.has(sessionKey)) instead.set(sessionKey, reply);
       if (reply) deps.stoodIn?.(sessionKey, reply);
       // What they wrote in the meantime is still unanswered, unless they only said it again.
@@ -165,6 +178,8 @@ export function createWaiting(deps: Deps): Waiting {
     failed(sessionKey) {
       const wait = waits.get(sessionKey);
       if (!wait || instead.has(sessionKey)) return;
+      wait.failed = true;
+      wait.stopHoping?.();
       background.run(async () => {
         if (!(await overtake(wait))) await giveUp(wait);
       });

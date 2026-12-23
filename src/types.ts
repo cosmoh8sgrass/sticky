@@ -108,7 +108,7 @@ export type Route = {
 export type Asking = { yes?: string; no?: string; see?: true; /** What they write next is for the owner, word for word. Since when. */ tell?: string; /** What each number does, where the choices are a numbered list. */ choices?: string[] };
 
 /** A message whose buttons need it again: to read it aloud, or to show the place in the manual it rests on. */
-export type Kept = { id: number; text?: string; source?: { deviceId: string; page: number; quote: string } };
+export type Kept = { id: number; text?: string; source?: { deviceId: string; page: number; quote: string; /** The note the words are from, when they are not the manual's own. */ note?: Omit<Card, "id"> } };
 
 export type Binding = Route & {
   sessionKey: string;

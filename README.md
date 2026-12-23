@@ -224,7 +224,7 @@ They go out word for word, so each one was graded against the maker's whole manu
 
 ### How long does someone wait?
 
-**A tap.** Four people went through every button of 13 devices at the same time, on a computer at full load: 264 presses, median 0.09 s, 95 in 100 within 0.7 s. One took 30 s. It came right after OpenClaw had started and was still checking its database.
+**A tap.** Four people went through every button of 13 devices at the same time, on a computer at full load: 264 presses, median 0.09 s, 95 in 100 within 0.7 s. One took 30 s: OpenClaw had received it and kept it that long before Sticky saw it. That happened twice in a day on this overloaded computer. I did not find out why, and 171 more taps did not bring it back.
 
 **A typed message.** Nine short conversations about three devices, five seconds of typing between messages.
 
@@ -323,6 +323,8 @@ Each has a test that fails without the fix.
 11. A case the owner had already answered was still reported to them as waiting for an answer.
 12. When the owner sent the same words twice in a day, the second time was dropped by a rule meant for reminders, and the owner was still told it had been passed on.
 13. The pages of a paper manual were counted 1, 2, 3 while the paper said 2 and 4. An answer about an empty paper tray came with a picture of the page about paper jams.
+14. On Windows, a manual on another drive than OpenClaw's own folder was refused as one of OpenClaw's own files.
+15. The model was slow, and the second try, which cannot search the manual, said "I'm not sure, please call Sam" a moment before the helper came back with the answer from page 91. A second try that is not sure now waits for the helper.
 
 One more was fixed by wording alone, so no test guards it: the owner wrote "tell her I'll call in 10 minutes", and the agents added advice and a promise of their own on the way to Mum. Both are now told to pass on the owner's words and nothing more.
 

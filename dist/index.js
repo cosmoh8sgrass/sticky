@@ -466,12 +466,16 @@ var guarded = async (request) => {
 };
 var MANUAL_FILES = /* @__PURE__ */ new Set([".pdf", ".html", ".htm", ".txt", ".md"]);
 var PHOTO_FILES = /* @__PURE__ */ new Set([".jpg", ".jpeg"]);
+var isInside = (folder, file, on = path) => {
+  const way = on.relative(folder, file);
+  return !way.startsWith("..") && !on.isAbsolute(way);
+};
 function readFile(filePath, keepOut, allowed = MANUAL_FILES) {
   const file = path.resolve(filePath);
   if (/^[\\/]{2}/.test(filePath)) throw new Error("That is a network path. Copy the manual to this computer first.");
   if (!allowed.has(path.extname(file).toLowerCase())) throw new Error(allowed === PHOTO_FILES ? "Photos of a manual have to be JPEG files, as a phone takes them." : "Only a PDF, HTML, TXT or MD file can be a manual.");
   const real = fs.realpathSync(file);
-  if (keepOut && !path.relative(fs.realpathSync(keepOut), real).startsWith("..") && !real.split(path.sep).includes("media")) throw new Error("That file belongs to OpenClaw itself.");
+  if (keepOut && isInside(fs.realpathSync(keepOut), real) && !real.split(path.sep).includes("media")) throw new Error("That file belongs to OpenClaw itself.");
   if (fs.statSync(real).size > MAX_BYTES) throw new Error("That file is larger than 60 MB.");
   return new Uint8Array(fs.readFileSync(real));
 }
@@ -1522,17 +1526,23 @@ function readCitation(reply) {
   if (!found) return { text: reply };
   return { text: reply.replace(LINE, "").trim(), page: Number(found[1]), quote: found[2].replace(/^["“'«\s]+|["”'»*_`\s]+$/g, "") };
 }
+var holds = (text3, words) => {
+  const here = new Set(wordsOf(text3));
+  return words.length > 0 && words.filter((word) => here.has(word)).length >= words.length * 0.8;
+};
 function pageWith(pages, page, quote2) {
   const words = [...new Set(wordsOf(quote2))];
   if (words.length < 3) return void 0;
-  const says = (one) => {
-    if (!one) return false;
-    const here = new Set(wordsOf(one.text));
-    return words.filter((word) => here.has(word)).length >= words.length * 0.8;
-  };
-  if (says(pages.find((one) => one.page === page))) return page;
+  if (holds(pages.find((one) => one.page === page)?.text ?? "", words)) return page;
   const copied = plainKey(quote2);
   return pages.find((one) => ` ${plainKey(one.text)} `.includes(` ${copied} `))?.page;
+}
+function noteWith(device, pages, page, quote2) {
+  const words = [...new Set(wordsOf(quote2))];
+  if (words.length < 3) return void 0;
+  const codes = (device?.profile?.errorCodes ?? []).filter((entry) => holds(pages.find((one) => one.page === entry.page)?.text ?? "", wordsOf(entry.code)));
+  const notes = [...device?.cards?.[HOME_LANGUAGE] ?? [], ...codes.map((entry) => ({ see: entry.code, code: entry.code, means: entry.meaning, steps: [entry.fix], page: entry.page }))];
+  return notes.find((note) => note.page === page && holds([note.see, note.means, ...note.steps].join(" "), words));
 }
 
 // src/escalate.ts
@@ -3085,10 +3095,13 @@ function createTaps(deps) {
   const withSource = (binding, reply) => {
     const { text: text3, page, quote: quote2 } = readCitation(reply);
     if (page === void 0 || !store.manualPdf(binding.deviceId)) return { text: text3 };
-    const at = pageWith(store.loadManual(binding.deviceId), page, quote2);
-    log(binding, at ? `checked the source of the answer: page ${at} says "${clip(quote2, 70)}"` : `could not find the source of the answer in the manual, so there is no button for it: "${clip(quote2, 70)}"`);
+    const pages = store.loadManual(binding.deviceId);
+    const said = pageWith(pages, page, quote2);
+    const note = said ? void 0 : noteWith(store.getDevice(binding.deviceId), pages, page, quote2);
+    const at = said ?? note?.page;
+    log(binding, said ? `checked the source of the answer: page ${at} says "${clip(quote2, 70)}"` : note ? `checked the source of the answer: Sticky's note on "${clip(note.see, 50)}", from page ${at}` : `could not find the source of the answer in the manual, so there is no button for it: "${clip(quote2, 70)}"`);
     if (!at || binding.channel !== "telegram") return { text: text3 };
-    return { text: text3, buttons: [[{ text: wordsFor(binding).seePage, tap: `cite:${keep(binding, { source: { deviceId: binding.deviceId, page: at, quote: quote2 } })}` }]] };
+    return { text: text3, buttons: [[{ text: wordsFor(binding).seePage, tap: `cite:${keep(binding, { source: { deviceId: binding.deviceId, page: at, quote: quote2, note } })}` }]] };
   };
   const log = (binding, title) => activity.add({ kind: "tool", agent: settings().helperAgentId, session: binding.sessionKey, title });
   const told = (binding, words, delivered) => {
@@ -3286,7 +3299,7 @@ ${english.steps.length ? "" : `${words.notYours} `}${told(binding, words, delive
     }
     if (verb === "cite") {
       const source2 = kept(binding, rest[0])?.source;
-      return source2 && showPage(binding, wordsFor(binding), { deviceId: source2.deviceId, page: source2.page, name: `p${source2.page}-${plainKey(source2.quote).replace(/[^a-z0-9]+/g, "-").slice(0, 60)}` }, { see: source2.quote, means: "", steps: [] });
+      return source2 && showPage(binding, wordsFor(binding), { deviceId: source2.deviceId, page: source2.page, name: `p${source2.page}-${plainKey(source2.quote).replace(/[^a-z0-9]+/g, "-").slice(0, 60)}` }, source2.note ?? { see: source2.quote, means: "", steps: [] });
     }
     if (["see", "more", "list", "home", "which", "ask", "danger", "scam"].includes(verb)) {
       const device2 = store.getDevice(rest[0]);
@@ -4680,17 +4693,53 @@ I am answering them now. Does this computer go to sleep? Sticky can only help wh
   };
 }
 
+// src/stand-in.ts
+import fs13 from "node:fs";
+function standInPrompt(helperRules, owner) {
+  return `${helperRules.trim()}
+
+## This one reply
+
+You are writing this one reply without your tools. You cannot search the manual or call the owner now, and Sticky will not do it for you. Do not mention that.
+
+- Answer only from \`<sticky_context>\`. If the answer is not there, write NOT SURE as the first two words, in capitals and in English. After them, say in their language that you are not sure, and ask them to call ${owner}.
+- If this is one for the owner (see "When to call the owner"), give the one safe thing to do and ask them to call ${owner} themselves. Say that ${owner} has been told only if \`<sticky_context>\` shows an escalated case.
+- Write the message to the person, or the READY line of a ready answer that fits, and nothing else.`;
+}
+function standInInput({ context, talk, said }) {
+  const before = talk.flatMap((exchange) => [`They wrote: ${exchange.said}`, `You answered: ${exchange.reply}`]);
+  return [context, before.length ? `The chat so far:
+${before.join("\n")}` : "This is their first message. You have greeted them already.", `Their new message:
+<<<
+${said}
+>>>`].join("\n\n");
+}
+var NOT_SURE = /^[\s*_"]*NOT SURE\b[\s*_":.,–-]*/;
+function readDoubt(reply) {
+  return { text: reply.replace(NOT_SURE, ""), unsure: NOT_SURE.test(reply) };
+}
+var readReply = (text3) => {
+  const reply = text3.trim();
+  return reply && !/^\W*NO_REPLY\W*$/i.test(reply) ? reply : void 0;
+};
+function createStandIn(api) {
+  const helperRules = fs13.readFileSync(new URL("../templates/helper/AGENTS.md", import.meta.url), "utf8");
+  return (question) => askModel(api, { name: "stand-in", size: "main", systemPrompt: standInPrompt(helperRules, question.owner), input: standInInput(question), read: readReply, triesMs: [2e4, 25e3] });
+}
+
 // src/waiting.ts
 var SAFETY_LINE = { hurt: "ifHurt", danger: "ifDanger", scam: "ifScam" };
 var SEPARATOR = " / ";
 function createWaiting(deps) {
-  const { store, notifier, background, ownerName, wordsFor, phones = () => ({}), slowMs = 12e3, urgentMs = Math.min(4e3, slowMs), giveUpMs = 75e3 } = deps;
+  const { store, notifier, background, ownerName, wordsFor, phones = () => ({}), slowMs = 12e3, urgentMs = Math.min(4e3, slowMs), giveUpMs = 75e3, unsureMs = 2e4 } = deps;
   const waits = /* @__PURE__ */ new Map();
   const instead = /* @__PURE__ */ new Map();
   const stopClock = (wait) => wait?.timers.forEach((timer) => clearTimeout(timer));
   const end = (sessionKey) => {
-    stopClock(waits.get(sessionKey));
+    const wait = waits.get(sessionKey);
+    stopClock(wait);
     waits.delete(sessionKey);
+    wait?.stopHoping?.();
     if (store.getBinding(sessionKey)?.waiting) store.update((db) => void delete db.bindings[sessionKey]?.waiting);
   };
   const safetyLine = (words, urgent) => `${say(words[SAFETY_LINE[urgent]], { owner: ownerName() })}${urgent === "scam" ? dial(phones().owner, ownerName()) : dial(phones().emergency)}`;
@@ -4725,12 +4774,18 @@ ${safetyLine(words, wait.urgent)}` : sorry);
   const overtake = (wait) => wait.standIn ??= (async () => {
     const { sessionKey } = wait.binding;
     const asked = wait.said;
-    const deliver = wait.canStandIn ? await deps.standIn?.(wait.binding, asked) : void 0;
-    if (!deliver) return false;
+    const answer = wait.canStandIn ? await deps.standIn?.(wait.binding, asked) : void 0;
+    if (!answer) return false;
+    if (answer.unsure && stillWaiting(wait) && !wait.failed) {
+      await new Promise((resolve) => {
+        wait.stopHoping = resolve;
+        wait.timers.push(background.later(unsureMs, async () => resolve()));
+      });
+    }
     if (!stillWaiting(wait)) return true;
     end(sessionKey);
     instead.set(sessionKey, "");
-    const reply = await deliver() ?? "";
+    const reply = await answer.send() ?? "";
     if (instead.has(sessionKey)) instead.set(sessionKey, reply);
     if (reply) deps.stoodIn?.(sessionKey, reply);
     const more = wait.said.slice(asked.length + SEPARATOR.length).split(SEPARATOR).filter((line) => plainKey(line) && plainKey(line) !== plainKey(asked));
@@ -4778,6 +4833,8 @@ ${safetyLine(words, wait.urgent)}` : sorry);
     failed(sessionKey) {
       const wait = waits.get(sessionKey);
       if (!wait || instead.has(sessionKey)) return;
+      wait.failed = true;
+      wait.stopHoping?.();
       background.run(async () => {
         if (!await overtake(wait)) await giveUp(wait);
       });
@@ -4831,9 +4888,9 @@ function stripAddress(value) {
   return value?.replace(/^[a-z]+:(?:direct:|user:|chat:)?/i, "");
 }
 function registerHooks(api, deps) {
-  const { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs = 1500, slowMs, urgentMs, giveUpMs, gatherMs, rulesAfterMs = 7e3 } = deps;
+  const { store, notifier, settings, activity, taps, packs, talks, screen, clerk, standIn, clerkDelayMs = 1500, slowMs, urgentMs, giveUpMs, unsureMs, gatherMs, rulesAfterMs = 7e3 } = deps;
   const background = createBackground(api);
-  const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, wordsFor: (binding, said) => wordsInAnswerTo(binding, said), standIn: standIn && ((binding, said) => answerInstead(binding, said)), stoodIn: (sessionKey, reply) => stoodIn(sessionKey, reply), phones: () => ({ owner: settings().ownerPhone, emergency: settings().emergencyNumber }), unanswered: (binding, urgent) => void (urgent === "scam" && scamCase(binding)), slowMs, urgentMs, giveUpMs });
+  const waiting = createWaiting({ store, notifier, background, ownerName: () => settings().ownerName, wordsFor: (binding, said) => wordsInAnswerTo(binding, said), standIn: standIn && ((binding, said) => answerInstead(binding, said)), stoodIn: (sessionKey, reply) => stoodIn(sessionKey, reply), phones: () => ({ owner: settings().ownerPhone, emergency: settings().emergencyNumber }), unanswered: (binding, urgent) => void (urgent === "scam" && scamCase(binding)), slowMs, urgentMs, giveUpMs, unsureMs });
   const wordsForStranger = (said = "") => packs.speak(languageIn(said)).words;
   const wordsInAnswerTo = (binding, said) => {
     const usual = store.read().people[binding.personKey]?.language;
@@ -4943,10 +5000,11 @@ function registerHooks(api, deps) {
     const { sessionKey } = binding;
     const ready = taps.readyFor(binding);
     const context = buildHelperContext(store, binding, inspectInbound(said), said, { ready, phones: { owner: settings().ownerPhone, emergency: settings().emergencyNumber } });
-    const { text: reply, buttons } = taps.withSource(binding, stripSelfNotes(await standIn({ owner: settings().ownerName, context, talk: talks.get(sessionKey) ?? [], said }) ?? ""));
+    const { text: text3, unsure } = readDoubt(await standIn({ owner: settings().ownerName, context, talk: talks.get(sessionKey) ?? [], said }) ?? "");
+    const { text: reply, buttons } = taps.withSource(binding, stripSelfNotes(text3));
     const chosen = READY.exec(reply)?.[1].toLowerCase();
-    if (chosen) return ready?.cards.some((card) => card.id === chosen) ? () => taps.sendReady(binding, chosen) : void 0;
-    return reply && inspectOutbound(reply).ok ? async () => await notifier.send(binding, reply, buttons) ? reply : void 0 : void 0;
+    if (chosen) return ready?.cards.some((card) => card.id === chosen) ? { send: () => taps.sendReady(binding, chosen) } : void 0;
+    return reply && inspectOutbound(reply).ok ? { unsure, send: async () => await notifier.send(binding, reply, buttons) ? reply : void 0 } : void 0;
   };
   const stoodIn = (sessionKey, reply) => {
     activity.add({ kind: "nudge", agent: settings().helperAgentId, session: sessionKey, title: "the model was slow, so a second try answered" });
@@ -5275,7 +5333,7 @@ ${words[urgent === "hurt" ? "ifHurt" : "ifDanger"].replace("{owner}", settings()
 
 // src/http.ts
 import crypto4 from "node:crypto";
-import fs13 from "node:fs";
+import fs14 from "node:fs";
 import path10 from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
@@ -5816,12 +5874,12 @@ function registerHttp(api, deps) {
       const asset2 = /^\/sticky\/assets\/((?:fonts\/|samples\/)?[A-Za-z0-9-]+(\.[a-z0-9]+))$/.exec(url.pathname);
       if (asset2) {
         const file = path10.join(ASSETS, asset2[1]);
-        if (!ASSET_TYPES[asset2[2]] || !fs13.existsSync(file)) return send(404, "text/plain; charset=utf-8", "Not found.");
+        if (!ASSET_TYPES[asset2[2]] || !fs14.existsSync(file)) return send(404, "text/plain; charset=utf-8", "Not found.");
         res.statusCode = 200;
         res.setHeader("Content-Type", ASSET_TYPES[asset2[2]]);
         res.setHeader("Cache-Control", asset2[2] === ".woff2" ? "private, max-age=86400" : "no-cache");
         res.setHeader("X-Content-Type-Options", "nosniff");
-        res.end(fs13.readFileSync(file));
+        res.end(fs14.readFileSync(file));
         return true;
       }
       const token = httpToken(store);
@@ -5830,7 +5888,7 @@ function registerHttp(api, deps) {
       const current = settings();
       if (route === "/sticky/try" || route.startsWith("/sticky/sim/")) {
         if (!current.sandbox) return send(404, "text/plain; charset=utf-8", "Sandbox mode is off. Turn it on with: openclaw sticky setup --sandbox");
-        if (route === "/sticky/try") return send(200, "text/html; charset=utf-8", fs13.readFileSync(path10.join(ASSETS, "try.html"), "utf8"));
+        if (route === "/sticky/try") return send(200, "text/html; charset=utf-8", fs14.readFileSync(path10.join(ASSETS, "try.html"), "utf8"));
         if (route === "/sticky/sim/state") {
           const devices = store.listDevices().map((device) => ({ code: device.code, nickname: device.nickname, kind: device.kind, forPerson: device.forPerson, sample: isSample(device) }));
           return send(200, "application/json; charset=utf-8", JSON.stringify({ ownerName: current.ownerName, devices, activity: activity.recent(80), ...sim.snapshot() }));
@@ -5889,7 +5947,7 @@ function registerHttp(api, deps) {
       if (route === "/sticky/photo") {
         const file = store.read().cases.find((c) => c.id === url.searchParams.get("case"))?.photos?.[Number(url.searchParams.get("at"))];
         const type = file && PHOTO_TYPES[path10.extname(file).toLowerCase()];
-        return type && fs13.existsSync(file) ? send(200, type, fs13.readFileSync(file)) : send(404, "text/plain; charset=utf-8", "This photo is gone.");
+        return type && fs14.existsSync(file) ? send(200, type, fs14.readFileSync(file)) : send(404, "text/plain; charset=utf-8", "This photo is gone.");
       }
       if (route === "/sticky/api/test-alert" && req.method === "POST") {
         const delivered = await notifier.send(store.getOwner(), "\u2705 Sticky: this is a test. Alerts about your family arrive here.");
@@ -5957,36 +6015,6 @@ function readScreening(text3) {
 }
 function createScreen(api) {
   return (message) => askModel(api, { name: "safety-check", size: "small", systemPrompt: SCREEN_PROMPT, input: screeningInput(message), outputSchema: SCREEN_SCHEMA, read: readScreening, triesMs: [8e3, 12e3] });
-}
-
-// src/stand-in.ts
-import fs14 from "node:fs";
-function standInPrompt(helperRules, owner) {
-  return `${helperRules.trim()}
-
-## This one reply
-
-You are writing this one reply without your tools. You cannot search the manual or call the owner now, and Sticky will not do it for you. Do not mention that.
-
-- Answer only from \`<sticky_context>\`. If the answer is not there, say you are not sure, and ask them to call ${owner}.
-- If this is one for the owner (see "When to call the owner"), give the one safe thing to do and ask them to call ${owner} themselves. Say that ${owner} has been told only if \`<sticky_context>\` shows an escalated case.
-- Write the message to the person, or the READY line of a ready answer that fits, and nothing else.`;
-}
-function standInInput({ context, talk, said }) {
-  const before = talk.flatMap((exchange) => [`They wrote: ${exchange.said}`, `You answered: ${exchange.reply}`]);
-  return [context, before.length ? `The chat so far:
-${before.join("\n")}` : "This is their first message. You have greeted them already.", `Their new message:
-<<<
-${said}
->>>`].join("\n\n");
-}
-var readReply = (text3) => {
-  const reply = text3.trim();
-  return reply && !/^\W*NO_REPLY\W*$/i.test(reply) ? reply : void 0;
-};
-function createStandIn(api) {
-  const helperRules = fs14.readFileSync(new URL("../templates/helper/AGENTS.md", import.meta.url), "utf8");
-  return (question) => askModel(api, { name: "stand-in", size: "main", systemPrompt: standInPrompt(helperRules, question.owner), input: standInInput(question), read: readReply, triesMs: [2e4, 25e3] });
 }
 
 // src/voice.ts

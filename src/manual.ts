@@ -124,13 +124,19 @@ const guarded: Get = async (request) => {
 const MANUAL_FILES = new Set([".pdf", ".html", ".htm", ".txt", ".md"]);
 const PHOTO_FILES = new Set([".jpg", ".jpeg"]);
 
+/** On Windows the way to another drive is a full path ("D:\\manuals"), and not one that starts with "..". */
+export const isInside = (folder: string, file: string, on: Pick<typeof path, "relative" | "isAbsolute"> = path): boolean => {
+  const way = on.relative(folder, file);
+  return !way.startsWith("..") && !on.isAbsolute(way);
+};
+
 function readFile(filePath: string, keepOut?: string, allowed = MANUAL_FILES): Uint8Array {
   const file = path.resolve(filePath);
   // What is indexed here can be asked for by anybody who holds a sticker.
   if (/^[\\/]{2}/.test(filePath)) throw new Error("That is a network path. Copy the manual to this computer first.");
   if (!allowed.has(path.extname(file).toLowerCase())) throw new Error(allowed === PHOTO_FILES ? "Photos of a manual have to be JPEG files, as a phone takes them." : "Only a PDF, HTML, TXT or MD file can be a manual.");
   const real = fs.realpathSync(file);
-  if (keepOut && !path.relative(fs.realpathSync(keepOut), real).startsWith("..") && !real.split(path.sep).includes("media")) throw new Error("That file belongs to OpenClaw itself.");
+  if (keepOut && isInside(fs.realpathSync(keepOut), real) && !real.split(path.sep).includes("media")) throw new Error("That file belongs to OpenClaw itself.");
   if (fs.statSync(real).size > MAX_BYTES) throw new Error("That file is larger than 60 MB.");
   return new Uint8Array(fs.readFileSync(real));
 }
