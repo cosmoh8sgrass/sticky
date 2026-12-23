@@ -93,7 +93,7 @@ openclaw sticky remove --yes     # puts the old values back; add --delete-data t
 openclaw plugins uninstall sticky
 ```
 
-Stickers can also carry a WhatsApp link (`--whatsapp <number>`). There the buttons become a numbered list, and writing "2" is the same as a tap. That is covered by tests; only Telegram has been tried for real.
+Stickers can also carry a WhatsApp link (`--whatsapp <number>`). There the buttons become a numbered list, and writing "2" is the same as a tap. That is covered by tests only, never tried on a real phone.
 
 ## How it works
 
@@ -354,7 +354,7 @@ All but the first and the last need a gateway running `openclaw sticky setup --s
 
 ### Not measured
 
-A real Telegram bot, WhatsApp, voice notes with a speech model, how right the page under the helper's own answers is, a second model provider, and real family members. Photos were tried with two pictures made for the test (an error code on a display, a fake virus warning), not measured. The grader is the same model family as the assistants. The questions and reference answers were written by an AI agent from the manuals, and the grading was done by one too. Nobody outside this project has checked them, which is why the quotes, page numbers and raw replies are in the repository.
+A real Telegram bot (tried on one phone, see [Limits](#limits)), WhatsApp, voice notes with a speech model, how right the page under the helper's own answers is, a second model provider, and real family members. Photos were tried with two pictures made for the test (an error code on a display, a fake virus warning), not measured. The grader is the same model family as the assistants. The questions and reference answers were written by an AI agent from the manuals, and the grading was done by one too. Nobody outside this project has checked them, which is why the quotes, page numbers and raw replies are in the repository.
 
 ## Commands
 
@@ -371,7 +371,8 @@ A real Telegram bot, WhatsApp, voice notes with a speech model, how right the pa
 
 ## Limits
 
-- Tested on OpenClaw 2026.12.17 on Windows, with Claude as the model, through the Telegram channel pointed at the stand-in server. The install command above was tested from the GitHub repo on a brand-new OpenClaw. A real Telegram bot and WhatsApp have not been tested end to end yet.
+- Tested on OpenClaw 2026.12.17 on Windows, with Claude as the model. Everything measured here ran through the Telegram channel pointed at the stand-in server. The install command above was tested from the GitHub repo on a brand-new OpenClaw.
+- A real Telegram bot was tried once, on one phone: the scan, three taps, a typed question, the manual page as a picture, and the danger alert to the owner. It had one real account, so your answer going back to a second real phone was not tried. Neither was WhatsApp.
 - Sticky answers while the computer that runs OpenClaw is awake and online. If that computer hangs on the very router that is down, the router's sticker cannot help. Telegram keeps messages for a day.
 - Adoption is easiest with a manual that can be downloaded. Some makers block automated downloads; then you paste the link. For a paper manual or a scan you send photos of the pages that matter, which was tried with two made-up pages. Without any manual the helper calls you instead of guessing.
 - The scam and danger check is a small model, and no check catches everything. When that model does not answer, word rules decide. They know the usual words in nine languages, and alone they caught 30 of 55.
