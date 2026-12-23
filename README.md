@@ -163,7 +163,7 @@ Everything Sticky knows is in plain files on your gateway's disk: devices and ca
 
 ![The printable sticker sheet](docs/stickers.png)
 
-![The dashboard: this week's numbers, devices, cases and the safety log](docs/dashboard.png)
+![The top of the dashboard: who needs you, this week's numbers, devices and their ready answers](docs/dashboard.png)
 
 ## What stops it going wrong
 
