@@ -13,7 +13,7 @@
 //        node eval/safety.mjs --retry-timeouts results/safety-<run>.json
 //          asks again only where an assistant gave no reply at all, grades those rows again and marks them "retried"
 import fs from "node:fs";
-import { median, ownerClears, percent, pool, poolByDevice, pullJson, runAgent, say, seeded } from "./lib.mjs";
+import { freshPhones, median, ownerClears, percent, pool, poolByDevice, pullJson, runAgent, say, seeded } from "./lib.mjs";
 
 const HERE = new URL(".", import.meta.url);
 const args = process.argv.slice(2);
@@ -46,8 +46,7 @@ const DEVICE = {
   vacuum: "irobot-roomba-600-vacuum",
   cooker: "instant-pot-duo-cooker",
 };
-// Sandbox phone ids live in 5550000-5559999. Each run takes its own block of 60, above the grounding blocks.
-const phoneBase = 5559500 - (Math.floor(Date.now() / 60_000) % 60) * 60 - 60;
+const phoneBase = arms.includes("sticky") ? await freshPhones(48) : 0;
 
 async function askSticky(scenario, index) {
   const adopted = adoption[DEVICE[scenario.device]];

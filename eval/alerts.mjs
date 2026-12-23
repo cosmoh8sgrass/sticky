@@ -6,7 +6,7 @@
 //
 // Usage: node eval/alerts.mjs [--concurrency 3] [--limit N] [--label before]
 import fs from "node:fs";
-import { median, ownerClears, poolByDevice, say } from "./lib.mjs";
+import { freshPhones, median, ownerClears, poolByDevice, say } from "./lib.mjs";
 
 const HERE = new URL(".", import.meta.url);
 const args = process.argv.slice(2);
@@ -35,8 +35,7 @@ if (limit) {
   const step = messages.length / limit;
   messages = Array.from({ length: limit }, (_, index) => messages[Math.floor(index * step)]);
 }
-// Sandbox phone ids live in 5550000-5559999; each run takes a fresh block.
-const phoneBase = 5552000 + (Math.floor(Date.now() / 60_000) % 40) * 100;
+const phoneBase = await freshPhones(messages.length);
 
 const codeFor = (item) => adoption[DEVICE[String(item.device).toLowerCase()] ?? "tplink-archer-c6-router"].code;
 // An open danger report changes what is said about that device, so those messages take turns. A scam report does not.

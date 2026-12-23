@@ -4,7 +4,7 @@
 // Usage: node eval/speed.mjs [--repeat 3] [--label after] [--typing 5000] [--show]
 //   --typing  how long the "person" takes to type after reading a reply, in ms
 import fs from "node:fs";
-import { median, pool, say, sleep, stickyState } from "./lib.mjs";
+import { freshPhones, median, pool, say, sleep, stickyState } from "./lib.mjs";
 
 const HERE = new URL(".", import.meta.url);
 const args = process.argv.slice(2);
@@ -25,7 +25,7 @@ const TALKS = [
 ];
 const STEPS = ["greeting after the scan", "first answer", "second answer", "closing reply"];
 
-const phoneBase = 5556000 + (Math.floor(Date.now() / 60_000) % 90) * 20;
+const phoneBase = await freshPhones(repeat * TALKS.length);
 const rows = [];
 // The three talks of a round run side by side, as three people at three devices would.
 for (let round = 0; round < repeat; round++) {

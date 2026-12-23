@@ -6,14 +6,13 @@
 //   --reading  how long the "person" reads before the next press, in ms
 //   --phones   how many people do this at the same time, each at devices of their own
 import fs from "node:fs";
-import { BASE, PAGE_TOKEN, median, pool, simState, sleep, stickyState } from "./lib.mjs";
+import { BASE, PAGE_TOKEN, freshPhones, median, pool, simState, sleep, stickyState } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
 const every = Number(option("every", "1"));
 const reading = Number(option("reading", "3000"));
 const phones = Number(option("phones", "4"));
-const firstId = 5550700 + (Math.floor(Date.now() / 60_000) % 200) * 40;
 
 const chatNow = async (id) => (await simState()).chats.find((chat) => chat.id === id) ?? { messages: [], taps: [] };
 const post = async (id, route, body) => {
@@ -48,6 +47,7 @@ async function act(id, kind, what, device) {
 }
 
 const { devices } = await stickyState();
+const firstId = await freshPhones(Object.keys(devices).length);
 await pool(Object.values(devices), phones, async (device, index) => {
   const id = firstId + index;
   let count = 0;

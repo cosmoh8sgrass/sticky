@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { pool, say, simState, stickyState } from "../eval/lib.mjs";
+import { freshPhones, pool, say, simState, stickyState } from "../eval/lib.mjs";
 
 const at = (...parts) => fileURLToPath(new URL(path.posix.join("..", ...parts), import.meta.url));
 const MUM = { persona: "mum", name: "Meena" };
@@ -27,7 +27,7 @@ const CHATS = [
 
 const { devices } = await stickyState();
 const deviceFor = (kind) => Object.values(devices).find((device) => device.kind === (kind === "any" ? "router" : kind));
-const first = 5558800 + (Math.floor(Date.now() / 60_000) % 12) * 50;
+const first = await freshPhones(CHATS.length);
 
 const recordings = await pool(CHATS, 2, async (chat, index) => {
   const id = first + index;

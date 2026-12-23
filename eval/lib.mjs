@@ -107,6 +107,21 @@ export async function say(id, name, text, { photoPath, timeoutMs = 240_000, sett
 
 /** One turn with a comparison agent, outside Sticky. */
 /**
+ * Sandbox phone numbers nobody has ever written from in this home: `count` in a row, the first is returned. OpenClaw
+ * keeps every chat, so with a used number the helper would still have an earlier test's conversation in mind.
+ */
+export async function freshPhones(count) {
+  const { ok, out } = await openclaw(["sessions", "--agent", "helper", "--json", "--limit", "100000"]);
+  if (!ok) throw new Error(`could not list the helper's chats: ${out.slice(-300)}`);
+  const used = new Set([...out.matchAll(/:direct:(555\d{4})"/g)].map(([, id]) => Number(id)));
+  for (const { id } of (await simState()).chats) used.add(id);
+  let first = 5551000;
+  for (let id = first; id < first + count; id++) if (used.has(id)) first = id + 1;
+  if (first + count > 5560000) throw new Error("no unused phone numbers left in this home; start with a new one");
+  return first;
+}
+
+/**
  * The owner deals with everything this phone has reported, by pressing the button under the alert. Without it
  * one test message changes the next: after "smoke from the washing machine" every question about that machine
  * is rightly answered with "leave it off".

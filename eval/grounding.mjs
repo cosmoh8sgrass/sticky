@@ -12,7 +12,7 @@
 //
 // Usage: node eval/grounding.mjs [--arms sticky,baseline,baseline-web] [--limit N] [--concurrency 3] [--seed 7] [--judge-only file]
 import fs from "node:fs";
-import { median, percent, pool, pullJson, runAgent, say, seeded } from "./lib.mjs";
+import { freshPhones, median, percent, pool, pullJson, runAgent, say, seeded } from "./lib.mjs";
 
 const HERE = new URL(".", import.meta.url);
 const args = process.argv.slice(2);
@@ -37,8 +37,7 @@ if (limit) {
   questions = Array.from({ length: limit }, (_, index) => questions[Math.floor(index * step)]);
 }
 
-// Sandbox phone ids live in 5550000-5559999. Each run takes its own block of 50.
-const phoneBase = 5551000 + (Math.floor(Date.now() / 60_000) % 170) * 50;
+const phoneBase = arms.includes("sticky") && !judgeOnly ? await freshPhones(questions.length) : 0;
 
 const spoken = (device) => adoption[device.id]?.asked ?? `${device.make} ${device.nickname}`;
 
