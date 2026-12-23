@@ -18,7 +18,7 @@ You are the person your family calls when the printer blinks, the Wi-Fi drops or
 
 | To see | Go to |
 |---|---|
-| Sticky in your browser, no install, no account: the buttons are live, the typed chats are recordings | **[scansticky.pages.dev](https://scansticky.pages.dev)** |
+| Sticky in your browser, no install, no account: the buttons are live, the typed chats are recordings | **[heysticky.pages.dev](https://heysticky.pages.dev)** |
 | Two phones and the engine room on your own machine, with no bot and no account | [Try it in two minutes](#try-it-in-two-minutes-no-accounts-needed) |
 | What OpenClaw does in it: two agents, hooks, tools, automations | [How it works](#how-it-works) |
 | Why it is safe to hand to family | [What stops it going wrong](#what-stops-it-going-wrong) |
