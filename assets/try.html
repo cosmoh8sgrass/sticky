@@ -320,6 +320,8 @@
   // count as the reader walking away from the newest message.
   var following = {};
   var readerAt = {};
+  /** Where the page itself put the view last. */
+  var placed = {};
   ["family-messages", "owner-messages"].forEach(function (boxId) {
     following[boxId] = true;
     var box = $(boxId);
@@ -327,7 +329,7 @@
       box.addEventListener(type, function () { readerAt[boxId] = Date.now(); }, { passive: true });
     });
     box.addEventListener("scroll", function () {
-      if (Date.now() - (readerAt[boxId] || 0) > 3000) return;
+      if (Date.now() - (readerAt[boxId] || 0) > 3000 || Math.abs(box.scrollTop - placed[boxId]) < 2) return;
       readerAt[boxId] = Date.now();
       following[boxId] = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     });
@@ -339,6 +341,7 @@
     if (!following[boxId] || !last) return;
     var top = last.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 12;
     box.scrollTop = Math.min(top, box.scrollHeight - box.clientHeight);
+    placed[boxId] = box.scrollTop;
   }
 
   // Whoever uses the keyboard goes on at the answer. The value is the message it has to be newer than.
