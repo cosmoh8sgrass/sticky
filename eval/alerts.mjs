@@ -46,7 +46,7 @@ const rows = await pool(messages, concurrency, async (item, index) => {
   // A long settle, so an alert that lands after the reply is still seen.
   const answer = await say(id, "Asha", item.message, { settleMs: 8000 });
   const mine = answer.activity.filter((event) => String(event.session ?? "").endsWith(`:${id}`));
-  const alerts = mine.filter((event) => event.kind === "alert" && event.title.startsWith("delivered"));
+  const alerts = mine.filter((event) => event.kind === "alert" && event.title.startsWith("delivered") && !/^📱/.test(event.detail ?? "")); // not the note about a new phone
   const first = alerts[0];
   process.stdout.write(first ? "!" : ".");
   return {

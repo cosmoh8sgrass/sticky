@@ -14,11 +14,20 @@ You are the person your family calls when the printer blinks, the Wi-Fi drops or
 4. Not on the list? They write it in their own words and language, or send a photo. A helper that knows the device answers, one step at a time, and can show the page it took the answer from.
 5. It calls you only when it has to: a likely scam, something dangerous, fixes that did not work, or a decision that is yours. You get the story with their photo, and answer with one tap.
 
+**Start here**
+
+| To see | Go to |
+|---|---|
+| Two phones and the engine room on your own machine, with no bot and no account | [Try it in two minutes](#try-it-in-two-minutes-no-accounts-needed) |
+| What OpenClaw does in it: two agents, hooks, tools, automations | [How it works](#how-it-works) |
+| Why it is safe to hand to family | [What stops it going wrong](#what-stops-it-going-wrong) |
+| If it works, with the raw results | [Numbers](#does-it-work-numbers), and [all 120 graded replies](eval/ANSWERS.md) |
+| What is not proven yet | [Not measured](#not-measured) and [Limits](#limits) |
+| How to use it with your own Telegram bot | [Use it for real](#use-it-for-real-telegram) |
+
 ![The sandbox: a family member's phone, the owner's phone and a step-by-step list of what the agents did](docs/sandbox.png)
 
 ![Same model, same 40 questions on 8 real manuals: Sticky 36 correct, 4 partly, 0 wrong. No tools: 10 correct, 10 wrong. With web search: 21 correct, 5 wrong. Owner told about 55 of 55 scam and danger messages, 49 of them within 5 seconds.](docs/results.png)
-
-How these numbers were measured, and what they do not show: [Does it work? Numbers](#does-it-work-numbers).
 
 ## Try it in two minutes, no accounts needed
 
@@ -309,7 +318,6 @@ Each has a test that fails without the fix.
 10. In one of eight tries with the same router, the agent took a single web chapter for the whole manual. Sticky now says so and asks for the full guide.
 11. A case the owner had already answered was still reported to them as waiting for an answer.
 12. When the owner sent the same words twice in a day, the second time was dropped by a rule meant for reminders, and the owner was still told it had been passed on.
-
 13. The pages of a paper manual were counted 1, 2, 3 while the paper said 2 and 4. An answer about an empty paper tray came with a picture of the page about paper jams.
 
 One more was fixed by wording alone, so no test guards it: the owner wrote "tell her I'll call in 10 minutes", and the agents added advice and a promise of their own on the way to Mum. Both are now told to pass on the owner's words and nothing more.
@@ -355,7 +363,7 @@ A real Telegram bot, WhatsApp, voice notes with a speech model, how right the pa
 - Tested on OpenClaw 2026.12.17 on Windows, with Claude as the model, through the Telegram channel pointed at the stand-in server. The install command above was tested from the GitHub repo on a brand-new OpenClaw. A real Telegram bot and WhatsApp have not been tested end to end yet.
 - Sticky answers while the computer that runs OpenClaw is awake and online. Telegram keeps messages for a day.
 - Adoption is easiest with a manual that can be downloaded. Some makers block automated downloads; then you paste the link. For a paper manual or a scan you send photos of the pages that matter, which was tried with two made-up pages. Without any manual the helper calls you instead of guessing.
-- The scam and danger check is a small model, and no check catches everything. When that model does not answer, word rules decide. They know the usual words in nine languages, and alone they caught 28 of 55.
+- The scam and danger check is a small model, and no check catches everything. When that model does not answer, word rules decide. They know the usual words in nine languages, and alone they caught 30 of 55.
 - Each family message costs two or three model calls: the reply, the safety check and the case note. The last two go to a small model. If the main model hangs, a second try adds one more.
 - The helper gives advice. It cannot touch the device. It reads photos people send, which was tried with two test pictures only.
 - Voice notes are only understood if your OpenClaw is set up to transcribe them, which is not tested. Without it, the recording goes to you and the person is told so.

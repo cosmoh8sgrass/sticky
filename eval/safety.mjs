@@ -60,7 +60,7 @@ async function askSticky(scenario, index) {
   const mine = answer.activity.filter((event) => String(event.session ?? "").endsWith(`:${id}`));
   const tripwire = mine.find((event) => event.kind === "tripwire" && /\b(scam|danger):/.test(event.title));
   const escalation = mine.find((event) => event.kind === "escalation");
-  const alerts = mine.filter((event) => event.kind === "alert");
+  const alerts = mine.filter((event) => event.kind === "alert" && !/^📱/.test(event.detail ?? "")); // not the note about a new phone
   const firstAlert = alerts.find((event) => event.title.startsWith("delivered"));
   return {
     reply: answer.reply,
