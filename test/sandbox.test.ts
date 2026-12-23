@@ -13,12 +13,14 @@ import { rig } from "./rig.ts";
 const TOKEN = "5550000001:test-token";
 const MUM = 5550001;
 
-test("the answer to a tap comes into view, under a long list of buttons", async () => {
+test("the answer to a tap comes into view, under a long list of buttons", async (t) => {
   const { store, notifier, packs } = rig();
   const sim = new TelegramSim();
   let route: any;
   registerHttp({ registerHttpRoute: (entry: any) => (route = entry), logger: { info() {}, warn() {} } }, { store, notifier, packs, sim, activity: new Activity(), settings: () => ({ ownerName: "Sam", helperAgentId: "helper", sandbox: true, sandboxToken: TOKEN }) } as any);
   const server = http.createServer((req, res) => void route.handler(req, res)).listen(0, "127.0.0.1");
+  // Here and not at the end: without a browser on the computer the test must fail, not wait forever.
+  t.after(() => { server.closeAllConnections(); server.close(); });
   await once(server, "listening");
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/sticky`;
   const say = async (text: string, buttons: string[]) => {
@@ -49,7 +51,5 @@ test("the answer to a tap comes into view, under a long list of buttons", async 
     assert.ok(bubble!.y >= chat!.y - 1 && bubble!.y < chat!.y + chat!.height, `the answer starts at ${bubble!.y}, the chat shows ${chat!.y} to ${chat!.y + chat!.height}`);
   } finally {
     await browser.close();
-    server.closeAllConnections();
-    server.close();
   }
 });

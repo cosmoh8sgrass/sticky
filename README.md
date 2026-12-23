@@ -388,7 +388,7 @@ npm test
 npm run build   # after changing anything in src/ or index.ts
 ```
 
-The tests run the real hooks, tools and store against a stand-in for the plugin API. Nothing in them asserts on a mock.
+The tests run the real hooks, tools and store against a stand-in for the plugin API. Nothing in them asserts on a mock. One of them opens the sandbox in a real browser: Chrome, or Edge on Windows.
 
 OpenClaw runs TypeScript only from a linked checkout (`openclaw plugins install --link .`). An installed plugin needs JavaScript, so `dist/index.js` is kept in the repository and a test fails when it is out of date.
 
