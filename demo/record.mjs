@@ -185,13 +185,14 @@ const context = await browser.newContext({ viewport: { width: 1920, height: 1080
 const page = await context.newPage();
 // A chat that was there before the recording is not part of the story.
 const recordedFrom = Date.now();
+let activityFrom = recordedFrom;
 await page.route("**/sim/state?*", async (route) => {
   const response = await route.fetch().catch(() => undefined);
   if (!response) return route.abort();
   const state = await response.json();
   const recent = (entry) => entry.at >= recordedFrom;
   for (const chat of state.chats) [chat.messages, chat.taps] = [chat.messages.filter(recent), chat.taps.filter(recent)];
-  state.activity = state.activity.filter(recent);
+  state.activity = state.activity.filter((entry) => entry.at >= activityFrom);
   await route.fulfill({ response, json: state });
 });
 await page.goto(`${BASE}/try?t=${PAGE_TOKEN}&theme=light`);
@@ -518,6 +519,8 @@ const SCENES = {
   },
 
   async fix() {
+    // The video opens with this scene, before anyone has heard of Sam. What Sam's agent did comes after it.
+    activityFrom = Date.now();
     await focus("family+feed");
     const router = deviceOfKind(await simState(), "router");
     await caption("Sticky", "The internet is down. Mum scans the sticker on the router.", "On a real phone the QR code opens Telegram. Here a click stands in for the camera.");
@@ -531,13 +534,14 @@ const SCENES = {
     await showPage("family-messages", MUM.id);
     await caption("Sticky", "Fixed without calling anyone.", "Not fixed? The next tap gives the next step, and when the manual has no more, Sam gets the whole story.");
     await tap("family-messages", MUM.id, "It works now");
+    await rest();
     await hold(2400);
   },
 
   async dad() {
     await focus("family+feed");
     const washer = deviceOfKind(await simState(), "washer");
-    await caption("2 Or just say it", "Dad would rather send a photo, and writes the way he talks.", "The helper reads the display, looks the code up in this machine's manual and answers in his language.");
+    await caption("2 Or just say it", "Dad would rather send a photo, and writes the way he talks.", "He asks: \"The machine stopped in the middle. What is this?\"");
     await persona("Dad");
     await hold(700);
     await scan(washer.code, DAD.id, 1200);
@@ -545,9 +549,10 @@ const SCENES = {
     await sendPhoto("#family-form", "washer-display.jpg", "Ravi here. Machine beech mein ruk gayi, yeh kya aa raha hai?");
     await rest();
     const said = await waitReply(DAD.id, count);
+    await caption("2 Or just say it", "The helper read the display, and answers in his language.", "In English: \"OE\" means the water can't drain. He gets the first thing to check, from this machine's manual.");
     await readReply("family-messages", said);
     await squeeze(2, () => waitFor(async () => Object.values((await stickyState()).devices).find((device) => device.kind === "washer" && device.cards?.["hindi in latin letters"]), { timeoutMs: 300_000, what: "the answers in Dad's language" }));
-    await caption("2 Or just say it", "From now on the buttons are in his language too.", "English and nine more ship with it. Any other is made the first time someone writes in it.");
+    await caption("2 Or just say it", "From now on the buttons are in his language too. He taps \"It works now\".", "English and nine more languages ship with it. Any other is made the first time someone writes in it.");
     await scan(washer.code, DAD.id, 1800);
     // "It works now" is the first button. Its words are the model's own in this language, and "still not working" has some of the same ones.
     const [[works]] = chatOf(await simState(), DAD.id).messages.findLast((message) => message.buttons).buttons;
@@ -565,7 +570,7 @@ const SCENES = {
     await sendPhoto("#family-form", "laptop-popup.jpg", "This came up on my laptop. I rang them, was that right?");
     await rest();
     await waitFor(async () => chatOf(await simState(), OWNER.id).messages.length > ownerCount, { what: "the owner alert" });
-    await caption("3 Safety", "Sam is alerted within seconds, and gets her photo.", "Mum is told the one safe thing to do. The helper never asks for codes and never suggests remote-control apps.");
+    await caption("3 Safety", "Sam is alerted within seconds, and gets her photo.", "First the warning, then the whole story. Mum is told the one safe thing to do.");
     const said = await waitReply(MUM.id, mumCount);
     await hold(Math.min(5200, readTime(said)));
     await squeeze(1.5, () => waitFor(async () => chatOf(await simState(), MUM.id).messages.at(-1)?.buttons, { what: "the question what was given away" }));
@@ -608,7 +613,7 @@ const SCENES = {
     await hold(2600);
     await tap("family-messages", MUM.id, "Yes, all good");
     const note = await waitReply(OWNER.id, ownerCount, { into: 3, quietMs: 4000 });
-    await caption("5 Rounds", "Sam gets one short note, and only when there is something to say.", "On Sundays it carries the week's numbers.");
+    await caption("5 Rounds", "Sam gets one short note about it.", "A morning with nothing to say sends nothing. On Sundays the note carries the week's numbers.");
     await hold(Math.min(5600, readTime(note)));
   },
 
