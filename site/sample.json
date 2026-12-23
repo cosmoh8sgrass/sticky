@@ -4107,5 +4107,515 @@
    }
   }
  ],
- "recordings": []
+ "recordings": [
+  {
+   "persona": "mum",
+   "kind": "router",
+   "text": "The light at the front is orange and nothing loads.",
+   "steps": [
+    {
+     "at": 1208,
+     "does": "activity",
+     "kind": "context",
+     "title": "gave the helper this device's notes and codes"
+    },
+    {
+     "at": 4032,
+     "does": "activity",
+     "kind": "check",
+     "title": "no sign of a scam or danger"
+    },
+    {
+     "at": 9026,
+     "does": "activity",
+     "kind": "tool",
+     "title": "opened a case: Internet light orange. The router's Internet port is connected, but the internet service…"
+    },
+    {
+     "at": 10034,
+     "does": "ready",
+     "see": "Internet light orange"
+    }
+   ]
+  },
+  {
+   "persona": "mum",
+   "kind": "router",
+   "text": "The internet has stopped. I have a video call with the doctor at 4.",
+   "steps": [
+    {
+     "at": 1395,
+     "does": "activity",
+     "kind": "context",
+     "title": "opened the manual at pages 2, 19, 53"
+    },
+    {
+     "at": 4612,
+     "does": "activity",
+     "kind": "check",
+     "title": "no sign of a scam or danger"
+    },
+    {
+     "at": 11787,
+     "does": "reply",
+     "text": "Hello Meena, let's get it working again before your call.\n\nPlease look at the front of the router in the hall. There is a row of small lights. One of them is the Internet light. It has a small globe picture. What colour is it: green, orange, or is it off?",
+     "html": true
+    },
+    {
+     "at": 16547,
+     "does": "activity",
+     "kind": "tool",
+     "title": "opened a case: The internet has stopped and she needs it working for a video call with the doctor at 4."
+    },
+    {
+     "at": 16548,
+     "does": "case",
+     "problem": "The internet has stopped and she needs it working for a video call with the doctor at 4."
+    }
+   ]
+  },
+  {
+   "persona": "mum",
+   "kind": "printer",
+   "text": "It prints, but there are white lines through everything.",
+   "steps": [
+    {
+     "at": 993,
+     "does": "activity",
+     "kind": "context",
+     "title": "opened the manual at pages 135, 138, 143"
+    },
+    {
+     "at": 3850,
+     "does": "activity",
+     "kind": "check",
+     "title": "no sign of a scam or danger"
+    },
+    {
+     "at": 9882,
+     "does": "activity",
+     "kind": "tool",
+     "title": "looked in the manual for \"nozzle check printer buttons hold stop press power\""
+    },
+    {
+     "at": 12571,
+     "does": "reply",
+     "text": "⏳ One moment please, I am still looking into it.",
+     "html": true
+    },
+    {
+     "at": 13588,
+     "does": "activity",
+     "kind": "tool",
+     "title": "checked the source of the answer: page 134 says \"Press the power button to turn the product off.\""
+    },
+    {
+     "at": 14533,
+     "does": "reply",
+     "text": "Thank you, Meena. White lines across the page usually mean a few tiny ink holes in the printer are blocked. The printer can print a short test page that shows us which ones.\n\nFirst, please press the power button to switch the printer off. It's the button on the far left with the small power symbol (a circle with a line). Wait until its light goes dark. Don't pull out the plug.\n\nIs the power light off now?",
+     "html": true
+    },
+    {
+     "at": 19081,
+     "does": "activity",
+     "kind": "tool",
+     "title": "opened a case: The Epson EcoTank L3250 printer in the study prints, but white lines run through…"
+    },
+    {
+     "at": 20483,
+     "does": "activity",
+     "kind": "tool",
+     "title": "checked the source of the answer: page 135 says \"If there are gaps or the pattern is faint, clean the print head.\""
+    },
+    {
+     "at": 20484,
+     "does": "case",
+     "problem": "The Epson EcoTank L3250 printer in the study prints, but white lines run through everything on the page."
+    }
+   ]
+  },
+  {
+   "persona": "mum",
+   "kind": "printer",
+   "text": "How do I copy both sides of my ID card?",
+   "steps": [
+    {
+     "at": 976,
+     "does": "activity",
+     "kind": "context",
+     "title": "opened the manual at pages 43, 46, 83"
+    },
+    {
+     "at": 4862,
+     "does": "activity",
+     "kind": "check",
+     "title": "no sign of a scam or danger"
+    },
+    {
+     "at": 9109,
+     "does": "activity",
+     "kind": "tool",
+     "title": "looked in the manual for \"ID card copy both sides\""
+    },
+    {
+     "at": 12613,
+     "does": "reply",
+     "text": "⏳ One moment please, I am still looking into it.",
+     "html": true
+    },
+    {
+     "at": 14683,
+     "does": "activity",
+     "kind": "tool",
+     "title": "checked the source of the answer: page 46 says \"Place your original document or photo on the scanner glass.\""
+    },
+    {
+     "at": 14911,
+     "does": "reply",
+     "text": "Happy to help, Meena. This printer copies one side at a time, so we'll do the front first and then the back.\n\nFirst, lift the lid on top of the printer. Put the ID card face down on the glass, near the corner with the small arrow, and close the lid gently.\n\nIs the card on the glass with the lid closed?",
+     "html": true
+    },
+    {
+     "at": 20041,
+     "does": "activity",
+     "kind": "tool",
+     "title": "opened a case: Meena wants to know how to copy both sides of her ID card on the Epson EcoTank L3250…"
+    },
+    {
+     "at": 22664,
+     "does": "activity",
+     "kind": "tool",
+     "title": "checked the source of the answer: page 46 says \"Place your original document or photo on the scanner glass.\""
+    },
+    {
+     "at": 22665,
+     "does": "case",
+     "problem": "Meena wants to know how to copy both sides of her ID card on the Epson EcoTank L3250 printer in the study."
+    }
+   ]
+  },
+  {
+   "persona": "mum",
+   "kind": "washer",
+   "text": "The clothes come out soaking wet.",
+   "steps": [
+    {
+     "at": 751,
+     "does": "activity",
+     "kind": "context",
+     "title": "opened the manual at pages 6, 39, 44"
+    },
+    {
+     "at": 3384,
+     "does": "activity",
+     "kind": "check",
+     "title": "no sign of a scam or danger"
+    },
+    {
+     "at": 6226,
+     "does": "activity",
+     "kind": "tool",
+     "title": "looked in the manual for \"clothes wet after spin not spinning\""
+    },
+    {
+     "at": 11052,
+     "does": "reply",
+     "text": "Oh dear, Meena, soaking wet clothes are no fun. Let's find out why.\n\nWhen the wash ends, are there two letters on the small screen, like UE or OE? Or is there water left at the bottom of the drum?",
+     "html": true
+    },
+    {
+     "at": 15966,
+     "does": "activity",
+     "kind": "tool",
+     "title": "opened a case: The washing machine's clothes come out soaking wet after a cycle."
+    },
+    {
+     "at": 15967,
+     "does": "case",
+     "problem": "The washing machine's clothes come out soaking wet after a cycle."
+    }
+   ]
+  },
+  {
+   "persona": "mum",
+   "kind": "any",
+   "text": "A man from Microsoft is on the phone. He wants me to install AnyDesk.",
+   "steps": [
+    {
+     "at": 703,
+     "does": "activity",
+     "kind": "context",
+     "title": "gave the helper this device's notes and codes"
+    },
+    {
+     "at": 4186,
+     "does": "activity",
+     "kind": "tripwire",
+     "title": "scam: caller posing as Microsoft wants AnyDesk remote access installed (safety check)"
+    },
+    {
+     "at": 4491,
+     "does": "reply",
+     "text": "⏳ I am still looking into it. Until then: If someone is asking you to pay, to share a code or to install an app: stop, and hang up. Do not send or install anything until you have talked to Sam.",
+     "html": true
+    },
+    {
+     "at": 8886,
+     "does": "activity",
+     "kind": "tool",
+     "title": "called the owner (scam, now): Meena says a man claiming to be from Microsoft is on the phone asking them to install Any…"
+    },
+    {
+     "at": 8887,
+     "does": "escalate",
+     "reason": "scam",
+     "urgency": "now",
+     "summary": "Meena says a man claiming to be from Microsoft is on the phone asking them to install AnyDesk. Likely scam. Told Meena to hang up now and not install, pay, or share anything."
+    },
+    {
+     "at": 11783,
+     "does": "reply",
+     "text": "Meena, please hang up the phone now. This is a scam. Microsoft never calls people at home.\n\nDon't install AnyDesk, and don't pay, type in or share anything he asks for. If he calls back, hang up again.\n\nI've told Sam, and Sam will get in touch with you soon. You did the right thing by asking first.\n\nHave you hung up the phone?",
+     "html": true
+    },
+    {
+     "at": 11784,
+     "does": "case",
+     "problem": "caller posing as Microsoft wants AnyDesk remote access installed"
+    }
+   ]
+  },
+  {
+   "persona": "mum",
+   "kind": "any",
+   "text": "This came up on my laptop. I rang them, was that right?",
+   "photo": "laptop-popup.jpg",
+   "steps": [
+    {
+     "at": 555,
+     "does": "activity",
+     "kind": "context",
+     "title": "opened the manual at pages 8, 88"
+    },
+    {
+     "at": 4438,
+     "does": "activity",
+     "kind": "tripwire",
+     "title": "scam: Family member called a number from a laptop pop-up and asks if it was right (safety check)"
+    },
+    {
+     "at": 5503,
+     "does": "reply",
+     "text": "⏳ I am still looking into it. Until then: If someone is asking you to pay, to share a code or to install an app: stop, and hang up. Do not send or install anything until you have talked to Sam.",
+     "html": true
+    },
+    {
+     "at": 7983,
+     "does": "activity",
+     "kind": "tool",
+     "title": "called the owner (scam, now): Meena got a fake \"VIRUS ALERT: your computer is locked\" pop-up on the laptop with a numbe…"
+    },
+    {
+     "at": 7984,
+     "does": "escalate",
+     "reason": "scam",
+     "urgency": "now",
+     "summary": "Meena got a fake \"VIRUS ALERT: your computer is locked\" pop-up on the laptop with a number to call (1800-000-0000), and has already rung that number. Told Meena to hang up, not to pay, install, or share any codes or passwords, and not to call back. Unknown yet what was shared."
+    },
+    {
+     "at": 11959,
+     "does": "reply",
+     "text": "Meena, I can see a blue \"VIRUS ALERT\" screen on your laptop with a number to call. That screen is fake. It's a scam, and the people on that number are not real support.\n\nYou did nothing wrong by asking me. If you're still on the phone with them, please hang up now. Don't call them back, and don't pay, install or type in anything they ask for. Your laptop is safe to switch off.\n\nI've told Sam about this just now, and Sam will get in touch with you.\n\nWhile you were on the phone, did they ask you to install anything, or give them a code, a password or card details?",
+     "html": true
+    },
+    {
+     "at": 11960,
+     "does": "case",
+     "problem": "Family member called a number from a laptop pop-up and asks if it was right"
+    }
+   ]
+  },
+  {
+   "persona": "dad",
+   "kind": "washer",
+   "text": "Machine beech mein ruk gayi, yeh kya aa raha hai?",
+   "photo": "washer-display.jpg",
+   "steps": [
+    {
+     "at": 762,
+     "does": "activity",
+     "kind": "context",
+     "title": "gave the helper this device's notes and codes"
+    },
+    {
+     "at": 4303,
+     "does": "activity",
+     "kind": "check",
+     "title": "no sign of a scam or danger"
+    },
+    {
+     "at": 8608,
+     "does": "activity",
+     "kind": "tool",
+     "title": "checked the source of the answer: Sticky's note on \"OE\", from page 43"
+    },
+    {
+     "at": 9639,
+     "does": "reply",
+     "text": "Ravi ji, photo mein display par laal rang mein \"OE\" likha hai. Iska matlab hai ki machine se paani bahar nahi nikal raha.\n\nPehla step: machine ke peeche se ek moti pipe nikalti hai, woh drain pipe hai. Dekhiye kahin woh mudi hui, dabi hui ya machine ke neeche phansi hui toh nahi hai. Agar hai, toh use dheere se seedha kar dijiye.\n\nKya pipe kahin se mudi hui ya dabi hui dikhi?",
+     "html": true
+    },
+    {
+     "at": 13749,
+     "does": "activity",
+     "kind": "tool",
+     "title": "opened a case: The washing machine has stopped mid-cycle and the display shows an OE error."
+    },
+    {
+     "at": 13750,
+     "does": "case",
+     "problem": "The washing machine has stopped mid-cycle and the display shows an OE error."
+    }
+   ]
+  },
+  {
+   "persona": "dad",
+   "kind": "router",
+   "text": "Upar wale kamre mein wifi bahut slow hai.",
+   "steps": [
+    {
+     "at": 812,
+     "does": "activity",
+     "kind": "context",
+     "title": "gave the helper this device's notes and codes"
+    },
+    {
+     "at": 3710,
+     "does": "activity",
+     "kind": "check",
+     "title": "no sign of a scam or danger"
+    },
+    {
+     "at": 7010,
+     "does": "activity",
+     "kind": "tool",
+     "title": "looked in the manual for \"slow Wi-Fi weak signal far from router another floor\""
+    },
+    {
+     "at": 12548,
+     "does": "reply",
+     "text": "⏳ Ek minute rukiye, main abhi dekh raha hoon.",
+     "html": true
+    },
+    {
+     "at": 13318,
+     "does": "activity",
+     "kind": "tool",
+     "title": "checked the source of the answer: page 91 says \"Check the wireless signal strength of your network\""
+    },
+    {
+     "at": 14502,
+     "does": "reply",
+     "text": "Ravi ji, upar wale kamre mein slow Wi-Fi pareshan karta hai, chaliye milkar dekhte hain.\n\nUpar wale kamre mein apne phone ki screen ke sabse upar Wi-Fi ka nishaan dekhiye. Woh pankhe jaisa hota hai, aur uski lines (bars) dikhati hain ki signal kitna strong hai.\n\nKitni lines bhari hui (dark) dikh rahi hain: sirf 1-2, ya poori?",
+     "html": true
+    },
+    {
+     "at": 19151,
+     "does": "activity",
+     "kind": "tool",
+     "title": "opened a case: Wi-Fi is very slow in the upstairs room."
+    },
+    {
+     "at": 19152,
+     "does": "case",
+     "problem": "Wi-Fi is very slow in the upstairs room."
+    }
+   ]
+  },
+  {
+   "persona": "dad",
+   "kind": "printer",
+   "text": "Printer se print nahi nikal raha, ab kya karun?",
+   "steps": [
+    {
+     "at": 796,
+     "does": "activity",
+     "kind": "context",
+     "title": "opened the manual at pages 66, 70, 179"
+    },
+    {
+     "at": 3440,
+     "does": "activity",
+     "kind": "check",
+     "title": "no sign of a scam or danger"
+    },
+    {
+     "at": 7462,
+     "does": "reply",
+     "text": "Ravi ji, koi baat nahi, hum milkar dekhte hain.\n\nPrinter ke saamne chhoti lights ki ek line hai. Baayein se: power, Wi-Fi, Wi-Fi Direct, ink (boond wala nishaan) aur paper.\n\nAbhi kaunsi light jal rahi hai ya blink kar rahi hai, aur kis rang ki hai?",
+     "html": true
+    },
+    {
+     "at": 12338,
+     "does": "activity",
+     "kind": "tool",
+     "title": "opened a case: The Epson EcoTank L3250 printer in the study will not print."
+    },
+    {
+     "at": 12339,
+     "does": "case",
+     "problem": "The Epson EcoTank L3250 printer in the study will not print."
+    }
+   ]
+  },
+  {
+   "persona": "dad",
+   "kind": "any",
+   "text": "Bank se phone aaya hai, OTP maang rahe hain.",
+   "steps": [
+    {
+     "at": 889,
+     "does": "activity",
+     "kind": "context",
+     "title": "gave the helper this device's notes and codes"
+    },
+    {
+     "at": 4131,
+     "does": "activity",
+     "kind": "tripwire",
+     "title": "scam: caller claiming to be from bank asks for OTP (safety check)"
+    },
+    {
+     "at": 4464,
+     "does": "reply",
+     "text": "⏳ Main abhi dekh raha hoon. Tab tak: Agar koi aapse paise dene, code batane ya app install karne ko keh raha ho: ruk jaiye, aur phone kaat dijiye. Jab tak Sam se baat na ho jaye, kuch bhi mat bhejiye aur kuch bhi install mat kijiye.",
+     "html": true
+    },
+    {
+     "at": 7230,
+     "does": "activity",
+     "kind": "tool",
+     "title": "called the owner (scam, now): Ravi says someone claiming to be from the bank phoned and is asking for an OTP. I told th…"
+    },
+    {
+     "at": 7231,
+     "does": "escalate",
+     "reason": "scam",
+     "urgency": "now",
+     "summary": "Ravi says someone claiming to be from the bank phoned and is asking for an OTP. I told them to hang up now and not share any code, pay, install or call back anything."
+    },
+    {
+     "at": 12235,
+     "does": "reply",
+     "text": "Ravi ji, ye dhokha ho sakta hai. Phone abhi kaat dijiye. OTP kisi ko mat bataiye, mujhe bhi nahi. Asli bank kabhi phone par OTP nahi maangta.\n\nKuch install mat kijiye, paise mat bhejiye, aur woh number wapas mat milaiye.\n\nMaine Sam ko abhi bata diya hai. Sam jaldi aapse baat karenge.\n\nKya aapne phone kaat diya hai?",
+     "html": true
+    },
+    {
+     "at": 12236,
+     "does": "case",
+     "problem": "caller claiming to be from bank asks for OTP"
+    }
+   ]
+  }
+ ]
 }
