@@ -987,7 +987,7 @@ ${JSON.stringify(value)}`, read, maxTokens: 12e3, triesMs: [12e4, 15e4] });
     store.noteFailed(`words ${key}`, !words);
     if (words) store.update((db) => void ((db.words ??= {})[key] = words));
   });
-  const learnCards = (key, deviceId) => once(`cards ${key} ${deviceId}`, async () => {
+  const learnCards = (key, deviceId, session) => once(`cards ${key} ${deviceId}`, async () => {
     const english = store.getDevice(deviceId)?.cards?.[HOME_LANGUAGE];
     if (!english?.length || key === HOME_LANGUAGE || store.getDevice(deviceId)?.cards?.[key] || store.failedLately(`cards ${deviceId} ${key}`)) return;
     const upkeep = store.getDevice(deviceId).maintenance.map((task) => ({ id: task.id, task: task.task }));
@@ -1005,12 +1005,12 @@ ${JSON.stringify(value)}`, read, maxTokens: 12e3, triesMs: [12e4, 15e4] });
         if (line) (task.says ??= {})[key] = line;
       }
     });
-    activity?.add({ kind: "tool", title: `put the ready answers for ${store.getDevice(deviceId).nickname} into ${key.replace("latin", "Latin").replace(/^./, (letter) => letter.toUpperCase())}` });
+    activity?.add({ kind: "tool", session, title: `put the ready answers for ${store.getDevice(deviceId).nickname} into ${key.replace("latin", "Latin").replace(/^./, (letter) => letter.toUpperCase())}` });
   });
-  const learn = async (language, deviceId) => {
+  const learn = async (language, deviceId, session) => {
     const key = languageKey(language);
     if (key === HOME_LANGUAGE) return;
-    await Promise.all([learnWords(key), deviceId ? learnCards(key, deviceId) : void 0]);
+    await Promise.all([learnWords(key), deviceId ? learnCards(key, deviceId, session) : void 0]);
   };
   const basis = (device) => JSON.stringify([device?.profile, device?.notes, device?.manual?.fetchedAt]);
   const writeOnce = async (device) => {
@@ -3282,7 +3282,7 @@ ${english.steps.length ? "" : `${words.notYours} `}${told(binding, words, delive
         delete person.toldWhoReads;
       });
       const device2 = store.getDevice(binding.deviceId);
-      return device2 && { ...greet(binding, device2), also: () => learnFor(key, device2.id) };
+      return device2 && { ...greet(binding, device2), also: () => learnFor(key, binding) };
     }
     if (verb === "cite") {
       const source2 = kept(binding, rest[0])?.source;
@@ -3436,9 +3436,9 @@ I said: ${say(ENGLISH[gave.line], { owner })}
     }
     return void 0;
   };
-  const learnFor = async (language, deviceId) => {
-    await packs.learn(language, deviceId);
-    for (const device of store.listDevices()) if (device.id !== deviceId) await packs.learn(language, device.id);
+  const learnFor = async (language, { deviceId, sessionKey }) => {
+    await packs.learn(language, deviceId, sessionKey);
+    for (const device of store.listDevices()) if (device.id !== deviceId) await packs.learn(language, device.id, sessionKey);
   };
   const tellClosed = async (c, safe = false) => {
     const binding = c.escalation ? store.getBinding(c.sessionKey) : void 0;
@@ -4855,7 +4855,7 @@ function registerHooks(api, deps) {
     store.noteScan(sessionKey, device.id, personKey);
     store.audit({ kind: "scan", sessionKey, detail: `${device.id} (${device.code})` });
     const language = store.read().people[personKey]?.language;
-    background.run(() => device.cards ? language && packs.learn(language, device.id) : store.failedLately(`cards ${device.id}`) ? void 0 : packs.write(device.id));
+    background.run(() => device.cards ? language && packs.learn(language, device.id, sessionKey) : store.failedLately(`cards ${device.id}`) ? void 0 : packs.write(device.id));
     if (isNew && store.getOwner()?.to) background.run(() => notifier.tellOwner(`\u{1F4F1} Sticky: a new phone has scanned "${device.nickname}". You hear this once for each phone. If it is nobody you know, shut it out.`, sessionKey, [[{ text: "Shut this phone out", tap: `block:${personKey}` }]]));
     return binding;
   };
@@ -4935,7 +4935,7 @@ function registerHooks(api, deps) {
     if (opened) background.run(() => sayIfItRepeats({ store, notifier }, opened));
     for (const title of lines) activity.add({ kind: "tool", agent: settings().helperAgentId, session: sessionKey, title });
     const language = store.read().people[binding.personKey]?.language;
-    if (language) background.run(() => taps.learnFor(language, binding.deviceId));
+    if (language) background.run(() => taps.learnFor(language, binding));
     if (closed) await tellSolved(deps, closed);
     await taps.askAboutScam(binding);
   };

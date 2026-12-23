@@ -111,7 +111,7 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     store.audit({ kind: "scan", sessionKey, detail: `${device.id} (${device.code})` });
     const language = store.read().people[personKey]?.language;
     // By the next scan there are buttons to tap, in their own language.
-    background.run(() => (device.cards ? language && packs.learn(language, device.id) : store.failedLately(`cards ${device.id}`) ? undefined : packs.write(device.id)));
+    background.run(() => (device.cards ? language && packs.learn(language, device.id, sessionKey) : store.failedLately(`cards ${device.id}`) ? undefined : packs.write(device.id)));
     // A photo of the sticker is as good as the sticker, so the owner sees every phone that comes in with it.
     if (isNew && store.getOwner()?.to) background.run(() => notifier.tellOwner(`📱 Sticky: a new phone has scanned "${device.nickname}". You hear this once for each phone. If it is nobody you know, shut it out.`, sessionKey, [[{ text: "Shut this phone out", tap: `block:${personKey}` }]]));
     return binding;
@@ -210,7 +210,7 @@ export function registerHooks(api: any, deps: Deps): { resume: () => void } {
     if (opened) background.run(() => sayIfItRepeats({ store, notifier }, opened));
     for (const title of lines) activity.add({ kind: "tool", agent: settings().helperAgentId, session: sessionKey, title });
     const language = store.read().people[binding.personKey]?.language;
-    if (language) background.run(() => taps.learnFor(language, binding.deviceId));
+    if (language) background.run(() => taps.learnFor(language, binding));
     if (closed) await tellSolved(deps, closed);
     await taps.askAboutScam(binding);
   };

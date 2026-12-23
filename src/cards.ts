@@ -200,8 +200,8 @@ export type Packs = {
   speak(language: string | undefined, device?: Device): { language: string; words: Words; cards: Card[] };
   /** Writes the cards of a device from its profile, then translates them for the people who need it. */
   write(deviceId: string): Promise<void>;
-  /** Makes sure Sticky can speak this language, and has this device's cards in it. */
-  learn(language: string, deviceId?: string): Promise<void>;
+  /** Makes sure Sticky can speak this language, and has this device's cards in it. `session` is the chat that made it necessary. */
+  learn(language: string, deviceId?: string, session?: string): Promise<void>;
   /** The owner's own words in this person's language. Undefined when that is English, or nobody could translate. */
   sayIn(language: string | undefined, words: string): Promise<string | undefined>;
   /** Writes what is still missing, one device after the other: a restart ends work that was under way. */
@@ -264,7 +264,7 @@ export function createPacks(api: any, deps: { store: Store; activity?: Activity;
       if (words) store.update((db) => void ((db.words ??= {})[key] = words));
     });
 
-  const learnCards = (key: string, deviceId: string): Promise<void> =>
+  const learnCards = (key: string, deviceId: string, session?: string): Promise<void> =>
     once(`cards ${key} ${deviceId}`, async () => {
       const english = store.getDevice(deviceId)?.cards?.[HOME_LANGUAGE];
       if (!english?.length || key === HOME_LANGUAGE || store.getDevice(deviceId)?.cards?.[key] || store.failedLately(`cards ${deviceId} ${key}`)) return;
@@ -284,13 +284,13 @@ export function createPacks(api: any, deps: { store: Store; activity?: Activity;
           if (line) (task.says ??= {})[key] = line;
         }
       });
-      activity?.add({ kind: "tool", title: `put the ready answers for ${store.getDevice(deviceId)!.nickname} into ${key.replace("latin", "Latin").replace(/^./, (letter) => letter.toUpperCase())}` });
+      activity?.add({ kind: "tool", session, title: `put the ready answers for ${store.getDevice(deviceId)!.nickname} into ${key.replace("latin", "Latin").replace(/^./, (letter) => letter.toUpperCase())}` });
     });
 
-  const learn: Packs["learn"] = async (language, deviceId) => {
+  const learn: Packs["learn"] = async (language, deviceId, session) => {
     const key = languageKey(language);
     if (key === HOME_LANGUAGE) return;
-    await Promise.all([learnWords(key), deviceId ? learnCards(key, deviceId) : undefined]);
+    await Promise.all([learnWords(key), deviceId ? learnCards(key, deviceId, session) : undefined]);
   };
 
   /** What the answers are written from. */

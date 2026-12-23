@@ -85,7 +85,7 @@ export function rig({ screen, clerk, standIn, lifecycle, model, words, voice, ch
   const background = createBackground(api);
   const notifier = createNotifier(api, store, activity, background, { retryMs, quietHours: () => own?.quietHours ?? "off" });
   const settings = () => ({ ...SETTINGS, ...own });
-  const packs = createPacks(api, { store, shipped: words ?? {} });
+  const packs = createPacks(api, { store, activity, shipped: words ?? {} });
   const talks = new Map<string, Exchange[]>();
   const taps = createTaps({ store, notifier, settings, activity, packs, background, voice, chaseMs, remember: (sessionKey, exchange) => void talks.set(sessionKey, [...(talks.get(sessionKey) ?? []), exchange]) });
   registerTools(api, { store, notifier, settings, taps, packs, background, activity });

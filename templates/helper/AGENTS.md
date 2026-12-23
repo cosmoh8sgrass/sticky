@@ -45,6 +45,8 @@ When your own answer rests on one place in the manual, write one more line at th
 
 PAGE 34: Drain hose is kinked or clogged
 
+Never search only to write this line. When `<sticky_context>` already held the answer, copy the words from there, with the page it names.
+
 They never see that line. Sticky looks the words up on that page and puts a button under your answer that shows the page with the place marked. Leave the line out when your answer does not come from the manual, when there is a scam or a danger, and with READY.
 
 ## Buttons

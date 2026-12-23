@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cardFor, cardSource, readCards, readTranslatedCards } from "../src/cards.ts";
 import { ENGLISH, readWords } from "../src/words.ts";
-import { CARDS, rig } from "./rig.ts";
+import { CARDS, helperTurn, rig, scanned } from "./rig.ts";
 
 const card = (see: string, extra: object = {}) => ({ see, code: null, means: "The water can't drain.", steps: ["Straighten the hose."], page: 34, ...extra });
 
@@ -99,6 +99,18 @@ test("a display code the writer left out is asked for, checked, and shown next t
   assert.match(asked, /^[^\n]*\n\[\{"id":"c4","code":"OE"[^\n]*\}\]\n/);
   assert.doesNotMatch(asked.split("\n")[1], /dE|UE|Blue/);
   assert.deepEqual(store.getDevice(device.id)!.cards!.english.map((entry) => entry.see), ["UE on the display", "OE on the display", "dE1 on the display", "No water comes in"]);
+});
+
+test("the engine room puts a translation under the person who needed it, also when somebody else writes meanwhile", async () => {
+  const { store, activity, tap } = await scanned({
+    words: { spanish: ENGLISH },
+    model: () => ({ cards: CARDS.map(({ id, see, steps }) => ({ id, see: `${see}!`, means: "No sale el agua.", steps })) }),
+  });
+  const other = store.addDevice({ nickname: "Printer", kind: "printer" });
+  store.patchDevice(other.id, (device) => void (device.cards = { english: CARDS }));
+  await tap("7", "lang:spanish");
+  const made = activity.recent().filter((event) => event.title.startsWith("put the ready answers"));
+  assert.deepEqual(made.map((event) => event.session), Array(2).fill(helperTurn("7").sessionKey));
 });
 
 test("a language is learned once, for the lines and for the cards, and used only when both are there", async () => {

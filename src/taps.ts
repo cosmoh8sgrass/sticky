@@ -452,7 +452,7 @@ export function createTaps(deps: Deps) {
         delete person.toldWhoReads;
       });
       const device = store.getDevice(binding.deviceId);
-      return device && { ...greet(binding, device), also: () => learnFor(key, device.id) };
+      return device && { ...greet(binding, device), also: () => learnFor(key, binding) };
     }
 
     if (verb === "cite") {
@@ -609,9 +609,9 @@ export function createTaps(deps: Deps) {
   };
 
   /** Everything Sticky says to this family, in one more language. The device in front of them first. */
-  const learnFor = async (language: string, deviceId: string): Promise<void> => {
-    await packs.learn(language, deviceId);
-    for (const device of store.listDevices()) if (device.id !== deviceId) await packs.learn(language, device.id);
+  const learnFor = async (language: string, { deviceId, sessionKey }: Binding): Promise<void> => {
+    await packs.learn(language, deviceId, sessionKey);
+    for (const device of store.listDevices()) if (device.id !== deviceId) await packs.learn(language, device.id, sessionKey);
   };
 
   /** They were told that the owner will get in touch, or to leave it off, so they hear when that is over. */
