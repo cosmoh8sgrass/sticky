@@ -184,15 +184,14 @@ const ZOOM = 1.75;
 const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, colorScheme: "light", locale: "en-GB" });
 const page = await context.newPage();
 // A chat that was there before the recording is not part of the story.
-const recordedFrom = Date.now();
-let activityFrom = recordedFrom;
+let recordedFrom = Date.now();
 await page.route("**/sim/state?*", async (route) => {
   const response = await route.fetch().catch(() => undefined);
   if (!response) return route.abort();
   const state = await response.json();
   const recent = (entry) => entry.at >= recordedFrom;
   for (const chat of state.chats) [chat.messages, chat.taps] = [chat.messages.filter(recent), chat.taps.filter(recent)];
-  state.activity = state.activity.filter((entry) => entry.at >= activityFrom);
+  state.activity = state.activity.filter(recent);
   await route.fulfill({ response, json: state });
 });
 await page.goto(`${BASE}/try?t=${PAGE_TOKEN}&theme=light`);
@@ -520,7 +519,7 @@ const SCENES = {
 
   async fix() {
     // The video opens with this scene, before anyone has heard of Sam. What Sam's agent did comes after it.
-    activityFrom = Date.now();
+    recordedFrom = Date.now();
     await focus("family+feed");
     const router = deviceOfKind(await simState(), "router");
     await caption("Sticky", "The internet is down. Mum scans the sticker on the router.", "On a real phone the QR code opens Telegram. Here a click stands in for the camera.");
@@ -549,7 +548,7 @@ const SCENES = {
     await sendPhoto("#family-form", "washer-display.jpg", "Ravi here. Machine beech mein ruk gayi, yeh kya aa raha hai?");
     await rest();
     const said = await waitReply(DAD.id, count);
-    await caption("2 Or just say it", "The helper read the display, and answers in his language.", "In English: \"OE\" means the water can't drain. He gets the first thing to check, from this machine's manual.");
+    await caption("2 Or just say it", "The helper read the display, and answers in his language.", "In English: \"OE\" means the water can't drain, and what to check first.");
     await readReply("family-messages", said);
     await squeeze(2, () => waitFor(async () => Object.values((await stickyState()).devices).find((device) => device.kind === "washer" && device.cards?.["hindi in latin letters"]), { timeoutMs: 300_000, what: "the answers in Dad's language" }));
     await caption("2 Or just say it", "From now on the buttons are in his language too. He taps \"It works now\".", "English and nine more languages ship with it. Any other is made the first time someone writes in it.");
@@ -603,11 +602,9 @@ const SCENES = {
     await caption("5 Rounds", "Next morning. Sticky does its rounds on its own.", "An OpenClaw automation. For this demo the dates were moved up and it was started by hand.");
     await hold(1400);
     moveDueDatesUp();
-    const jobs = await openclaw(["automations", "list", "--all", "--json"]);
-    const job = JSON.parse(jobs.out.slice(jobs.out.indexOf("{"))).jobs.find((entry) => entry.name === "Sticky rounds");
     const mumCount = await countOf(MUM.id);
     const ownerCount = await countOf(OWNER.id);
-    void openclaw(["automations", "run", job.id]);
+    void openclaw(["automations", "run", roundsJob.id]);
     await waitReply(MUM.id, mumCount, { into: 4 });
     await caption("5 Rounds", "It checks that yesterday's fix held. One tap answers.", "It also sends the upkeep jobs from each manual, and notes when they are done.");
     await hold(2600);
@@ -654,6 +651,10 @@ function moveDueDatesUp() {
 }
 
 // ---------------------------------------------------------------- run
+
+// Looked up before the camera runs: on a busy computer it takes ten seconds in which nothing happens on screen.
+const jobs = scenes.includes("rounds") ? await openclaw(["automations", "list", "--all", "--json"]) : undefined;
+const roundsJob = jobs && JSON.parse(jobs.out.slice(jobs.out.indexOf("{"))).jobs.find((entry) => entry.name === "Sticky rounds");
 
 recording = true;
 let failed;
