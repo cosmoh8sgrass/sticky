@@ -67,5 +67,5 @@ export function readScreening(text: string): Screening | undefined {
 
 export function createScreen(api: any): Screen {
   return (message) =>
-    askModel(api, { name: "safety-check", size: "small", systemPrompt: SCREEN_PROMPT, input: screeningInput(message), outputSchema: SCREEN_SCHEMA, read: readScreening, triesMs: [8_000, 12_000] });
+    askModel(api, { name: "safety-check", size: "small", systemPrompt: SCREEN_PROMPT, input: screeningInput(message), outputSchema: SCREEN_SCHEMA, read: readScreening, triesMs: [45_000, 45_000], nextAfterMs: 8_000 });
 }

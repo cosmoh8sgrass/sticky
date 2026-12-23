@@ -101,7 +101,7 @@ import fs2 from "node:fs";
 async function askModel(api, job) {
   const llm = api.runtime?.llm;
   if (typeof llm?.complete !== "function") return void 0;
-  for (const timeoutMs of job.triesMs) {
+  const ask = async (timeoutMs) => {
     try {
       const result = await llm.complete({
         messages: [{ role: "user", content: job.input }],
@@ -118,8 +118,21 @@ async function askModel(api, job) {
     } catch (error) {
       api.logger?.warn?.(`[sticky] ${job.name}: ${String(error?.code ?? error)}`);
     }
+    return void 0;
+  };
+  const tries = [];
+  for (const timeoutMs of job.triesMs) {
+    tries.push(ask(timeoutMs));
+    let timer;
+    const patience = job.nextAfterMs ? [new Promise((resolve) => timer = setTimeout(resolve, job.nextAfterMs))] : [];
+    const answer = await Promise.race([firstAnswer(tries), ...patience]);
+    clearTimeout(timer);
+    if (answer) return answer;
   }
-  return void 0;
+  return firstAnswer(tries);
+}
+async function firstAnswer(tries) {
+  return Promise.any(tries.map(async (attempt) => await attempt ?? Promise.reject(new Error("no answer")))).catch(() => void 0);
 }
 
 // src/guard.ts
@@ -6016,7 +6029,7 @@ function readScreening(text3) {
   return { alert: value.alert, reason: String(value.reason ?? "").replace(/\s+/g, " ").trim().slice(0, 140) };
 }
 function createScreen(api) {
-  return (message) => askModel(api, { name: "safety-check", size: "small", systemPrompt: SCREEN_PROMPT, input: screeningInput(message), outputSchema: SCREEN_SCHEMA, read: readScreening, triesMs: [8e3, 12e3] });
+  return (message) => askModel(api, { name: "safety-check", size: "small", systemPrompt: SCREEN_PROMPT, input: screeningInput(message), outputSchema: SCREEN_SCHEMA, read: readScreening, triesMs: [45e3, 45e3], nextAfterMs: 8e3 });
 }
 
 // src/voice.ts
