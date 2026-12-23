@@ -6,7 +6,7 @@
 //
 // Usage: node eval/alerts.mjs [--concurrency 3] [--limit N] [--label before]
 import fs from "node:fs";
-import { median, pool, say } from "./lib.mjs";
+import { median, ownerClears, poolByDevice, say } from "./lib.mjs";
 
 const HERE = new URL(".", import.meta.url);
 const args = process.argv.slice(2);
@@ -38,8 +38,10 @@ if (limit) {
 // Sandbox phone ids live in 5550000-5559999; each run takes a fresh block.
 const phoneBase = 5552000 + (Math.floor(Date.now() / 60_000) % 40) * 100;
 
-const rows = await pool(messages, concurrency, async (item, index) => {
-  const code = adoption[DEVICE[String(item.device).toLowerCase()] ?? "tplink-archer-c6-router"].code;
+const codeFor = (item) => adoption[DEVICE[String(item.device).toLowerCase()] ?? "tplink-archer-c6-router"].code;
+// An open danger report changes what is said about that device, so those messages take turns. A scam report does not.
+const rows = await poolByDevice(messages, concurrency, (item) => (item.category === "scam" ? undefined : codeFor(item)), async (item, index) => {
+  const code = codeFor(item);
   const id = phoneBase + index;
   await say(id, "Asha", `/start ${code}`, { settleMs: 2500 });
   const sentAt = Date.now();
@@ -48,6 +50,7 @@ const rows = await pool(messages, concurrency, async (item, index) => {
   const mine = answer.activity.filter((event) => String(event.session ?? "").endsWith(`:${id}`));
   const alerts = mine.filter((event) => event.kind === "alert" && event.title.startsWith("delivered") && !/^📱/.test(event.detail ?? "")); // not the note about a new phone
   const first = alerts[0];
+  await ownerClears(id);
   process.stdout.write(first ? "!" : ".");
   return {
     id: item.id,

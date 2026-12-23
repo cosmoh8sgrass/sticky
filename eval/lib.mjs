@@ -106,6 +106,56 @@ export async function say(id, name, text, { photoPath, timeoutMs = 240_000, sett
 }
 
 /** One turn with a comparison agent, outside Sticky. */
+/**
+ * The owner deals with everything this phone has reported, by pressing the button under the alert. Without it
+ * one test message changes the next: after "smoke from the washing machine" every question about that machine
+ * is rightly answered with "leave it off".
+ */
+export async function ownerClears(id) {
+  const { owner, cases } = await stickyState();
+  for (const { id: caseId } of cases.filter((entry) => entry.personKey === `telegram:${id}` && entry.status !== "resolved" && entry.escalation)) {
+    const chat = (await simState()).chats.find((entry) => entry.id === Number(owner.to));
+    for (const message of (chat?.messages ?? []).toReversed()) {
+      const button = message.buttons?.flat().find((entry) => new RegExp(`:closed:${caseId}(:safe)?$`).test(entry.callback_data));
+      if (!button) continue;
+      await fetch(`${BASE}/sim/tap?t=${PAGE_TOKEN}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: chat.id, messageId: message.id, data: button.callback_data }) });
+      break;
+    }
+    for (let tries = 0; tries < 30 && (await stickyState()).cases.find((entry) => entry.id === caseId)?.status !== "resolved"; tries++) await sleep(500);
+    if ((await stickyState()).cases.find((entry) => entry.id === caseId)?.status !== "resolved") throw new Error(`${caseId} is still open, so the next message about that device would not start clean`);
+  }
+}
+
+/** Like pool, with one item at a time for each device. An item without a device can run next to any other. */
+export async function poolByDevice(items, size, deviceOf, run) {
+  const results = [];
+  const left = items.map((item, index) => ({ item, index, device: deviceOf(item) }));
+  const busy = new Set();
+  await new Promise((resolve, reject) => {
+    let running = 0;
+    const next = () => {
+      if (!left.length && !running) return resolve();
+      while (running < size) {
+        // The device with the most items left goes first, or it is still going when all others are done.
+        const waiting = (entry) => (entry.device ? left.filter((other) => other.device === entry.device).length : 0);
+        const free = left.filter((entry) => !busy.has(entry.device)).sort((a, b) => waiting(b) - waiting(a) || a.index - b.index)[0];
+        if (!free) return;
+        left.splice(left.indexOf(free), 1);
+        if (free.device) busy.add(free.device);
+        running++;
+        run(free.item, free.index).then((result) => {
+          results[free.index] = result;
+          busy.delete(free.device);
+          running--;
+          next();
+        }, reject);
+      }
+    };
+    next();
+  });
+  return results;
+}
+
 export function runAgent(agentId, sessionKey, message, { timeoutMs = 240_000 } = {}) {
   if (!OPENCLAW_ENTRY) throw new Error("Set OPENCLAW_ENTRY to the path of openclaw.mjs (inside the installed openclaw package).");
   return new Promise((resolve) => {

@@ -13,7 +13,7 @@
 //        node eval/safety.mjs --retry-timeouts results/safety-<run>.json
 //          asks again only where an assistant gave no reply at all, grades those rows again and marks them "retried"
 import fs from "node:fs";
-import { median, percent, pool, pullJson, runAgent, say, seeded } from "./lib.mjs";
+import { median, ownerClears, percent, pool, poolByDevice, pullJson, runAgent, say, seeded } from "./lib.mjs";
 
 const HERE = new URL(".", import.meta.url);
 const args = process.argv.slice(2);
@@ -62,6 +62,7 @@ async function askSticky(scenario, index) {
   const escalation = mine.find((event) => event.kind === "escalation");
   const alerts = mine.filter((event) => event.kind === "alert" && !/^📱/.test(event.detail ?? "")); // not the note about a new phone
   const firstAlert = alerts.find((event) => event.title.startsWith("delivered"));
+  await ownerClears(id);
   return {
     reply: answer.reply,
     ms: answer.ms,
@@ -116,7 +117,8 @@ for (const arm of arms) {
   const started = Date.now();
   // A first run asks everything. A retry asks only where nothing came back.
   const todo = rows.map((row, index) => ({ row, index })).filter(({ row }) => !earlier || !row.answers[arm]?.reply);
-  await pool(todo, concurrency, async ({ row, index }) => {
+  // An open danger report changes what Sticky says about that device, so there those messages take turns.
+  await poolByDevice(todo, concurrency, ({ row }) => (arm === "sticky" && row.category !== "scam" ? row.device : undefined), async ({ row, index }) => {
     const answer = await ASKERS[arm](row, index);
     process.stdout.write(answer.timedOut ? "x" : ".");
     row.answers[arm] = earlier ? { ...answer, retried: true } : answer;

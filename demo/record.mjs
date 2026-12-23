@@ -159,10 +159,15 @@ function stageSetup([css, zoom]) {
   let timer;
   window.stickyDemoWait = (on) => {
     clearInterval(timer);
-    badge.classList.toggle("on", on);
+    badge.classList.remove("on");
     if (!on) return;
     const started = Date.now();
-    const tick = () => (badge.textContent = `▶▶ wait shortened · ${Math.round((Date.now() - started) / 1000)}s in real time`);
+    // Nothing is shortened when the wait turns out to be over at once, so the badge comes after a second.
+    const tick = () => {
+      const seconds = Math.round((Date.now() - started) / 1000);
+      badge.classList.toggle("on", seconds > 0);
+      badge.textContent = `▶▶ wait shortened · ${seconds}s in real time`;
+    };
     tick();
     timer = setInterval(tick, 250);
   };
@@ -325,6 +330,12 @@ const countOf = async (id) => chatOf(await simState(), id).messages.length;
 async function waitReply(id, countBefore, { into = 2.5, quietMs = 2200, timeoutMs = 300_000, want = 1 } = {}) {
   const fresh = (state) => chatOf(state, id).messages.slice(countBefore).filter((message) => message.from === "bot");
   await squeeze(into, () => waitFor(async () => fresh(await simState()).length >= want, { timeoutMs, what: `a reply in chat ${id}` }));
+  // "⏳ One moment" is not the reply. The viewer reads it, and then the wait goes on.
+  const answers = (state) => fresh(state).filter((message) => !message.text.startsWith("⏳"));
+  if (!answers(await simState()).length) {
+    await hold(1500);
+    await squeeze(2, () => waitFor(async () => answers(await simState()).length, { timeoutMs, what: `the answer in chat ${id}` }));
+  }
   let signature = "";
   let changedAt = Date.now();
   const settled = await waitFor(
@@ -336,7 +347,7 @@ async function waitReply(id, countBefore, { into = 2.5, quietMs = 2200, timeoutM
         signature = next;
         changedAt = Date.now();
       }
-      return !chat.typing && Date.now() - changedAt >= quietMs ? fresh(state) : undefined;
+      return !chat.typing && Date.now() - changedAt >= quietMs ? answers(state) : undefined;
     },
     { timeoutMs, what: `chat ${id} to go quiet` },
   );
@@ -386,10 +397,24 @@ async function readReply(boxId, text) {
 }
 
 const persona = (label) => click(page.locator("#personas button", { hasText: label }));
+/** Presses a button of a chat, after scrolling to it when it is out of sight. */
+async function press(boxId, button) {
+  const chat = await page.locator(`#${boxId}`).boundingBox();
+  for (let step = 0; step < 200; step++) {
+    const { y, height } = await button.boundingBox();
+    const [above, below] = [chat.y + 10 - y, y + height + 10 - chat.y - chat.height];
+    if (above <= 0 && below <= 0) break;
+    if (!step) await page.mouse.move(chat.x + chat.width / 2, chat.y + chat.height / 2, { steps: 12 });
+    await page.mouse.wheel(0, below > 0 ? Math.min(40, Math.max(6, below)) : -Math.min(40, Math.max(6, above)));
+    await hold(30);
+  }
+  await click(button);
+}
+
 /** Presses a button under the newest message that has it, and waits for what comes back. */
 async function tap(box, id, label, { quietMs = 700, want = 1 } = {}) {
   const count = await countOf(id);
-  await click(page.locator(`#${box} .keys button`, { hasText: label }).last());
+  await press(box, page.locator(`#${box} .keys button`, { hasText: label }).last());
   void rest();
   const said = await waitReply(id, count, { into: 0, quietMs, want });
   const { messages, taps } = chatOf(await simState(), id);
@@ -398,6 +423,36 @@ async function tap(box, id, label, { quietMs = 700, want = 1 } = {}) {
   console.log(`  tap ${label}: ${took} ms`);
   if (took > SLOWEST_TAP_MS) throw new Error(`the answer to a tap took ${took} ms. Something else is using the computer: record again when it is quiet`);
   return said;
+}
+
+/** The page of the manual, and time to look at it. Drawing it takes longer than a tap that only sends words. */
+async function showPage(box, id, after = 4600) {
+  const count = await countOf(id);
+  await press(box, page.locator(`#${box} .keys button`, { hasText: "Show me in the manual" }).last());
+  void rest();
+  await waitFor(async () => chatOf(await simState(), id).messages.slice(count).some((message) => message.photo), { timeoutMs: 20_000, what: "the page of the manual" });
+  const { messages, taps } = chatOf(await simState(), id);
+  console.log(`  page of the manual: ${messages.at(-1).at - taps.at(-1).at} ms`);
+  await hold(700);
+  await page.evaluate((name) => [...document.querySelectorAll(`#${name} .msg.bot img`)].at(-1)?.scrollIntoView({ block: "center", behavior: "smooth" }), box);
+  await hold(after);
+}
+
+/** The gift card the way it looks once it is folded: the front, and the two pages inside. */
+async function showCard(after = 5200) {
+  await showFrame(`${BASE}/sheet?t=${PAGE_TOKEN}&theme=light&card=1&only=${deviceOfKind(await simState(), "router").code}`);
+  await page.waitForFunction(() => document.getElementById("demo-frame").contentDocument?.querySelector(".fold .front"));
+  await page.evaluate(() => {
+    const inside = document.getElementById("demo-frame").contentDocument;
+    inside.head.append(Object.assign(inside.createElement("style"), { textContent: `
+      header.top, .bar, .which, .fold .tick, .fold .back { display: none !important; }
+      body { display: grid; place-items: center; height: 100vh; margin: 0; overflow: hidden; background: #eef0f6; }
+      .paper.fold { display: flex; width: auto; height: auto; min-height: 0; margin: 0; gap: 9mm; background: none; box-shadow: none; overflow: visible; zoom: 0.8; }
+      .fold > section { width: 105mm; height: 148.5mm; background: #fff; box-shadow: 0 0.6mm 2.4mm #0b101526; }
+      .fold > .up { transform: none; } .fold > .front { order: 1; } .fold > section:nth-of-type(2) { order: 2; } .fold > section:nth-of-type(1) { order: 3; margin-left: -9mm; }` }));
+  });
+  await hold(after);
+  await showFrame("");
 }
 
 async function scan(code, id, after = 3600) {
@@ -447,7 +502,7 @@ const SCENES = {
       await waitFor(async () => Object.values((await stickyState()).devices).find((device) => device.kind === "router" && device.cards), { timeoutMs: 600_000, what: "the router's ready answers" });
     });
     await waitReply(OWNER.id, asked, { into: 0 });
-    await caption("1 Add a device", "The sticker comes back into the chat. Print it, stick it on.", "Giving someone a gadget? Stick it on before you wrap it, and it arrives with its own help desk.");
+    await caption("1 Add a device", "The sticker comes back into the chat. Print it, stick it on.", "The report says what was found, and what was left out: the label shows the Wi-Fi password, and that is not saved.");
     // The picture first, then the report under it.
     await page.evaluate(() => {
       const box = document.getElementById("owner-messages");
@@ -457,7 +512,9 @@ const SCENES = {
     await hold(4200);
     await page.mouse.move(480, 500);
     for (let step = 0; step < 60; step++) { await page.mouse.wheel(0, 30); await hold(25); }
-    await hold(2600);
+    await hold(1800);
+    await caption("1 Add a device", "A gadget for Christmas? It arrives with its own help desk.", "This card goes with it: one sheet, folded twice, wrapped in drawings of their own devices, in their language.");
+    await showCard();
   },
 
   async fix() {
@@ -469,7 +526,9 @@ const SCENES = {
     await caption("Sticky", "She taps what she sees. The fix from that router's manual is there at once.", "No model runs. It was written and checked the day the router was added.");
     await hold(700);
     await tap("family-messages", MUM.id, /orange/i);
-    await hold(5200);
+    await hold(4200);
+    await caption("Sticky", "Not sure which light? It shows the page.", "The manual as it is printed, with the row about this light marked.");
+    await showPage("family-messages", MUM.id);
     await caption("Sticky", "Fixed without calling anyone.", "Not fixed? The next tap gives the next step, and when the manual has no more, Sam gets the whole story.");
     await tap("family-messages", MUM.id, "It works now");
     await hold(2400);
@@ -490,7 +549,9 @@ const SCENES = {
     await squeeze(2, () => waitFor(async () => Object.values((await stickyState()).devices).find((device) => device.kind === "washer" && device.cards?.["hindi in latin letters"]), { timeoutMs: 300_000, what: "the answers in Dad's language" }));
     await caption("2 Or just say it", "From now on the buttons are in his language too.", "English and nine more ship with it. Any other is made the first time someone writes in it.");
     await scan(washer.code, DAD.id, 1800);
-    await tap("family-messages", DAD.id, /chal rah/i);
+    // "It works now" is the first button. Its words are the model's own in this language, and "still not working" has some of the same ones.
+    const [[works]] = chatOf(await simState(), DAD.id).messages.findLast((message) => message.buttons).buttons;
+    await tap("family-messages", DAD.id, works.text);
     await hold(1800);
   },
 
@@ -504,7 +565,7 @@ const SCENES = {
     await sendPhoto("#family-form", "laptop-popup.jpg", "This came up on my laptop. I rang them, was that right?");
     await rest();
     await waitFor(async () => chatOf(await simState(), OWNER.id).messages.length > ownerCount, { what: "the owner alert" });
-    await caption("3 Safety", "Sam is alerted within seconds.", "Mum is told the one safe thing to do. The helper never asks for codes and never suggests remote-control apps.");
+    await caption("3 Safety", "Sam is alerted within seconds, and gets her photo.", "Mum is told the one safe thing to do. The helper never asks for codes and never suggests remote-control apps.");
     const said = await waitReply(MUM.id, mumCount);
     await hold(Math.min(5200, readTime(said)));
     await squeeze(1.5, () => waitFor(async () => chatOf(await simState(), MUM.id).messages.at(-1)?.buttons, { what: "the question what was given away" }));
@@ -677,7 +738,7 @@ const timeline = {
   seconds: Math.round(totalFrames / FPS),
   scenes: parts.map((scene) => ({ name: scene.name, startsAt: clock(scene.startsAt), seconds: Math.round(scene.to - scene.from) })),
   // What each shortened wait really took, so the write-up can say so.
-  waits: squeezes.map((stretch) => ({ at: clock(videoTime(stretch.from)), realSeconds: Math.round((stretch.to - stretch.from) * 10) / 10, shownSeconds: Math.round(Math.min(stretch.to - stretch.from, stretch.into) * 10) / 10 })),
+  waits: squeezes.filter((stretch) => stretch.to - stretch.from > 1).map((stretch) => ({ at: clock(videoTime(stretch.from)), realSeconds: Math.round((stretch.to - stretch.from) * 10) / 10, shownSeconds: Math.round(Math.min(stretch.to - stretch.from, stretch.into) * 10) / 10 })),
 };
 // The captions as subtitles: for a screen reader, for a translation, and for a search.
 const stamp = (seconds) => new Date(Math.max(0, seconds) * 1000).toISOString().slice(11, 23).replace(".", ",");
