@@ -6,14 +6,6 @@
 
 **The family IT desk that lives on a sticker.** An [OpenClaw](https://openclaw.ai) plugin.
 
-You are the person your family calls when the printer blinks, the Wi-Fi drops or the washing machine shows a code. Sticky takes the first call for you.
-
-1. You send your OpenClaw agent a photo of a device's label. It finds the maker's manual, writes out the answers to what can go wrong, checks them against the manual's pages, and makes a QR sticker.
-2. You stick the QR code on the device.
-3. When the device acts up, anyone at home scans the sticker and taps what they see: "OE on the display", "Orange internet light". The fix from that device's manual comes back at once. No model runs. "Show me in the manual" sends a picture of the page, with the right part marked in yellow. 🔊 reads the answer out loud, in their language.
-4. Not on the list? They write it in their own words and language, or send a photo. A helper that knows the device answers, one step at a time, and can show the page it took the answer from.
-5. It calls you only when it has to: a likely scam, something dangerous, fixes that did not work, or a decision that is yours. You get the story with their photo, and answer with one tap.
-
 **Start here**
 
 | To see | Go to |
@@ -26,6 +18,14 @@ You are the person your family calls when the printer blinks, the Wi-Fi drops or
 | If it works, with the raw results | [Numbers](#does-it-work-numbers), and [all 120 graded replies](eval/ANSWERS.md) |
 | What is not proven yet | [Not measured](#not-measured) and [Limits](#limits) |
 | How to use it with your own Telegram bot | [Use it for real](#use-it-for-real-telegram) |
+
+You are the person your family calls when the printer blinks, the Wi-Fi drops or the washing machine shows a code. Sticky takes the first call for you.
+
+1. You send your OpenClaw agent a photo of a device's label. It finds the maker's manual, writes out the answers to what can go wrong, checks them against the manual's pages, and makes a QR sticker.
+2. You stick the QR code on the device.
+3. When the device acts up, anyone at home scans the sticker and taps what they see: "OE on the display", "Orange internet light". The fix from that device's manual comes back at once. No model runs. "Show me in the manual" sends a picture of the page, with the right part marked in yellow. 🔊 reads the answer out loud, in their language.
+4. Not on the list? They write it in their own words and language, or send a photo. A helper that knows the device answers, one step at a time, and can show the page it took the answer from.
+5. It calls you only when it has to: a likely scam, something dangerous, fixes that did not work, or a decision that is yours. You get the story with their photo, and answer with one tap.
 
 ![The sandbox: a family member's phone, the owner's phone and a step-by-step list of what the agents did](docs/sandbox.png)
 
