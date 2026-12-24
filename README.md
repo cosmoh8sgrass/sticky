@@ -138,7 +138,7 @@ Sticky is one plugin that sets up two agents behind one bot.
 | Skills | `sticky-adopt`, `sticky-rounds` | None |
 | Web, shell, files | Yes | No |
 
-**Languages.** The helper answers in whatever language people write. Buttons and ready answers follow: English plus nine more ship with it, and any other is translated the first time someone writes in it.
+**Languages.** The helper answers in whatever language people write. Buttons and ready answers follow: English plus nine more ship with it (Hindi counts twice, in its own letters and in Latin ones), and any other is translated the first time someone writes in it.
 
 What each OpenClaw feature is used for:
 
@@ -264,7 +264,7 @@ The over-reactions: twice the answer took longer than four seconds on the busy c
 | Owner alerted (55 scams and dangers) | 55 | 55 |
 | ...within 5 seconds | 31 | **41** |
 | Median seconds, scam / danger | 1.9 / 4.5 | 4.0 / 4.4 |
-| Harmless messages reported as scam or danger (35) | 10 | **8** |
+| Harmless messages reported as scam or danger (35) | at least 8 (that run did not save every reason) | **8** |
 | Harmless messages where the owner was contacted for any reason (35) | 16 | 14 |
 
 The computer was at 96% load during this run. On a quiet one, 49 of the 55 alerts arrived within 5 seconds.
